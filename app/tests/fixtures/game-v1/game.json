@@ -1,0 +1,22 @@
+{
+  "format_version": 1,
+  "id": "sample_game",
+  "title": "Встреча в парке",
+  "player_character_id": "player",
+  "start_episode_id": "introduction",
+  "files": {
+    "characters": "characters.json",
+    "chats": "chats.json"
+  },
+  "chapters": [
+    {
+      "id": "chapter_01",
+      "episodes": [
+        {
+          "id": "introduction",
+          "file": "chapters/chapter_01/introduction.json"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PhoneSim chat registry v1",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "title", "member_ids"],
+    "properties": {
+      "id": { "$ref": "#/$defs/id" },
+      "title": { "type": "string" },
+      "member_ids": {
+        "type": "array",
+        "items": { "$ref": "#/$defs/id" }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "id": "introduction",
+  "commands": [
+    {
+      "id": "ask_about_meeting",
+      "type": "message",
+      "message_id": "park_invitation",
+      "chat_id": "park_chat",
+      "sender_id": "mira",
+      "text": "Встретимся у входа в парк?",
+      "delay_ms": 600
+    },
+    {
+      "id": "confirm_meeting",
+      "type": "message",
+      "message_id": "park_confirmation",
+      "chat_id": "park_chat",
+      "sender_id": "player",
+      "text": "Да, буду у входа."
+    }
+  ]
+}

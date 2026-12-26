@@ -17,6 +17,7 @@
 |---|---|
 | Выполнение сценария, выборы, паузы, события | [docs/02_story_engine_requirements.md](docs/02_story_engine_requirements.md) |
 | JSON, переменные, состояния, сохранения, откат | [docs/03_scenario_authoring_and_progress.md](docs/03_scenario_authoring_and_progress.md) |
+| Минимальный JSON-контракт авторского пакета | [docs/09_scenario_format_v1.md](docs/09_scenario_format_v1.md) |
 | Мессенджер и групповые голосования | [docs/04_messenger_requirements.md](docs/04_messenger_requirements.md) |
 | Галерея, медиа, контакты | [docs/05_gallery_and_contacts_requirements.md](docs/05_gallery_and_contacts_requirements.md) |
 | Соцсети, подписки, публикации, комментарии | [docs/06_social_network_requirements.md](docs/06_social_network_requirements.md) |

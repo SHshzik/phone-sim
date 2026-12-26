@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PhoneSim episode v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "commands"],
+  "properties": {
+    "id": { "$ref": "#/$defs/id" },
+    "commands": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/message" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+    "message": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "message_id", "chat_id", "sender_id", "text"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "const": "message" },
+        "message_id": { "$ref": "#/$defs/id" },
+        "chat_id": { "$ref": "#/$defs/id" },
+        "sender_id": { "$ref": "#/$defs/id" },
+        "text": { "type": "string" },
+        "delay_ms": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

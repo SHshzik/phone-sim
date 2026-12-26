@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PhoneSim game manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format_version", "id", "title", "player_character_id", "start_episode_id", "files", "chapters"],
+  "properties": {
+    "format_version": { "type": "integer", "const": 1 },
+    "id": { "$ref": "#/$defs/id" },
+    "title": { "type": "string" },
+    "player_character_id": { "$ref": "#/$defs/id" },
+    "start_episode_id": { "$ref": "#/$defs/id" },
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["characters", "chats"],
+      "properties": {
+        "characters": { "$ref": "#/$defs/package_path" },
+        "chats": { "$ref": "#/$defs/package_path" }
+      }
+    },
+    "chapters": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/chapter" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+    "package_path": {
+      "type": "string",
+      "pattern": "^[^/:\\\\\\u0000-\\u001f]+(?:/[^/:\\\\\\u0000-\\u001f]+)*$"
+    },
+    "chapter": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "episodes"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "episodes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/episode_ref" }
+        }
+      }
+    },
+    "episode_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "file"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "file": { "$ref": "#/$defs/package_path" }
+      }
+    }
+  }
+}

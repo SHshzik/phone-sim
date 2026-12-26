@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PhoneSim character registry v1",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "display_name"],
+    "properties": {
+      "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+      "display_name": { "type": "string" }
+    }
+  }
+}
