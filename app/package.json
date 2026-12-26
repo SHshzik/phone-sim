@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "tauri": "tauri",
     "typecheck": "tsc --noEmit",
-    "test": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test tests/*.test.mjs"
+    "test": "node scripts/generate-game-v1-validators.mjs --check && node --disable-warning=ExperimentalWarning --experimental-strip-types --test tests/*.test.mjs",
+    "generate:game-v1-validators": "node scripts/generate-game-v1-validators.mjs"
   },
   "dependencies": {
     "react": "^19.1.0",

@@ -1,0 +1,154 @@
+import type { ErrorObject, ValidateFunction } from "ajv";
+import {
+  validateCharacters,
+  validateChats,
+  validateEpisode,
+  validateManifest,
+} from "./game-v1-validators.js";
+
+const MANIFEST_FILE = "game.json";
+const FORMAT_VERSION = 1;
+
+export type GameManifestV1 = {
+  format_version: typeof FORMAT_VERSION;
+  id: string;
+  title: string;
+  player_character_id: string;
+  start_episode_id: string;
+  files: { characters: string; chats: string };
+  chapters: { id: string; episodes: { id: string; file: string }[] }[];
+};
+
+export type CharacterV1 = { id: string; display_name: string };
+export type ChatV1 = { id: string; title: string; member_ids: string[] };
+
+export type MessageCommandV1 = {
+  id: string;
+  type: "message";
+  message_id: string;
+  chat_id: string;
+  sender_id: string;
+  text: string;
+  delay_ms?: number;
+};
+
+export type EpisodeV1 = { id: string; commands: MessageCommandV1[] };
+
+export type GamePackageV1 = {
+  manifest: GameManifestV1;
+  characters: CharacterV1[];
+  chats: ChatV1[];
+  chapters: { id: string; episodes: EpisodeV1[] }[];
+};
+
+export interface GamePackageSource {
+  /** Reads a literal, root-relative package path. Rejects if the file cannot be read. */
+  readText(path: string): Promise<string>;
+}
+
+export type GamePackageErrorCode =
+  | "FILE_UNREADABLE"
+  | "INVALID_JSON"
+  | "UNSUPPORTED_VERSION"
+  | "INVALID_STRUCTURE"
+  | "INVALID_PATH";
+
+export class GamePackageError extends Error {
+  readonly code: GamePackageErrorCode;
+  readonly file: string;
+  readonly fieldPath?: string;
+
+  constructor(code: GamePackageErrorCode, file: string, message: string, fieldPath?: string) {
+    super(`${file}${fieldPath ? `#${fieldPath}` : ""}: ${message}`);
+    this.name = "GamePackageError";
+    this.code = code;
+    this.file = file;
+    this.fieldPath = fieldPath;
+  }
+}
+
+async function readJson(source: GamePackageSource, file: string): Promise<unknown> {
+  let text: string;
+  try {
+    text = await source.readText(file);
+  } catch {
+    throw new GamePackageError("FILE_UNREADABLE", file, "Не удалось прочитать файл пакета.");
+  }
+
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new GamePackageError("INVALID_JSON", file, "Некорректный JSON.");
+  }
+}
+
+function fieldPointer(error: ErrorObject): string {
+  let property: string;
+  switch (error.keyword) {
+    case "required":
+      property = error.params.missingProperty;
+      break;
+    case "additionalProperties":
+      property = error.params.additionalProperty;
+      break;
+    default:
+      return error.instancePath;
+  }
+  return `${error.instancePath}/${property.replace(/~/g, "~0").replace(/\//g, "~1")}`;
+}
+
+function invalidPath(fieldPath: string): GamePackageError {
+  return new GamePackageError("INVALID_PATH", MANIFEST_FILE, "Недопустимый путь к файлу пакета.", fieldPath);
+}
+
+function checkStructure<T>(data: unknown, file: string, validate: ValidateFunction<T>): T {
+  if (validate(data)) return data;
+
+  const error = validate.errors?.[0];
+  if (file === MANIFEST_FILE && error?.schemaPath === "#/$defs/package_path/pattern") {
+    throw invalidPath(error.instancePath);
+  }
+
+  const message = error?.message ? `Некорректная структура JSON (${error.message}).` : "Некорректная структура JSON.";
+  throw new GamePackageError("INVALID_STRUCTURE", file, message, error && fieldPointer(error));
+}
+
+function checkPathSegments(path: string, fieldPath: string): void {
+  // The manifest schema has already checked the relative path syntax.
+  if (path.split("/").some((segment) => segment === "." || segment === "..")) {
+    throw invalidPath(fieldPath);
+  }
+}
+
+export async function loadGamePackage(source: GamePackageSource): Promise<GamePackageV1> {
+  const data = await readJson(source, MANIFEST_FILE);
+  if (data !== null && typeof data === "object" && "format_version" in data) {
+    const version = data.format_version;
+    if (typeof version === "number" && Number.isInteger(version) && version !== FORMAT_VERSION) {
+      throw new GamePackageError("UNSUPPORTED_VERSION", MANIFEST_FILE, "Версия формата не поддерживается.", "/format_version");
+    }
+  }
+
+  const manifest = checkStructure(data, MANIFEST_FILE, validateManifest);
+  const { characters: charactersFile, chats: chatsFile } = manifest.files;
+  checkPathSegments(charactersFile, "/files/characters");
+  checkPathSegments(chatsFile, "/files/chats");
+  manifest.chapters.forEach((chapter, chapterIndex) => {
+    chapter.episodes.forEach(({ file }, episodeIndex) => {
+      checkPathSegments(file, `/chapters/${chapterIndex}/episodes/${episodeIndex}/file`);
+    });
+  });
+
+  const characters = checkStructure(await readJson(source, charactersFile), charactersFile, validateCharacters);
+  const chats = checkStructure(await readJson(source, chatsFile), chatsFile, validateChats);
+  const chapters: GamePackageV1["chapters"] = [];
+  for (const chapter of manifest.chapters) {
+    const episodes: EpisodeV1[] = [];
+    for (const { file } of chapter.episodes) {
+      episodes.push(checkStructure(await readJson(source, file), file, validateEpisode));
+    }
+    chapters.push({ id: chapter.id, episodes });
+  }
+
+  return { manifest, characters, chats, chapters };
+}
