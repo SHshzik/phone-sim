@@ -4,10 +4,12 @@
 
 ## Запуск готового AppImage на Fedora
 
+Fedora + AppImage — обязательная конфигурация приёмки PHO-2. Результаты проверки и путь к последней проверенной сборке приведены в [отчёте](REPORT.md).
+
 Из корня репозитория:
 
 ```bash
-app=histories/spike_0.1.0.AppImage
+app=histories/spike_0.1.0-pho-2.AppImage
 chmod +x "$app"
 "./$app"
 ```
@@ -54,41 +56,10 @@ npm run tauri build -- --bundles appimage -- --locked
 ## Проверка упакованной версии
 
 1. На чистом запуске откройте чат и дождитесь первой реплики. Нажмите «Домой» и подождите дольше 2,2 секунды. При возвращении в чат должна быть видна та же реплика.
-2. Ускорьте следующую реплику кнопкой и откройте PNG. Подождите дольше 2,2 секунды и закройте просмотр. Откройте GIF и убедитесь, что жёлтая точка меняет положение. Закройте просмотр кнопкой или клавишей Esc.
+2. Ускорьте следующую реплику кнопкой и откройте PNG. Подождите дольше 2,2 секунды и закройте просмотр. Ускорьте следующую реплику, затем откройте GIF и убедитесь, что жёлтая точка меняет положение. Закройте просмотр кнопкой или клавишей Esc.
 3. Дождитесь двух вариантов ответа. Закройте приложение, запустите заново и откройте чат. Варианты должны снова появиться. Выберите один, снова закройте и запустите приложение. Чат должен показать ранее выбранный результат.
-4. Повторите с отключённой сетью. На Android дополнительно проверьте доступную портретную область, прокрутку, тап и возврат из фона. Для проверки прокрутки на ПК уменьшите высоту окна.
+4. Повторите с отключённой сетью. Для проверки прокрутки на ПК уменьшите высоту окна.
 
-## Android · BLOCKED
+## Отложенные платформы
 
-В проверенной среде отсутствовали SDK, NDK и доступное устройство или эмулятор. Установите Android Studio в выбранный каталог и через SDK Manager добавьте Android SDK Platform, Platform-Tools, Build-Tools, Command-line Tools и NDK (Side by side). Используйте JDK из Android Studio. Путь к версии NDK выберите по списку установленных SDK. [Подготовка Android в Tauri](https://v2.tauri.app/start/prerequisites/#android)
-
-```bash
-export JAVA_HOME=/opt/android-studio/jbr
-export ANDROID_HOME="$HOME/Android/Sdk"
-ls "$ANDROID_HOME/ndk"
-export NDK_HOME="$ANDROID_HOME/ndk/<установленная-версия>"
-export PATH="$ANDROID_HOME/platform-tools:$PATH"
-rustup target add aarch64-linux-android x86_64-linux-android
-cd spike
-npm ci
-npm run tauri android init
-npm run tauri android build -- --debug --apk --target aarch64
-adb devices
-find src-tauri/gen/android/app/build/outputs/apk -name '*.apk'
-adb install -r /путь/к/собранному.apk
-```
-
-Для x86_64-эмулятора укажите `--target x86_64`. Запустите установленное приложение через список приложений на устройстве. `--debug` предназначен для локального тестирования без релизных ключей. [Сборка APK в Tauri](https://v2.tauri.app/distribute/google-play/)
-
-## Windows · NOT RUN
-
-На Windows x64 установите Visual Studio Build Tools с компонентом Desktop development with C++, WebView2 Runtime, Node.js и Rust с MSVC toolchain. В PowerShell из корня репозитория:
-
-```powershell
-cd spike
-npm ci
-npm run tauri build -- --bundles nsis -- --locked
-Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe
-```
-
-Запустите локальный установщик и повторите проверку приложения, включая запуск без сети на машине с WebView2. [Подготовка Windows в Tauri](https://v2.tauri.app/start/prerequisites/#windows), [сборка Windows-установщика](https://v2.tauri.app/distribute/windows-installer/)
+Windows и Android остаются целевыми платформами. Сборка, установка SDK и проверки запланированы на отдельные задачи портирования.
