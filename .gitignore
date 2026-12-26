@@ -1,0 +1,15 @@
+# Historical builds
+/histories/
+*.AppImage
+
+# Dependencies and build output
+node_modules/
+dist/
+dist-ssr/
+target/
+
+# Local files
+*.log
+*.local
+.idea/
+.DS_Store

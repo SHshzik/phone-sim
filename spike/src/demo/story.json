@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "gameId": "phone-sim-spike",
+  "steps": [
+    { "id": "hello", "type": "message", "text": "Привет! Проверим, как телефон показывает вложения." },
+    { "id": "still", "type": "message", "text": "Вот снимок холмов.", "media": "hills.png" },
+    { "id": "motion", "type": "message", "text": "А здесь точка движется между двумя позициями.", "media": "signal.gif" },
+    { "id": "question", "type": "message", "text": "Какое вложение выбираешь?" },
+    { "id": "pick", "type": "choice", "options": [
+      { "id": "photo", "label": "Снимок", "result": "Выбран снимок холмов." },
+      { "id": "animation", "label": "Анимация", "result": "Выбрана анимация сигнала." }
+    ] }
+  ]
+}
