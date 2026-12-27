@@ -2,9 +2,6 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { loadValidatedGamePackage } from "../src/game-package-validation.ts";
-import { createMessageScheduler } from "../src/message-scheduler.ts";
-import { createPhonePlayback } from "../src/phone-playback.ts";
-import { createInitialStoryState, stepStory } from "../src/story-execution.ts";
 
 const registry = "media.json";
 const episode = "attachments.json";
@@ -119,38 +116,3 @@ test("validates attachment messages without weakening prior field and sender che
     };
   }), "INVALID_STRUCTURE", episode, "/commands/1/options/0/media_id");
 });
-
-for (const [mode, index] of [["incoming media-only", 1], ["outgoing captioned media", 2]]) {
-  test(`stops at ${mode} in the executor, scheduler and phone playback`, async () => {
-    const game = await loadValidatedGamePackage(fixture(episode, ({ commands }) => {
-      commands.splice(1, index - 1);
-    }));
-    const initial = createInitialStoryState(game);
-    const textStep = stepStory(game, initial, initial.cursor);
-    assert.equal(textStep.status, "applied");
-    const state = textStep.state;
-    const rejected = stepStory(game, state, state.cursor);
-    assert.deepEqual(rejected, { status: "rejected", reason: "UNSUPPORTED_ATTACHMENT", state });
-    assert.equal(rejected.state, state);
-
-    const options = {
-      now: () => 0,
-      readStory: () => state,
-      schedule() { assert.fail("Attachment queued a timer"); },
-      commitStory() { assert.fail("Attachment changed story state"); },
-    };
-    const scheduler = createMessageScheduler(game, options);
-    scheduler.update("park_chat", 2, { autoReplies: true });
-    assert.equal(scheduler.accelerate(state.cursor), false);
-    assert.equal(scheduler.send(state.cursor), false);
-    scheduler.reset();
-
-    const playback = createPhonePlayback(game, options);
-    assert.equal(playback.update({ screen: "chat", chatId: "park_chat" }, 2, true), true);
-    assert.deepEqual(playback.getView().route, { status: "blocked", reason: "UNSUPPORTED_ATTACHMENT" });
-    assert.equal(playback.accelerate(state.cursor), false);
-    assert.equal(playback.send(state.cursor), false);
-    assert.deepEqual(playback.getChatHistory("park_chat"), state.messages);
-    playback.reset();
-  });
-}

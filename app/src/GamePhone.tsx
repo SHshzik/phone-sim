@@ -1,13 +1,16 @@
 import { Fragment, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent, type UIEvent } from "react";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
-import { createPhonePlayback } from "./phone-playback.ts";
+import type { createPhonePlayback } from "./phone-playback.ts";
 import { createInitialStoryState, formatStoryMinutes, getNextStoryCommand, getPendingChoice, getStoryTime, type StoryCursorV1 } from "./story-execution.ts";
 import "./App.css";
 
 type Screen = { screen: "home" | "messenger" | "settings" } | { screen: "chat"; chatId: string };
 type ChatGesture = { cursor: StoryCursorV1; x: number; y: number; scrollTop: number };
+type PlaybackFactory = (
+  options: Omit<Parameters<typeof createPhonePlayback>[1], "media">,
+) => ReturnType<typeof createPhonePlayback>;
 
-export function GamePhone({ game }: { game: ValidatedGamePackageV1 }) {
+export function GamePhone({ game, createPlayback }: { game: ValidatedGamePackageV1; createPlayback: PlaybackFactory }) {
   const [story, setStory] = useState(() => createInitialStoryState(game));
   const currentStory = useRef(story);
   const [screen, setScreen] = useState<Screen>({ screen: "home" });
@@ -17,7 +20,7 @@ export function GamePhone({ game }: { game: ValidatedGamePackageV1 }) {
   const stickToEnd = useRef(true);
   const end = useRef<HTMLDivElement>(null);
   const gesture = useRef<ChatGesture | null>(null);
-  const [playback] = useState(() => createPhonePlayback(game, {
+  const [playback] = useState(() => createPlayback({
     now: () => performance.now(),
     schedule(delay, callback) {
       const handle = window.setTimeout(callback, delay);
@@ -39,9 +42,7 @@ export function GamePhone({ game }: { game: ValidatedGamePackageV1 }) {
   const lastMessage = messages[messages.length - 1];
   const time = getStoryTime(story);
   const error = route.status === "blocked"
-    ? route.reason === "UNSUPPORTED_ATTACHMENT"
-      ? "Сюжет остановлен. Эта версия пока не поддерживает отправку вложений."
-      : "Сюжет остановлен. Нужная переписка ещё недоступна."
+    ? "Сюжет остановлен. Нужная переписка ещё недоступна."
     : rejection === "TIME_OVERFLOW" ? "Сюжет остановлен. Превышен допустимый диапазон сюжетного времени."
     : rejection ? "Сюжет остановлен. Не удалось выполнить сценарный шаг."
     : null;
@@ -120,7 +121,8 @@ export function GamePhone({ game }: { game: ValidatedGamePackageV1 }) {
           {availableChats.length === 0 && <p>Пока нет доступных переписок</p>}
           {availableChats.map(({ id, title }) => {
             const history = playback.getChatHistory(id);
-            const preview = history[history.length - 1]?.text;
+            const latest = history[history.length - 1];
+            const preview = latest?.text ?? (latest?.media_id !== undefined ? "Вложение" : undefined);
             return (
               <button key={id} onClick={() => navigate({ screen: "chat", chatId: id })}>
                 <strong>{title}</strong>
@@ -169,7 +171,8 @@ export function GamePhone({ game }: { game: ValidatedGamePackageV1 }) {
                           {game.characters.find(({ id }) => id === message.sender_id)?.display_name}
                         </p>
                       )}
-                      <p>{message.text}</p>
+                      {message.media_id !== undefined && <p>Вложение</p>}
+                      {message.text !== undefined && <p>{message.text}</p>}
                       <time className="message-time">{sent.hhmm}</time>
                     </li>
                   </Fragment>
@@ -190,7 +193,7 @@ export function GamePhone({ game }: { game: ValidatedGamePackageV1 }) {
           {!error && story.status === "ready" && next?.type === "message" && next.chat_id === activeChatId &&
             next.sender_id === game.manifest.player_character_id && (
             <footer className="game-replies">
-              <button onClick={() => playback.send(story.cursor)}>{next.text}</button>
+              <button onClick={() => playback.send(story.cursor)}>{next.text ?? "Отправить вложение"}</button>
             </footer>
           )}
           {!error && route.status === "chat" && route.chat.id !== chat.id && (

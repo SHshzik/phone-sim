@@ -1,13 +1,16 @@
 import { createRoot } from "react-dom/client";
 import { GamePhone } from "./GamePhone.tsx";
 import { GamePackageValidationError } from "./game-package-validation.ts";
+import { createPhonePlayback } from "./phone-playback.ts";
 import { loadBundledGame } from "./platform/bundled-game.ts";
 
 const root = createRoot(document.getElementById("root")!);
 root.render(<main className="phone"><p role="status">Загрузка игры…</p></main>);
 
 void loadBundledGame()
-  .then(({ game }) => root.render(<GamePhone game={game} />))
+  .then(({ game, media }) => root.render(
+    <GamePhone game={game} createPlayback={(options) => createPhonePlayback(game, { ...options, media })} />,
+  ))
   .catch((error: unknown) => {
     const details = error instanceof GamePackageValidationError
       ? error.errors.map(({ message }) => message)

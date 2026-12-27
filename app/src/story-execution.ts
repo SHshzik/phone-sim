@@ -3,7 +3,8 @@ import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 
 export type StoryCursorV1 = { readonly episodeId: string; readonly commandId: string };
 
-type MessageContent = Pick<MessageCommandV1, "message_id" | "chat_id" | "sender_id"> & { text: string };
+type MessageContent = Pick<MessageCommandV1, "message_id" | "chat_id" | "sender_id"> &
+  ({ text: string; media_id?: never } | { text?: string; media_id: string });
 export type StoryMessageV1 = Readonly<MessageContent & { sentAtMinutes: number }>;
 type AvailableChatV1 = Readonly<Omit<ChatV1, "member_ids"> & { member_ids: readonly string[] }>;
 
@@ -30,7 +31,7 @@ export type StoryStateV1 = StoryPositionV1 & {
 type PositionRejection = "WRONG_GAME" | "INVALID_CURSOR";
 type ReadyRejection = PositionRejection | "EPISODE_COMPLETED" | "STORY_COMPLETED" | "STALE_CURSOR";
 type CommandRejection = ReadyRejection | "TIME_OVERFLOW" | "CHAT_LOCKED";
-type StepRejection = CommandRejection | "CHOICE_REQUIRED" | "UNSUPPORTED_ATTACHMENT";
+type StepRejection = CommandRejection | "CHOICE_REQUIRED";
 type ChoiceRejection = CommandRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION";
 type AdvanceRejection = PositionRejection | "EPISODE_NOT_COMPLETED" | "STORY_COMPLETED" | "STALE_EPISODE";
 
@@ -115,7 +116,6 @@ function locatePosition(
     const executedCount = index === episodeIndex ? commandIndex : commands.length;
     for (let offset = 0; offset < executedCount; offset++) {
       const command = commands[offset];
-      if (command.type === "message" && command.media_id !== undefined) return "INVALID_CURSOR";
       if (command.type === "unlock_chat") {
         availableChatIds.add(command.chat_id);
         continue;
@@ -130,10 +130,15 @@ function locatePosition(
       const senderId = command.type === "message" ? command.sender_id : game.manifest.player_character_id;
       if (!message || message.sentAtMinutes !== storyMinutes ||
           message.chat_id !== command.chat_id || message.sender_id !== senderId) return "INVALID_CURSOR";
+      const mediaId = command.type === "message" ? command.media_id : undefined;
+      if (message.media_id !== mediaId) return "INVALID_CURSOR";
       const candidates = command.type === "message" ? [command] : command.options;
       if (!candidates.some(({ message_id, text }) => message_id === message.message_id && text === message.text)) {
         return "INVALID_CURSOR";
       }
+      // The four fixed fields are the message ID, chat, sender and timestamp.
+      const expectedFields = 4 + Number(message.text !== undefined) + Number(mediaId !== undefined);
+      if (Object.keys(message).length !== expectedFields) return "INVALID_CURSOR";
     }
   }
   if (state.messages.length !== messageOffset || state.storyMinutes !== storyMinutes) return "INVALID_CURSOR";
@@ -142,6 +147,11 @@ function locatePosition(
       [...availableChatIds].some((id, index) => state.availableChatIds[index] !== id)) return "INVALID_CURSOR";
 
   return { episode, commandIndex, nextEpisode };
+}
+
+export function isValidStoryState(game: ValidatedGamePackageV1, state: unknown): state is StoryStateV1 {
+  return typeof state === "object" && state !== null &&
+    typeof locatePosition(game, state as StoryStateV1) !== "string";
 }
 
 function locateReadyPosition(
@@ -243,9 +253,11 @@ export function stepStory(
       };
     case "message": {
       if (!state.availableChatIds.includes(command.chat_id)) return { status: "rejected", reason: "CHAT_LOCKED", state };
-      if (command.media_id !== undefined) return { status: "rejected", reason: "UNSUPPORTED_ATTACHMENT", state };
-      const { message_id, chat_id, sender_id, text } = command;
-      return applyCommand(state, position, getAdvanceMinutes(command), { message_id, chat_id, sender_id, text });
+      const { message_id, chat_id, sender_id, text, media_id } = command;
+      const origin = { message_id, chat_id, sender_id };
+      const content = media_id === undefined ? { ...origin, text } :
+        { ...origin, media_id, ...(text === undefined ? {} : { text }) };
+      return applyCommand(state, position, getAdvanceMinutes(command), content);
     }
   }
 }

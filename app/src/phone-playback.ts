@@ -1,14 +1,19 @@
+import type { GameMediaResolver, GameMediaResource } from "./game-media.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
+import { mergeMediaReceipts, restoreMediaCollection } from "./media-collection.ts";
 import { createMessageScheduler } from "./message-scheduler.ts";
 import {
-  advanceEpisode, getAvailableChats, getNextStoryCommand, getPendingChoice, stepStory,
+  advanceEpisode, getAvailableChats, getNextStoryCommand, getPendingChoice, isValidStoryState, stepStory,
   type StoryMessageV1, type StoryStateV1,
 } from "./story-execution.ts";
 
-type PlaybackOptions = Parameters<typeof createMessageScheduler>[1];
+type PlaybackOptions = Parameters<typeof createMessageScheduler>[1] & {
+  readonly media?: Pick<GameMediaResolver, "resolve">;
+  readonly initialCollection?: unknown;
+};
 
 export type PhoneContext =
-  | { readonly screen: "home" | "messenger" | "settings" | "blocked" }
+  | { readonly screen: "home" | "messenger" | "settings" | "gallery" | "blocked" }
   | { readonly screen: "chat"; readonly chatId: string };
 
 type ControlStep = { readonly episodeId: string; readonly commandId: string | null };
@@ -17,13 +22,26 @@ type AvailableChat = ReturnType<typeof getAvailableChats>[number];
 type StoryRoute =
   | { readonly status: "idle" }
   | { readonly status: "chat"; readonly chat: AvailableChat; readonly waitingForChat: boolean }
-  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" | "UNSUPPORTED_ATTACHMENT" };
+  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" };
+
+export type GallerySlot = { readonly key: string; readonly group?: string } & (
+  | { readonly status: "locked" }
+  | { readonly status: "opened"; readonly resource: GameMediaResource }
+);
 
 function lastMessageChat(state: StoryStateV1): string | undefined {
   return state.messages[state.messages.length - 1]?.chat_id;
 }
 
 export function createPhonePlayback(game: ValidatedGamePackageV1, options: PlaybackOptions) {
+  if (game.media?.length && !options.media) throw new Error("Для пакета с медиа требуется локальный резолвер.");
+  const collectible = (game.media ?? []).filter(({ collectible }) => collectible);
+  const collectibleIds = new Set(collectible.map(({ id }) => id));
+  const initialStory = options.readStory();
+  if (!isValidStoryState(game, initialStory)) throw new Error("Некорректное состояние прохождения.");
+  let collection = restoreMediaCollection(game.manifest.id, collectibleIds, options.initialCollection);
+  collect(initialStory.messages);
+
   let context: PhoneContext = { screen: "home" };
   let speed = 1;
   let autoReplies = false;
@@ -39,8 +57,14 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   }
 
   function publish(state: StoryStateV1) {
+    // A successful step appends at most one message. Merging the last receipt is idempotent.
+    collect(state.messages.slice(-1));
     options.commitStory(state);
     refresh();
+  }
+
+  function collect(messages: readonly StoryMessageV1[]) {
+    collection = mergeMediaReceipts(collection, collectibleIds, game.manifest.player_character_id, messages);
   }
 
   function stopControl() {
@@ -94,9 +118,6 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     if (command?.type === "message" || command?.type === "choice") {
       const chat = availableChats.find(({ id }) => id === command.chat_id);
       if (!chat) return { status: "blocked", reason: "CHAT_LOCKED" };
-      if (command.type === "message" && command.media_id !== undefined) {
-        return { status: "blocked", reason: "UNSUPPORTED_ATTACHMENT" };
-      }
       return { status: "chat", chat, waitingForChat: openChatId() !== chat.id };
     }
     const lastChatId = lastMessageChat(state);
@@ -105,6 +126,22 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       return { status: "chat", chat, waitingForChat: openChatId() !== chat.id };
     }
     return { status: "idle" };
+  }
+
+  function getChatHistory(chatId: string): readonly StoryMessageV1[] {
+    const state = options.readStory();
+    if (!getAvailableChats(game, state).some(({ id }) => id === chatId)) return [];
+    return state.messages.filter(({ chat_id }) => chat_id === chatId);
+  }
+
+  function getGalleryResource(key: string): GameMediaResource | undefined {
+    if (collection.openedMediaIds.includes(key)) return options.media?.resolve(key);
+  }
+
+  function reset() {
+    context = { screen: "home" };
+    stopControl();
+    scheduler.reset();
   }
 
   return {
@@ -132,18 +169,33 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
         choice: route.status === "chat" && !route.waitingForChat ? getPendingChoice(game, state) : undefined,
       } as const;
     },
-    getChatHistory(chatId: string): readonly StoryMessageV1[] {
-      const state = options.readStory();
-      if (!getAvailableChats(game, state).some(({ id }) => id === chatId)) return [];
-      return state.messages.filter(({ chat_id }) => chat_id === chatId);
+    getChatHistory,
+    getMessageAttachment(chatId: string, messageId: string): GameMediaResource | undefined {
+      const id = getChatHistory(chatId).find(({ message_id }) => message_id === messageId)?.media_id;
+      if (id !== undefined) return options.media?.resolve(id);
+    },
+    getCollection() {
+      return collection;
+    },
+    getGallery(): readonly GallerySlot[] {
+      const opened = new Set(collection.openedMediaIds);
+      return collectible.map(({ id, gallery_group }) => {
+        const slot = { key: id, ...(gallery_group === undefined ? {} : { group: gallery_group }) };
+        const resource = opened.has(id) ? options.media?.resolve(id) : undefined;
+        return resource ? { ...slot, status: "opened", resource } : { ...slot, status: "locked" };
+      });
+    },
+    getGalleryResource,
+    replaceStory(snapshot: unknown): boolean {
+      if (!isValidStoryState(game, snapshot)) return false;
+      reset();
+      collect(snapshot.messages);
+      options.commitStory(snapshot);
+      return true;
     },
     accelerate: scheduler.accelerate,
     send: scheduler.send,
     selectChoice: scheduler.selectChoice,
-    reset() {
-      context = { screen: "home" };
-      stopControl();
-      scheduler.reset();
-    },
+    reset,
   };
 }

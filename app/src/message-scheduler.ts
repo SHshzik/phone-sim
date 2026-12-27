@@ -93,7 +93,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
       return;
     }
 
-    if (state.status !== "ready" || command?.type !== "message" || command.media_id !== undefined ||
+    if (state.status !== "ready" || command?.type !== "message" ||
         command.sender_id === game.manifest.player_character_id) {
       replaceWait();
       return;
@@ -122,7 +122,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
     const state = readStory();
     if (state.status !== "ready" || !sameCursor(expectedCursor, state.cursor)) return false;
     const command = getNextStoryCommand(game, state);
-    if (command?.type !== "message" || command.media_id !== undefined || command.chat_id !== activeChatId) return false;
+    if (command?.type !== "message" || command.chat_id !== activeChatId) return false;
     const isOutgoing = command.sender_id === game.manifest.player_character_id;
     if (isOutgoing !== (direction === "outgoing")) return false;
 
