@@ -36,7 +36,7 @@ export function getLinearChatContext(game: ValidatedGamePackageV1) {
   for (const { episodes } of game.chapters) {
     for (const { commands } of episodes) {
       for (const command of commands) {
-        if (command.type !== "advance_time") chatIds.add(command.chat_id);
+        if (command.type === "message" || command.type === "choice") chatIds.add(command.chat_id);
       }
     }
   }
@@ -107,6 +107,11 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
       return;
     }
 
+    if ((command?.type === "message" || command?.type === "choice") &&
+        !state.availableChatIds.includes(command.chat_id)) {
+      replaceWait();
+      return;
+    }
     if (state.status === "ready" && command?.type === "choice" && command.chat_id === activeChatId &&
         autoReplies && command.options.length === 1) {
       const optionId = command.options[0].id;

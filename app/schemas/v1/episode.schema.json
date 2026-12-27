@@ -17,7 +17,7 @@
       "type": "object",
       "required": ["type"],
       "properties": {
-        "type": { "enum": ["message", "choice", "advance_time"] }
+        "type": { "enum": ["message", "choice", "advance_time", "unlock_chat"] }
       },
       "allOf": [
         {
@@ -31,6 +31,10 @@
         {
           "if": { "properties": { "type": { "const": "advance_time" } } },
           "then": { "$ref": "#/$defs/advance_time" }
+        },
+        {
+          "if": { "properties": { "type": { "const": "unlock_chat" } } },
+          "then": { "$ref": "#/$defs/unlock_chat" }
         }
       ]
     },
@@ -74,6 +78,16 @@
         "id": { "$ref": "#/$defs/id" },
         "type": { "const": "advance_time" },
         "minutes": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+      }
+    },
+    "unlock_chat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "chat_id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "const": "unlock_chat" },
+        "chat_id": { "$ref": "#/$defs/id" }
       }
     },
     "choice_option": {

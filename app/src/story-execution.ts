@@ -1,10 +1,11 @@
-import type { ChoiceOptionV1, EpisodeV1, MessageCommandV1, StoryCommandV1 } from "./game-package.ts";
+import type { ChatV1, ChoiceOptionV1, EpisodeV1, MessageCommandV1, StoryCommandV1 } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 
 export type StoryCursorV1 = { readonly episodeId: string; readonly commandId: string };
 
 type MessageContent = Pick<MessageCommandV1, "message_id" | "chat_id" | "sender_id" | "text">;
 export type StoryMessageV1 = Readonly<MessageContent & { sentAtMinutes: number }>;
+type AvailableChatV1 = Readonly<Omit<ChatV1, "member_ids"> & { member_ids: readonly string[] }>;
 
 export type PendingChoiceV1 = {
   readonly cursor: StoryCursorV1;
@@ -22,13 +23,15 @@ type StoryPositionV1 =
 export type StoryStateV1 = StoryPositionV1 & {
   readonly gameId: string;
   readonly storyMinutes: number;
+  readonly availableChatIds: readonly string[];
   readonly messages: readonly StoryMessageV1[];
 };
 
 type PositionRejection = "WRONG_GAME" | "INVALID_CURSOR";
 type ReadyRejection = PositionRejection | "EPISODE_COMPLETED" | "STORY_COMPLETED" | "STALE_CURSOR";
-type StepRejection = ReadyRejection | "CHOICE_REQUIRED" | "TIME_OVERFLOW";
-type ChoiceRejection = ReadyRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION" | "TIME_OVERFLOW";
+type CommandRejection = ReadyRejection | "TIME_OVERFLOW" | "CHAT_LOCKED";
+type StepRejection = CommandRejection | "CHOICE_REQUIRED";
+type ChoiceRejection = CommandRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION";
 type AdvanceRejection = PositionRejection | "EPISODE_NOT_COMPLETED" | "STORY_COMPLETED" | "STALE_EPISODE";
 
 type StoryLocation = { episode: EpisodeV1; commandIndex: number; nextEpisode: EpisodeV1 | undefined };
@@ -55,7 +58,11 @@ export function getStoryTime(state: StoryStateV1): { day: number; hhmm: string }
   return { day: Math.floor(state.storyMinutes / MINUTES_PER_DAY) + 1, hhmm: `${hours}:${minutes}` };
 }
 
-function getAdvanceMinutes(command: StoryCommandV1): number {
+function getInitialChatIds(game: ValidatedGamePackageV1): readonly string[] {
+  return game.manifest.initial_chat_ids ?? game.chats.map(({ id }) => id);
+}
+
+function getAdvanceMinutes(command: Exclude<StoryCommandV1, { type: "unlock_chat" }>): number {
   return command.type === "advance_time" ? command.minutes : command.advance_minutes ?? 0;
 }
 
@@ -95,7 +102,8 @@ function locatePosition(
   const expectedStatus = state.status === "story-completed" && !nextEpisode ? "story-completed" : expected.status;
   if (state.status !== expectedStatus || state.cursor.commandId !== expected.cursor.commandId) return "INVALID_CURSOR";
 
-  if (!Array.isArray(state.messages)) return "INVALID_CURSOR";
+  if (!Array.isArray(state.messages) || !Array.isArray(state.availableChatIds)) return "INVALID_CURSOR";
+  const availableChatIds = new Set(getInitialChatIds(game));
   let storyMinutes = getStartMinutes(game);
   let messageOffset = 0;
   for (let index = startIndex; index <= episodeIndex; index++) {
@@ -103,9 +111,15 @@ function locatePosition(
     const executedCount = index === episodeIndex ? commandIndex : commands.length;
     for (let offset = 0; offset < executedCount; offset++) {
       const command = commands[offset];
+      if (command.type === "unlock_chat") {
+        availableChatIds.add(command.chat_id);
+        continue;
+      }
+
       storyMinutes += getAdvanceMinutes(command);
       if (!Number.isSafeInteger(storyMinutes)) return "INVALID_CURSOR";
       if (command.type === "advance_time") continue;
+      if (!availableChatIds.has(command.chat_id)) return "INVALID_CURSOR";
 
       const message = state.messages[messageOffset++];
       const senderId = command.type === "message" ? command.sender_id : game.manifest.player_character_id;
@@ -118,6 +132,9 @@ function locatePosition(
     }
   }
   if (state.messages.length !== messageOffset || state.storyMinutes !== storyMinutes) return "INVALID_CURSOR";
+
+  if (state.availableChatIds.length !== availableChatIds.size ||
+      [...availableChatIds].some((id, index) => state.availableChatIds[index] !== id)) return "INVALID_CURSOR";
 
   return { episode, commandIndex, nextEpisode };
 }
@@ -149,7 +166,7 @@ function applyCommand(
   return {
     status: "applied",
     state: {
-      gameId: state.gameId,
+      ...state,
       storyMinutes,
       messages: message ? [...state.messages, { ...message, sentAtMinutes: storyMinutes }] : state.messages,
       ...positionAt(position.episode, position.commandIndex + 1),
@@ -161,9 +178,17 @@ export function createInitialStoryState(game: ValidatedGamePackageV1): StoryStat
   return {
     gameId: game.manifest.id,
     storyMinutes: getStartMinutes(game),
+    availableChatIds: [...getInitialChatIds(game)],
     messages: [],
     ...positionAt(getStartEpisode(game), 0),
   };
+}
+
+export function getAvailableChats(game: ValidatedGamePackageV1, state: StoryStateV1): readonly AvailableChatV1[] {
+  if (typeof locatePosition(game, state) === "string") return [];
+
+  const chatsById = new Map(game.chats.map((chat) => [chat.id, chat]));
+  return state.availableChatIds.map((id) => chatsById.get(id)!);
 }
 
 export function getNextStoryCommand(
@@ -178,7 +203,7 @@ export function getNextStoryCommand(
 export function getPendingChoice(game: ValidatedGamePackageV1, state: StoryStateV1): PendingChoiceV1 | undefined {
   if (state.status !== "ready") return undefined;
   const command = getNextStoryCommand(game, state);
-  if (command?.type === "choice") {
+  if (command?.type === "choice" && state.availableChatIds.includes(command.chat_id)) {
     return { cursor: state.cursor, chat_id: command.chat_id, options: command.options };
   }
 }
@@ -196,9 +221,23 @@ export function stepStory(
   switch (command.type) {
     case "advance_time":
       return applyCommand(state, position, getAdvanceMinutes(command));
+    case "unlock_chat": {
+      const availableChatIds = state.availableChatIds.includes(command.chat_id)
+        ? state.availableChatIds
+        : [...state.availableChatIds, command.chat_id];
+      return {
+        status: "applied",
+        state: { ...state, availableChatIds, ...positionAt(episode, commandIndex + 1) },
+      };
+    }
     case "choice":
-      return { status: "rejected", reason: "CHOICE_REQUIRED", state };
+      return {
+        status: "rejected",
+        reason: state.availableChatIds.includes(command.chat_id) ? "CHOICE_REQUIRED" : "CHAT_LOCKED",
+        state,
+      };
     case "message": {
+      if (!state.availableChatIds.includes(command.chat_id)) return { status: "rejected", reason: "CHAT_LOCKED", state };
       const { message_id, chat_id, sender_id, text } = command;
       return applyCommand(state, position, getAdvanceMinutes(command), { message_id, chat_id, sender_id, text });
     }
@@ -216,6 +255,7 @@ export function selectChoice(
 
   const command = position.episode.commands[position.commandIndex];
   if (command.type !== "choice") return { status: "rejected", reason: "NO_PENDING_CHOICE", state };
+  if (!state.availableChatIds.includes(command.chat_id)) return { status: "rejected", reason: "CHAT_LOCKED", state };
   const option = command.options.find(({ id }) => id === optionId);
   if (!option) return { status: "rejected", reason: "UNKNOWN_OPTION", state };
 

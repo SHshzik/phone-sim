@@ -70,6 +70,15 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
     membersByChat.set(chat.id, firstChat ? memberIds : null);
   });
 
+  const initialChatIds = new Map<string, string>();
+  manifest.initial_chat_ids?.forEach((id, index) => {
+    const fieldPath = `/initial_chat_ids/${index}`;
+    const first = recordId(initialChatIds, id, "ID начального чата", MANIFEST_FILE, fieldPath);
+    if (first && !chatIds.has(id)) {
+      errors.push(new GamePackageError("UNKNOWN_CHAT", MANIFEST_FILE, `Чат «${id}» не объявлен.`, fieldPath));
+    }
+  });
+
   const chapterIds = new Map<string, string>();
   const episodeIds = new Map<string, string>();
   const messageIds = new Map<string, string>();
@@ -116,7 +125,7 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
           } else if (members && !members.has(senderId)) {
             errors.push(new GamePackageError("SENDER_NOT_CHAT_MEMBER", file, `Отправитель «${senderId}» не входит в чат «${chatId}».`, `${path}/sender_id`));
           }
-        } else if (characterIds.has(playerId) && members && !members.has(playerId)) {
+        } else if (command.type === "choice" && characterIds.has(playerId) && members && !members.has(playerId)) {
           errors.push(new GamePackageError("SENDER_NOT_CHAT_MEMBER", file, `Игрок «${playerId}» не входит в чат «${chatId}».`, `${path}/chat_id`));
         }
       });

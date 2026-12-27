@@ -30,7 +30,8 @@ export function GamePhone({ game }: { game: ValidatedGamePackageV1 }) {
   }));
   const { chat, supported } = getLinearChatContext(game);
   // An empty story may have no chat definition. It still reaches its ending when opened.
-  const activeChatId = screen === "chat" ? chat?.id ?? "" : null;
+  const canOpenChat = chat === undefined || story.availableChatIds.includes(chat.id);
+  const activeChatId = screen === "chat" && canOpenChat ? chat?.id ?? "" : null;
   const choice = getPendingChoice(game, story);
   const next = getNextStoryCommand(game, story);
 
@@ -91,7 +92,7 @@ export function GamePhone({ game }: { game: ValidatedGamePackageV1 }) {
         <section className="home game-home">
           {!supported ? (
             <p className="error" role="alert">Этот режим поддерживает один чат на всю историю.</p>
-          ) : (
+          ) : canOpenChat && (
             <button onClick={() => navigate("chat")}>{chat?.title ?? "Открыть переписку"}</button>
           )}
           <button onClick={() => navigate("settings")}>Настройки</button>
@@ -141,7 +142,8 @@ export function GamePhone({ game }: { game: ValidatedGamePackageV1 }) {
               ))}
             </footer>
           )}
-          {story.status === "ready" && next?.type === "message" && next.sender_id === game.manifest.player_character_id && (
+          {story.status === "ready" && next?.type === "message" && next.chat_id === activeChatId &&
+            next.sender_id === game.manifest.player_character_id && (
             <footer className="game-replies">
               <button onClick={() => playback.send(story.cursor)}>{next.text}</button>
             </footer>

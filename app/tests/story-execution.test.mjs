@@ -80,6 +80,7 @@ test("initializes the validated fixture on the first command with empty history"
   assert.deepEqual(createInitialStoryState(game), {
     gameId: "sample_game",
     storyMinutes: 540,
+    availableChatIds: ["park_chat"],
     status: "ready",
     cursor: firstCursor,
     messages: [],
@@ -96,6 +97,7 @@ test("applies exactly one message per step without mutating state or package", a
   assert.deepEqual(first, {
     gameId: initial.gameId,
     storyMinutes: 540,
+    availableChatIds: ["park_chat"],
     status: "ready",
     cursor: secondCursor,
     messages: [firstSent],
@@ -104,6 +106,7 @@ test("applies exactly one message per step without mutating state or package", a
   assert.deepEqual(completed, {
     gameId: initial.gameId,
     storyMinutes: 540,
+    availableChatIds: ["park_chat"],
     status: "episode-completed",
     cursor: { episodeId: "introduction", commandId: null },
     messages: [firstSent, secondSent],
@@ -186,6 +189,7 @@ test("treats an empty start episode as completed from initialization", async () 
   assert.deepEqual(state, {
     gameId: "sample_game",
     storyMinutes: 540,
+    availableChatIds: ["park_chat"],
     status: "episode-completed",
     cursor: { episodeId: "introduction", commandId: null },
     messages: [],
