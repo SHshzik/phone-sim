@@ -6,7 +6,7 @@ import {
   validateManifest,
 } from "./game-v1-validators.js";
 
-const MANIFEST_FILE = "game.json";
+export const MANIFEST_FILE = "game.json";
 const FORMAT_VERSION = 1;
 
 export type GameManifestV1 = {
@@ -51,7 +51,14 @@ export type GamePackageErrorCode =
   | "INVALID_JSON"
   | "UNSUPPORTED_VERSION"
   | "INVALID_STRUCTURE"
-  | "INVALID_PATH";
+  | "INVALID_PATH"
+  | "DUPLICATE_ID"
+  | "DUPLICATE_CHAT_MEMBER"
+  | "EPISODE_ID_MISMATCH"
+  | "UNKNOWN_CHARACTER"
+  | "UNKNOWN_CHAT"
+  | "UNKNOWN_EPISODE"
+  | "SENDER_NOT_CHAT_MEMBER";
 
 export class GamePackageError extends Error {
   readonly code: GamePackageErrorCode;

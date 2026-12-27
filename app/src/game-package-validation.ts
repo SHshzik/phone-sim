@@ -1,0 +1,115 @@
+import {
+  GamePackageError,
+  loadGamePackage,
+  MANIFEST_FILE,
+  type GamePackageSource,
+  type GamePackageV1,
+} from "./game-package.ts";
+
+export class GamePackageValidationError extends Error {
+  readonly code = "INVALID_SEMANTICS";
+  readonly errors: readonly GamePackageError[];
+
+  constructor(errors: readonly GamePackageError[]) {
+    super(`Ошибки семантической проверки пакета: ${errors.length}.`);
+    this.name = "GamePackageValidationError";
+    this.errors = errors;
+  }
+}
+
+/** Checks a structurally loaded package. An empty array indicates success. */
+export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
+  const errors: GamePackageError[] = [];
+  const { manifest } = game;
+  const charactersFile = manifest.files.characters;
+  const chatsFile = manifest.files.chats;
+
+  function recordId(
+    ids: Map<string, string>,
+    id: string,
+    label: string,
+    file: string,
+    fieldPath: string,
+    code: "DUPLICATE_ID" | "DUPLICATE_CHAT_MEMBER" = "DUPLICATE_ID",
+  ): boolean {
+    const first = ids.get(id);
+    if (first !== undefined) {
+      errors.push(new GamePackageError(code, file, `Повтор ${label} «${id}». Первое объявление: ${first}.`, fieldPath));
+      return false;
+    }
+    ids.set(id, `${file}#${fieldPath}`);
+    return true;
+  }
+
+  const characterIds = new Map<string, string>();
+  game.characters.forEach(({ id }, index) => {
+    recordId(characterIds, id, "ID персонажа", charactersFile, `/${index}/id`);
+  });
+  const playerId = manifest.player_character_id;
+  if (!characterIds.has(playerId)) {
+    errors.push(new GamePackageError("UNKNOWN_CHARACTER", MANIFEST_FILE, `Персонаж игрока «${playerId}» не объявлен.`, "/player_character_id"));
+  }
+
+  const chatIds = new Map<string, string>();
+  const membersByChat = new Map<string, ReadonlyMap<string, string> | null>();
+  game.chats.forEach((chat, chatIndex) => {
+    const firstChat = recordId(chatIds, chat.id, "ID чата", chatsFile, `/${chatIndex}/id`);
+    const memberIds = new Map<string, string>();
+    chat.member_ids.forEach((id, memberIndex) => {
+      const fieldPath = `/${chatIndex}/member_ids/${memberIndex}`;
+      const firstMember = recordId(memberIds, id, "ID участника чата", chatsFile, fieldPath, "DUPLICATE_CHAT_MEMBER");
+      if (firstMember && !characterIds.has(id)) {
+        errors.push(new GamePackageError("UNKNOWN_CHARACTER", chatsFile, `Участник чата «${id}» не объявлен как персонаж.`, fieldPath));
+      }
+    });
+    // Membership is ambiguous for duplicate chat declarations.
+    membersByChat.set(chat.id, firstChat ? memberIds : null);
+  });
+
+  const chapterIds = new Map<string, string>();
+  const episodeIds = new Map<string, string>();
+  const messageIds = new Map<string, string>();
+  manifest.chapters.forEach((chapter, chapterIndex) => {
+    const chapterPath = `/chapters/${chapterIndex}`;
+    recordId(chapterIds, chapter.id, "ID главы", MANIFEST_FILE, `${chapterPath}/id`);
+    chapter.episodes.forEach(({ id, file }, episodeIndex) => {
+      const episodePath = `${chapterPath}/episodes/${episodeIndex}/id`;
+      recordId(episodeIds, id, "ID эпизода", MANIFEST_FILE, episodePath);
+      const episode = game.chapters[chapterIndex].episodes[episodeIndex];
+      if (episode.id !== id) {
+        errors.push(new GamePackageError("EPISODE_ID_MISMATCH", file, `ID эпизода «${episode.id}» не совпадает с «${id}» в ${MANIFEST_FILE}#${episodePath}.`, "/id"));
+      }
+
+      const commandIds = new Map<string, string>();
+      episode.commands.forEach((command, commandIndex) => {
+        const { id: commandId, message_id: messageId, chat_id: chatId, sender_id: senderId } = command;
+        const path = `/commands/${commandIndex}`;
+        recordId(commandIds, commandId, "ID команды", file, `${path}/id`);
+        recordId(messageIds, messageId, "ID сообщения", file, `${path}/message_id`);
+
+        const members = membersByChat.get(chatId);
+        if (members === undefined) {
+          errors.push(new GamePackageError("UNKNOWN_CHAT", file, `Чат «${chatId}» не объявлен.`, `${path}/chat_id`));
+        }
+        if (!characterIds.has(senderId)) {
+          errors.push(new GamePackageError("UNKNOWN_CHARACTER", file, `Отправитель «${senderId}» не объявлен как персонаж.`, `${path}/sender_id`));
+        } else if (members && !members.has(senderId)) {
+          errors.push(new GamePackageError("SENDER_NOT_CHAT_MEMBER", file, `Отправитель «${senderId}» не входит в чат «${chatId}».`, `${path}/sender_id`));
+        }
+      });
+    });
+  });
+  const startId = manifest.start_episode_id;
+  if (!episodeIds.has(startId)) {
+    errors.push(new GamePackageError("UNKNOWN_EPISODE", MANIFEST_FILE, `Стартовый эпизод «${startId}» не объявлен.`, "/start_episode_id"));
+  }
+
+  return errors;
+}
+
+export async function loadValidatedGamePackage(source: GamePackageSource): Promise<GamePackageV1> {
+  const game = await loadGamePackage(source);
+  const errors = validateGamePackage(game);
+  if (errors.length > 0) throw new GamePackageValidationError(errors);
+  return game;
+}
