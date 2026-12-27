@@ -1,0 +1,33 @@
+[
+  {
+    "id": "cafe_sign",
+    "kind": "image",
+    "path": "media/cafe_sign.jpg",
+    "collectible": false,
+    "nsfw": false
+  },
+  {
+    "id": "evening_portrait",
+    "kind": "image",
+    "path": "media/evening_portrait.jpg",
+    "collectible": true,
+    "gallery_group": "Встреча",
+    "nsfw": true
+  },
+  {
+    "id": "group_photo",
+    "kind": "image",
+    "path": "media/group_photo.png",
+    "collectible": true,
+    "gallery_group": "Встреча",
+    "nsfw": false
+  },
+  {
+    "id": "night_lights",
+    "kind": "gif",
+    "path": "media/night_lights.gif",
+    "collectible": true,
+    "gallery_group": "Поздний вечер",
+    "nsfw": false
+  }
+]

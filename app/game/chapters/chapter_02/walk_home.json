@@ -1,0 +1,72 @@
+{
+  "id": "walk_home",
+  "commands": [
+    {
+      "id": "forward",
+      "type": "message",
+      "chat_id": "yuna",
+      "sender_id": "yuna",
+      "message_id": "forward",
+      "text": "Перешлю наш общий снимок сюда. Люблю, когда такие вечера остаются и в нашей переписке.",
+      "media_id": "group_photo"
+    },
+    {
+      "id": "glow",
+      "type": "message",
+      "chat_id": "yuna",
+      "sender_id": "yuna",
+      "message_id": "glow",
+      "text": "Честно говоря, от Матвея я такого не ожидала. А от тебя ждала именно этой реакции."
+    },
+    {
+      "id": "reassure",
+      "type": "choice",
+      "chat_id": "yuna",
+      "options": [
+        {
+          "id": "reply_1",
+          "message_id": "reassure_1",
+          "text": "Мне хорошо, когда мы можем такое обсуждать. Спасибо, что рассказала."
+        }
+      ]
+    },
+    {
+      "id": "lights",
+      "type": "message",
+      "chat_id": "yuna",
+      "sender_id": "yuna",
+      "message_id": "lights",
+      "text": "Нина ещё поймала вечерние огни по дороге. Смотри, они двигаются.",
+      "media_id": "night_lights",
+      "advance_minutes": 1
+    },
+    {
+      "id": "next",
+      "type": "message",
+      "chat_id": "yuna",
+      "sender_id": "yuna",
+      "message_id": "next",
+      "text": "В следующий раз давай мы позовём всех сами. Мне уже хочется повторить."
+    },
+    {
+      "id": "next_time",
+      "type": "choice",
+      "chat_id": "yuna",
+      "options": [
+        {
+          "id": "reply_1",
+          "message_id": "next_time_1",
+          "text": "Договорились. И я забронирую нам тот же стол."
+        }
+      ]
+    },
+    {
+      "id": "goodnight",
+      "type": "message",
+      "chat_id": "yuna",
+      "sender_id": "yuna",
+      "message_id": "goodnight",
+      "text": "А сейчас убирай телефон. Хочу пройти остаток дороги с тобой за руку."
+    }
+  ]
+}

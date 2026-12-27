@@ -9,7 +9,7 @@ root.render(<main className="phone"><p role="status">Загрузка игры�
 
 void loadBundledGame()
   .then(({ game, media }) => root.render(
-    <GamePhone game={game} createPlayback={(options) => createPhonePlayback(game, { ...options, media })} />,
+    <GamePhone game={game} decodeError={media.decodeError} createPlayback={(options) => createPhonePlayback(game, { ...options, media })} />,
   ))
   .catch((error: unknown) => {
     const details = error instanceof GamePackageValidationError

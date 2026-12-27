@@ -1,22 +1,106 @@
 import { Fragment, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent, type UIEvent } from "react";
+import type { GameMediaResolver, GameMediaResource } from "./game-media.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
-import type { createPhonePlayback } from "./phone-playback.ts";
+import type { createPhonePlayback, GallerySlot } from "./phone-playback.ts";
 import { createInitialStoryState, formatStoryMinutes, getNextStoryCommand, getPendingChoice, getStoryTime, type StoryCursorV1 } from "./story-execution.ts";
 import "./App.css";
 
-type Screen = { screen: "home" | "messenger" | "settings" } | { screen: "chat"; chatId: string };
+type Screen = { screen: "home" | "messenger" | "settings" | "gallery" } | { screen: "chat"; chatId: string };
 type ChatGesture = { cursor: StoryCursorV1; x: number; y: number; scrollTop: number };
 type PlaybackFactory = (
   options: Omit<Parameters<typeof createPhonePlayback>[1], "media">,
 ) => ReturnType<typeof createPhonePlayback>;
 
-export function GamePhone({ game, createPlayback }: { game: ValidatedGamePackageV1; createPlayback: PlaybackFactory }) {
+type ImageProps = {
+  resource: GameMediaResource;
+  blur: boolean;
+  decodeError: GameMediaResolver["decodeError"];
+};
+
+function mediaLabel(resource: GameMediaResource) {
+  return resource.kind === "gif" ? "GIF" : "Изображение";
+}
+
+function MediaImage({ resource, blur, decodeError }: ImageProps) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <div className="game-media-frame">
+      {failed ? <span className="game-media-error" role="alert">{decodeError(resource.id).message}</span> :
+        <img src={resource.url} alt={mediaLabel(resource)}
+          className={blur && resource.nsfw ? "game-media-blurred" : undefined}
+          draggable={false} onError={() => setFailed(true)} />}
+    </div>
+  );
+}
+
+function MediaViewer({ close, ...image }: ImageProps & { close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    element?.showModal();
+    return () => element?.close();
+  }, []);
+
+  return (
+    <dialog className="viewer game-viewer" ref={dialog} aria-label="Просмотр медиа"
+      onCancel={(event) => {
+        event.preventDefault();
+        close();
+      }}>
+      <button onClick={close}>Закрыть</button>
+      <MediaImage {...image} />
+    </dialog>
+  );
+}
+
+function Gallery({ slots, open, blur, decodeError }: {
+  slots: readonly GallerySlot[];
+  open: (key: string) => void;
+} & Omit<ImageProps, "resource">) {
+  const groups = new Map<string | undefined, GallerySlot[]>();
+  for (const slot of slots) {
+    const group = groups.get(slot.group);
+    if (group) group.push(slot);
+    else groups.set(slot.group, [slot]);
+  }
+  return (
+    <section className="home game-gallery" aria-label="Коллекция">
+      <p>Открыто {slots.filter(({ status }) => status === "opened").length}/{slots.length}</p>
+      {[...groups].map(([group, entries]) => (
+        <section key={group ?? ""}>
+          {group && <h2>{group}</h2>}
+          <ul className="game-gallery-grid">
+            {entries.map((slot) => (
+              <li key={slot.key}>
+                {slot.status === "opened" ? (
+                  <button className="game-media-button" aria-label={`Открыть: ${mediaLabel(slot.resource)}`}
+                    onClick={() => open(slot.key)}>
+                    <MediaImage resource={slot.resource} blur={blur} decodeError={decodeError} />
+                  </button>
+                ) : <div className="game-gallery-lock" role="img" aria-label="Закрытый слот">🔒</div>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </section>
+  );
+}
+
+export function GamePhone({ game, createPlayback, decodeError }: {
+  game: ValidatedGamePackageV1;
+  createPlayback: PlaybackFactory;
+  decodeError: GameMediaResolver["decodeError"];
+}) {
   const [story, setStory] = useState(() => createInitialStoryState(game));
   const currentStory = useRef(story);
   const [screen, setScreen] = useState<Screen>({ screen: "home" });
-  const [rejection, setRejection] = useState<string>();;
+  const [rejection, setRejection] = useState<string>();
   const [speed, setSpeed] = useState(1);
   const [autoReplies, setAutoReplies] = useState(false);
+  const [blur, setBlur] = useState(true);
+  const [viewer, setViewer] = useState<GameMediaResource>();
   const stickToEnd = useRef(true);
   const end = useRef<HTMLDivElement>(null);
   const gesture = useRef<ChatGesture | null>(null);
@@ -51,12 +135,12 @@ export function GamePhone({ game, createPlayback }: { game: ValidatedGamePackage
 
   useLayoutEffect(() => {
     function syncPlayback() {
-      playback.update(document.hidden || rejection ? { screen: "blocked" } : screen, speed, autoReplies);
+      playback.update(document.hidden || rejection || viewer ? { screen: "blocked" } : screen, speed, autoReplies);
     }
     syncPlayback();
     document.addEventListener("visibilitychange", syncPlayback);
     return () => document.removeEventListener("visibilitychange", syncPlayback);
-  }, [autoReplies, playback, rejection, screen, speed]);
+  }, [autoReplies, playback, rejection, screen, speed, viewer]);
 
   useLayoutEffect(() => {
     if (stickToEnd.current) end.current?.scrollIntoView({ block: "end" });
@@ -66,6 +150,11 @@ export function GamePhone({ game, createPlayback }: { game: ValidatedGamePackage
     gesture.current = null;
     stickToEnd.current = true;
     setScreen(target);
+  }
+
+  function openViewer(resource: GameMediaResource | undefined) {
+    gesture.current = null;
+    if (resource) setViewer(resource);
   }
 
   function trackScroll(event: UIEvent<HTMLElement>) {
@@ -78,7 +167,7 @@ export function GamePhone({ game, createPlayback }: { game: ValidatedGamePackage
     gesture.current = null;
     const region = event.currentTarget;
     const contentRight = region.getBoundingClientRect().left + region.clientWidth;
-    if (!event.isPrimary || event.button !== 0 || event.clientX >= contentRight ||
+    if ((event.target instanceof Element && event.target.closest("button")) || !event.isPrimary || event.button !== 0 || event.clientX >= contentRight ||
         error || story.status !== "ready" || next?.type !== "message" || next.chat_id !== activeChatId ||
         next.sender_id === game.manifest.player_character_id) return;
     gesture.current = { cursor: story.cursor, x: event.clientX, y: event.clientY, scrollTop: region.scrollTop };
@@ -106,13 +195,15 @@ export function GamePhone({ game, createPlayback }: { game: ValidatedGamePackage
       <div className="game-clock"><time>{time.hhmm}</time><span>День {time.day}</span></div>
       <header>
         <h1>{chat?.title ?? (screen.screen === "settings" ? "Настройки"
-          : screen.screen === "messenger" ? "Сообщения" : "Домой")}</h1>
+          : screen.screen === "messenger" ? "Сообщения"
+          : screen.screen === "gallery" ? "Галерея" : "Домой")}</h1>
         {screen.screen !== "home" && <button onClick={() => navigate({ screen: "home" })}>Домой</button>}
       </header>
       {error && <p className="error" role="alert">{error}</p>}
       {screen.screen === "home" && (
         <section className="home game-home">
           <button onClick={() => navigate({ screen: "messenger" })}><span aria-hidden="true">✉</span> Сообщения</button>
+          <button onClick={() => navigate({ screen: "gallery" })}><span aria-hidden="true">▧</span> Галерея</button>
           <button onClick={() => navigate({ screen: "settings" })}><span aria-hidden="true">⚙</span> Настройки</button>
         </section>
       )}
@@ -122,7 +213,10 @@ export function GamePhone({ game, createPlayback }: { game: ValidatedGamePackage
           {availableChats.map(({ id, title }) => {
             const history = playback.getChatHistory(id);
             const latest = history[history.length - 1];
-            const preview = latest?.text ?? (latest?.media_id !== undefined ? "Вложение" : undefined);
+            const kind = latest?.media_id === undefined ? undefined :
+              game.media?.find(({ id }) => id === latest.media_id)?.kind;
+            const preview = [kind === "gif" ? "GIF" : kind === "image" ? "Изображение" : undefined, latest?.text]
+              .filter(Boolean).join(" · ");
             return (
               <button key={id} onClick={() => navigate({ screen: "chat", chatId: id })}>
                 <strong>{title}</strong>
@@ -132,6 +226,10 @@ export function GamePhone({ game, createPlayback }: { game: ValidatedGamePackage
             );
           })}
         </section>
+      )}
+      {screen.screen === "gallery" && (
+        <Gallery slots={playback.getGallery()} blur={blur} decodeError={decodeError}
+          open={(key) => openViewer(playback.getGalleryResource(key))} />
       )}
       {screen.screen === "settings" && (
         <section className="home game-settings" aria-label="Настройки переписки">
@@ -148,6 +246,10 @@ export function GamePhone({ game, createPlayback }: { game: ValidatedGamePackage
             <input type="checkbox" checked={autoReplies} onChange={(event) => setAutoReplies(event.target.checked)} />
             Автоответ
           </label>
+          <label>
+            <input type="checkbox" checked={blur} onChange={(event) => setBlur(event.target.checked)} />
+            Размытие взрослого содержимого
+          </label>
         </section>
       )}
       {chat && (
@@ -162,6 +264,8 @@ export function GamePhone({ game, createPlayback }: { game: ValidatedGamePackage
                 const previous = messages[index - 1];
                 const dayChanged = !previous || sent.day !== formatStoryMinutes(previous.sentAtMinutes).day;
                 const outgoing = message.sender_id === game.manifest.player_character_id;
+                const resource = message.media_id === undefined ? undefined :
+                  playback.getMessageAttachment(chat.id, message.message_id);
                 return (
                   <Fragment key={message.message_id}>
                     {dayChanged && <li className="game-day">День {sent.day}</li>}
@@ -171,7 +275,15 @@ export function GamePhone({ game, createPlayback }: { game: ValidatedGamePackage
                           {game.characters.find(({ id }) => id === message.sender_id)?.display_name}
                         </p>
                       )}
-                      {message.media_id !== undefined && <p>Вложение</p>}
+                      {resource && (
+                        <button className="game-media-button" aria-label={`Открыть: ${mediaLabel(resource)}`}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            openViewer(resource);
+                          }}>
+                          <MediaImage resource={resource} blur={blur} decodeError={decodeError} />
+                        </button>
+                      )}
                       {message.text !== undefined && <p>{message.text}</p>}
                       <time className="message-time">{sent.hhmm}</time>
                     </li>
@@ -208,6 +320,7 @@ export function GamePhone({ game, createPlayback }: { game: ValidatedGamePackage
           )}
         </>
       )}
+      {viewer && <MediaViewer resource={viewer} blur={blur} decodeError={decodeError} close={() => setViewer(undefined)} />}
     </main>
   );
 }

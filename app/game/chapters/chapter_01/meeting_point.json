@@ -1,0 +1,98 @@
+{
+  "id": "meeting_point",
+  "commands": [
+    {
+      "id": "open_yuna",
+      "type": "unlock_chat",
+      "chat_id": "yuna"
+    },
+    {
+      "id": "greeting",
+      "type": "message",
+      "chat_id": "yuna",
+      "sender_id": "yuna",
+      "message_id": "greeting",
+      "text": "Ты уже рядом? Мы ещё у кафе.",
+      "delay_ms": 1000
+    },
+    {
+      "id": "cafe",
+      "type": "message",
+      "chat_id": "yuna",
+      "sender_id": "yuna",
+      "message_id": "cafe",
+      "text": "Вот куда идти. Я сфотографировала, чтобы ты не искал вход.",
+      "media_id": "cafe_sign"
+    },
+    {
+      "id": "portrait",
+      "type": "message",
+      "chat_id": "yuna",
+      "sender_id": "yuna",
+      "message_id": "portrait",
+      "text": "Нина сняла меня перед встречей. Матвей сказал, что ради такого портрета сам бы пришёл пораньше.",
+      "media_id": "evening_portrait",
+      "delay_ms": 5000,
+      "advance_minutes": 1
+    },
+    {
+      "id": "reaction",
+      "type": "message",
+      "chat_id": "yuna",
+      "sender_id": "yuna",
+      "message_id": "reaction",
+      "text": "Мне понравилось. И ещё больше нравится, что могу тебе сразу об этом рассказать."
+    },
+    {
+      "id": "acknowledge",
+      "type": "choice",
+      "chat_id": "yuna",
+      "options": [
+        {
+          "id": "reply_1",
+          "message_id": "acknowledge_1",
+          "text": "Рассказывай. Мне нравится видеть, как ты сияешь."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "smile",
+      "type": "message",
+      "chat_id": "yuna",
+      "sender_id": "yuna",
+      "message_id": "smile",
+      "text": "Тогда признаюсь: я попросила его повторить комплимент. Он засмеялся и повторил."
+    },
+    {
+      "id": "tease",
+      "type": "choice",
+      "chat_id": "yuna",
+      "options": [
+        {
+          "id": "reply_1",
+          "message_id": "tease_1",
+          "text": "Передай, что у него хороший вкус."
+        },
+        {
+          "id": "reply_2",
+          "message_id": "tease_2",
+          "text": "Скажи, что вторую версию комплимента я тоже хочу услышать."
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "type": "message",
+      "chat_id": "yuna",
+      "sender_id": "yuna",
+      "message_id": "contact",
+      "text": "Скажи ему сам. Он как раз хотел скинуть тебе адрес нашего столика. Открываю переписку."
+    },
+    {
+      "id": "open_matvey",
+      "type": "unlock_chat",
+      "chat_id": "matvey"
+    }
+  ]
+}

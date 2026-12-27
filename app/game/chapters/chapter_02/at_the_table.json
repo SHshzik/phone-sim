@@ -1,0 +1,89 @@
+{
+  "id": "at_the_table",
+  "commands": [
+    {
+      "id": "later",
+      "type": "advance_time",
+      "minutes": 15
+    },
+    {
+      "id": "together",
+      "type": "message",
+      "chat_id": "table",
+      "sender_id": "nina",
+      "message_id": "together",
+      "text": "Ну вот, все добрались. Снимок уже у меня. Сейчас пришлю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "table_photo",
+      "type": "message",
+      "chat_id": "table",
+      "sender_id": "nina",
+      "message_id": "table_photo",
+      "media_id": "group_photo"
+    },
+    {
+      "id": "check",
+      "type": "message",
+      "chat_id": "table",
+      "sender_id": "yuna",
+      "message_id": "check",
+      "text": "Нин, спасибо. Этот снимок я точно захочу пересмотреть."
+    },
+    {
+      "id": "walk",
+      "type": "message",
+      "chat_id": "table",
+      "sender_id": "matvey",
+      "message_id": "walk",
+      "text": "Кто после кафе пройдётся до остановки пешком? На улице хорошо."
+    },
+    {
+      "id": "group_reply",
+      "type": "choice",
+      "chat_id": "table",
+      "options": [
+        {
+          "id": "reply_1",
+          "message_id": "group_reply_1",
+          "text": "Я за, давно не гуляли все вместе."
+        },
+        {
+          "id": "reply_2",
+          "message_id": "group_reply_2",
+          "text": "Давайте. Только я сначала допью чай."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "take_your_time",
+      "type": "message",
+      "chat_id": "table",
+      "sender_id": "nina",
+      "message_id": "take_your_time",
+      "text": "Допивайте спокойно, я пока соберу вещи."
+    },
+    {
+      "id": "aside",
+      "type": "message",
+      "chat_id": "table",
+      "sender_id": "yuna",
+      "message_id": "aside",
+      "text": "Лёнь, пару слов тебе отдельно, пока все собираются."
+    },
+    {
+      "id": "bye",
+      "type": "choice",
+      "chat_id": "table",
+      "options": [
+        {
+          "id": "reply_1",
+          "message_id": "bye_1",
+          "text": "Спасибо за вечер. Я догоню вас у выхода."
+        }
+      ]
+    }
+  ]
+}

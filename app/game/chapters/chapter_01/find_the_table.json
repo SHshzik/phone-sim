@@ -1,0 +1,70 @@
+{
+  "id": "find_the_table",
+  "commands": [
+    {
+      "id": "directions",
+      "type": "message",
+      "chat_id": "matvey",
+      "sender_id": "matvey",
+      "message_id": "directions",
+      "text": "Лёнь, мы за столом. Напиши, если у входа никого не будет.",
+      "delay_ms": 5000,
+      "advance_minutes": 1
+    },
+    {
+      "id": "compliment",
+      "type": "message",
+      "chat_id": "matvey",
+      "sender_id": "matvey",
+      "message_id": "compliment",
+      "text": "Юна сказала, ты в курсе моего комплимента. Вот теперь боюсь, что придётся сказать его ещё и при тебе."
+    },
+    {
+      "id": "answer",
+      "type": "choice",
+      "chat_id": "matvey",
+      "options": [
+        {
+          "id": "reply_1",
+          "message_id": "answer_1",
+          "text": "С удовольствием послушаю. Она весь вечер улыбается."
+        },
+        {
+          "id": "reply_2",
+          "message_id": "answer_2",
+          "text": "Не переживай. Мне приятно, что ей было приятно."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "laugh",
+      "type": "message",
+      "chat_id": "matvey",
+      "sender_id": "matvey",
+      "message_id": "laugh",
+      "text": "Хорошо иметь дело с людьми, у которых всё можно сказать вслух."
+    },
+    {
+      "id": "photo_plan",
+      "type": "message",
+      "chat_id": "matvey",
+      "sender_id": "matvey",
+      "message_id": "photo_plan",
+      "text": "Нина предложила потом сделать общий снимок. Подтягивайся, без тебя состав неполный."
+    },
+    {
+      "id": "invite",
+      "type": "message",
+      "chat_id": "matvey",
+      "sender_id": "matvey",
+      "message_id": "invite",
+      "text": "Сейчас добавлю тебя в наш чат. Там удобнее обменяться снимками."
+    },
+    {
+      "id": "open_table",
+      "type": "unlock_chat",
+      "chat_id": "table"
+    }
+  ]
+}

@@ -1,18 +1,18 @@
 [
   {
     "id": "player",
-    "display_name": "Саша"
+    "display_name": "Лёня"
   },
   {
-    "id": "vera",
-    "display_name": "Вера"
+    "id": "yuna",
+    "display_name": "Юна"
   },
   {
-    "id": "roman",
-    "display_name": "Роман"
+    "id": "matvey",
+    "display_name": "Матвей"
   },
   {
-    "id": "katya",
-    "display_name": "Катя"
+    "id": "nina",
+    "display_name": "Нина"
   }
 ]

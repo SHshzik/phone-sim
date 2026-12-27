@@ -1,26 +1,27 @@
 {
   "format_version": 1,
-  "id": "last_screening",
-  "title": "Последний сеанс",
+  "id": "same_table",
+  "title": "За одним столом",
   "player_character_id": "player",
-  "start_episode_id": "last_lantern",
+  "start_episode_id": "meeting_point",
   "start_time": "23:51",
   "initial_chat_ids": [],
   "files": {
     "characters": "characters.json",
-    "chats": "chats.json"
+    "chats": "chats.json",
+    "media": "media.json"
   },
   "chapters": [
     {
       "id": "chapter_01",
       "episodes": [
         {
-          "id": "last_lantern",
-          "file": "chapters/chapter_01/last_lantern.json"
+          "id": "meeting_point",
+          "file": "chapters/chapter_01/meeting_point.json"
         },
         {
-          "id": "tram_stop",
-          "file": "chapters/chapter_01/tram_stop.json"
+          "id": "find_the_table",
+          "file": "chapters/chapter_01/find_the_table.json"
         }
       ]
     },
@@ -28,12 +29,12 @@
       "id": "chapter_02",
       "episodes": [
         {
-          "id": "under_the_projector",
-          "file": "chapters/chapter_02/under_the_projector.json"
+          "id": "at_the_table",
+          "file": "chapters/chapter_02/at_the_table.json"
         },
         {
-          "id": "on_the_stairs",
-          "file": "chapters/chapter_02/on_the_stairs.json"
+          "id": "walk_home",
+          "file": "chapters/chapter_02/walk_home.json"
         }
       ]
     }

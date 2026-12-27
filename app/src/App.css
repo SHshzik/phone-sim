@@ -110,3 +110,62 @@ li p { margin: 0; }
 }
 .game-day, .message-time, .game-chat-list small { color: #c1d9df; font-size: 0.8rem; }
 .message-time { display: block; text-align: right; margin-top: 0.25rem; }
+
+.game-media-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: #17272f;
+}
+.game-phone .messages .game-media-button {
+  width: min(230px, calc(100vw - 5rem));
+  max-width: 100%;
+  margin-block: 0.25rem;
+}
+.game-media-frame {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+.game-media-frame img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.game-media-blurred { filter: blur(18px); }
+.game-media-error {
+  max-width: 100%;
+  padding: 0.4rem;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+}
+.game-gallery { overflow: auto; }
+.game-gallery p { margin: 0 0 1rem; }
+.game-gallery h2 { font-size: 0.95rem; }
+.game-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0;
+}
+.game-gallery-grid li {
+  list-style: none;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+.game-gallery-lock {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border: 1px solid #52717b;
+  border-radius: 0.6rem;
+  background: #1d313a;
+}
+.game-viewer::backdrop { background: transparent; }
+.game-viewer .game-media-frame {
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+}

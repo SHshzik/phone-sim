@@ -1,28 +1,28 @@
 [
   {
-    "id": "vera",
-    "title": "Вера",
+    "id": "yuna",
+    "title": "Юна",
     "member_ids": [
       "player",
-      "vera"
+      "yuna"
     ]
   },
   {
-    "id": "roman",
-    "title": "Роман",
+    "id": "matvey",
+    "title": "Матвей",
     "member_ids": [
       "player",
-      "roman"
+      "matvey"
     ]
   },
   {
-    "id": "rooftop",
-    "title": "Крыша",
+    "id": "table",
+    "title": "Наш стол",
     "member_ids": [
       "player",
-      "vera",
-      "roman",
-      "katya"
+      "yuna",
+      "matvey",
+      "nina"
     ]
   }
 ]
