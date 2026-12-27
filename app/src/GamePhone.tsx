@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
+import { getLinearChatContext } from "./message-scheduler.ts";
 import { createPhonePlayback } from "./phone-playback.ts";
 import { createInitialStoryState, getNextStoryCommand, getPendingChoice, type StoryCursorV1 } from "./story-execution.ts";
 import "./App.css";
@@ -27,10 +28,7 @@ export function GamePhone({ game }: { game: ValidatedGamePackageV1 }) {
       setStory(next);
     },
   }));
-  const chatIds = new Set(game.chapters.flatMap(({ episodes }) =>
-    episodes.flatMap(({ commands }) => commands.flatMap((command) =>
-      command.type === "advance_time" ? [] : [command.chat_id]))));
-  const chat = game.chats.find(({ id }) => chatIds.has(id)) ?? game.chats[0];
+  const { chat, supported } = getLinearChatContext(game);
   // An empty story may have no chat definition. It still reaches its ending when opened.
   const activeChatId = screen === "chat" ? chat?.id ?? "" : null;
   const choice = getPendingChoice(game, story);
@@ -91,7 +89,7 @@ export function GamePhone({ game }: { game: ValidatedGamePackageV1 }) {
       </header>
       {screen === "home" && (
         <section className="home game-home">
-          {chatIds.size > 1 ? (
+          {!supported ? (
             <p className="error" role="alert">Этот режим поддерживает один чат на всю историю.</p>
           ) : (
             <button onClick={() => navigate("chat")}>{chat?.title ?? "Открыть переписку"}</button>
@@ -146,11 +144,6 @@ export function GamePhone({ game }: { game: ValidatedGamePackageV1 }) {
           {story.status === "ready" && next?.type === "message" && next.sender_id === game.manifest.player_character_id && (
             <footer className="game-replies">
               <button onClick={() => playback.send(story.cursor)}>{next.text}</button>
-            </footer>
-          )}
-          {next?.type === "advance_time" && (
-            <footer>
-              <p className="error" role="alert">Команда «{next.id}» (advance_time) пока не поддерживается.</p>
             </footer>
           )}
           {story.status === "story-completed" && (

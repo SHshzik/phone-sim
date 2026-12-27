@@ -6,7 +6,7 @@ import test from "node:test";
 import { GamePackageError, loadGamePackage } from "../src/game-package.ts";
 import { loadValidatedGamePackage } from "../src/game-package-validation.ts";
 import { createPhonePlayback } from "../src/phone-playback.ts";
-import { advanceEpisode, createInitialStoryState, getNextStoryCommand, stepStory } from "../src/story-execution.ts";
+import { advanceEpisode, createInitialStoryState, getNextStoryCommand, getStoryTime, selectChoice, stepStory } from "../src/story-execution.ts";
 
 const fixtureRoot = fileURLToPath(new URL("./fixtures/game-v1/", import.meta.url));
 const episodeFile = "chapters/chapter_01/introduction.json";
@@ -73,53 +73,183 @@ async function timedPackage() {
   return fixture;
 }
 
-test("loads a package with a midnight jump and stops phone playback on that command", async () => {
-  const { source } = await timedPackage();
+const roundTrip = (state) => JSON.parse(JSON.stringify(state));
+
+test("runs time jumps on separate active ticks and preserves the following message delay", async () => {
+  const { source, change, files } = await timedPackage();
+  change("game.json", (manifest) => {
+    manifest.start_time = "23:58";
+    manifest.chapters.push({
+      id: "after_jump",
+      episodes: [{ id: "empty", file: "empty.json" }, { id: "finale", file: "finale.json" }],
+    });
+  });
+  change(episodeFile, ({ commands }) => {
+    commands[0].advance_minutes = 0;
+    commands[1].advance_minutes = 3;
+    commands[2].minutes = 2;
+    commands.splice(3, 1, { id: "days_later", type: "advance_time", minutes: 2880 }, {
+      ...commands[0], id: "follow_up", message_id: "follow_up", delay_ms: 800, advance_minutes: 1,
+    });
+  });
+  files.set("empty.json", JSON.stringify({ id: "empty", commands: [] }));
+  files.set("finale.json", JSON.stringify({
+    id: "finale", commands: [{ id: "final_jump", type: "advance_time", minutes: 10 }],
+  }));
   const game = await loadValidatedGamePackage(source);
-  assert.equal(game.manifest.start_time, "23:55");
-  const { commands } = game.chapters[0].episodes[0];
-  assert.equal(commands[0].advance_minutes, 2);
-  assert.deepEqual(commands[1], timedChoice);
-  assert.deepEqual(commands[2], timeJump);
 
   let state = createInitialStoryState(game);
-  const scheduled = new Set();
-  let scheduleCount = 0;
+  let now = 0;
+  let commits = 0;
+  const scheduled = new Map();
   const playback = createPhonePlayback(game, {
-    now: () => 0,
-    schedule(_delay, callback) {
-      scheduleCount++;
-      scheduled.add(callback);
+    now: () => now,
+    schedule(delay, callback) {
+      scheduled.set(callback, now + delay);
       return () => scheduled.delete(callback);
     },
     readStory: () => state,
-    commitStory(next) { state = next; },
+    commitStory(next) { state = next; commits++; },
   });
+  function tick() {
+    assert.equal(scheduled.size, 1);
+    const [[callback, due]] = scheduled;
+    assert.ok(now >= due);
+    scheduled.delete(callback);
+    const previousCommits = commits;
+    callback();
+    assert.equal(commits, previousCommits + 1);
+    return callback;
+  }
 
-  playback.update("park_chat", 1, true);
-  assert.equal(playback.accelerate(state.cursor), true);
-  assert.equal(playback.selectChoice(state.cursor, "yes"), true);
-  assert.equal(scheduleCount, 2); // Incoming message and single-option auto-reply.
-  assert.equal(scheduled.size, 0);
-  assert.deepEqual(state.messages, [
-    { message_id: "park_invitation", chat_id: "park_chat", sender_id: "mira", text: commands[0].text },
-    { message_id: "reply_yes", chat_id: "park_chat", sender_id: "player", text: "Да." },
-  ]);
-  assert.deepEqual(getNextStoryCommand(game, state), timeJump);
-
-  const blockedState = state;
-  assert.deepEqual(stepStory(game, state, state.cursor), {
-    status: "rejected", reason: "UNSUPPORTED_COMMAND", state: blockedState,
-  });
-  assert.equal(advanceEpisode(game, state, state.cursor.episodeId).reason, "EPISODE_NOT_COMPLETED");
+  assert.deepEqual(getStoryTime(state), { day: 1, hhmm: "23:58" });
   playback.update(null, 1, true);
+  now += 60_000;
+  assert.equal(scheduled.size, 0);
+  assert.equal(state.storyMinutes, 1438);
+  playback.update("park_chat", 1, false);
+  assert.deepEqual([...scheduled.values()], [now + 600]);
+  assert.equal(playback.accelerate(state.cursor), true);
+  assert.equal(state.messages[0].sentAtMinutes, 1438);
+  const waiting = state;
+  assert.equal(playback.selectChoice(waiting.cursor, "no"), false);
+  assert.equal(state, waiting);
+  assert.equal(scheduled.size, 0);
+
+  assert.equal(playback.selectChoice(waiting.cursor, "yes"), true);
+  const manual = roundTrip(state);
+  playback.reset();
+  state = roundTrip(waiting);
+  playback.update("park_chat", 1, true);
+  tick();
+  assert.deepEqual(state, manual);
+  assert.equal(state.messages[1].sentAtMinutes, 1441);
+  assert.equal(getNextStoryCommand(game, state).type, "advance_time");
+
+  const beforeJump = roundTrip(state);
+  const [cancelled] = scheduled.keys();
+  playback.update(null, 2, true);
+  now += 60_000;
+  assert.equal(scheduled.size, 0);
+  cancelled();
+  assert.deepEqual(state, beforeJump);
+  playback.update("another_chat", 2, true);
+  assert.equal(scheduled.size, 0);
+  assert.deepEqual(state, beforeJump);
+  state = beforeJump;
+  assert.equal(advanceEpisode(game, state, state.cursor.episodeId).reason, "EPISODE_NOT_COMPLETED");
   playback.update("park_chat", 2, true);
   assert.equal(playback.accelerate(state.cursor), false);
   assert.equal(playback.send(state.cursor), false);
-  assert.equal(playback.selectChoice(state.cursor, "yes"), false);
-  assert.equal(scheduleCount, 2);
+  assert.equal(playback.selectChoice(waiting.cursor, "yes"), false);
+  cancelled();
+  assert.equal(state, beforeJump);
+  const executed = tick();
+  assert.deepEqual(getStoryTime(state), { day: 2, hhmm: "00:03" });
+  assert.equal(state.messages, beforeJump.messages);
+  assert.deepEqual(stepStory(game, state, beforeJump.cursor), {
+    status: "rejected", reason: "STALE_CURSOR", state,
+  });
+  const afterJump = roundTrip(state);
+  state = afterJump;
+  executed();
+  assert.equal(state, afterJump);
+  tick();
+  assert.deepEqual(getStoryTime(state), { day: 4, hhmm: "00:03" });
+  assert.deepEqual([...scheduled.values()], [now + 400]);
+  now += 100;
+  playback.update(null, 1, true);
+  now += 10_000;
+  assert.equal(state.storyMinutes, 4323);
+  assert.equal(state.messages.length, 2);
   assert.equal(scheduled.size, 0);
-  assert.equal(state, blockedState);
+  playback.update("park_chat", 1, true);
+  assert.deepEqual([...scheduled.values()], [now + 300]);
+  now += 300;
+  tick();
+  assert.equal(state.messages[2].sentAtMinutes, 4324);
+  assert.deepEqual(state.messages.slice(0, 2), beforeJump.messages);
+  assert.equal(state.status, "episode-completed");
+  tick();
+  assert.equal(state.cursor.episodeId, "empty");
+  assert.equal(state.storyMinutes, 4324);
+  state = roundTrip(state);
+  tick();
+  assert.equal(state.cursor.episodeId, "finale");
+  assert.equal(state.storyMinutes, 4324);
+  tick();
+  assert.equal(state.status, "episode-completed");
+  assert.equal(state.storyMinutes, 4334);
+  tick();
+  assert.equal(state.status, "story-completed");
+  assert.equal(state.storyMinutes, 4334);
+  assert.equal(scheduled.size, 0);
+});
+
+for (const type of ["advance_time", "message", "choice"]) {
+  test(`rejects overflow atomically for ${type}`, async () => {
+    const { source, change } = await memoryPackage();
+    change("game.json", (manifest) => { manifest.start_time = "00:00"; });
+    change(episodeFile, ({ commands }) => {
+      const overflowing = type === "choice" ? { ...timedChoice, advance_minutes: 1 }
+        : type === "message" ? { ...commands[0], advance_minutes: 1 }
+        : timeJump;
+      commands.splice(0, commands.length,
+        { id: "max_time", type: "advance_time", minutes: Number.MAX_SAFE_INTEGER }, overflowing);
+    });
+    const game = await loadValidatedGamePackage(source);
+    const initial = createInitialStoryState(game);
+    const max = stepStory(game, initial, initial.cursor);
+    assert.equal(max.status, "applied");
+    assert.equal(max.state.storyMinutes, Number.MAX_SAFE_INTEGER);
+    const state = Object.freeze(roundTrip(max.state));
+    const result = type === "choice" ? selectChoice(game, state, state.cursor, "yes")
+      : stepStory(game, state, state.cursor);
+    assert.deepEqual(result, { status: "rejected", reason: "TIME_OVERFLOW", state });
+    assert.equal(result.state, state);
+  });
+}
+
+test("rejects inconsistent story minutes, message content and timestamps in restored state", async () => {
+  const { source } = await timedPackage();
+  const game = await loadValidatedGamePackage(source);
+  const initial = createInitialStoryState(game);
+  const first = stepStory(game, initial, initial.cursor).state;
+  const choice = selectChoice(game, first, first.cursor, "yes").state;
+  const afterJump = stepStory(game, choice, choice.cursor).state;
+  for (const corrupt of [
+    (state) => { state.storyMinutes--; },
+    (state) => { state.messages[0].sentAtMinutes++; },
+    (state) => { state.messages[1].sentAtMinutes++; },
+    (state) => { state.messages[0].message_id = state.messages[1].message_id; },
+    (state) => { state.messages.push(state.messages[0]); },
+  ]) {
+    const invalid = roundTrip(afterJump);
+    corrupt(invalid);
+    const result = stepStory(game, invalid, invalid.cursor);
+    assert.deepEqual(result, { status: "rejected", reason: "INVALID_CURSOR", state: invalid });
+    assert.equal(result.state, invalid);
+  }
 });
 
 test("validates the boundary values of the v1 time fields", async () => {

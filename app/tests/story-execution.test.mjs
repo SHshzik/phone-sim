@@ -23,6 +23,9 @@ const secondMessage = {
   text: "Да, буду у входа.",
 };
 
+const firstSent = { ...firstMessage, sentAtMinutes: 540 };
+const secondSent = { ...secondMessage, sentAtMinutes: 540 };
+
 async function readFixture(path) {
   return readFile(join(root, path), "utf8");
 }
@@ -61,6 +64,7 @@ function applyAdvance(game, state) {
   assert.notStrictEqual(result.state, state);
   assert.strictEqual(result.state.messages, state.messages);
   assert.equal(result.state.gameId, state.gameId);
+  assert.equal(result.state.storyMinutes, state.storyMinutes);
   return result.state;
 }
 
@@ -75,6 +79,7 @@ test("initializes the validated fixture on the first command with empty history"
   const game = await loadGame();
   assert.deepEqual(createInitialStoryState(game), {
     gameId: "sample_game",
+    storyMinutes: 540,
     status: "ready",
     cursor: firstCursor,
     messages: [],
@@ -90,18 +95,20 @@ test("applies exactly one message per step without mutating state or package", a
   assert.deepEqual(initial.messages, []);
   assert.deepEqual(first, {
     gameId: initial.gameId,
+    storyMinutes: 540,
     status: "ready",
     cursor: secondCursor,
-    messages: [firstMessage],
+    messages: [firstSent],
   });
   const completed = applyStep(game, first);
   assert.deepEqual(completed, {
     gameId: initial.gameId,
+    storyMinutes: 540,
     status: "episode-completed",
     cursor: { episodeId: "introduction", commandId: null },
-    messages: [firstMessage, secondMessage],
+    messages: [firstSent, secondSent],
   });
-  assert.deepEqual(first.messages, [firstMessage]);
+  assert.deepEqual(first.messages, [firstSent]);
   assert.deepEqual(game, originalGame);
 });
 
@@ -124,7 +131,7 @@ test("resumes a JSON round-trip without replaying messages", async () => {
   const restored = JSON.parse(JSON.stringify(first));
   expectRejection(game, restored, firstCursor, "STALE_CURSOR");
   assert.deepEqual(applyStep(game, restored), applyStep(game, first));
-  assert.deepEqual(restored.messages, [firstMessage]);
+  assert.deepEqual(restored.messages, [firstSent]);
 });
 
 test("runs only the selected start episode and follows its array order across chats", async () => {
@@ -162,8 +169,8 @@ test("runs only the selected start episode and follows its array order across ch
   assert.equal(completed.status, "episode-completed");
   assert.deepEqual(completed.cursor, { episodeId: startId, commandId: null });
   assert.deepEqual(completed.messages, [
-    { ...firstMessage, message_id: "start_first" },
-    { ...secondMessage, message_id: "start_second", chat_id: "other_chat" },
+    { ...firstSent, message_id: "start_first" },
+    { ...secondSent, message_id: "start_second", chat_id: "other_chat" },
   ]);
   expectRejection(game, completed, { episodeId: "later", commandId: "a_second" }, "EPISODE_COMPLETED");
   const next = applyAdvance(game, completed);
@@ -178,6 +185,7 @@ test("treats an empty start episode as completed from initialization", async () 
   const state = createInitialStoryState(game);
   assert.deepEqual(state, {
     gameId: "sample_game",
+    storyMinutes: 540,
     status: "episode-completed",
     cursor: { episodeId: "introduction", commandId: null },
     messages: [],
@@ -215,7 +223,7 @@ test("advances in manifest order across episodes and chapters without replaying 
 
   const introDone = freezeData(JSON.parse(JSON.stringify(applyStep(game, applyStep(game, initial)))));
   expectAdvanceRejection(game, { ...introDone, gameId: "other_game" }, "introduction", "WRONG_GAME");
-  expectAdvanceRejection(game, { ...introDone, messages: [firstMessage] }, "introduction", "INVALID_CURSOR");
+  expectAdvanceRejection(game, { ...introDone, messages: [firstSent] }, "introduction", "INVALID_CURSOR");
   expectAdvanceRejection(game, { ...introDone, status: "story-completed" }, "introduction", "INVALID_CURSOR");
   expectAdvanceRejection(game, introDone, "follow_up", "STALE_EPISODE");
   const followUp = freezeData(JSON.parse(JSON.stringify(applyAdvance(game, introDone))));
@@ -238,9 +246,9 @@ test("advances in manifest order across episodes and chapters without replaying 
   assert.equal(end.status, "story-completed");
   assert.deepEqual(end.cursor, { episodeId: "finale", commandId: null });
   assert.deepEqual(end.messages, [
-    firstMessage, secondMessage,
-    { ...firstMessage, message_id: "follow_up_message" },
-    { ...secondMessage, message_id: "final_message" },
+    firstSent, secondSent,
+    { ...firstSent, message_id: "follow_up_message" },
+    { ...secondSent, message_id: "final_message" },
   ]);
   expectRejection(game, end, finaleCursor, "STORY_COMPLETED");
   expectAdvanceRejection(game, end, "finale", "STORY_COMPLETED");

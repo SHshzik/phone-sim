@@ -156,7 +156,10 @@ function expectRejection(result, reason, state) {
 
 for (const optionId of ["got_it", "meet_south"]) {
   test(`applies the single reply and then ${optionId} across serialized states`, async () => {
-    const game = await loadChoiceGame();
+    const game = await loadChoiceGame(({ commands }) => {
+      commands[1].advance_minutes = 2;
+      commands[2].advance_minutes = 7;
+    });
     const initial = createInitialStoryState(game);
     expectRejection(selectChoice(game, initial, initial.cursor, optionId), "NO_PENDING_CHOICE", initial);
     const waiting = roundTrip(stepStory(game, initial, initial.cursor).state);
@@ -171,6 +174,7 @@ for (const optionId of ["got_it", "meet_south"]) {
     assert.equal(acknowledged.status, "applied");
     assert.deepEqual(acknowledged.state.messages[1], {
       chat_id: "park_chat", sender_id: "player", message_id: "meeting_acknowledgement", text: "Понял.",
+      sentAtMinutes: 542,
     });
     assert.equal(waiting.messages.length, 1);
     const multipleState = roundTrip(acknowledged.state);
@@ -185,8 +189,9 @@ for (const optionId of ["got_it", "meet_south"]) {
     const after = roundTrip(selected.state);
     assert.deepEqual(after.messages, [
       ...multipleState.messages,
-      { chat_id: "park_chat", sender_id: "player", message_id: option.message_id, text: option.text },
+      { chat_id: "park_chat", sender_id: "player", message_id: option.message_id, text: option.text, sentAtMinutes: 549 },
     ]);
+    assert.equal(after.storyMinutes, 549);
     assert.equal(getPendingChoice(game, after), undefined);
     expectRejection(selectChoice(game, after, multiple.cursor, option.id), "STALE_CURSOR", after);
     const invalid = roundTrip(after);

@@ -3,7 +3,8 @@ import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 
 export type StoryCursorV1 = { readonly episodeId: string; readonly commandId: string };
 
-export type StoryMessageV1 = Readonly<Pick<MessageCommandV1, "message_id" | "chat_id" | "sender_id" | "text">>;
+type MessageContent = Pick<MessageCommandV1, "message_id" | "chat_id" | "sender_id" | "text">;
+export type StoryMessageV1 = Readonly<MessageContent & { sentAtMinutes: number }>;
 
 export type PendingChoiceV1 = {
   readonly cursor: StoryCursorV1;
@@ -20,13 +21,14 @@ type StoryPositionV1 =
 
 export type StoryStateV1 = StoryPositionV1 & {
   readonly gameId: string;
+  readonly storyMinutes: number;
   readonly messages: readonly StoryMessageV1[];
 };
 
 type PositionRejection = "WRONG_GAME" | "INVALID_CURSOR";
 type ReadyRejection = PositionRejection | "EPISODE_COMPLETED" | "STORY_COMPLETED" | "STALE_CURSOR";
-type StepRejection = ReadyRejection | "CHOICE_REQUIRED" | "UNSUPPORTED_COMMAND";
-type ChoiceRejection = ReadyRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION";
+type StepRejection = ReadyRejection | "CHOICE_REQUIRED" | "TIME_OVERFLOW";
+type ChoiceRejection = ReadyRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION" | "TIME_OVERFLOW";
 type AdvanceRejection = PositionRejection | "EPISODE_NOT_COMPLETED" | "STORY_COMPLETED" | "STALE_EPISODE";
 
 type StoryLocation = { episode: EpisodeV1; commandIndex: number; nextEpisode: EpisodeV1 | undefined };
@@ -38,6 +40,24 @@ type StoryResultV1<Reason> =
 export type StoryStepResultV1 = StoryResultV1<StepRejection>;
 export type StoryChoiceResultV1 = StoryResultV1<ChoiceRejection>;
 export type EpisodeAdvanceResultV1 = StoryResultV1<AdvanceRejection>;
+
+const MINUTES_PER_DAY = 24 * 60;
+
+function getStartMinutes(game: ValidatedGamePackageV1): number {
+  const [hours, minutes] = (game.manifest.start_time ?? "09:00").split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+export function getStoryTime(state: StoryStateV1): { day: number; hhmm: string } {
+  const minuteOfDay = state.storyMinutes % MINUTES_PER_DAY;
+  const hours = String(Math.floor(minuteOfDay / 60)).padStart(2, "0");
+  const minutes = String(minuteOfDay % 60).padStart(2, "0");
+  return { day: Math.floor(state.storyMinutes / MINUTES_PER_DAY) + 1, hhmm: `${hours}:${minutes}` };
+}
+
+function getAdvanceMinutes(command: StoryCommandV1): number {
+  return command.type === "advance_time" ? command.minutes : command.advance_minutes ?? 0;
+}
 
 export function getStartEpisode(game: ValidatedGamePackageV1): EpisodeV1 {
   const startId = game.manifest.start_episode_id;
@@ -75,24 +95,29 @@ function locatePosition(
   const expectedStatus = state.status === "story-completed" && !nextEpisode ? "story-completed" : expected.status;
   if (state.status !== expectedStatus || state.cursor.commandId !== expected.cursor.commandId) return "INVALID_CURSOR";
 
-  // Every supported command contributes one message, including a resolved choice.
+  if (!Array.isArray(state.messages)) return "INVALID_CURSOR";
+  let storyMinutes = getStartMinutes(game);
   let messageOffset = 0;
   for (let index = startIndex; index <= episodeIndex; index++) {
     const { commands } = episodes[index];
     const executedCount = index === episodeIndex ? commandIndex : commands.length;
     for (let offset = 0; offset < executedCount; offset++) {
       const command = commands[offset];
-      if (command.type === "advance_time") return "INVALID_CURSOR";
-      if (command.type !== "choice") continue;
-      const message = state.messages[messageOffset + offset];
-      if (!message || message.chat_id !== command.chat_id || message.sender_id !== game.manifest.player_character_id ||
-          !command.options.some(({ message_id, text }) => message_id === message.message_id && text === message.text)) {
+      storyMinutes += getAdvanceMinutes(command);
+      if (!Number.isSafeInteger(storyMinutes)) return "INVALID_CURSOR";
+      if (command.type === "advance_time") continue;
+
+      const message = state.messages[messageOffset++];
+      const senderId = command.type === "message" ? command.sender_id : game.manifest.player_character_id;
+      if (!message || message.sentAtMinutes !== storyMinutes ||
+          message.chat_id !== command.chat_id || message.sender_id !== senderId) return "INVALID_CURSOR";
+      const candidates = command.type === "message" ? [command] : command.options;
+      if (!candidates.some(({ message_id, text }) => message_id === message.message_id && text === message.text)) {
         return "INVALID_CURSOR";
       }
     }
-    messageOffset += executedCount;
   }
-  if (state.messages.length !== messageOffset) return "INVALID_CURSOR";
+  if (state.messages.length !== messageOffset || state.storyMinutes !== storyMinutes) return "INVALID_CURSOR";
 
   return { episode, commandIndex, nextEpisode };
 }
@@ -112,16 +137,33 @@ function locateReadyPosition(
   return position;
 }
 
-function appendMessage(state: StoryStateV1, position: StoryLocation, message: StoryMessageV1): StoryStateV1 {
+function applyCommand(
+  state: StoryStateV1,
+  position: StoryLocation,
+  advanceMinutes: number,
+  message?: MessageContent,
+): StoryResultV1<"TIME_OVERFLOW"> {
+  const storyMinutes = state.storyMinutes + advanceMinutes;
+  if (!Number.isSafeInteger(storyMinutes)) return { status: "rejected", reason: "TIME_OVERFLOW", state };
+
   return {
-    gameId: state.gameId,
-    messages: [...state.messages, message],
-    ...positionAt(position.episode, position.commandIndex + 1),
+    status: "applied",
+    state: {
+      gameId: state.gameId,
+      storyMinutes,
+      messages: message ? [...state.messages, { ...message, sentAtMinutes: storyMinutes }] : state.messages,
+      ...positionAt(position.episode, position.commandIndex + 1),
+    },
   };
 }
 
 export function createInitialStoryState(game: ValidatedGamePackageV1): StoryStateV1 {
-  return { gameId: game.manifest.id, messages: [], ...positionAt(getStartEpisode(game), 0) };
+  return {
+    gameId: game.manifest.id,
+    storyMinutes: getStartMinutes(game),
+    messages: [],
+    ...positionAt(getStartEpisode(game), 0),
+  };
 }
 
 export function getNextStoryCommand(
@@ -153,15 +195,12 @@ export function stepStory(
   const command = episode.commands[commandIndex];
   switch (command.type) {
     case "advance_time":
-      return { status: "rejected", reason: "UNSUPPORTED_COMMAND", state };
+      return applyCommand(state, position, getAdvanceMinutes(command));
     case "choice":
       return { status: "rejected", reason: "CHOICE_REQUIRED", state };
     case "message": {
       const { message_id, chat_id, sender_id, text } = command;
-      return {
-        status: "applied",
-        state: appendMessage(state, position, { message_id, chat_id, sender_id, text }),
-      };
+      return applyCommand(state, position, getAdvanceMinutes(command), { message_id, chat_id, sender_id, text });
     }
   }
 }
@@ -180,15 +219,12 @@ export function selectChoice(
   const option = command.options.find(({ id }) => id === optionId);
   if (!option) return { status: "rejected", reason: "UNKNOWN_OPTION", state };
 
-  return {
-    status: "applied",
-    state: appendMessage(state, position, {
-      message_id: option.message_id,
-      chat_id: command.chat_id,
-      sender_id: game.manifest.player_character_id,
-      text: option.text,
-    }),
-  };
+  return applyCommand(state, position, getAdvanceMinutes(command), {
+    message_id: option.message_id,
+    chat_id: command.chat_id,
+    sender_id: game.manifest.player_character_id,
+    text: option.text,
+  });
 }
 
 export function advanceEpisode(
