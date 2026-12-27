@@ -163,8 +163,8 @@ for (const command of [friendMessage, groupChoice, unlockFriend]) {
       commitStory() { assert.fail("Unexpected commit"); },
     });
 
-    playback.update("home", 1, true);
-    playback.update(command.chat_id, 2, true);
+    playback.update({ screen: "chat", chatId: "home" }, 1, true);
+    assert.equal(playback.update({ screen: "chat", chatId: command.chat_id }, 2, true), false);
     assert.equal(playback.accelerate(state.cursor), false);
     assert.equal(playback.send(state.cursor), false);
     assert.equal(playback.selectChoice(state.cursor, "yes"), false);

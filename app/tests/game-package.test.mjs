@@ -123,11 +123,11 @@ test("runs time jumps on separate active ticks and preserves the following messa
   }
 
   assert.deepEqual(getStoryTime(state), { day: 1, hhmm: "23:58" });
-  playback.update(null, 1, true);
+  playback.update({ screen: "home" }, 1, true);
   now += 60_000;
   assert.equal(scheduled.size, 0);
   assert.equal(state.storyMinutes, 1438);
-  playback.update("park_chat", 1, false);
+  playback.update({ screen: "chat", chatId: "park_chat" }, 1, false);
   assert.deepEqual([...scheduled.values()], [now + 600]);
   assert.equal(playback.accelerate(state.cursor), true);
   assert.equal(state.messages[0].sentAtMinutes, 1438);
@@ -140,7 +140,7 @@ test("runs time jumps on separate active ticks and preserves the following messa
   const manual = roundTrip(state);
   playback.reset();
   state = roundTrip(waiting);
-  playback.update("park_chat", 1, true);
+  playback.update({ screen: "chat", chatId: "park_chat" }, 1, true);
   tick();
   assert.deepEqual(state, manual);
   assert.equal(state.messages[1].sentAtMinutes, 1441);
@@ -148,17 +148,17 @@ test("runs time jumps on separate active ticks and preserves the following messa
 
   const beforeJump = roundTrip(state);
   const [cancelled] = scheduled.keys();
-  playback.update(null, 2, true);
+  playback.update({ screen: "home" }, 2, true);
   now += 60_000;
   assert.equal(scheduled.size, 0);
   cancelled();
   assert.deepEqual(state, beforeJump);
-  playback.update("another_chat", 2, true);
+  assert.equal(playback.update({ screen: "chat", chatId: "another_chat" }, 2, true), false);
   assert.equal(scheduled.size, 0);
   assert.deepEqual(state, beforeJump);
   state = beforeJump;
   assert.equal(advanceEpisode(game, state, state.cursor.episodeId).reason, "EPISODE_NOT_COMPLETED");
-  playback.update("park_chat", 2, true);
+  playback.update({ screen: "chat", chatId: "park_chat" }, 2, true);
   assert.equal(playback.accelerate(state.cursor), false);
   assert.equal(playback.send(state.cursor), false);
   assert.equal(playback.selectChoice(waiting.cursor, "yes"), false);
@@ -178,12 +178,12 @@ test("runs time jumps on separate active ticks and preserves the following messa
   assert.deepEqual(getStoryTime(state), { day: 4, hhmm: "00:03" });
   assert.deepEqual([...scheduled.values()], [now + 400]);
   now += 100;
-  playback.update(null, 1, true);
+  playback.update({ screen: "home" }, 1, true);
   now += 10_000;
   assert.equal(state.storyMinutes, 4323);
   assert.equal(state.messages.length, 2);
   assert.equal(scheduled.size, 0);
-  playback.update("park_chat", 1, true);
+  playback.update({ screen: "chat", chatId: "park_chat" }, 1, true);
   assert.deepEqual([...scheduled.values()], [now + 300]);
   now += 300;
   tick();

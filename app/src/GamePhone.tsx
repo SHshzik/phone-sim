@@ -1,12 +1,26 @@
 import { useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
-import { getLinearChatContext } from "./message-scheduler.ts";
-import { createPhonePlayback } from "./phone-playback.ts";
+import { createPhonePlayback, type PhoneContext } from "./phone-playback.ts";
 import { createInitialStoryState, getNextStoryCommand, getPendingChoice, type StoryCursorV1 } from "./story-execution.ts";
 import "./App.css";
 
 type Screen = "home" | "chat" | "settings";
 type ChatGesture = { cursor: StoryCursorV1; x: number; y: number; scrollTop: number };
+
+function getLinearChatContext(game: ValidatedGamePackageV1) {
+  const chatIds = new Set<string>();
+  for (const { episodes } of game.chapters) {
+    for (const { commands } of episodes) {
+      for (const command of commands) {
+        if (command.type === "message" || command.type === "choice") chatIds.add(command.chat_id);
+      }
+    }
+  }
+  return {
+    chat: game.chats.find(({ id }) => chatIds.has(id)) ?? game.chats[0],
+    supported: chatIds.size <= 1,
+  };
+}
 
 export function GamePhone({ game }: { game: ValidatedGamePackageV1 }) {
   const [story, setStory] = useState(() => createInitialStoryState(game));
@@ -29,22 +43,28 @@ export function GamePhone({ game }: { game: ValidatedGamePackageV1 }) {
     },
   }));
   const { chat, supported } = getLinearChatContext(game);
-  // An empty story may have no chat definition. It still reaches its ending when opened.
-  const canOpenChat = chat === undefined || story.availableChatIds.includes(chat.id);
-  const activeChatId = screen === "chat" && canOpenChat ? chat?.id ?? "" : null;
-  const choice = getPendingChoice(game, story);
   const next = getNextStoryCommand(game, story);
+  const canOpenChat = chat === undefined || story.availableChatIds.includes(chat.id);
+  // The prototype opens its only chat directly. Run its prelude in messenger context first.
+  const bootstrap = story.messages.length === 0 &&
+    (story.status === "episode-completed" || next?.type === "advance_time" || next?.type === "unlock_chat");
+  const activeChatId = screen === "chat" && canOpenChat && !bootstrap ? chat?.id ?? null : null;
+  const choice = getPendingChoice(game, story);
+  const messages = chat ? playback.getChatHistory(chat.id) : [];
 
   useLayoutEffect(() => () => playback.reset(), [playback]);
 
   useLayoutEffect(() => {
     function syncPlayback() {
-      playback.update(document.hidden ? null : activeChatId, speed, autoReplies);
+      const context: PhoneContext = document.hidden ? { screen: "blocked" }
+        : activeChatId ? { screen: "chat", chatId: activeChatId }
+        : { screen: screen === "chat" ? "messenger" : screen };
+      playback.update(context, speed, autoReplies);
     }
     syncPlayback();
     document.addEventListener("visibilitychange", syncPlayback);
     return () => document.removeEventListener("visibilitychange", syncPlayback);
-  }, [activeChatId, autoReplies, playback, speed]);
+  }, [activeChatId, autoReplies, playback, screen, speed]);
 
   useLayoutEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
@@ -52,7 +72,7 @@ export function GamePhone({ game }: { game: ValidatedGamePackageV1 }) {
 
   function navigate(target: Screen) {
     gesture.current = null;
-    if (target !== "chat") playback.update(null, speed, autoReplies);
+    if (target !== "chat") playback.update({ screen: target }, speed, autoReplies);
     setScreen(target);
   }
 
@@ -61,7 +81,8 @@ export function GamePhone({ game }: { game: ValidatedGamePackageV1 }) {
     const region = event.currentTarget;
     const contentRight = region.getBoundingClientRect().left + region.clientWidth;
     if (!event.isPrimary || event.button !== 0 || event.clientX >= contentRight ||
-        story.status !== "ready" || next?.type !== "message" || next.sender_id === game.manifest.player_character_id) return;
+        story.status !== "ready" || next?.type !== "message" || next.chat_id !== activeChatId ||
+        next.sender_id === game.manifest.player_character_id) return;
     gesture.current = { cursor: story.cursor, x: event.clientX, y: event.clientY, scrollTop: region.scrollTop };
   }
 
@@ -121,7 +142,7 @@ export function GamePhone({ game }: { game: ValidatedGamePackageV1 }) {
             onPointerDown={beginGesture} onPointerMove={trackGesture} onPointerCancel={clearGesture}
             onScroll={clearGesture} onWheel={clearGesture} onClick={accelerate}>
             <ol>
-              {story.messages.map((message) => (
+              {messages.map((message) => (
                 <li key={message.message_id}
                   className={message.sender_id === game.manifest.player_character_id ? "message--outgoing" : undefined}>
                   <p className="message-sender">
@@ -133,7 +154,7 @@ export function GamePhone({ game }: { game: ValidatedGamePackageV1 }) {
             </ol>
             <div ref={end} />
           </section>
-          {choice && (
+          {choice && choice.chat_id === activeChatId && (
             <footer className="game-replies" aria-label="Варианты ответа">
               {choice.options.map((option) => (
                 <button key={option.id} onClick={() => playback.selectChoice(choice.cursor, option.id)}>

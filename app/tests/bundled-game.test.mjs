@@ -65,16 +65,16 @@ test("plays the bundled story with the real phone adapter across both chapters",
   const game = await loadValidatedGamePackage(await openBundledSource(t, appRoot));
   const { playback, pending, observed, readStory, tick } = playWithClock(game);
   const chatId = game.chats[0].id;
-  playback.update(chatId, 1, false);
+  playback.update({ screen: "chat", chatId: chatId }, 1, false);
   tick(999);
   assert.equal(readStory().messages.length, 0);
   tick(1);
   assert.equal(readStory().messages.length, 1);
   tick(1000);
-  playback.update(null, 1, false);
+  playback.update({ screen: "home" }, 1, false);
   assert.equal(pending.size, 0);
   tick(10_000);
-  playback.update(chatId, 2, false);
+  playback.update({ screen: "chat", chatId: chatId }, 2, false);
   tick(3999);
   assert.equal(readStory().messages.length, 1);
   tick(1);
@@ -100,11 +100,11 @@ test("plays the bundled story with the real phone adapter across both chapters",
       assert.equal(readStory().status, "episode-completed");
       const completed = readStory();
       const [oldTransition] = pending.keys();
-      playback.update(null, 2, false);
+      playback.update({ screen: "home" }, 2, false);
       oldTransition();
       tick();
       assert.strictEqual(readStory(), completed);
-      playback.update(chatId, 2, false);
+      playback.update({ screen: "chat", chatId: chatId }, 2, false);
       tick();
       assert.strictEqual(readStory().messages, completed.messages);
     }
@@ -125,7 +125,7 @@ test("advances empty episodes on separate active ticks and stops after completio
     readText: async (path) => emptyFiles.get(path) ?? readFile(join(appRoot, "game", path), "utf8"),
   });
   const { playback, pending, observed, readStory, tick } = playWithClock(game);
-  playback.update(game.chats[0].id, 1, false);
+  playback.update({ screen: "messenger" }, 1, false);
   assert.equal(observed.length, 0);
   for (let index = 0; index < emptyFiles.size; index++) {
     assert.equal(pending.size, 1);

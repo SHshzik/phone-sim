@@ -17,7 +17,6 @@ type Wait = {
 } & (
   | { readonly kind: "incoming" }
   | { readonly kind: "choice"; readonly optionId: string }
-  | { readonly kind: "advance-time" }
 );
 
 type RunningWait = Wait & {
@@ -31,30 +30,12 @@ function sameCursor(left: StoryCursorV1, right: StoryCursorV1): boolean {
   return left.episodeId === right.episodeId && left.commandId === right.commandId;
 }
 
-export function getLinearChatContext(game: ValidatedGamePackageV1) {
-  const chatIds = new Set<string>();
-  for (const { episodes } of game.chapters) {
-    for (const { commands } of episodes) {
-      for (const command of commands) {
-        if (command.type === "message" || command.type === "choice") chatIds.add(command.chat_id);
-      }
-    }
-  }
-  return {
-    chat: game.chats.find(({ id }) => chatIds.has(id)) ?? game.chats[0],
-    supported: chatIds.size <= 1,
-  };
-}
-
 export function createMessageScheduler(game: ValidatedGamePackageV1, options: SchedulerOptions) {
   const { now, schedule, readStory, commitStory, defaultDelayMs = 1000 } = options;
   if (!Number.isFinite(defaultDelayMs) || defaultDelayMs < 0) {
     throw new RangeError("Задержка по умолчанию должна быть конечной и неотрицательной.");
   }
 
-  const linearContext = getLinearChatContext(game);
-  // The phone uses an empty ID for its open conversation when there are no chat definitions.
-  const timeChatId = linearContext.supported ? linearContext.chat?.id ?? "" : undefined;
   let activeChatId: string | null = null;
   let speed = 1;
   let autoReplies = false;
@@ -88,9 +69,6 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
         case "choice":
           applyChoice(pending.cursor, pending.optionId, true);
           break;
-        case "advance-time":
-          applyStep(pending.cursor, "advance-time");
-          break;
       }
     });
     const running: RunningWait = { ...pending, startedAt, cancel };
@@ -100,13 +78,6 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
   function refresh() {
     const state = readStory();
     const command = getNextStoryCommand(game, state);
-    if (state.status === "ready" && command?.type === "advance_time" && activeChatId === timeChatId) {
-      if (wait?.kind === "advance-time" && sameCursor(wait.cursor, state.cursor)) return;
-      replaceWait();
-      startWait({ kind: "advance-time", cursor: state.cursor, remainingMs: 0 });
-      return;
-    }
-
     if ((command?.type === "message" || command?.type === "choice") &&
         !state.availableChatIds.includes(command.chat_id)) {
       replaceWait();
@@ -145,17 +116,13 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
     return true;
   }
 
-  function applyStep(expectedCursor: StoryCursorV1, kind: "incoming" | "outgoing" | "advance-time"): boolean {
+  function applyStep(expectedCursor: StoryCursorV1, direction: "incoming" | "outgoing"): boolean {
     const state = readStory();
     if (state.status !== "ready" || !sameCursor(expectedCursor, state.cursor)) return false;
     const command = getNextStoryCommand(game, state);
-    if (kind === "advance-time") {
-      if (activeChatId !== timeChatId || command?.type !== "advance_time") return false;
-    } else {
-      if (command?.type !== "message" || command.chat_id !== activeChatId) return false;
-      const isOutgoing = command.sender_id === game.manifest.player_character_id;
-      if (isOutgoing !== (kind === "outgoing")) return false;
-    }
+    if (command?.type !== "message" || command.chat_id !== activeChatId) return false;
+    const isOutgoing = command.sender_id === game.manifest.player_character_id;
+    if (isOutgoing !== (direction === "outgoing")) return false;
 
     const result = stepStory(game, state, expectedCursor);
     if (result.status !== "applied") return false;
