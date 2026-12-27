@@ -5,6 +5,7 @@ import {
   validateEpisode,
   validateManifest,
   validateMedia,
+  validateVariables,
 } from "./game-v1-validators.js";
 
 export const MANIFEST_FILE = "game.json";
@@ -18,7 +19,7 @@ export type GameManifestV1 = {
   start_episode_id: string;
   start_time?: string;
   initial_chat_ids?: string[];
-  files: { characters: string; chats: string; media?: string };
+  files: { characters: string; chats: string; media?: string; variables?: string };
   chapters: { id: string; episodes: { id: string; file: string }[] }[];
 };
 
@@ -43,7 +44,24 @@ export type MessageCommandV1 = {
   advance_minutes?: number;
 } & ({ text: string; media_id?: never } | { text?: string; media_id: string });
 
-export type ChoiceOptionV1 = { id: string; message_id: string; text: string };
+export type VariableV1 = { id: string } & (
+  | { type: "boolean"; initial_value: boolean }
+  | { type: "number"; initial_value: number }
+  | { type: "string"; initial_value: string }
+);
+
+export type VariableEffectV1 = { variable_id: string } & (
+  | { op: "set"; value: boolean | number | string }
+  | { op: "add"; value: number }
+);
+
+export type ChoiceOptionV1 = {
+  id: string;
+  message_id: string;
+  text: string;
+  effects?: readonly Readonly<VariableEffectV1>[];
+  consequence_hint?: string;
+};
 
 export type ChoiceCommandV1 = {
   id: string;
@@ -65,13 +83,21 @@ export type UnlockChatCommandV1 = {
   chat_id: string;
 };
 
-export type StoryCommandV1 = MessageCommandV1 | ChoiceCommandV1 | AdvanceTimeCommandV1 | UnlockChatCommandV1;
+export type UpdateVariablesCommandV1 = {
+  id: string;
+  type: "update_variables";
+  effects: readonly [Readonly<VariableEffectV1>, ...Readonly<VariableEffectV1>[]];
+};
+
+export type StoryCommandV1 =
+  MessageCommandV1 | ChoiceCommandV1 | AdvanceTimeCommandV1 | UnlockChatCommandV1 | UpdateVariablesCommandV1;
 export type EpisodeV1 = { id: string; commands: StoryCommandV1[] };
 
 export type GamePackageV1 = {
   manifest: GameManifestV1;
   characters: CharacterV1[];
   chats: ChatV1[];
+  variables: VariableV1[];
   media?: (MediaV1 & { collectible: boolean; nsfw: boolean })[];
   chapters: { id: string; episodes: EpisodeV1[] }[];
 };
@@ -93,6 +119,8 @@ export type GamePackageErrorCode =
   | "UNKNOWN_CHARACTER"
   | "UNKNOWN_CHAT"
   | "UNKNOWN_EPISODE"
+  | "UNKNOWN_VARIABLE"
+  | "INVALID_VARIABLE_EFFECT"
   | "UNKNOWN_MEDIA"
   | "INVALID_MEDIA_EXTENSION"
   | "MEDIA_UNREADABLE"
@@ -153,7 +181,7 @@ function checkStructure<T>(data: unknown, file: string, validate: ValidateFuncti
 
   const error = validate.errors?.[0];
   if (error && (error.schemaPath === "#/$defs/package_path/pattern" ||
-      error.schemaPath === "#/$defs/media_registry_path/pattern" ||
+      error.schemaPath === "#/$defs/local_registry_path/pattern" ||
       (validate === validateMedia && error.schemaPath === "#/items/properties/path/pattern"))) {
     throw invalidPath(file, error.instancePath);
   }
@@ -179,10 +207,11 @@ export async function loadGamePackage(source: GamePackageSource): Promise<GamePa
   }
 
   const manifest = checkStructure(data, MANIFEST_FILE, validateManifest);
-  const { characters: charactersFile, chats: chatsFile, media: mediaFile } = manifest.files;
+  const { characters: charactersFile, chats: chatsFile, media: mediaFile, variables: variablesFile } = manifest.files;
   checkPathSegments(charactersFile, "/files/characters");
   checkPathSegments(chatsFile, "/files/chats");
   if (mediaFile !== undefined) checkPathSegments(mediaFile, "/files/media");
+  if (variablesFile !== undefined) checkPathSegments(variablesFile, "/files/variables");
   manifest.chapters.forEach((chapter, chapterIndex) => {
     chapter.episodes.forEach(({ file }, episodeIndex) => {
       checkPathSegments(file, `/chapters/${chapterIndex}/episodes/${episodeIndex}/file`);
@@ -196,6 +225,8 @@ export async function loadGamePackage(source: GamePackageSource): Promise<GamePa
       checkPathSegments(entry.path, `/${index}/path`, mediaFile);
       return { ...entry, collectible: entry.collectible ?? true, nsfw: entry.nsfw ?? false };
     });
+  const variables = variablesFile === undefined ? []
+    : checkStructure(await readJson(source, variablesFile), variablesFile, validateVariables);
   const chapters: GamePackageV1["chapters"] = [];
   for (const chapter of manifest.chapters) {
     const episodes: EpisodeV1[] = [];
@@ -205,5 +236,5 @@ export async function loadGamePackage(source: GamePackageSource): Promise<GamePa
     chapters.push({ id: chapter.id, episodes });
   }
 
-  return { manifest, characters, chats, chapters, ...(media === undefined ? {} : { media }) };
+  return { manifest, characters, chats, variables, chapters, ...(media === undefined ? {} : { media }) };
 }

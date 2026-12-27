@@ -13,6 +13,7 @@ const schemaKeys = {
   validateCharacters: "characters",
   validateChats: "chats",
   validateMedia: "media",
+  validateVariables: "variables",
   validateEpisode: "episode",
 };
 

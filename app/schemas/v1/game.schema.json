@@ -25,7 +25,8 @@
       "properties": {
         "characters": { "$ref": "#/$defs/package_path" },
         "chats": { "$ref": "#/$defs/package_path" },
-        "media": { "$ref": "#/$defs/media_registry_path" }
+        "media": { "$ref": "#/$defs/local_registry_path" },
+        "variables": { "$ref": "#/$defs/local_registry_path" }
       }
     },
     "chapters": {
@@ -39,7 +40,7 @@
       "type": "string",
       "pattern": "^[^/:\\\\\\u0000-\\u001f]+(?:/[^/:\\\\\\u0000-\\u001f]+)*$"
     },
-    "media_registry_path": {
+    "local_registry_path": {
       "type": "string",
       "pattern": "^[^/:\\\\?#%\\u0000-\\u001f\\u007f]+(?:/[^/:\\\\?#%\\u0000-\\u001f\\u007f]+)*$(?![\\s\\S])"
     },

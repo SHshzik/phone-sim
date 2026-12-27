@@ -4,6 +4,8 @@ import {
   MANIFEST_FILE,
   type GamePackageSource,
   type GamePackageV1,
+  type VariableEffectV1,
+  type VariableV1,
 } from "./game-package.ts";
 
 declare const validatedPackage: unique symbol;
@@ -92,6 +94,34 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
     }
   });
 
+  const variableIds = new Map<string, string>();
+  const variableTypes = new Map<string, VariableV1["type"]>();
+  const variablesFile = manifest.files.variables;
+  if (variablesFile !== undefined) {
+    game.variables.forEach(({ id, type }, index) => {
+      if (recordId(variableIds, id, "ID переменной", variablesFile, `/${index}/id`)) {
+        variableTypes.set(id, type);
+      }
+    });
+  }
+
+  function checkEffects(effects: readonly VariableEffectV1[], file: string, path: string) {
+    effects.forEach(({ op, variable_id, value }, index) => {
+      const effectPath = `${path}/${index}`;
+      const type = variableTypes.get(variable_id);
+      if (type === undefined) {
+        errors.push(new GamePackageError("UNKNOWN_VARIABLE", file,
+          `Переменная «${variable_id}» не объявлена.`, `${effectPath}/variable_id`));
+      } else if (op === "add" && type !== "number") {
+        errors.push(new GamePackageError("INVALID_VARIABLE_EFFECT", file,
+          `Операция add требует числовую переменную, «${variable_id}» имеет тип ${type}.`, `${effectPath}/op`));
+      } else if (typeof value !== type) {
+        errors.push(new GamePackageError("INVALID_VARIABLE_EFFECT", file,
+          `Значение для переменной «${variable_id}» должно иметь тип ${type}.`, `${effectPath}/value`));
+      }
+    });
+  }
+
   const chapterIds = new Map<string, string>();
   const episodeIds = new Map<string, string>();
   const messageIds = new Map<string, string>();
@@ -111,6 +141,10 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
         const path = `/commands/${commandIndex}`;
         recordId(commandIds, command.id, "ID команды", file, `${path}/id`);
         if (command.type === "advance_time") return;
+        if (command.type === "update_variables") {
+          checkEffects(command.effects, file, `${path}/effects`);
+          return;
+        }
         const { chat_id: chatId } = command;
         switch (command.type) {
           case "message":
@@ -126,6 +160,7 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
               const optionPath = `${path}/options/${index}`;
               recordId(optionIds, option.id, "ID варианта", file, `${optionPath}/id`);
               recordId(messageIds, option.message_id, "ID сообщения", file, `${optionPath}/message_id`);
+              if (option.effects) checkEffects(option.effects, file, `${optionPath}/effects`);
             });
             break;
           }

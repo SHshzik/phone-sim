@@ -17,7 +17,7 @@
       "type": "object",
       "required": ["type"],
       "properties": {
-        "type": { "enum": ["message", "choice", "advance_time", "unlock_chat"] }
+        "type": { "enum": ["message", "choice", "advance_time", "unlock_chat", "update_variables"] }
       },
       "allOf": [
         {
@@ -43,6 +43,10 @@
         {
           "if": { "properties": { "type": { "const": "unlock_chat" } } },
           "then": { "$ref": "#/$defs/unlock_chat" }
+        },
+        {
+          "if": { "properties": { "type": { "const": "update_variables" } } },
+          "then": { "$ref": "#/$defs/update_variables" }
         }
       ]
     },
@@ -99,6 +103,39 @@
         "chat_id": { "$ref": "#/$defs/id" }
       }
     },
+    "update_variables": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "effects"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "const": "update_variables" },
+        "effects": { "$ref": "#/$defs/effects", "type": "array", "minItems": 1 }
+      }
+    },
+    "effects": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/variable_effect" }
+    },
+    "variable_effect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "variable_id", "value"],
+      "properties": {
+        "op": { "enum": ["set", "add"] },
+        "variable_id": { "$ref": "#/$defs/id" },
+        "value": {
+          "anyOf": [
+            { "type": "boolean" },
+            { "type": "string" },
+            { "$ref": "#/$defs/variable_integer" }
+          ]
+        }
+      },
+      "if": { "properties": { "op": { "const": "add" } } },
+      "then": { "properties": { "value": { "$ref": "#/$defs/variable_integer" } } }
+    },
+    "variable_integer": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 },
     "choice_option": {
       "type": "object",
       "additionalProperties": false,
@@ -106,7 +143,9 @@
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "message_id": { "$ref": "#/$defs/id" },
-        "text": { "type": "string" }
+        "text": { "type": "string" },
+        "effects": { "$ref": "#/$defs/effects" },
+        "consequence_hint": { "type": "string", "pattern": "\\S" }
       }
     }
   }

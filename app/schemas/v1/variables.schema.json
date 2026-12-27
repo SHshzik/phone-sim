@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PhoneSim variable registry v1",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "type", "initial_value"],
+    "properties": {
+      "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+      "type": { "enum": ["boolean", "number", "string"] },
+      "initial_value": true
+    },
+    "allOf": [
+      {
+        "if": { "properties": { "type": { "const": "boolean" } } },
+        "then": { "properties": { "initial_value": { "type": "boolean" } } }
+      },
+      {
+        "if": { "properties": { "type": { "const": "number" } } },
+        "then": {
+          "properties": {
+            "initial_value": { "type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991 }
+          }
+        }
+      },
+      {
+        "if": { "properties": { "type": { "const": "string" } } },
+        "then": { "properties": { "initial_value": { "type": "string" } } }
+      }
+    ]
+  }
+}

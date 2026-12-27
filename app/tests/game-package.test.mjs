@@ -323,6 +323,7 @@ test("loads all files of the existing v1 fixture in order", async () => {
     manifest: JSON.parse(await readFixture("game.json")),
     characters: JSON.parse(await readFixture("characters.json")),
     chats: JSON.parse(await readFixture("chats.json")),
+    variables: [],
     chapters: [{ id: "chapter_01", episodes: [JSON.parse(await readFixture(episodeFile))] }],
   });
   assert.equal(loaded.characters.length, 2);

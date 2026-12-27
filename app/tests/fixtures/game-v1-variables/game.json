@@ -1,0 +1,11 @@
+{
+  "format_version": 1,
+  "id": "variables_fixture",
+  "title": "Проверка переменных",
+  "player_character_id": "player",
+  "start_episode_id": "variables",
+  "files": { "characters": "characters.json", "chats": "chats.json", "variables": "variables.json" },
+  "chapters": [
+    { "id": "chapter", "episodes": [{ "id": "variables", "file": "episode.json" }] }
+  ]
+}

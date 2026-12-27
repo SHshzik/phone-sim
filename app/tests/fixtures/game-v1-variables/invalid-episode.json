@@ -1,0 +1,26 @@
+{
+  "id": "variables",
+  "commands": [
+    {
+      "id": "plans", "type": "choice", "chat_id": "park_chat",
+      "options": [
+        {
+          "id": "yes", "message_id": "plans_yes", "text": "Договорились.",
+          "effects": [
+            { "op": "set", "variable_id": "missing", "value": true },
+            { "op": "set", "variable_id": "trust", "value": "1" },
+            { "op": "add", "variable_id": "agreed", "value": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plans", "type": "update_variables",
+      "effects": [{ "op": "add", "variable_id": "place", "value": -1 }]
+    },
+    {
+      "id": "another", "type": "choice", "chat_id": "unknown",
+      "options": [{ "id": "yes", "message_id": "plans_yes", "text": "Да." }]
+    }
+  ]
+}

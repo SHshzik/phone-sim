@@ -3,7 +3,7 @@ import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import { mergeMediaReceipts, restoreMediaCollection } from "./media-collection.ts";
 import { createMessageScheduler } from "./message-scheduler.ts";
 import {
-  advanceEpisode, getAvailableChats, getNextStoryCommand, getPendingChoice, isValidStoryState, stepStory,
+  advanceEpisode, choiceHasVariableEffects, getAvailableChats, getNextStoryCommand, getPendingChoice, isValidStoryState, stepStory,
   type StoryMessageV1, type StoryStateV1,
 } from "./story-execution.ts";
 
@@ -23,7 +23,7 @@ type AvailableChat = ReturnType<typeof getAvailableChats>[number];
 type StoryRoute =
   | { readonly status: "idle" }
   | { readonly status: "chat"; readonly chat: AvailableChat; readonly waitingForChat: boolean }
-  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" };
+  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" | "UNSUPPORTED_VARIABLE_EFFECTS" };
 
 export type GallerySlot = { readonly key: string; readonly group?: string } & (
   | { readonly status: "locked" }
@@ -117,9 +117,13 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
 
   function getRoute(state: StoryStateV1, availableChats: readonly AvailableChat[]): StoryRoute {
     const command = getNextStoryCommand(game, state);
+    if (command?.type === "update_variables") return { status: "blocked", reason: "UNSUPPORTED_VARIABLE_EFFECTS" };
     if (command?.type === "message" || command?.type === "choice") {
       const chat = availableChats.find(({ id }) => id === command.chat_id);
       if (!chat) return { status: "blocked", reason: "CHAT_LOCKED" };
+      if (command.type === "choice" && choiceHasVariableEffects(command.options)) {
+        return { status: "blocked", reason: "UNSUPPORTED_VARIABLE_EFFECTS" };
+      }
       return { status: "chat", chat, waitingForChat: openChatId() !== chat.id };
     }
     const lastChatId = lastMessageChat(state);

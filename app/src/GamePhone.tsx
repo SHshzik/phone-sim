@@ -119,10 +119,11 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
   const messages = chat ? playback.getChatHistory(chat.id) : [];
   const lastMessage = messages[messages.length - 1];
   const time = getStoryTime(story);
-  const error = route.status === "blocked"
-    ? "Сюжет остановлен. Нужная переписка ещё недоступна."
-    : rejection === "TIME_OVERFLOW" ? "Сюжет остановлен. Превышен допустимый диапазон сюжетного времени."
-    : rejection ? "Сюжет остановлен. Не удалось выполнить сценарный шаг."
+  const reason = route.status === "blocked" ? route.reason : rejection;
+  const error = reason === "CHAT_LOCKED" ? "Сюжет остановлен. Нужная переписка ещё недоступна."
+    : reason === "UNSUPPORTED_VARIABLE_EFFECTS" ? "Сюжет остановлен. Изменение переменных пока не поддерживается."
+    : reason === "TIME_OVERFLOW" ? "Сюжет остановлен. Превышен допустимый диапазон сюжетного времени."
+    : reason ? "Сюжет остановлен. Не удалось выполнить сценарный шаг."
     : null;
 
   useLayoutEffect(() => () => { playback.activate({ screen: "blocked" }); }, [playback]);

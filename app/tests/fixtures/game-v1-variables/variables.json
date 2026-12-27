@@ -1,0 +1,5 @@
+[
+  { "id": "agreed", "type": "boolean", "initial_value": false },
+  { "id": "trust", "type": "number", "initial_value": -2 },
+  { "id": "place", "type": "string", "initial_value": "" }
+]
