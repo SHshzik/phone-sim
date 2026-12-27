@@ -1,9 +1,9 @@
 {
   "format_version": 1,
-  "id": "evening_screening",
-  "title": "Сеанс во дворе",
+  "id": "after_the_rain",
+  "title": "После дождя",
   "player_character_id": "player",
-  "start_episode_id": "before_the_screening",
+  "start_episode_id": "the_booth",
   "files": {
     "characters": "characters.json",
     "chats": "chats.json"
@@ -13,8 +13,21 @@
       "id": "chapter_01",
       "episodes": [
         {
-          "id": "before_the_screening",
-          "file": "chapters/chapter_01/before_the_screening.json"
+          "id": "the_booth",
+          "file": "chapters/chapter_01/the_booth.json"
+        },
+        {
+          "id": "the_receipt",
+          "file": "chapters/chapter_01/the_receipt.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_02",
+      "episodes": [
+        {
+          "id": "the_fridge",
+          "file": "chapters/chapter_02/the_fridge.json"
         }
       ]
     }

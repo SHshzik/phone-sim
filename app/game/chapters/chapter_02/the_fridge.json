@@ -1,0 +1,102 @@
+{
+  "id": "the_fridge",
+  "commands": [
+    {
+      "id": "home_again",
+      "type": "message",
+      "chat_id": "evening_chat",
+      "sender_id": "lida",
+      "message_id": "home_again",
+      "text": "Я дома. Как ты там, успел на последний трамвай?"
+    },
+    {
+      "id": "tram",
+      "type": "choice",
+      "chat_id": "evening_chat",
+      "options": [
+        {
+          "id": "aboard",
+          "message_id": "tram_aboard",
+          "text": "Успел. Сел у окна, по стеклу бегут капли."
+        }
+      ]
+    },
+    {
+      "id": "tape",
+      "type": "message",
+      "chat_id": "evening_chat",
+      "sender_id": "lida",
+      "message_id": "tape",
+      "text": "Хорошо. Я стою у холодильника с полоской из будки и рулоном скотча."
+    },
+    {
+      "id": "together",
+      "type": "message",
+      "chat_id": "evening_chat",
+      "sender_id": "lida",
+      "message_id": "together",
+      "text": "Рядом висит наш первый снимок из такой же будки. Ты на нём держишь меня за руку и притворяешься серьёзным."
+    },
+    {
+      "id": "place",
+      "type": "message",
+      "chat_id": "evening_chat",
+      "sender_id": "lida",
+      "message_id": "place",
+      "text": "Хочу оставить сегодняшний снимок рядом. А на следующей ярмарке сделаем новый вместе. Ты как?"
+    },
+    {
+      "id": "next_fair",
+      "type": "choice",
+      "chat_id": "evening_chat",
+      "options": [
+        {
+          "id": "silly",
+          "message_id": "next_fair_silly",
+          "text": "Давай. На новом кадре серьёзными не будем оба."
+        },
+        {
+          "id": "hand",
+          "message_id": "next_fair_hand",
+          "text": "Давай. Только на этот раз держи меня за руку ты."
+        }
+      ]
+    },
+    {
+      "id": "laugh",
+      "type": "message",
+      "chat_id": "evening_chat",
+      "sender_id": "lida",
+      "message_id": "laugh",
+      "text": "Уговорил. Даже если опять пойдёт дождь."
+    },
+    {
+      "id": "caption",
+      "type": "message",
+      "chat_id": "evening_chat",
+      "sender_id": "lida",
+      "message_id": "caption",
+      "text": "Подписала нашу старую полоску: «Дома светлее». Вот теперь обе на месте."
+    },
+    {
+      "id": "goodnight",
+      "type": "choice",
+      "chat_id": "evening_chat",
+      "options": [
+        {
+          "id": "kiss",
+          "message_id": "goodnight_kiss",
+          "text": "Спокойной ночи, Лида. Я уже скучаю."
+        }
+      ]
+    },
+    {
+      "id": "ending",
+      "type": "message",
+      "chat_id": "evening_chat",
+      "sender_id": "lida",
+      "message_id": "ending",
+      "text": "И я. Напиши, когда доедешь. Чайник поставлю, как только услышу ключ."
+    }
+  ]
+}

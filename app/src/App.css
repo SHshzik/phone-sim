@@ -75,6 +75,18 @@ li p { margin: 0; }
 .game-phone .home button,
 .game-phone .messages { overflow-wrap: anywhere; }
 .game-phone .messages li { white-space: pre-wrap; }
+.game-phone .messages { min-height: 0; }
+.game-home, .game-settings { display: grid; gap: 0.75rem; }
+.game-settings fieldset { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0; }
+.game-phone .game-replies {
+  display: grid;
+  gap: 0.5rem;
+  max-height: 45%;
+  overflow: auto;
+  align-items: stretch;
+  justify-content: stretch;
+}
+.game-replies button { text-align: left; overflow-wrap: anywhere; }
 .game-phone .messages .message--outgoing { margin-left: auto; background: #305344; }
 .game-phone .message-sender { color: #c1d9df; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem; }
 .game-phone .episode-end { margin: 0; }

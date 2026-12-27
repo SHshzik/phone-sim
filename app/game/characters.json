@@ -1,4 +1,10 @@
 [
-  { "id": "player", "display_name": "Саша" },
-  { "id": "neighbor", "display_name": "Вера" }
+  {
+    "id": "player",
+    "display_name": "Миша"
+  },
+  {
+    "id": "lida",
+    "display_name": "Лида"
+  }
 ]

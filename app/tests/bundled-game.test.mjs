@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { createServer } from "vite";
 import { loadValidatedGamePackage } from "../src/game-package-validation.ts";
-import { createInitialStoryState, getStartEpisode, stepStory } from "../src/story-execution.ts";
+import { createPhonePlayback } from "../src/phone-playback.ts";
+import { createInitialStoryState, getPendingChoice, stepStory } from "../src/story-execution.ts";
 
 const appRoot = fileURLToPath(new URL("../", import.meta.url));
 
@@ -25,13 +26,115 @@ async function openBundledSource(t, root) {
 test("uses the built-in author's package through Vite's text source and rejects unknown paths", async (t) => {
   const source = await openBundledSource(t, appRoot);
   const game = await loadValidatedGamePackage(source);
-  assert.equal(getStartEpisode(game).commands.length, 8);
+  assert.deepEqual(game.chapters.map(({ episodes }) => episodes.length), [2, 1]);
   assert.equal(game.chats.length, 1);
-  assert.deepEqual(new Set(getStartEpisode(game).commands.map(({ sender_id }) => sender_id)),
-    new Set(game.chats[0].member_ids));
   for (const path of ["missing.json", "../game/game.json", "/game.json", "https://example.org/game.json"]) {
     await assert.rejects(source.readText(path), /отсутствует во встроенном пакете/);
   }
+});
+
+function playWithClock(game) {
+  let state = createInitialStoryState(game);
+  let time = 0;
+  const pending = new Map();
+  const observed = [];
+  const playback = createPhonePlayback(game, {
+    now: () => time,
+    schedule(delay, callback) {
+      pending.set(callback, time + delay);
+      return () => pending.delete(callback);
+    },
+    readStory: () => state,
+    commitStory(next) {
+      state = next;
+      observed.push(next);
+    },
+  });
+  return {
+    playback, pending, observed, readStory: () => state,
+    tick(elapsed = 0) {
+      time += elapsed;
+      for (const [callback, due] of [...pending]) {
+        if (due <= time && pending.delete(callback)) callback();
+      }
+    },
+  };
+}
+
+test("plays the bundled story with the real phone adapter across both chapters", async (t) => {
+  const game = await loadValidatedGamePackage(await openBundledSource(t, appRoot));
+  const { playback, pending, observed, readStory, tick } = playWithClock(game);
+  const chatId = game.chats[0].id;
+  playback.update(chatId, 1, false);
+  tick(999);
+  assert.equal(readStory().messages.length, 0);
+  tick(1);
+  assert.equal(readStory().messages.length, 1);
+  tick(1000);
+  playback.update(null, 1, false);
+  assert.equal(pending.size, 0);
+  tick(10_000);
+  playback.update(chatId, 2, false);
+  tick(3999);
+  assert.equal(readStory().messages.length, 1);
+  tick(1);
+  assert.equal(readStory().messages.length, 2);
+
+  const expected = readStory().messages.map(({ message_id }) => message_id);
+  for (const { episodes } of game.chapters) {
+    for (const episode of episodes) {
+      for (const command of episode.commands) {
+        if (expected.includes(command.message_id)) continue;
+        const { cursor } = readStory();
+        assert.deepEqual(cursor, { episodeId: episode.id, commandId: command.id });
+        if (command.type === "choice") {
+          const option = getPendingChoice(game, readStory()).options.at(-1);
+          assert.equal(playback.accelerate(cursor), false);
+          assert.equal(playback.selectChoice(cursor, option.id), true);
+          expected.push(option.message_id);
+        } else {
+          assert.equal(playback.accelerate(cursor), true);
+          expected.push(command.message_id);
+        }
+      }
+      assert.equal(readStory().status, "episode-completed");
+      const completed = readStory();
+      const [oldTransition] = pending.keys();
+      playback.update(null, 2, false);
+      oldTransition();
+      tick();
+      assert.strictEqual(readStory(), completed);
+      playback.update(chatId, 2, false);
+      tick();
+      assert.strictEqual(readStory().messages, completed.messages);
+    }
+  }
+  assert.equal(readStory().status, "story-completed");
+  assert.equal(pending.size, 0);
+  assert.deepEqual(readStory().messages.map(({ message_id }) => message_id), expected);
+  assert.equal(new Set(expected).size, expected.length);
+  assert.equal(observed.filter(({ status }) => status === "episode-completed").length, 3);
+  assert.ok(expected.length >= 20 && expected.length <= 35);
+});
+
+test("advances empty episodes on separate active ticks and stops after completion", async () => {
+  const manifest = JSON.parse(await readFile(join(appRoot, "game/game.json"), "utf8"));
+  const emptyFiles = new Map(manifest.chapters.flatMap(({ episodes }) =>
+    episodes.map(({ file, id }) => [file, JSON.stringify({ id, commands: [] })])));
+  const game = await loadValidatedGamePackage({
+    readText: async (path) => emptyFiles.get(path) ?? readFile(join(appRoot, "game", path), "utf8"),
+  });
+  const { playback, pending, observed, readStory, tick } = playWithClock(game);
+  playback.update(game.chats[0].id, 1, false);
+  assert.equal(observed.length, 0);
+  for (let index = 0; index < emptyFiles.size; index++) {
+    assert.equal(pending.size, 1);
+    tick();
+    assert.equal(observed.length, index + 1);
+  }
+  assert.equal(readStory().status, "story-completed");
+  assert.deepEqual(readStory().messages, []);
+  assert.equal(pending.size, 0);
 });
 
 test("replacing JSON in the author package changes the executed message through the actual Vite adapter", async (t) => {
