@@ -1,0 +1,88 @@
+{
+  "id": "last_lantern",
+  "commands": [
+    {
+      "id": "open_vera",
+      "type": "unlock_chat",
+      "chat_id": "vera"
+    },
+    {
+      "id": "parcel",
+      "type": "message",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "message_id": "parcel",
+      "text": "Саш, на крыше закончился показ. Все ушли, а к моему стулу привязали конверт. На нём «Той, что смеялась раньше титров».",
+      "delay_ms": 1000
+    },
+    {
+      "id": "compliment",
+      "type": "message",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "message_id": "compliment",
+      "text": "Роман, конечно. Перед фильмом сказал, что пришёл бы сюда просто слушать, как я смеюсь. Я даже забыла, куда положила очки.",
+      "delay_ms": 5000,
+      "advance_minutes": 1
+    },
+    {
+      "id": "react",
+      "type": "choice",
+      "chat_id": "vera",
+      "options": [
+        {
+          "id": "warm",
+          "message_id": "react_warm",
+          "text": "Какой хороший комплимент. У меня от твоего смеха тот же эффект."
+        },
+        {
+          "id": "tease",
+          "message_id": "react_tease",
+          "text": "Вот, значит, кто перебивает мой рекорд по комплиментам."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "blush",
+      "type": "message",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "message_id": "blush",
+      "text": "Сейчас перечитала твоё сообщение и улыбнулась ещё шире. Спасибо, что с тобой можно об этом говорить."
+    },
+    {
+      "id": "key",
+      "type": "message",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "message_id": "key",
+      "text": "В конверте латунный ключ и записка: «Открыть, пока горит последний фонарь». Про фонарь на крыше он или про тот, у трамвайной остановки?"
+    },
+    {
+      "id": "help",
+      "type": "choice",
+      "chat_id": "vera",
+      "options": [
+        {
+          "id": "ask",
+          "message_id": "help_ask",
+          "text": "Дай его контакт. Попробуем разгадать вместе."
+        }
+      ]
+    },
+    {
+      "id": "share",
+      "type": "message",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "message_id": "share",
+      "text": "Поделилась контактом. Иди с козырей: скажи, что мы уже нашли ключ, но инструкция подозрительно поэтичная."
+    },
+    {
+      "id": "open_roman",
+      "type": "unlock_chat",
+      "chat_id": "roman"
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import {
   validateChats,
   validateEpisode,
   validateManifest,
+  validateMedia,
 } from "./game-v1-validators.js";
 
 export const MANIFEST_FILE = "game.json";
@@ -17,12 +18,20 @@ export type GameManifestV1 = {
   start_episode_id: string;
   start_time?: string;
   initial_chat_ids?: string[];
-  files: { characters: string; chats: string };
+  files: { characters: string; chats: string; media?: string };
   chapters: { id: string; episodes: { id: string; file: string }[] }[];
 };
 
 export type CharacterV1 = { id: string; display_name: string };
 export type ChatV1 = { id: string; title: string; member_ids: string[] };
+export type MediaV1 = {
+  id: string;
+  kind: "image" | "gif";
+  path: string;
+  collectible?: boolean;
+  gallery_group?: string;
+  nsfw?: boolean;
+};
 
 export type MessageCommandV1 = {
   id: string;
@@ -30,10 +39,9 @@ export type MessageCommandV1 = {
   message_id: string;
   chat_id: string;
   sender_id: string;
-  text: string;
   delay_ms?: number;
   advance_minutes?: number;
-};
+} & ({ text: string; media_id?: never } | { text?: string; media_id: string });
 
 export type ChoiceOptionV1 = { id: string; message_id: string; text: string };
 
@@ -64,6 +72,7 @@ export type GamePackageV1 = {
   manifest: GameManifestV1;
   characters: CharacterV1[];
   chats: ChatV1[];
+  media?: (MediaV1 & { collectible: boolean; nsfw: boolean })[];
   chapters: { id: string; episodes: EpisodeV1[] }[];
 };
 
@@ -84,6 +93,8 @@ export type GamePackageErrorCode =
   | "UNKNOWN_CHARACTER"
   | "UNKNOWN_CHAT"
   | "UNKNOWN_EPISODE"
+  | "UNKNOWN_MEDIA"
+  | "INVALID_MEDIA_EXTENSION"
   | "SENDER_NOT_CHAT_MEMBER";
 
 export class GamePackageError extends Error {
@@ -130,26 +141,28 @@ function fieldPointer(error: ErrorObject): string {
   return `${error.instancePath}/${property.replace(/~/g, "~0").replace(/\//g, "~1")}`;
 }
 
-function invalidPath(fieldPath: string): GamePackageError {
-  return new GamePackageError("INVALID_PATH", MANIFEST_FILE, "Недопустимый путь к файлу пакета.", fieldPath);
+function invalidPath(file: string, fieldPath: string): GamePackageError {
+  return new GamePackageError("INVALID_PATH", file, "Недопустимый путь к файлу пакета.", fieldPath);
 }
 
 function checkStructure<T>(data: unknown, file: string, validate: ValidateFunction<T>): T {
   if (validate(data)) return data;
 
   const error = validate.errors?.[0];
-  if (file === MANIFEST_FILE && error?.schemaPath === "#/$defs/package_path/pattern") {
-    throw invalidPath(error.instancePath);
+  if (error && (error.schemaPath === "#/$defs/package_path/pattern" ||
+      error.schemaPath === "#/$defs/media_registry_path/pattern" ||
+      (validate === validateMedia && error.schemaPath === "#/items/properties/path/pattern"))) {
+    throw invalidPath(file, error.instancePath);
   }
 
   const message = error?.message ? `Некорректная структура JSON (${error.message}).` : "Некорректная структура JSON.";
   throw new GamePackageError("INVALID_STRUCTURE", file, message, error && fieldPointer(error));
 }
 
-function checkPathSegments(path: string, fieldPath: string): void {
-  // The manifest schema has already checked the relative path syntax.
+function checkPathSegments(path: string, fieldPath: string, file = MANIFEST_FILE): void {
+  // The schema has already checked the relative path syntax.
   if (path.split("/").some((segment) => segment === "." || segment === "..")) {
-    throw invalidPath(fieldPath);
+    throw invalidPath(file, fieldPath);
   }
 }
 
@@ -163,9 +176,10 @@ export async function loadGamePackage(source: GamePackageSource): Promise<GamePa
   }
 
   const manifest = checkStructure(data, MANIFEST_FILE, validateManifest);
-  const { characters: charactersFile, chats: chatsFile } = manifest.files;
+  const { characters: charactersFile, chats: chatsFile, media: mediaFile } = manifest.files;
   checkPathSegments(charactersFile, "/files/characters");
   checkPathSegments(chatsFile, "/files/chats");
+  if (mediaFile !== undefined) checkPathSegments(mediaFile, "/files/media");
   manifest.chapters.forEach((chapter, chapterIndex) => {
     chapter.episodes.forEach(({ file }, episodeIndex) => {
       checkPathSegments(file, `/chapters/${chapterIndex}/episodes/${episodeIndex}/file`);
@@ -174,6 +188,11 @@ export async function loadGamePackage(source: GamePackageSource): Promise<GamePa
 
   const characters = checkStructure(await readJson(source, charactersFile), charactersFile, validateCharacters);
   const chats = checkStructure(await readJson(source, chatsFile), chatsFile, validateChats);
+  const media = mediaFile === undefined ? undefined
+    : checkStructure(await readJson(source, mediaFile), mediaFile, validateMedia).map((entry, index) => {
+      checkPathSegments(entry.path, `/${index}/path`, mediaFile);
+      return { ...entry, collectible: entry.collectible ?? true, nsfw: entry.nsfw ?? false };
+    });
   const chapters: GamePackageV1["chapters"] = [];
   for (const chapter of manifest.chapters) {
     const episodes: EpisodeV1[] = [];
@@ -183,5 +202,5 @@ export async function loadGamePackage(source: GamePackageSource): Promise<GamePa
     chapters.push({ id: chapter.id, episodes });
   }
 
-  return { manifest, characters, chats, chapters };
+  return { manifest, characters, chats, chapters, ...(media === undefined ? {} : { media }) };
 }

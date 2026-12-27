@@ -1,0 +1,11 @@
+{
+  "format_version": 1,
+  "id": "media_fixture",
+  "title": "Проверка вложений",
+  "player_character_id": "player",
+  "start_episode_id": "attachments",
+  "files": { "characters": "characters.json", "chats": "chats.json", "media": "media.json" },
+  "chapters": [
+    { "id": "chapter", "episodes": [{ "id": "attachments", "file": "attachments.json" }] }
+  ]
+}

@@ -12,6 +12,7 @@ const schemaKeys = {
   validateManifest: "game",
   validateCharacters: "characters",
   validateChats: "chats",
+  validateMedia: "media",
   validateEpisode: "episode",
 };
 

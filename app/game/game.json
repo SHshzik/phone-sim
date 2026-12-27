@@ -1,9 +1,11 @@
 {
   "format_version": 1,
-  "id": "after_the_rain",
-  "title": "После дождя",
+  "id": "last_screening",
+  "title": "Последний сеанс",
   "player_character_id": "player",
-  "start_episode_id": "the_booth",
+  "start_episode_id": "last_lantern",
+  "start_time": "23:51",
+  "initial_chat_ids": [],
   "files": {
     "characters": "characters.json",
     "chats": "chats.json"
@@ -13,12 +15,12 @@
       "id": "chapter_01",
       "episodes": [
         {
-          "id": "the_booth",
-          "file": "chapters/chapter_01/the_booth.json"
+          "id": "last_lantern",
+          "file": "chapters/chapter_01/last_lantern.json"
         },
         {
-          "id": "the_receipt",
-          "file": "chapters/chapter_01/the_receipt.json"
+          "id": "tram_stop",
+          "file": "chapters/chapter_01/tram_stop.json"
         }
       ]
     },
@@ -26,8 +28,12 @@
       "id": "chapter_02",
       "episodes": [
         {
-          "id": "the_fridge",
-          "file": "chapters/chapter_02/the_fridge.json"
+          "id": "under_the_projector",
+          "file": "chapters/chapter_02/under_the_projector.json"
+        },
+        {
+          "id": "on_the_stairs",
+          "file": "chapters/chapter_02/on_the_stairs.json"
         }
       ]
     }

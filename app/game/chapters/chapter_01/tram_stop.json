@@ -1,0 +1,82 @@
+{
+  "id": "tram_stop",
+  "commands": [
+    {
+      "id": "answer",
+      "type": "message",
+      "chat_id": "roman",
+      "sender_id": "roman",
+      "message_id": "answer",
+      "text": "Вера нашла ключ? Отлично. Я уже у остановки. Если она спустится сюда, придётся признаться: под последним фонарём я только ищу свою перчатку.",
+      "delay_ms": 5000,
+      "advance_minutes": 1
+    },
+    {
+      "id": "ask_roman",
+      "type": "choice",
+      "chat_id": "roman",
+      "options": [
+        {
+          "id": "lantern",
+          "message_id": "ask_roman_lantern",
+          "text": "Тогда что за фонарь у тебя в записке?"
+        },
+        {
+          "id": "glove",
+          "message_id": "ask_roman_glove",
+          "text": "Перчатку внесём в протокол. По ключу есть показания?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "projector",
+      "type": "message",
+      "chat_id": "roman",
+      "sender_id": "roman",
+      "message_id": "projector",
+      "text": "Фонарь — это наш старый проектор. У него даже наклейка такая. Катя обещала оставить его светить в стену, пока разбирает крышу."
+    },
+    {
+      "id": "tin",
+      "type": "message",
+      "chat_id": "roman",
+      "sender_id": "roman",
+      "message_id": "tin",
+      "text": "Ключ от жестяной коробки под проектором. Катя весь сезон складывала туда записки зрителей: кто с кем познакомился, над чем смеялся, кого ждал."
+    },
+    {
+      "id": "aside",
+      "type": "message",
+      "chat_id": "roman",
+      "sender_id": "roman",
+      "message_id": "aside",
+      "text": "А надпись на конверте от себя добавил. Надеюсь, Вера не решила, что я пытался назначить ей встречу у трамвая."
+    },
+    {
+      "id": "reassure",
+      "type": "choice",
+      "chat_id": "roman",
+      "options": [
+        {
+          "id": "shared",
+          "message_id": "reassure_shared",
+          "text": "Она показала мне записку. Комплимент ей понравился, а ключ мы разгадываем вдвоём."
+        }
+      ]
+    },
+    {
+      "id": "invite",
+      "type": "message",
+      "chat_id": "roman",
+      "sender_id": "roman",
+      "message_id": "invite",
+      "text": "Вы хорошие. Катя как раз зовёт всех в общий чат крыши. Сейчас добавлю, спросите, где она оставила коробку."
+    },
+    {
+      "id": "open_rooftop",
+      "type": "unlock_chat",
+      "chat_id": "rooftop"
+    }
+  ]
+}

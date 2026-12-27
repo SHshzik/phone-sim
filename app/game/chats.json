@@ -1,10 +1,28 @@
 [
   {
-    "id": "evening_chat",
-    "title": "После дождя",
+    "id": "vera",
+    "title": "Вера",
     "member_ids": [
       "player",
-      "lida"
+      "vera"
+    ]
+  },
+  {
+    "id": "roman",
+    "title": "Роман",
+    "member_ids": [
+      "player",
+      "roman"
+    ]
+  },
+  {
+    "id": "rooftop",
+    "title": "Крыша",
+    "member_ids": [
+      "player",
+      "vera",
+      "roman",
+      "katya"
     ]
   }
 ]

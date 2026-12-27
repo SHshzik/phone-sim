@@ -1,0 +1,7 @@
+[
+  { "id": "park_chat", "kind": "image", "path": "media/park.png", "gallery_group": "Прогулка" },
+  { "id": "clouds", "kind": "image", "path": "media/clouds.jpeg", "collectible": false },
+  { "id": "bridge", "kind": "image", "path": "media/bridge.JPG" },
+  { "id": "bench", "kind": "image", "path": "media/bench.webp", "collectible": true },
+  { "id": "fountain", "kind": "gif", "path": "media/fountain.gif", "nsfw": false }
+]

@@ -8,6 +8,7 @@ type SchedulerOptions = {
   readonly schedule: (delayMs: number, callback: () => void) => () => void;
   readonly readStory: () => StoryStateV1;
   readonly commitStory: (state: StoryStateV1) => void;
+  readonly reportRejection?: (reason: string) => void;
   readonly defaultDelayMs?: number;
 };
 
@@ -92,7 +93,8 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
       return;
     }
 
-    if (state.status !== "ready" || command?.type !== "message" || command.sender_id === game.manifest.player_character_id) {
+    if (state.status !== "ready" || command?.type !== "message" || command.media_id !== undefined ||
+        command.sender_id === game.manifest.player_character_id) {
       replaceWait();
       return;
     }
@@ -120,12 +122,15 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
     const state = readStory();
     if (state.status !== "ready" || !sameCursor(expectedCursor, state.cursor)) return false;
     const command = getNextStoryCommand(game, state);
-    if (command?.type !== "message" || command.chat_id !== activeChatId) return false;
+    if (command?.type !== "message" || command.media_id !== undefined || command.chat_id !== activeChatId) return false;
     const isOutgoing = command.sender_id === game.manifest.player_character_id;
     if (isOutgoing !== (direction === "outgoing")) return false;
 
     const result = stepStory(game, state, expectedCursor);
-    if (result.status !== "applied") return false;
+    if (result.status !== "applied") {
+      options.reportRejection?.(result.reason);
+      return false;
+    }
     return commit(result.state);
   }
 
@@ -136,7 +141,10 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
     if (automatic && (!autoReplies || choice.options.length !== 1)) return false;
 
     const result = selectChoice(game, state, expectedCursor, optionId);
-    if (result.status !== "applied") return false;
+    if (result.status !== "applied") {
+      options.reportRejection?.(result.reason);
+      return false;
+    }
     return commit(result.state);
   }
 

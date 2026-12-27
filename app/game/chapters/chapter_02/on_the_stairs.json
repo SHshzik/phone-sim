@@ -1,0 +1,88 @@
+{
+  "id": "on_the_stairs",
+  "commands": [
+    {
+      "id": "stairs",
+      "type": "message",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "message_id": "stairs",
+      "text": "На площадке лучше свет. Открыла наш конверт, тут две записки. Моя: «В следующий раз сяду на одно место ближе».",
+      "advance_minutes": 1
+    },
+    {
+      "id": "your_note",
+      "type": "message",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "message_id": "your_note",
+      "text": "А твоя: «Оставлю место рядом. Вдруг Вера всё-таки пересядет». Как мы тогда умудрялись попадать домой порознь?"
+    },
+    {
+      "id": "remember",
+      "type": "choice",
+      "chat_id": "vera",
+      "options": [
+        {
+          "id": "friday",
+          "message_id": "remember_friday",
+          "text": "Я специально ходил длинной дорогой, чтобы ещё немного думать о тебе."
+        }
+      ]
+    },
+    {
+      "id": "today",
+      "type": "message",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "message_id": "today",
+      "text": "Сегодня Роман сказал про смех, и я сначала обрадовалась, а потом смутилась, что обрадовалась. Сейчас думаю: могу же я просто радоваться?"
+    },
+    {
+      "id": "trust",
+      "type": "choice",
+      "chat_id": "vera",
+      "options": [
+        {
+          "id": "of_course",
+          "message_id": "trust_of_course",
+          "text": "Конечно. Мне нравится видеть, что тебе приятно."
+        },
+        {
+          "id": "glad",
+          "message_id": "trust_glad",
+          "text": "Да. И мне особенно тепло от того, что ты рассказала мне об этом."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "new_note",
+      "type": "message",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "message_id": "new_note",
+      "text": "Тогда оставлю на обороте новую записку. «Мне всё ещё хочется сесть на одно место ближе»."
+    },
+    {
+      "id": "closer",
+      "type": "choice",
+      "chat_id": "vera",
+      "options": [
+        {
+          "id": "bench",
+          "message_id": "closer_bench",
+          "text": "На лестнице скамейка. Там осталось как раз одно место рядом со мной."
+        }
+      ]
+    },
+    {
+      "id": "fin",
+      "type": "message",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "message_id": "fin",
+      "text": "Вижу. Подвинься на полпальца. Ближе уже некуда, но я попробую."
+    }
+  ]
+}

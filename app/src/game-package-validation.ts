@@ -54,6 +54,19 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
     errors.push(new GamePackageError("UNKNOWN_CHARACTER", MANIFEST_FILE, `Персонаж игрока «${playerId}» не объявлен.`, "/player_character_id"));
   }
 
+  const mediaIds = new Map<string, string>();
+  const mediaFile = manifest.files.media;
+  if (mediaFile !== undefined) {
+    game.media?.forEach(({ id, kind, path }, index) => {
+      recordId(mediaIds, id, "ID медиа", mediaFile, `/${index}/id`);
+      const extension = kind === "gif" ? /\.gif$/i : /\.(png|jpe?g|webp)$/i;
+      if (!extension.test(path)) {
+        errors.push(new GamePackageError("INVALID_MEDIA_EXTENSION", mediaFile,
+          `Расширение файла «${path}» не соответствует типу медиа «${kind}».`, `/${index}/path`));
+      }
+    });
+  }
+
   const chatIds = new Map<string, string>();
   const membersByChat = new Map<string, ReadonlyMap<string, string> | null>();
   game.chats.forEach((chat, chatIndex) => {
@@ -102,6 +115,10 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
         switch (command.type) {
           case "message":
             recordId(messageIds, command.message_id, "ID сообщения", file, `${path}/message_id`);
+            if (command.media_id !== undefined && !mediaIds.has(command.media_id)) {
+              errors.push(new GamePackageError("UNKNOWN_MEDIA", file,
+                `Медиа «${command.media_id}» не объявлено.`, `${path}/media_id`));
+            }
             break;
           case "choice": {
             const optionIds = new Map<string, string>();

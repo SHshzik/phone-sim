@@ -22,7 +22,15 @@
       "allOf": [
         {
           "if": { "properties": { "type": { "const": "message" } } },
-          "then": { "$ref": "#/$defs/message" }
+          "then": {
+            "allOf": [
+              { "$ref": "#/$defs/message" },
+              {
+                "if": { "properties": { "media_id": false } },
+                "then": { "properties": { "text": true }, "required": ["text"] }
+              }
+            ]
+          }
         },
         {
           "if": { "properties": { "type": { "const": "choice" } } },
@@ -41,14 +49,15 @@
     "message": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "type", "message_id", "chat_id", "sender_id", "text"],
+      "required": ["id", "type", "message_id", "chat_id", "sender_id"],
       "properties": {
         "id": { "$ref": "#/$defs/id" },
         "type": { "const": "message" },
         "message_id": { "$ref": "#/$defs/id" },
         "chat_id": { "$ref": "#/$defs/id" },
         "sender_id": { "$ref": "#/$defs/id" },
-        "text": { "type": "string" },
+        "text": { "type": "string", "pattern": "\\S" },
+        "media_id": { "$ref": "#/$defs/id" },
         "delay_ms": { "type": "integer", "minimum": 0 },
         "advance_minutes": { "$ref": "#/$defs/advance_minutes" }
       }

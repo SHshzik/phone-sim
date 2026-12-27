@@ -1,0 +1,9 @@
+{
+  "id": "attachments",
+  "commands": [
+    { "id": "greeting", "type": "message", "message_id": "greeting", "chat_id": "park_chat", "sender_id": "mira", "text": "Привет!" },
+    { "id": "show_park", "type": "message", "message_id": "park_photo", "chat_id": "park_chat", "sender_id": "mira", "media_id": "park_chat", "delay_ms": 600, "advance_minutes": 5 },
+    { "id": "reply_with_park", "type": "message", "message_id": "reply_photo", "chat_id": "park_chat", "sender_id": "player", "media_id": "park_chat", "text": "Сделала закладку.", "advance_minutes": 2 },
+    { "id": "show_fountain", "type": "message", "message_id": "fountain_clip", "chat_id": "park_chat", "sender_id": "mira", "media_id": "fountain" }
+  ]
+}

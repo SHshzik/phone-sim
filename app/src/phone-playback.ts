@@ -17,7 +17,7 @@ type AvailableChat = ReturnType<typeof getAvailableChats>[number];
 type StoryRoute =
   | { readonly status: "idle" }
   | { readonly status: "chat"; readonly chat: AvailableChat; readonly waitingForChat: boolean }
-  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" };
+  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" | "UNSUPPORTED_ATTACHMENT" };
 
 function lastMessageChat(state: StoryStateV1): string | undefined {
   return state.messages[state.messages.length - 1]?.chat_id;
@@ -79,7 +79,10 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       const result = commandId === null
         ? advanceEpisode(game, state, episodeId)
         : stepStory(game, state, { episodeId, commandId });
-      if (result.status !== "applied") return;
+      if (result.status !== "applied") {
+        options.reportRejection?.(result.reason);
+        return;
+      }
       publish(result.state);
     });
     const pending: PendingControl = { episodeId, commandId, cancel };
@@ -90,8 +93,11 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     const command = getNextStoryCommand(game, state);
     if (command?.type === "message" || command?.type === "choice") {
       const chat = availableChats.find(({ id }) => id === command.chat_id);
-      return chat ? { status: "chat", chat, waitingForChat: openChatId() !== chat.id }
-        : { status: "blocked", reason: "CHAT_LOCKED" };
+      if (!chat) return { status: "blocked", reason: "CHAT_LOCKED" };
+      if (command.type === "message" && command.media_id !== undefined) {
+        return { status: "blocked", reason: "UNSUPPORTED_ATTACHMENT" };
+      }
+      return { status: "chat", chat, waitingForChat: openChatId() !== chat.id };
     }
     const lastChatId = lastMessageChat(state);
     const chat = availableChats.find(({ id }) => id === lastChatId);

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PhoneSim media registry v1",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "kind", "path"],
+    "properties": {
+      "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+      "kind": { "enum": ["image", "gif"] },
+      "path": { "type": "string", "pattern": "^[^/:\\\\?#%\\u0000-\\u001f\\u007f]+(?:/[^/:\\\\?#%\\u0000-\\u001f\\u007f]+)*$(?![\\s\\S])" },
+      "collectible": { "type": "boolean", "default": true },
+      "gallery_group": { "type": "string", "pattern": "\\S" },
+      "nsfw": { "type": "boolean", "default": false }
+    }
+  }
+}
