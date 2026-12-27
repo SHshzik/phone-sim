@@ -1,15 +1,20 @@
-import { Fragment, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent, type UIEvent } from "react";
+import { Fragment, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type PointerEvent, type UIEvent } from "react";
 import type { GameMediaResolver, GameMediaResource } from "./game-media.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
-import type { createPhonePlayback, GallerySlot } from "./phone-playback.ts";
-import { createInitialStoryState, formatStoryMinutes, getNextStoryCommand, getPendingChoice, getStoryTime, type StoryCursorV1 } from "./story-execution.ts";
+import { GameDialog, GameSaves } from "./GameSaves.tsx";
+import type { PersistentSession } from "./persistent-session.ts";
+import type { GallerySlot } from "./phone-playback.ts";
+import { formatStoryMinutes, getNextStoryCommand, getPendingChoice, getStoryTime, type StoryCursorV1 } from "./story-execution.ts";
 import "./App.css";
 
 type Screen = { screen: "home" | "messenger" | "settings" | "gallery" } | { screen: "chat"; chatId: string };
 type ChatGesture = { cursor: StoryCursorV1; x: number; y: number; scrollTop: number };
-type PlaybackFactory = (
-  options: Omit<Parameters<typeof createPhonePlayback>[1], "media">,
-) => ReturnType<typeof createPhonePlayback>;
+export type CloseState = { status: "pending" } | {
+  status: "error";
+  error: unknown;
+  retry: () => void;
+  cancel: () => void;
+};
 
 type ImageProps = {
   resource: GameMediaResource;
@@ -88,35 +93,24 @@ function Gallery({ slots, open, blur, decodeError }: {
   );
 }
 
-export function GamePhone({ game, createPlayback, decodeError }: {
+export function GamePhone({ game, session: playback, decodeError, close }: {
   game: ValidatedGamePackageV1;
-  createPlayback: PlaybackFactory;
+  session: PersistentSession;
   decodeError: GameMediaResolver["decodeError"];
+  close?: CloseState;
 }) {
-  const [story, setStory] = useState(() => createInitialStoryState(game));
-  const currentStory = useRef(story);
+  useSyncExternalStore(playback.subscribe, playback.getRevision);
+  const story = playback.getStory();
+  const rejection = playback.getRejection();
+  const settings = playback.getSettings();
+  const { speed, autoReplies, blur } = settings;
+  const autosave = playback.getAutosaveStatus();
   const [screen, setScreen] = useState<Screen>({ screen: "home" });
-  const [rejection, setRejection] = useState<string>();
-  const [speed, setSpeed] = useState(1);
-  const [autoReplies, setAutoReplies] = useState(false);
-  const [blur, setBlur] = useState(true);
+  const [saveBusy, setSaveBusy] = useState(false);
   const [viewer, setViewer] = useState<GameMediaResource>();
   const stickToEnd = useRef(true);
   const end = useRef<HTMLDivElement>(null);
   const gesture = useRef<ChatGesture | null>(null);
-  const [playback] = useState(() => createPlayback({
-    now: () => performance.now(),
-    schedule(delay, callback) {
-      const handle = window.setTimeout(callback, delay);
-      return () => window.clearTimeout(handle);
-    },
-    reportRejection: setRejection,
-    readStory: () => currentStory.current,
-    commitStory(next) {
-      currentStory.current = next;
-      setStory(next);
-    },
-  }));
   const { availableChats, route } = playback.getView();
   const activeChatId = screen.screen === "chat" ? screen.chatId : null;
   const chat = availableChats.find(({ id }) => id === activeChatId);
@@ -131,16 +125,16 @@ export function GamePhone({ game, createPlayback, decodeError }: {
     : rejection ? "Сюжет остановлен. Не удалось выполнить сценарный шаг."
     : null;
 
-  useLayoutEffect(() => () => playback.reset(), [playback]);
+  useLayoutEffect(() => () => { playback.activate({ screen: "blocked" }); }, [playback]);
 
   useLayoutEffect(() => {
     function syncPlayback() {
-      playback.update(document.hidden || rejection || viewer ? { screen: "blocked" } : screen, speed, autoReplies);
+      playback.activate(document.hidden || rejection || viewer || close ? { screen: "blocked" } : screen);
     }
     syncPlayback();
     document.addEventListener("visibilitychange", syncPlayback);
     return () => document.removeEventListener("visibilitychange", syncPlayback);
-  }, [autoReplies, playback, rejection, screen, speed, viewer]);
+  }, [close, playback, rejection, screen, viewer]);
 
   useLayoutEffect(() => {
     if (stickToEnd.current) end.current?.scrollIntoView({ block: "end" });
@@ -197,9 +191,16 @@ export function GamePhone({ game, createPlayback, decodeError }: {
         <h1>{chat?.title ?? (screen.screen === "settings" ? "Настройки"
           : screen.screen === "messenger" ? "Сообщения"
           : screen.screen === "gallery" ? "Галерея" : "Домой")}</h1>
-        {screen.screen !== "home" && <button onClick={() => navigate({ screen: "home" })}>Домой</button>}
+        {screen.screen !== "home" && <button disabled={saveBusy} onClick={() => navigate({ screen: "home" })}>Домой</button>}
       </header>
       {error && <p className="error" role="alert">{error}</p>}
+      {autosave.status === "error" && (
+        <div className="error" role="alert">
+          <p>Есть несохранённые изменения. {String(autosave.error)}</p>
+          <button disabled={Boolean(close) || saveBusy}
+            onClick={() => { void playback.retryAutosave().catch(() => undefined); }}>Повторить запись</button>
+        </div>
+      )}
       {screen.screen === "home" && (
         <section className="home game-home">
           <button onClick={() => navigate({ screen: "messenger" })}><span aria-hidden="true">✉</span> Сообщения</button>
@@ -233,23 +234,24 @@ export function GamePhone({ game, createPlayback, decodeError }: {
       )}
       {screen.screen === "settings" && (
         <section className="home game-settings" aria-label="Настройки переписки">
-          <fieldset>
+          <fieldset disabled={saveBusy}>
             <legend>Скорость сообщений</legend>
-            {[0.5, 1, 2].map((value) => (
+            {([0.5, 1, 2] as const).map((value) => (
               <label key={value}>
-                <input type="radio" name="message-speed" checked={speed === value} onChange={() => setSpeed(value)} />
+                <input type="radio" name="message-speed" checked={speed === value} onChange={() => playback.setSettings({ ...settings, speed: value })} />
                 {value}×
               </label>
             ))}
           </fieldset>
           <label>
-            <input type="checkbox" checked={autoReplies} onChange={(event) => setAutoReplies(event.target.checked)} />
+            <input type="checkbox" disabled={saveBusy} checked={autoReplies} onChange={(event) => playback.setSettings({ ...settings, autoReplies: event.target.checked })} />
             Автоответ
           </label>
           <label>
-            <input type="checkbox" checked={blur} onChange={(event) => setBlur(event.target.checked)} />
+            <input type="checkbox" disabled={saveBusy} checked={blur} onChange={(event) => playback.setSettings({ ...settings, blur: event.target.checked })} />
             Размытие взрослого содержимого
           </label>
+          <GameSaves session={playback} busy={saveBusy} setBusy={setSaveBusy} goHome={() => navigate({ screen: "home" })} />
         </section>
       )}
       {chat && (
@@ -321,6 +323,18 @@ export function GamePhone({ game, createPlayback, decodeError }: {
         </>
       )}
       {viewer && <MediaViewer resource={viewer} blur={blur} decodeError={decodeError} close={() => setViewer(undefined)} />}
+      {close && (
+        <GameDialog title="Закрытие игры" cancel={close.status === "error" ? close.cancel : undefined}>
+          {close.status === "pending" ? <p role="status">Ожидание записи сохранений…</p> : (
+            <>
+              <p role="alert">Не удалось закрыть игру. {String(close.error)}</p>
+              <button autoFocus onClick={close.cancel}>Отменить закрытие</button>
+              {" "}
+              <button onClick={close.retry}>Повторить закрытие</button>
+            </>
+          )}
+        </GameDialog>
+      )}
     </main>
   );
 }

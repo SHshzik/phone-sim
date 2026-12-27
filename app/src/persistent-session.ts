@@ -20,7 +20,7 @@ type OpenResult =
   | { readonly status: "ready"; readonly session: ReturnType<typeof createSession> }
   | { readonly status: "error"; readonly error: unknown; readonly retry: () => Promise<OpenResult> };
 
-type SlotEntry = { readonly slotId: string } & (
+export type SlotEntry = { readonly slotId: string } & (
   | { readonly status: "empty" }
   | { readonly status: "error"; readonly error: unknown }
   | {
@@ -68,6 +68,9 @@ function createSession(
   const slotAddress = (slotId: string) => ({ gameId, kind: "slot", slotId }) as const;
   const chapterByEpisode = new Map(game.chapters.flatMap(({ id, episodes }) => episodes.map((episode) => [episode.id, id])));
 
+  const listeners = new Set<() => void>();
+  let revision = 0;
+  let rejection: string | undefined;
   let story = restored.story;
   let settings = restored.profile.settings;
   let playback = makePlayback(restored.profile);
@@ -78,9 +81,19 @@ function createSession(
   let dirtyProfile = profileNeedsWrite ? restored.profile : undefined;
   let failure: Extract<WriteStatus, { status: "error" }> | undefined;
 
+  function publish() {
+    revision += 1;
+    for (const listener of listeners) listener();
+  }
+
   function makePlayback(profile: ProfileSave) {
     return createPhonePlayback(game, {
-      now, schedule, media, reportRejection, defaultDelayMs,
+      now, schedule, media, defaultDelayMs,
+      reportRejection(reason) {
+        rejection = reason;
+        publish();
+        reportRejection?.(reason);
+      },
       initialCollection: profile.collection,
       readStory: () => story,
       commitStory(next, collectionChanged) {
@@ -88,6 +101,7 @@ function createSession(
         dirtyCurrent = next;
         if (collectionChanged) dirtyProfile = createProfileSave(game, playback.getCollection(), settings);
         startAutosave();
+        publish();
       },
     });
   }
@@ -121,6 +135,7 @@ function createSession(
         failure = { status: "error", error };
       } finally {
         draining = false;
+        publish();
       }
     });
   }
@@ -182,6 +197,7 @@ function createSession(
         await repository.write(game, currentAddress, current);
         playback.reset();
         story = next.story;
+        rejection = undefined;
         playback = makePlayback(next.profile);
       } catch (error) {
         // Profile may already have reached disk even though switching current failed.
@@ -193,12 +209,19 @@ function createSession(
         throw error;
       } finally {
         transitioning = false;
+        publish();
       }
     });
   }
 
   startAutosave();
   return {
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => { listeners.delete(listener); };
+    },
+    getRevision: () => revision,
+    getRejection: () => rejection,
     getStory: () => story,
     getSettings: () => settings,
     getView: () => playback.getView(),
@@ -223,12 +246,14 @@ function createSession(
       dirtyProfile = profile;
       startAutosave();
       activate(playback.getView().context);
+      publish();
     },
     flush,
     async retryAutosave() {
       assertIdle();
       failure = undefined;
       startAutosave();
+      publish();
       await flush();
     },
     inspectSlot: (slotId: string) => enqueue(() => inspectSlot(slotId)),
@@ -241,7 +266,7 @@ function createSession(
       const snapshot = createSlotSave(game, slotId, story, savedAt());
       const address = slotAddress(slotId);
       await enqueue(async () => {
-        if (overwrite !== true && await repository.read(game, address) !== null) {
+        if (await repository.read(game, address) !== null && overwrite !== true) {
           throw new Error(`Слот «${slotId}» занят. Для замены требуется подтверждение.`);
         }
         await repository.write(game, address, snapshot);
@@ -251,3 +276,5 @@ function createSession(
     startNewStory: () => switchStory({ kind: "new" }),
   };
 }
+
+export type PersistentSession = ReturnType<typeof createSession>;

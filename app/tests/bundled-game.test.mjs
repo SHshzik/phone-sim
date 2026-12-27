@@ -8,6 +8,8 @@ import { createServer } from "vite";
 import { bundledMediaPlugin } from "../scripts/bundled-media-plugin.mjs";
 import { prepareGameMedia } from "../src/game-media.ts";
 import { loadValidatedGamePackage } from "../src/game-package-validation.ts";
+import { openPersistentSession } from "../src/persistent-session.ts";
+import { createSaveRepository } from "../src/platform/save-repository.ts";
 import { createPhonePlayback } from "../src/phone-playback.ts";
 import { createInitialStoryState, formatStoryMinutes, getPendingChoice } from "../src/story-execution.ts";
 
@@ -54,6 +56,86 @@ async function prepareFixtureMedia(game) {
     },
   });
 }
+
+test("restores the bundled story at a choice and keeps the profile across slot and new-game operations", async (t) => {
+  const game = await loadValidatedGamePackage(await openBundledSource(t, appRoot));
+  const media = await prepareFixtureMedia(game);
+  const files = new Map();
+  const addressKey = ({ kind, slotId }) => slotId ?? kind;
+  const repository = createSaveRepository({
+    async read(address) { return files.get(addressKey(address)) ?? null; },
+    async write(address, json) { files.set(addressKey(address), json); },
+    async listSlots() { return [...files.keys()].filter((key) => key.startsWith("slot-")); },
+  });
+  const timers = new Set();
+  let now = 0;
+  async function open() {
+    const result = await openPersistentSession(game, {
+      media, repository,
+      now: () => now,
+      savedAt: () => "2026-12-27T18:00:00Z",
+      schedule(_, callback) {
+        timers.add(callback);
+        return () => timers.delete(callback);
+      },
+    });
+    assert.equal(result.status, "ready");
+    return result.session;
+  }
+  function tick() {
+    const [callback] = timers;
+    assert.ok(timers.delete(callback));
+    now += 10_000;
+    callback();
+  }
+
+  const first = await open();
+  assert.equal(files.size, 0);
+  assert.equal(timers.size, 0);
+  first.activate({ screen: "messenger" });
+  tick();
+  first.activate({ screen: "chat", chatId: "yuna" });
+  for (let count = 0; count < 4; count += 1) tick();
+  assert.equal(first.getView().choice.options.length, 1);
+  first.selectChoice(first.getStory().cursor, "reply_1");
+  tick();
+  const before = first.getStory();
+  assert.equal(first.getView().choice.options.length, 2);
+
+  first.activate({ screen: "blocked" });
+  await first.saveSlot("slot-1");
+  const settings = { speed: 2, autoReplies: true, blur: false };
+  first.setSettings(settings);
+  await first.flush();
+  assert.equal(timers.size, 0);
+
+  const resumed = await open();
+  assert.deepEqual(resumed.getStory(), before);
+  assert.deepEqual(resumed.getSettings(), settings);
+  assert.deepEqual(resumed.getCollection().openedMediaIds, ["evening_portrait"]);
+  assert.equal(resumed.getView().context.screen, "home");
+  assert.equal(timers.size, 0);
+  resumed.activate({ screen: "chat", chatId: "yuna" });
+  assert.equal(resumed.getView().choice.options.length, 2);
+  assert.equal(timers.size, 0);
+  resumed.selectChoice(resumed.getStory().cursor, "reply_2");
+  resumed.activate({ screen: "settings" });
+  await resumed.saveSlot("slot-2");
+
+  files.set("slot-3", "{");
+  assert.equal((await resumed.inspectSlot("slot-3")).status, "error");
+  await assert.rejects(resumed.saveSlot("slot-3", { overwrite: true }), { code: "INVALID_JSON" });
+  assert.equal(files.get("slot-3"), "{");
+  await resumed.loadSlot("slot-1");
+  assert.deepEqual(resumed.getStory(), before);
+  assert.equal((await resumed.inspectSlot("slot-2")).status, "saved");
+  assert.deepEqual((await open()).getStory(), before);
+  await resumed.startNewStory();
+  assert.deepEqual(resumed.getStory(), createInitialStoryState(game));
+  assert.deepEqual(resumed.getSettings(), settings);
+  assert.deepEqual(resumed.getCollection().openedMediaIds, ["evening_portrait"]);
+  assert.equal((await resumed.inspectSlot("slot-1")).status, "saved");
+});
 
 function playWithClock(game, media) {
   let state = createInitialStoryState(game);

@@ -169,3 +169,18 @@ li p { margin: 0; }
   min-height: 0;
   aspect-ratio: auto;
 }
+
+.game-settings { overflow: auto; align-content: start; }
+.game-saves h2, .game-dialog h2 { font-size: 1.1rem; margin: 0; }
+.game-save-slot { margin: 0.6rem 0; padding: 0.6rem; border: 1px solid #52717b; border-radius: 0.6rem; }
+.game-save-slot h3, .game-save-slot p { margin: 0 0 0.45rem; overflow-wrap: anywhere; }
+.game-dialog {
+  box-sizing: border-box;
+  width: min(94vw, 360px);
+  color: inherit;
+  background: #17272f;
+  border: 1px solid #52717b;
+  border-radius: 0.6rem;
+  overflow-wrap: anywhere;
+}
+.game-dialog::backdrop { background: #10191ecc; }
