@@ -6,6 +6,10 @@ import {
   type GamePackageV1,
 } from "./game-package.ts";
 
+declare const validatedPackage: unique symbol;
+
+export type ValidatedGamePackageV1 = GamePackageV1 & { readonly [validatedPackage]: true };
+
 export class GamePackageValidationError extends Error {
   readonly code = "INVALID_SEMANTICS";
   readonly errors: readonly GamePackageError[];
@@ -107,9 +111,9 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
   return errors;
 }
 
-export async function loadValidatedGamePackage(source: GamePackageSource): Promise<GamePackageV1> {
+export async function loadValidatedGamePackage(source: GamePackageSource): Promise<ValidatedGamePackageV1> {
   const game = await loadGamePackage(source);
   const errors = validateGamePackage(game);
   if (errors.length > 0) throw new GamePackageValidationError(errors);
-  return game;
+  return game as ValidatedGamePackageV1;
 }
