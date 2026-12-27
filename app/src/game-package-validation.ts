@@ -86,19 +86,37 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
 
       const commandIds = new Map<string, string>();
       episode.commands.forEach((command, commandIndex) => {
-        const { id: commandId, message_id: messageId, chat_id: chatId, sender_id: senderId } = command;
+        const { id: commandId, chat_id: chatId } = command;
         const path = `/commands/${commandIndex}`;
         recordId(commandIds, commandId, "ID команды", file, `${path}/id`);
-        recordId(messageIds, messageId, "ID сообщения", file, `${path}/message_id`);
+        switch (command.type) {
+          case "message":
+            recordId(messageIds, command.message_id, "ID сообщения", file, `${path}/message_id`);
+            break;
+          case "choice": {
+            const optionIds = new Map<string, string>();
+            command.options.forEach((option, index) => {
+              const optionPath = `${path}/options/${index}`;
+              recordId(optionIds, option.id, "ID варианта", file, `${optionPath}/id`);
+              recordId(messageIds, option.message_id, "ID сообщения", file, `${optionPath}/message_id`);
+            });
+            break;
+          }
+        }
 
         const members = membersByChat.get(chatId);
         if (members === undefined) {
           errors.push(new GamePackageError("UNKNOWN_CHAT", file, `Чат «${chatId}» не объявлен.`, `${path}/chat_id`));
         }
-        if (!characterIds.has(senderId)) {
-          errors.push(new GamePackageError("UNKNOWN_CHARACTER", file, `Отправитель «${senderId}» не объявлен как персонаж.`, `${path}/sender_id`));
-        } else if (members && !members.has(senderId)) {
-          errors.push(new GamePackageError("SENDER_NOT_CHAT_MEMBER", file, `Отправитель «${senderId}» не входит в чат «${chatId}».`, `${path}/sender_id`));
+        if (command.type === "message") {
+          const senderId = command.sender_id;
+          if (!characterIds.has(senderId)) {
+            errors.push(new GamePackageError("UNKNOWN_CHARACTER", file, `Отправитель «${senderId}» не объявлен как персонаж.`, `${path}/sender_id`));
+          } else if (members && !members.has(senderId)) {
+            errors.push(new GamePackageError("SENDER_NOT_CHAT_MEMBER", file, `Отправитель «${senderId}» не входит в чат «${chatId}».`, `${path}/sender_id`));
+          }
+        } else if (characterIds.has(playerId) && members && !members.has(playerId)) {
+          errors.push(new GamePackageError("SENDER_NOT_CHAT_MEMBER", file, `Игрок «${playerId}» не входит в чат «${chatId}».`, `${path}/chat_id`));
         }
       });
     });

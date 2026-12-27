@@ -1,0 +1,38 @@
+{
+  "id": "replies",
+  "commands": [
+    {
+      "id": "ask_for_reply",
+      "type": "message",
+      "chat_id": "park_chat",
+      "sender_id": "mira",
+      "message_id": "meeting_reminder",
+      "text": "Я у входа в парк."
+    },
+    {
+      "id": "acknowledge",
+      "type": "choice",
+      "chat_id": "park_chat",
+      "options": [
+        { "id": "got_it", "message_id": "meeting_acknowledgement", "text": "Понял." }
+      ]
+    },
+    {
+      "id": "pick_entrance",
+      "type": "choice",
+      "chat_id": "park_chat",
+      "options": [
+        { "id": "got_it", "message_id": "meet_north", "text": "Подойду к северному входу." },
+        { "id": "meet_south", "message_id": "meet_south", "text": "Подойду к южному входу." }
+      ]
+    },
+    {
+      "id": "confirm_next_step",
+      "type": "message",
+      "chat_id": "park_chat",
+      "sender_id": "mira",
+      "message_id": "meeting_confirmation",
+      "text": "Хорошо, я подожду."
+    }
+  ]
+}

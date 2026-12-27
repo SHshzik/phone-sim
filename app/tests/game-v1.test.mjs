@@ -33,7 +33,7 @@ for (const [kind, path] of files) {
 }
 
 const invalidCases = [
-  ["unknown command type", "episode", (data) => { data.commands[0].type = "wait"; }, "/commands/0/type", "const"],
+  ["unknown command type", "episode", (data) => { data.commands[0].type = "wait"; }, "/commands/0/type", "enum"],
   ["missing message text", "episode", (data) => { delete data.commands[0].text; }, "/commands/0", "required"],
   ["string delay", "episode", (data) => { data.commands[0].delay_ms = "600"; }, "/commands/0/delay_ms", "type"],
   ["fractional delay", "episode", (data) => { data.commands[0].delay_ms = 0.5; }, "/commands/0/delay_ms", "type"],

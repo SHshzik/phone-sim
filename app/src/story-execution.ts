@@ -1,4 +1,4 @@
-import type { EpisodeV1, MessageCommandV1 } from "./game-package.ts";
+import type { EpisodeV1, MessageCommandV1, StoryCommandV1 } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 
 export type StoryCursorV1 = { readonly episodeId: string; readonly commandId: string };
@@ -18,7 +18,7 @@ export type StoryStateV1 = StoryPositionV1 & {
 };
 
 type PositionRejection = "WRONG_GAME" | "INVALID_CURSOR";
-type StepRejection = PositionRejection | "EPISODE_COMPLETED" | "STORY_COMPLETED" | "STALE_CURSOR";
+type StepRejection = PositionRejection | "EPISODE_COMPLETED" | "STORY_COMPLETED" | "STALE_CURSOR" | "CHOICE_REQUIRED";
 type AdvanceRejection = PositionRejection | "EPISODE_NOT_COMPLETED" | "STORY_COMPLETED" | "STALE_EPISODE";
 
 type StoryResultV1<Reason> =
@@ -74,20 +74,17 @@ function locatePosition(
   return { episode, commandIndex, nextEpisode };
 }
 
-function applyCommand(
-  messages: readonly StoryMessageV1[],
-  command: MessageCommandV1,
-): readonly StoryMessageV1[] {
-  switch (command.type) {
-    case "message": {
-      const { message_id, chat_id, sender_id, text } = command;
-      return [...messages, { message_id, chat_id, sender_id, text }];
-    }
-  }
-}
-
 export function createInitialStoryState(game: ValidatedGamePackageV1): StoryStateV1 {
   return { gameId: game.manifest.id, messages: [], ...positionAt(getStartEpisode(game), 0) };
+}
+
+export function getNextStoryCommand(
+  game: ValidatedGamePackageV1,
+  state: StoryStateV1,
+): Readonly<StoryCommandV1> | undefined {
+  if (state.status !== "ready") return undefined;
+  const position = locatePosition(game, state);
+  if (typeof position !== "string") return position.episode.commands[position.commandIndex];
 }
 
 export function stepStory(
@@ -104,14 +101,22 @@ export function stepStory(
   }
 
   const { episode, commandIndex } = position;
-  return {
-    status: "applied",
-    state: {
-      gameId: state.gameId,
-      messages: applyCommand(state.messages, episode.commands[commandIndex]),
-      ...positionAt(episode, commandIndex + 1),
-    },
-  };
+  const command = episode.commands[commandIndex];
+  switch (command.type) {
+    case "choice":
+      return { status: "rejected", reason: "CHOICE_REQUIRED", state };
+    case "message": {
+      const { message_id, chat_id, sender_id, text } = command;
+      return {
+        status: "applied",
+        state: {
+          gameId: state.gameId,
+          messages: [...state.messages, { message_id, chat_id, sender_id, text }],
+          ...positionAt(episode, commandIndex + 1),
+        },
+      };
+    }
+  }
 }
 
 export function advanceEpisode(

@@ -32,7 +32,17 @@ export type MessageCommandV1 = {
   delay_ms?: number;
 };
 
-export type EpisodeV1 = { id: string; commands: MessageCommandV1[] };
+export type ChoiceOptionV1 = { id: string; message_id: string; text: string };
+
+export type ChoiceCommandV1 = {
+  id: string;
+  type: "choice";
+  chat_id: string;
+  options: ChoiceOptionV1[];
+};
+
+export type StoryCommandV1 = MessageCommandV1 | ChoiceCommandV1;
+export type EpisodeV1 = { id: string; commands: StoryCommandV1[] };
 
 export type GamePackageV1 = {
   manifest: GameManifestV1;
