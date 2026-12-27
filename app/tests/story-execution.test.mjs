@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { loadValidatedGamePackage } from "../src/game-package-validation.ts";
-import { createInitialStoryState, stepStory } from "../src/story-execution.ts";
+import { advanceEpisode, createInitialStoryState, stepStory } from "../src/story-execution.ts";
 
 const root = fileURLToPath(new URL("./fixtures/game-v1/", import.meta.url));
 const introFile = "chapters/chapter_01/introduction.json";
@@ -50,6 +50,22 @@ function applyStep(game, state, cursor = state.cursor) {
 
 function expectRejection(game, state, cursor, reason) {
   const result = stepStory(game, state, cursor);
+  assert.equal(result.status, "rejected");
+  assert.equal(result.reason, reason);
+  assert.strictEqual(result.state, state);
+}
+
+function applyAdvance(game, state) {
+  const result = advanceEpisode(game, state, state.cursor.episodeId);
+  assert.equal(result.status, "applied");
+  assert.notStrictEqual(result.state, state);
+  assert.strictEqual(result.state.messages, state.messages);
+  assert.equal(result.state.gameId, state.gameId);
+  return result.state;
+}
+
+function expectAdvanceRejection(game, state, episodeId, reason) {
+  const result = advanceEpisode(game, state, episodeId);
   assert.equal(result.status, "rejected");
   assert.equal(result.reason, reason);
   assert.strictEqual(result.state, state);
@@ -150,6 +166,11 @@ test("runs only the selected start episode and follows its array order across ch
     { ...secondMessage, message_id: "start_second", chat_id: "other_chat" },
   ]);
   expectRejection(game, completed, { episodeId: "later", commandId: "a_second" }, "EPISODE_COMPLETED");
+  const next = applyAdvance(game, completed);
+  expectRejection(game, next, secondCursor, "STALE_CURSOR");
+  const end = applyAdvance(game, applyStep(game, next));
+  assert.equal(end.status, "story-completed");
+  assert.deepEqual(end.messages.map(({ message_id }) => message_id), ["start_first", "start_second", "later_message"]);
 });
 
 test("treats an empty start episode as completed from initialization", async () => {
@@ -162,4 +183,65 @@ test("treats an empty start episode as completed from initialization", async () 
     messages: [],
   });
   expectRejection(game, state, firstCursor, "EPISODE_COMPLETED");
+  assert.equal(applyAdvance(game, state).status, "story-completed");
+});
+
+test("advances in manifest order across episodes and chapters without replaying messages", async () => {
+  const manifest = JSON.parse(await readFixture("game.json"));
+  const followUpFile = "chapters/follow_up.json";
+  const emptyFile = "chapters/pause.json";
+  const finaleFile = "chapters/finale.json";
+  const finaleCursor = { episodeId: "finale", commandId: secondCursor.commandId };
+  manifest.chapters[0].episodes.push({ id: "follow_up", file: followUpFile }, { id: "pause", file: emptyFile });
+  manifest.chapters.push(
+    { id: "empty_chapter", episodes: [] },
+    { id: "chapter_02", episodes: [{ id: "finale", file: finaleFile }] },
+    { id: "trailing_empty_chapter", episodes: [] },
+  );
+  const game = freezeData(await loadGame(new Map([
+    ["game.json", manifest],
+    [followUpFile, {
+      id: "follow_up",
+      commands: [{ id: firstCursor.commandId, type: "message", ...firstMessage, message_id: "follow_up_message" }],
+    }],
+    [emptyFile, { id: "pause", commands: [] }],
+    [finaleFile, {
+      id: "finale",
+      commands: [{ id: finaleCursor.commandId, type: "message", ...secondMessage, message_id: "final_message" }],
+    }],
+  ])));
+  const initial = freezeData(createInitialStoryState(game));
+  expectAdvanceRejection(game, initial, "introduction", "EPISODE_NOT_COMPLETED");
+
+  const introDone = freezeData(JSON.parse(JSON.stringify(applyStep(game, applyStep(game, initial)))));
+  expectAdvanceRejection(game, { ...introDone, gameId: "other_game" }, "introduction", "WRONG_GAME");
+  expectAdvanceRejection(game, { ...introDone, messages: [firstMessage] }, "introduction", "INVALID_CURSOR");
+  expectAdvanceRejection(game, { ...introDone, status: "story-completed" }, "introduction", "INVALID_CURSOR");
+  expectAdvanceRejection(game, introDone, "follow_up", "STALE_EPISODE");
+  const followUp = freezeData(JSON.parse(JSON.stringify(applyAdvance(game, introDone))));
+  assert.deepEqual(followUp.cursor, { episodeId: "follow_up", commandId: firstCursor.commandId });
+  expectRejection(game, followUp, firstCursor, "STALE_CURSOR");
+  expectAdvanceRejection(game, followUp, "introduction", "STALE_EPISODE");
+
+  const followUpDone = freezeData(applyStep(game, followUp));
+  const pause = freezeData(applyAdvance(game, followUpDone));
+  assert.equal(pause.status, "episode-completed");
+  assert.deepEqual(pause.cursor, { episodeId: "pause", commandId: null });
+  expectAdvanceRejection(game, pause, "follow_up", "STALE_EPISODE");
+  expectRejection(game, pause, finaleCursor, "EPISODE_COMPLETED");
+
+  const finale = freezeData(applyAdvance(game, pause));
+  assert.deepEqual(finale.cursor, finaleCursor);
+  const finaleDone = freezeData(applyStep(game, finale));
+  assert.equal(finaleDone.status, "episode-completed");
+  const end = freezeData(applyAdvance(game, finaleDone));
+  assert.equal(end.status, "story-completed");
+  assert.deepEqual(end.cursor, { episodeId: "finale", commandId: null });
+  assert.deepEqual(end.messages, [
+    firstMessage, secondMessage,
+    { ...firstMessage, message_id: "follow_up_message" },
+    { ...secondMessage, message_id: "final_message" },
+  ]);
+  expectRejection(game, end, finaleCursor, "STORY_COMPLETED");
+  expectAdvanceRejection(game, end, "finale", "STORY_COMPLETED");
 });
