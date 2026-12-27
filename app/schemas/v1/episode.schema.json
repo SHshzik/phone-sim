@@ -17,7 +17,7 @@
       "type": "object",
       "required": ["type"],
       "properties": {
-        "type": { "enum": ["message", "choice", "advance_time", "unlock_chat", "update_variables"] }
+        "type": { "enum": ["message", "choice", "advance_time", "unlock_chat", "update_variables", "branch", "goto_episode", "end_story"] }
       },
       "allOf": [
         {
@@ -47,6 +47,18 @@
         {
           "if": { "properties": { "type": { "const": "update_variables" } } },
           "then": { "$ref": "#/$defs/update_variables" }
+        },
+        {
+          "if": { "properties": { "type": { "const": "branch" } } },
+          "then": { "$ref": "#/$defs/branch" }
+        },
+        {
+          "if": { "properties": { "type": { "const": "goto_episode" } } },
+          "then": { "$ref": "#/$defs/goto_episode" }
+        },
+        {
+          "if": { "properties": { "type": { "const": "end_story" } } },
+          "then": { "$ref": "#/$defs/end_story" }
         }
       ]
     },
@@ -112,6 +124,55 @@
         "type": { "const": "update_variables" },
         "effects": { "$ref": "#/$defs/effects", "type": "array", "minItems": 1 }
       }
+    },
+    "branch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "condition", "then_episode_id", "else_episode_id"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "type": {"const": "branch"},
+        "condition": {"$ref": "#/$defs/variable_condition"},
+        "then_episode_id": {"$ref": "#/$defs/id"},
+        "else_episode_id": {"$ref": "#/$defs/id"}
+      }
+    },
+    "goto_episode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "target_episode_id"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "type": {"const": "goto_episode"},
+        "target_episode_id": {"$ref": "#/$defs/id"}
+      }
+    },
+    "end_story": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "type": {"const": "end_story"}
+      }
+    },
+    "variable_condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variable_id", "op", "value"],
+      "properties": {
+        "variable_id": { "$ref": "#/$defs/id" },
+        "op": { "enum": ["eq", "ne", "lt", "lte", "gt", "gte"] },
+        "value": {
+          "anyOf": [
+            { "type": "boolean" },
+            { "type": "string" },
+            { "$ref": "#/$defs/variable_integer" }
+          ]
+        }
+      },
+      "if": { "properties": { "op": { "enum": ["lt", "lte", "gt", "gte"] } } },
+      "then": { "properties": { "value": { "$ref": "#/$defs/variable_integer" } } }
     },
     "effects": {
       "type": "array",

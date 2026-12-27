@@ -1,0 +1,48 @@
+{
+  "format_version": 1,
+  "id": "transfers_fixture",
+  "title": "Проверка сюжетных переходов",
+  "player_character_id": "player",
+  "start_episode_id": "start",
+  "files": {
+    "characters": "characters.json",
+    "chats": "chats.json",
+    "variables": "variables.json"
+  },
+  "chapters": [
+    {
+      "id": "evening",
+      "episodes": [
+        {
+          "id": "start",
+          "file": "start.json"
+        },
+        {
+          "id": "agreement",
+          "file": "agreement.json"
+        },
+        {
+          "id": "discussion",
+          "file": "discussion.json"
+        }
+      ]
+    },
+    {
+      "id": "morning",
+      "episodes": [
+        {
+          "id": "next_morning",
+          "file": "next_morning.json"
+        },
+        {
+          "id": "ending_walk",
+          "file": "ending_walk.json"
+        },
+        {
+          "id": "ending_home",
+          "file": "ending_home.json"
+        }
+      ]
+    }
+  ]
+}

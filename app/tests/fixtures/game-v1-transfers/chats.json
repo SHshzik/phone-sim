@@ -1,0 +1,10 @@
+[
+  {
+    "id": "planning",
+    "title": "Прогулка",
+    "member_ids": [
+      "player",
+      "mira"
+    ]
+  }
+]

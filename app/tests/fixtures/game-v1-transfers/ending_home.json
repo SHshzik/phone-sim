@@ -1,0 +1,9 @@
+{
+  "id": "ending_home",
+  "commands": [
+    {
+      "id": "ending",
+      "type": "end_story"
+    }
+  ]
+}

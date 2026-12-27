@@ -1,9 +1,11 @@
 import {
   GamePackageError,
+  isStoryTransfer,
   loadGamePackage,
   MANIFEST_FILE,
   type GamePackageSource,
   type GamePackageV1,
+  type VariableConditionV1,
   type VariableEffectV1,
   type VariableV1,
 } from "./game-package.ts";
@@ -122,6 +124,33 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
     });
   }
 
+  function checkCondition({ variable_id, op, value }: VariableConditionV1, file: string, path: string) {
+    const type = variableTypes.get(variable_id);
+    if (type === undefined) {
+      errors.push(new GamePackageError("UNKNOWN_VARIABLE", file,
+        `Переменная «${variable_id}» не объявлена.`, `${path}/variable_id`));
+    } else if (op !== "eq" && op !== "ne" && type !== "number") {
+      errors.push(new GamePackageError("INVALID_VARIABLE_CONDITION", file,
+        `Оператор ${op} требует числовую переменную, «${variable_id}» имеет тип ${type}.`, `${path}/op`));
+    } else if (typeof value !== type) {
+      errors.push(new GamePackageError("INVALID_VARIABLE_CONDITION", file,
+        `Значение для переменной «${variable_id}» должно иметь тип ${type}.`, `${path}/value`));
+    }
+  }
+
+  const episodeOrder = new Map(manifest.chapters.flatMap(({ episodes }) => episodes)
+    .map(({ id }, index) => [id, index]));
+
+  function checkTarget(targetId: string, episodeId: string, file: string, path: string) {
+    const targetIndex = episodeOrder.get(targetId);
+    if (targetIndex === undefined) {
+      errors.push(new GamePackageError("UNKNOWN_EPISODE", file, `Эпизод «${targetId}» не объявлен.`, path));
+    } else if (targetIndex <= episodeOrder.get(episodeId)!) {
+      errors.push(new GamePackageError("INVALID_EPISODE_TARGET", file,
+        `Целевой эпизод «${targetId}» должен следовать после «${episodeId}» в манифесте.`, path));
+    }
+  }
+
   const chapterIds = new Map<string, string>();
   const episodeIds = new Map<string, string>();
   const messageIds = new Map<string, string>();
@@ -140,6 +169,20 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
       episode.commands.forEach((command, commandIndex) => {
         const path = `/commands/${commandIndex}`;
         recordId(commandIds, command.id, "ID команды", file, `${path}/id`);
+        if (isStoryTransfer(command)) {
+          if (commandIndex !== episode.commands.length - 1) {
+            errors.push(new GamePackageError("MISPLACED_STORY_TRANSFER", file,
+              `Команда «${command.id}» должна завершать эпизод.`, `${path}/type`));
+          }
+          if (command.type === "branch") {
+            checkCondition(command.condition, file, `${path}/condition`);
+            checkTarget(command.then_episode_id, id, file, `${path}/then_episode_id`);
+            checkTarget(command.else_episode_id, id, file, `${path}/else_episode_id`);
+          } else if (command.type === "goto_episode") {
+            checkTarget(command.target_episode_id, id, file, `${path}/target_episode_id`);
+          }
+          return;
+        }
         if (command.type === "advance_time") return;
         if (command.type === "update_variables") {
           checkEffects(command.effects, file, `${path}/effects`);

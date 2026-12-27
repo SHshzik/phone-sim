@@ -1,4 +1,8 @@
-import type { ChatV1, ChoiceOptionV1, EpisodeV1, MessageCommandV1, StoryCommandV1, VariableEffectV1, VariableV1 } from "./game-package.ts";
+import {
+  isStoryTransfer,
+  type AdvanceTimeCommandV1, type ChatV1, type ChoiceCommandV1, type ChoiceOptionV1,
+  type EpisodeV1, type MessageCommandV1, type StoryCommandV1, type VariableEffectV1, type VariableV1,
+} from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 
 export type StoryCursorV1 = { readonly episodeId: string; readonly commandId: string };
@@ -36,7 +40,7 @@ type PositionRejection = "WRONG_GAME" | "INVALID_CURSOR";
 type ReadyRejection = PositionRejection | "EPISODE_COMPLETED" | "STORY_COMPLETED" | "STALE_CURSOR";
 type EffectRejection = "INVALID_VARIABLE_EFFECT" | "VARIABLE_OVERFLOW";
 type CommandRejection = ReadyRejection | "TIME_OVERFLOW" | "CHAT_LOCKED" | EffectRejection;
-type StepRejection = CommandRejection | "CHOICE_REQUIRED";
+type StepRejection = CommandRejection | "CHOICE_REQUIRED" | "UNSUPPORTED_STORY_TRANSFER";
 type ChoiceRejection = CommandRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION";
 type AdvanceRejection = PositionRejection | "EPISODE_NOT_COMPLETED" | "STORY_COMPLETED" | "STALE_EPISODE";
 
@@ -73,7 +77,7 @@ function getInitialChatIds(game: ValidatedGamePackageV1): readonly string[] {
   return game.manifest.initial_chat_ids ?? game.chats.map(({ id }) => id);
 }
 
-function getAdvanceMinutes(command: Exclude<StoryCommandV1, { type: "unlock_chat" | "update_variables" }>): number {
+function getAdvanceMinutes(command: AdvanceTimeCommandV1 | ChoiceCommandV1 | MessageCommandV1): number {
   return command.type === "advance_time" ? command.minutes : command.advance_minutes ?? 0;
 }
 
@@ -161,6 +165,8 @@ function locatePosition(
     const executedCount = index === episodeIndex ? commandIndex : commands.length;
     for (let offset = 0; offset < executedCount; offset++) {
       const command = commands[offset];
+      // Linear replay can reach a transfer but cannot validate progress past it.
+      if (isStoryTransfer(command)) return "INVALID_CURSOR";
       if (command.type === "update_variables") {
         if (legacy || applyEffects(variables, command.effects)) return "INVALID_CURSOR";
         continue;
@@ -310,6 +316,10 @@ export function stepStory(
   const { episode, commandIndex } = position;
   const command = episode.commands[commandIndex];
   switch (command.type) {
+    case "branch":
+    case "goto_episode":
+    case "end_story":
+      return { status: "rejected", reason: "UNSUPPORTED_STORY_TRANSFER", state };
     case "update_variables":
       return applyCommand(state, position, 0, undefined, command.effects);
     case "advance_time":

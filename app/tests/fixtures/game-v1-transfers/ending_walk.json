@@ -1,0 +1,9 @@
+{
+  "id": "ending_walk",
+  "commands": [
+    {
+      "id": "ending",
+      "type": "end_story"
+    }
+  ]
+}

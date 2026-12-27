@@ -89,8 +89,35 @@ export type UpdateVariablesCommandV1 = {
   effects: readonly [Readonly<VariableEffectV1>, ...Readonly<VariableEffectV1>[]];
 };
 
+export type VariableConditionV1 = { variable_id: string } & (
+  | { op: "eq" | "ne"; value: VariableV1["initial_value"] }
+  | { op: "lt" | "lte" | "gt" | "gte"; value: number }
+);
+
+export type BranchCommandV1 = {
+  id: string;
+  type: "branch";
+  condition: VariableConditionV1;
+  then_episode_id: string;
+  else_episode_id: string;
+};
+
+export type GotoEpisodeCommandV1 = {
+  id: string;
+  type: "goto_episode";
+  target_episode_id: string;
+};
+
+export type EndStoryCommandV1 = { id: string; type: "end_story" };
+export type StoryTransferCommandV1 = BranchCommandV1 | GotoEpisodeCommandV1 | EndStoryCommandV1;
 export type StoryCommandV1 =
-  MessageCommandV1 | ChoiceCommandV1 | AdvanceTimeCommandV1 | UnlockChatCommandV1 | UpdateVariablesCommandV1;
+  | MessageCommandV1 | ChoiceCommandV1 | AdvanceTimeCommandV1 | UnlockChatCommandV1 | UpdateVariablesCommandV1
+  | StoryTransferCommandV1;
+
+export function isStoryTransfer(command: Readonly<StoryCommandV1> | undefined): command is Readonly<StoryTransferCommandV1> {
+  return command?.type === "branch" || command?.type === "goto_episode" || command?.type === "end_story";
+}
+
 export type EpisodeV1 = { id: string; commands: StoryCommandV1[] };
 
 export type GamePackageV1 = {
@@ -119,8 +146,11 @@ export type GamePackageErrorCode =
   | "UNKNOWN_CHARACTER"
   | "UNKNOWN_CHAT"
   | "UNKNOWN_EPISODE"
+  | "INVALID_EPISODE_TARGET"
+  | "MISPLACED_STORY_TRANSFER"
   | "UNKNOWN_VARIABLE"
   | "INVALID_VARIABLE_EFFECT"
+  | "INVALID_VARIABLE_CONDITION"
   | "UNKNOWN_MEDIA"
   | "INVALID_MEDIA_EXTENSION"
   | "MEDIA_UNREADABLE"

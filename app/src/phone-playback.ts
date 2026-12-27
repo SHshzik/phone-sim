@@ -1,4 +1,5 @@
 import type { GameMediaResolver, GameMediaResource } from "./game-media.ts";
+import { isStoryTransfer } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import { mergeMediaReceipts, restoreMediaCollection } from "./media-collection.ts";
 import { createMessageScheduler } from "./message-scheduler.ts";
@@ -23,7 +24,7 @@ type AvailableChat = ReturnType<typeof getAvailableChats>[number];
 type StoryRoute =
   | { readonly status: "idle" }
   | { readonly status: "chat"; readonly chat: AvailableChat; readonly waitingForChat: boolean }
-  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" };
+  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" | "UNSUPPORTED_STORY_TRANSFER" };
 
 export type GallerySlot = { readonly key: string; readonly group?: string } & (
   | { readonly status: "locked" }
@@ -118,6 +119,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
 
   function getRoute(state: StoryStateV1, availableChats: readonly AvailableChat[]): StoryRoute {
     const command = getNextStoryCommand(game, state);
+    if (isStoryTransfer(command)) return { status: "blocked", reason: "UNSUPPORTED_STORY_TRANSFER" };
     if (command?.type === "message" || command?.type === "choice") {
       const chat = availableChats.find(({ id }) => id === command.chat_id);
       if (!chat) return { status: "blocked", reason: "CHAT_LOCKED" };

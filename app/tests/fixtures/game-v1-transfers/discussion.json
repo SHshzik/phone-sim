@@ -1,0 +1,10 @@
+{
+  "id": "discussion",
+  "commands": [
+    {
+      "id": "join",
+      "type": "goto_episode",
+      "target_episode_id": "next_morning"
+    }
+  ]
+}
