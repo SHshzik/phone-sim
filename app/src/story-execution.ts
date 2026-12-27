@@ -25,7 +25,7 @@ export type StoryStateV1 = StoryPositionV1 & {
 
 type PositionRejection = "WRONG_GAME" | "INVALID_CURSOR";
 type ReadyRejection = PositionRejection | "EPISODE_COMPLETED" | "STORY_COMPLETED" | "STALE_CURSOR";
-type StepRejection = ReadyRejection | "CHOICE_REQUIRED";
+type StepRejection = ReadyRejection | "CHOICE_REQUIRED" | "UNSUPPORTED_COMMAND";
 type ChoiceRejection = ReadyRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION";
 type AdvanceRejection = PositionRejection | "EPISODE_NOT_COMPLETED" | "STORY_COMPLETED" | "STALE_EPISODE";
 
@@ -75,13 +75,14 @@ function locatePosition(
   const expectedStatus = state.status === "story-completed" && !nextEpisode ? "story-completed" : expected.status;
   if (state.status !== expectedStatus || state.cursor.commandId !== expected.cursor.commandId) return "INVALID_CURSOR";
 
-  // Every executed command contributes one message, including a resolved choice.
+  // Every supported command contributes one message, including a resolved choice.
   let messageOffset = 0;
   for (let index = startIndex; index <= episodeIndex; index++) {
     const { commands } = episodes[index];
     const executedCount = index === episodeIndex ? commandIndex : commands.length;
     for (let offset = 0; offset < executedCount; offset++) {
       const command = commands[offset];
+      if (command.type === "advance_time") return "INVALID_CURSOR";
       if (command.type !== "choice") continue;
       const message = state.messages[messageOffset + offset];
       if (!message || message.chat_id !== command.chat_id || message.sender_id !== game.manifest.player_character_id ||
@@ -151,6 +152,8 @@ export function stepStory(
   const { episode, commandIndex } = position;
   const command = episode.commands[commandIndex];
   switch (command.type) {
+    case "advance_time":
+      return { status: "rejected", reason: "UNSUPPORTED_COMMAND", state };
     case "choice":
       return { status: "rejected", reason: "CHOICE_REQUIRED", state };
     case "message": {

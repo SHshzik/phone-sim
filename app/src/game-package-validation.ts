@@ -86,9 +86,10 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
 
       const commandIds = new Map<string, string>();
       episode.commands.forEach((command, commandIndex) => {
-        const { id: commandId, chat_id: chatId } = command;
         const path = `/commands/${commandIndex}`;
-        recordId(commandIds, commandId, "ID команды", file, `${path}/id`);
+        recordId(commandIds, command.id, "ID команды", file, `${path}/id`);
+        if (command.type === "advance_time") return;
+        const { chat_id: chatId } = command;
         switch (command.type) {
           case "message":
             recordId(messageIds, command.message_id, "ID сообщения", file, `${path}/message_id`);

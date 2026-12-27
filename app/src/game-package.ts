@@ -15,6 +15,7 @@ export type GameManifestV1 = {
   title: string;
   player_character_id: string;
   start_episode_id: string;
+  start_time?: string;
   files: { characters: string; chats: string };
   chapters: { id: string; episodes: { id: string; file: string }[] }[];
 };
@@ -30,6 +31,7 @@ export type MessageCommandV1 = {
   sender_id: string;
   text: string;
   delay_ms?: number;
+  advance_minutes?: number;
 };
 
 export type ChoiceOptionV1 = { id: string; message_id: string; text: string };
@@ -39,9 +41,16 @@ export type ChoiceCommandV1 = {
   type: "choice";
   chat_id: string;
   options: ChoiceOptionV1[];
+  advance_minutes?: number;
 };
 
-export type StoryCommandV1 = MessageCommandV1 | ChoiceCommandV1;
+export type AdvanceTimeCommandV1 = {
+  id: string;
+  type: "advance_time";
+  minutes: number;
+};
+
+export type StoryCommandV1 = MessageCommandV1 | ChoiceCommandV1 | AdvanceTimeCommandV1;
 export type EpisodeV1 = { id: string; commands: StoryCommandV1[] };
 
 export type GamePackageV1 = {

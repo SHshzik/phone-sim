@@ -17,7 +17,7 @@
       "type": "object",
       "required": ["type"],
       "properties": {
-        "type": { "enum": ["message", "choice"] }
+        "type": { "enum": ["message", "choice", "advance_time"] }
       },
       "allOf": [
         {
@@ -27,6 +27,10 @@
         {
           "if": { "properties": { "type": { "const": "choice" } } },
           "then": { "$ref": "#/$defs/choice" }
+        },
+        {
+          "if": { "properties": { "type": { "const": "advance_time" } } },
+          "then": { "$ref": "#/$defs/advance_time" }
         }
       ]
     },
@@ -41,7 +45,8 @@
         "chat_id": { "$ref": "#/$defs/id" },
         "sender_id": { "$ref": "#/$defs/id" },
         "text": { "type": "string" },
-        "delay_ms": { "type": "integer", "minimum": 0 }
+        "delay_ms": { "type": "integer", "minimum": 0 },
+        "advance_minutes": { "$ref": "#/$defs/advance_minutes" }
       }
     },
     "choice": {
@@ -52,11 +57,23 @@
         "id": { "$ref": "#/$defs/id" },
         "type": { "const": "choice" },
         "chat_id": { "$ref": "#/$defs/id" },
+        "advance_minutes": { "$ref": "#/$defs/advance_minutes" },
         "options": {
           "type": "array",
           "minItems": 1,
           "items": { "$ref": "#/$defs/choice_option" }
         }
+      }
+    },
+    "advance_minutes": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+    "advance_time": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "minutes"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "const": "advance_time" },
+        "minutes": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
       }
     },
     "choice_option": {

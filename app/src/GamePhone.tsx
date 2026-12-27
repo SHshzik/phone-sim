@@ -28,7 +28,8 @@ export function GamePhone({ game }: { game: ValidatedGamePackageV1 }) {
     },
   }));
   const chatIds = new Set(game.chapters.flatMap(({ episodes }) =>
-    episodes.flatMap(({ commands }) => commands.map(({ chat_id }) => chat_id))));
+    episodes.flatMap(({ commands }) => commands.flatMap((command) =>
+      command.type === "advance_time" ? [] : [command.chat_id]))));
   const chat = game.chats.find(({ id }) => chatIds.has(id)) ?? game.chats[0];
   // An empty story may have no chat definition. It still reaches its ending when opened.
   const activeChatId = screen === "chat" ? chat?.id ?? "" : null;
@@ -145,6 +146,11 @@ export function GamePhone({ game }: { game: ValidatedGamePackageV1 }) {
           {story.status === "ready" && next?.type === "message" && next.sender_id === game.manifest.player_character_id && (
             <footer className="game-replies">
               <button onClick={() => playback.send(story.cursor)}>{next.text}</button>
+            </footer>
+          )}
+          {next?.type === "advance_time" && (
+            <footer>
+              <p className="error" role="alert">Команда «{next.id}» (advance_time) пока не поддерживается.</p>
             </footer>
           )}
           {story.status === "story-completed" && (
