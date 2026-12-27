@@ -95,6 +95,9 @@ export type GamePackageErrorCode =
   | "UNKNOWN_EPISODE"
   | "UNKNOWN_MEDIA"
   | "INVALID_MEDIA_EXTENSION"
+  | "MEDIA_UNREADABLE"
+  | "INVALID_MEDIA_CONTENT"
+  | "MEDIA_DECODE_FAILED"
   | "SENDER_NOT_CHAT_MEMBER";
 
 export class GamePackageError extends Error {

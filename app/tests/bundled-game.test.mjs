@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { copyFile, cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { createServer } from "vite";
+import { bundledMediaPlugin } from "../scripts/bundled-media-plugin.mjs";
 import { loadValidatedGamePackage } from "../src/game-package-validation.ts";
 import { createPhonePlayback } from "../src/phone-playback.ts";
 import { createInitialStoryState, formatStoryMinutes, getPendingChoice } from "../src/story-execution.ts";
@@ -15,6 +16,7 @@ async function openBundledSource(t, root) {
   const vite = await createServer({
     root,
     configFile: false,
+    plugins: [bundledMediaPlugin()],
     appType: "custom",
     server: { middlewareMode: true, ws: false, watch: null },
   });
@@ -224,8 +226,7 @@ test("advances empty episodes on separate active ticks and stops after completio
 test("replacing JSON in the author package changes the executed message through the actual Vite adapter", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "phonesim-package-"));
   await cp(join(appRoot, "game"), join(root, "game"), { recursive: true });
-  await mkdir(join(root, "src/platform"), { recursive: true });
-  await copyFile(join(appRoot, "src/platform/bundled-game.ts"), join(root, "src/platform/bundled-game.ts"));
+  await cp(join(appRoot, "src"), join(root, "src"), { recursive: true });
 
   const manifest = JSON.parse(await readFile(join(root, "game/game.json"), "utf8"));
   const file = join(root, "game", manifest.chapters[0].episodes[0].file);
@@ -250,8 +251,7 @@ test("replacing JSON in the author package changes the executed message through 
 test("invalid embedded JSON reaches the loader as text and returns a file diagnostic", async (t) => {
   const root = await mkdtemp(join(tmpdir(), "phonesim-invalid-"));
   await mkdir(join(root, "game"));
-  await mkdir(join(root, "src/platform"), { recursive: true });
-  await copyFile(join(appRoot, "src/platform/bundled-game.ts"), join(root, "src/platform/bundled-game.ts"));
+  await cp(join(appRoot, "src"), join(root, "src"), { recursive: true });
   await writeFile(join(root, "game/game.json"), "{");
 
   const source = await openBundledSource(t, root);

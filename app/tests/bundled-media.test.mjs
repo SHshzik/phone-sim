@@ -1,0 +1,108 @@
+import assert from "node:assert/strict";
+import { cp, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import test from "node:test";
+import { build } from "vite";
+
+const appRoot = fileURLToPath(new URL("../", import.meta.url));
+
+async function buildFixture(t, editPackage) {
+  const temp = await mkdtemp(join(tmpdir(), "phonesim-media-"));
+  t.after(() => rm(temp, { recursive: true, force: true }));
+  const root = join(temp, "project");
+  const dist = join(temp, "dist");
+  const game = join(root, "game");
+  await mkdir(root);
+  await cp(join(appRoot, "src"), join(root, "src"), { recursive: true });
+  await cp(join(appRoot, "tests/fixtures/game-v1-media"), game, { recursive: true });
+  await editPackage?.(game, temp);
+
+  // Export the same production loader used by main.tsx for headless execution.
+  const entry = join(root, "probe.mjs");
+  await writeFile(entry, 'export { loadBundledGame } from "./src/platform/bundled-game.ts";\n');
+  await build({
+    root,
+    configFile: join(appRoot, "vite.config.ts"),
+    logLevel: "error",
+    build: { outDir: dist, rollupOptions: { input: entry, preserveEntrySignatures: "strict" } },
+  });
+  await rm(root, { recursive: true });
+
+  const files = await readdir(join(dist, "assets"));
+  const probe = files.find((name) => /^probe-.*\.js$/.test(name));
+  assert.ok(probe, "production entry chunk is in dist");
+  const { loadBundledGame } = await import(pathToFileURL(join(dist, "assets", probe)).href);
+  return { dist, files, loadBundledGame };
+}
+
+function readOnlyDist(t, dist) {
+  const requests = [];
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    requests.push(url);
+    assert.match(url, /^\/assets\/[^/?#]+$/);
+    assert.equal(options.mode, "same-origin");
+    assert.equal(options.redirect, "error");
+    try {
+      return new Response(await readFile(join(dist, decodeURIComponent(url))));
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+      return new Response(null, { status: 404 });
+    }
+  });
+  return requests;
+}
+
+test("production build serves a replaced author's media by ID from dist alone", async (t) => {
+  const { dist, files, loadBundledGame } = await buildFixture(t, async (game) => {
+    // Authors can change a path and file name without touching the application.
+    await rename(join(game, "media/park.png"), join(game, "media/Фото парка.PNG"));
+    const registry = join(game, "media.json");
+    const entries = JSON.parse(await readFile(registry, "utf8"));
+    entries[0].path = "media/Фото парка.PNG";
+    await writeFile(registry, JSON.stringify(entries));
+  });
+  const requests = readOnlyDist(t, dist);
+  const { game, media } = await loadBundledGame();
+  assert.equal(game.manifest.id, "media_fixture");
+  assert.equal(media.resolve("park_chat").path, "media/Фото парка.PNG");
+  const expected = [
+    ["park_chat", "park.png", "image/png"], ["clouds", "clouds.jpeg", "image/jpeg"],
+    ["bridge", "bridge.JPG", "image/jpeg"], ["bench", "bench.webp", "image/webp"],
+    ["fountain", "fountain.gif", "image/gif"],
+  ];
+  assert.equal(requests.length, expected.length);
+
+  for (const [id, file, mime] of expected) {
+    const resource = media.resolve(id);
+    assert.equal(resource.mimeType, mime);
+    const output = decodeURIComponent(resource.url.slice("/assets/".length));
+    assert.ok(files.includes(output));
+    assert.ok(requests.includes(resource.url));
+    assert.deepEqual(
+      await readFile(join(dist, "assets", output)),
+      await readFile(join(appRoot, "tests/fixtures/game-v1-media/media", file)),
+    );
+  }
+  assert.throws(() => media.resolve("/assets/fountain.gif"), { code: "UNKNOWN_MEDIA" });
+
+  await rm(join(dist, decodeURIComponent(media.resolve("park_chat").url)));
+  await assert.rejects(loadBundledGame(), { code: "MEDIA_UNREADABLE", fieldPath: "/0/path" });
+});
+
+test("the production media index excludes symlinked files and directories outside the package", async (t) => {
+  const { dist, files, loadBundledGame } = await buildFixture(t, async (game, temp) => {
+    const external = join(temp, "elsewhere");
+    await mkdir(external);
+    await rename(join(game, "media/park.png"), join(external, "park.png"));
+    await symlink(join(external, "park.png"), join(game, "media/park.png"));
+    await symlink(external, join(game, "external"));
+  });
+  assert.ok(!files.some((name) => name.startsWith("park-")));
+  const requests = readOnlyDist(t, dist);
+  await assert.rejects(loadBundledGame(), {
+    code: "MEDIA_UNREADABLE", file: "media.json", fieldPath: "/0/path", message: /park_chat.*media\/park\.png/,
+  });
+  assert.deepEqual(requests, []);
+});
