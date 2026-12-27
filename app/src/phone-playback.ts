@@ -7,7 +7,8 @@ import {
   type StoryMessageV1, type StoryStateV1,
 } from "./story-execution.ts";
 
-type PlaybackOptions = Parameters<typeof createMessageScheduler>[1] & {
+type PlaybackOptions = Omit<Parameters<typeof createMessageScheduler>[1], "commitStory"> & {
+  readonly commitStory: (state: StoryStateV1, collectionChanged: boolean) => void;
   readonly media?: Pick<GameMediaResolver, "resolve">;
   readonly initialCollection?: unknown;
 };
@@ -58,8 +59,9 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
 
   function publish(state: StoryStateV1) {
     // A successful step appends at most one message. Merging the last receipt is idempotent.
+    const previousCollection = collection;
     collect(state.messages.slice(-1));
-    options.commitStory(state);
+    options.commitStory(state, collection !== previousCollection);
     refresh();
   }
 
@@ -189,8 +191,9 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     replaceStory(snapshot: unknown): boolean {
       if (!isValidStoryState(game, snapshot)) return false;
       reset();
+      const previousCollection = collection;
       collect(snapshot.messages);
-      options.commitStory(snapshot);
+      options.commitStory(snapshot, collection !== previousCollection);
       return true;
     },
     accelerate: scheduler.accelerate,

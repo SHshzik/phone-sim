@@ -1,0 +1,253 @@
+import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
+import type { SaveRepository } from "./platform/save-repository.ts";
+import { createPhonePlayback, type PhoneContext } from "./phone-playback.ts";
+import {
+  createCurrentSave, createProfileSave, createSlotSave, restoreSavedSession,
+  type ProfileSave, type ReadingSettings, type SlotSave,
+} from "./save-data.ts";
+import type { StoryStateV1 } from "./story-execution.ts";
+
+type Options = Omit<Parameters<typeof createPhonePlayback>[1], "readStory" | "commitStory" | "initialCollection"> & {
+  readonly repository: SaveRepository;
+  readonly savedAt: () => string;
+};
+
+type WriteStatus =
+  | { readonly status: "saved" | "pending" }
+  | { readonly status: "error"; readonly error: unknown };
+
+type OpenResult =
+  | { readonly status: "ready"; readonly session: ReturnType<typeof createSession> }
+  | { readonly status: "error"; readonly error: unknown; readonly retry: () => Promise<OpenResult> };
+
+type SlotEntry = { readonly slotId: string } & (
+  | { readonly status: "empty" }
+  | { readonly status: "error"; readonly error: unknown }
+  | {
+    readonly status: "saved";
+    readonly savedAt: string;
+    readonly chapterId: string;
+    readonly episodeId: string;
+    readonly storyMinutes: number;
+  }
+);
+
+export async function openPersistentSession(game: ValidatedGamePackageV1, options: Options): Promise<OpenResult> {
+  const { repository } = options;
+  const gameId = game.manifest.id;
+  try {
+    const storedProfile = await repository.read(game, { gameId, kind: "profile" });
+    const current = await repository.read(game, { gameId, kind: "current" });
+    const profile = storedProfile ?? createProfileSave(game);
+    const restored = restoreSavedSession(game, profile, current ?? undefined);
+    return {
+      status: "ready",
+      session: createSession(game, options, restored, hasNewReceipts(profile, restored.profile)),
+    };
+  } catch (error) {
+    let attempt: Promise<OpenResult> | undefined;
+    return { status: "error", error, retry: () => attempt ??= openPersistentSession(game, options) };
+  }
+}
+
+// Both profiles are validated and the latter is the result of a monotonic merge.
+function hasNewReceipts(before: ProfileSave, after: ProfileSave): boolean {
+  return after.collection.openedMediaIds.length > before.collection.openedMediaIds.length;
+}
+
+function createSession(
+  game: ValidatedGamePackageV1,
+  options: Options,
+  restored: ReturnType<typeof restoreSavedSession>,
+  profileNeedsWrite: boolean,
+) {
+  const { repository, savedAt, now, schedule, media, reportRejection, defaultDelayMs } = options;
+  const gameId = game.manifest.id;
+  const currentAddress = { gameId, kind: "current" } as const;
+  const profileAddress = { gameId, kind: "profile" } as const;
+  const slotAddress = (slotId: string) => ({ gameId, kind: "slot", slotId }) as const;
+  const chapterByEpisode = new Map(game.chapters.flatMap(({ id, episodes }) => episodes.map((episode) => [episode.id, id])));
+
+  let story = restored.story;
+  let settings = restored.profile.settings;
+  let playback = makePlayback(restored.profile);
+  let transitioning = false;
+  let tail = Promise.resolve();
+  let draining = false;
+  let dirtyCurrent: StoryStateV1 | undefined;
+  let dirtyProfile = profileNeedsWrite ? restored.profile : undefined;
+  let failure: Extract<WriteStatus, { status: "error" }> | undefined;
+
+  function makePlayback(profile: ProfileSave) {
+    return createPhonePlayback(game, {
+      now, schedule, media, reportRejection, defaultDelayMs,
+      initialCollection: profile.collection,
+      readStory: () => story,
+      commitStory(next, collectionChanged) {
+        story = next;
+        dirtyCurrent = next;
+        if (collectionChanged) dirtyProfile = createProfileSave(game, playback.getCollection(), settings);
+        startAutosave();
+      },
+    });
+  }
+
+  function enqueue<T>(operation: () => Promise<T>): Promise<T> {
+    const result = tail.then(operation);
+    // Each caller receives its own rejection. Later operations still get their turn.
+    tail = result.then(() => undefined, () => undefined);
+    return result;
+  }
+
+  function startAutosave() {
+    if (draining || failure || (!dirtyProfile && !dirtyCurrent)) return;
+    draining = true;
+    void enqueue(async () => {
+      try {
+        while (dirtyProfile || dirtyCurrent) {
+          const profile = dirtyProfile;
+          if (profile) {
+            await repository.write(game, profileAddress, profile);
+            if (dirtyProfile === profile) dirtyProfile = undefined;
+            continue;
+          }
+          const snapshot = dirtyCurrent;
+          if (snapshot) {
+            await repository.write(game, currentAddress, createCurrentSave(game, snapshot, savedAt()));
+            if (dirtyCurrent === snapshot) dirtyCurrent = undefined;
+          }
+        }
+      } catch (error) {
+        failure = { status: "error", error };
+      } finally {
+        draining = false;
+      }
+    });
+  }
+
+  async function flush(): Promise<void> {
+    let barrier: Promise<void>;
+    do {
+      barrier = tail;
+      await barrier;
+    } while (barrier !== tail);
+    if (failure) throw failure.error;
+  }
+
+  function activate(context: PhoneContext) {
+    return playback.update(context, settings.speed, settings.autoReplies);
+  }
+
+  function assertIdle() {
+    if (transitioning) throw new Error("Идёт переключение прохождения.");
+  }
+
+  async function inspectSlot(slotId: string): Promise<SlotEntry> {
+    try {
+      const slot = await repository.read(game, slotAddress(slotId));
+      if (!slot) return { slotId, status: "empty" };
+      const { episodeId } = slot.story.cursor;
+      return {
+        slotId, status: "saved", savedAt: slot.saved_at, episodeId,
+        chapterId: chapterByEpisode.get(episodeId)!,
+        storyMinutes: slot.story.storyMinutes,
+      };
+    } catch (error) {
+      return { slotId, status: "error", error };
+    }
+  }
+
+  async function switchStory(target: { kind: "new" } | { kind: "slot"; slotId: string }): Promise<void> {
+    assertIdle();
+    const previousContext = playback.getView().context;
+    transitioning = true;
+    activate({ screen: "blocked" });
+    return enqueue(async () => {
+      let committedProfile: ProfileSave | undefined;
+      try {
+        if (failure) throw failure.error;
+        let slot: SlotSave | undefined;
+        if (target.kind === "slot") {
+          const record = await repository.read(game, slotAddress(target.slotId));
+          if (record === null) throw new Error(`Слот «${target.slotId}» пуст.`);
+          slot = record;
+        }
+        const profile = createProfileSave(game, playback.getCollection(), settings);
+        const next = restoreSavedSession(game, profile, slot);
+        const current = createCurrentSave(game, next.story, savedAt());
+        if (hasNewReceipts(profile, next.profile)) {
+          await repository.write(game, profileAddress, next.profile);
+          committedProfile = next.profile;
+        }
+        await repository.write(game, currentAddress, current);
+        playback.reset();
+        story = next.story;
+        playback = makePlayback(next.profile);
+      } catch (error) {
+        // Profile may already have reached disk even though switching current failed.
+        if (committedProfile) {
+          playback.reset();
+          playback = makePlayback(committedProfile);
+        }
+        activate(previousContext);
+        throw error;
+      } finally {
+        transitioning = false;
+      }
+    });
+  }
+
+  startAutosave();
+  return {
+    getStory: () => story,
+    getSettings: () => settings,
+    getView: () => playback.getView(),
+    getCollection: () => playback.getCollection(),
+    getChatHistory: (chatId: string) => playback.getChatHistory(chatId),
+    getMessageAttachment: (chatId: string, messageId: string) => playback.getMessageAttachment(chatId, messageId),
+    getGallery: () => playback.getGallery(),
+    getGalleryResource: (id: string) => playback.getGalleryResource(id),
+    getAutosaveStatus(): WriteStatus {
+      return failure ?? { status: draining || dirtyProfile || dirtyCurrent ? "pending" : "saved" };
+    },
+    isSwitchingStory: () => transitioning,
+    activate: (context: PhoneContext) => !transitioning && activate(context),
+    accelerate: (...args: Parameters<typeof playback.accelerate>) => !transitioning && playback.accelerate(...args),
+    send: (...args: Parameters<typeof playback.send>) => !transitioning && playback.send(...args),
+    selectChoice: (...args: Parameters<typeof playback.selectChoice>) => !transitioning && playback.selectChoice(...args),
+    setSettings(next: ReadingSettings) {
+      assertIdle();
+      const profile = createProfileSave(game, playback.getCollection(), next);
+      if (settings.speed === next.speed && settings.autoReplies === next.autoReplies && settings.blur === next.blur) return;
+      settings = profile.settings;
+      dirtyProfile = profile;
+      startAutosave();
+      activate(playback.getView().context);
+    },
+    flush,
+    async retryAutosave() {
+      assertIdle();
+      failure = undefined;
+      startAutosave();
+      await flush();
+    },
+    inspectSlot: (slotId: string) => enqueue(() => inspectSlot(slotId)),
+    listSlots: () => enqueue(async () => {
+      const ids = await repository.listSlots(gameId);
+      return Promise.all(ids.map(inspectSlot));
+    }),
+    async saveSlot(slotId: string, { overwrite = false } = {}) {
+      assertIdle();
+      const snapshot = createSlotSave(game, slotId, story, savedAt());
+      const address = slotAddress(slotId);
+      await enqueue(async () => {
+        if (overwrite !== true && await repository.read(game, address) !== null) {
+          throw new Error(`Слот «${slotId}» занят. Для замены требуется подтверждение.`);
+        }
+        await repository.write(game, address, snapshot);
+      });
+    },
+    loadSlot: (slotId: string) => switchStory({ kind: "slot", slotId }),
+    startNewStory: () => switchStory({ kind: "new" }),
+  };
+}
