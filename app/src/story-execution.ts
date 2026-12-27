@@ -1,7 +1,8 @@
 import {
   isStoryTransfer,
   type AdvanceTimeCommandV1, type ChatV1, type ChoiceCommandV1, type ChoiceOptionV1,
-  type EpisodeV1, type MessageCommandV1, type StoryCommandV1, type VariableEffectV1, type VariableV1,
+  type EpisodeV1, type MessageCommandV1, type StoryCommandV1, type StoryTransferCommandV1,
+  type VariableConditionV1, type VariableEffectV1, type VariableV1,
 } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 
@@ -34,18 +35,29 @@ export type StoryStateV1 = StoryPositionV1 & {
   readonly availableChatIds: readonly string[];
   readonly messages: readonly StoryMessageV1[];
   readonly variables: Readonly<VariableValues>;
+  readonly visitedEpisodeIds: readonly string[];
 };
 
 type PositionRejection = "WRONG_GAME" | "INVALID_CURSOR";
 type ReadyRejection = PositionRejection | "EPISODE_COMPLETED" | "STORY_COMPLETED" | "STALE_CURSOR";
 type EffectRejection = "INVALID_VARIABLE_EFFECT" | "VARIABLE_OVERFLOW";
 type CommandRejection = ReadyRejection | "TIME_OVERFLOW" | "CHAT_LOCKED" | EffectRejection;
-type StepRejection = CommandRejection | "CHOICE_REQUIRED" | "UNSUPPORTED_STORY_TRANSFER";
+type TransferRejection = "INVALID_VARIABLE_CONDITION" | "INVALID_STORY_TRANSFER";
+type StepRejection = CommandRejection | "CHOICE_REQUIRED" | TransferRejection;
 type ChoiceRejection = CommandRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION";
 type AdvanceRejection = PositionRejection | "EPISODE_NOT_COMPLETED" | "STORY_COMPLETED" | "STALE_EPISODE";
 
-type StoryLocation = { episode: EpisodeV1; commandIndex: number; nextEpisode: EpisodeV1 | undefined };
-type VerifiedPosition = StoryLocation & { variables: VariableValues };
+type EpisodeEntry = { episode: EpisodeV1; index: number };
+type StoryLocation = EpisodeEntry & {
+  commandIndex: number;
+  nextEpisode: EpisodeV1 | undefined;
+  episodesById: ReadonlyMap<string, EpisodeEntry>;
+};
+type VerifiedPosition = StoryLocation & {
+  variables: VariableValues;
+  visitedEpisodeIds: readonly string[];
+  endingCommandId?: string;
+};
 
 type StoryResultV1<Reason> =
   | { readonly status: "applied"; readonly state: StoryStateV1 }
@@ -85,8 +97,49 @@ function initialVariables(game: ValidatedGamePackageV1): VariableValues {
   return Object.fromEntries(game.variables.map(({ id, initial_value }) => [id, initial_value]));
 }
 
-export function getStoryVariable(state: StoryStateV1, id: string): VariableValueV1 | undefined {
+export function getStoryVariable(state: Pick<StoryStateV1, "variables">, id: string): VariableValueV1 | undefined {
   return Object.prototype.hasOwnProperty.call(state.variables, id) ? state.variables[id] : undefined;
+}
+
+function evaluateCondition(
+  state: Pick<StoryStateV1, "variables">, condition: VariableConditionV1,
+): boolean | undefined {
+  if (!condition) return undefined;
+  const { variable_id, op, value } = condition;
+  const current = getStoryVariable(state, variable_id);
+  if (current === undefined || typeof current !== typeof value ||
+      (typeof value === "number" && (!Number.isSafeInteger(value) || !Number.isSafeInteger(current)))) {
+    return undefined;
+  }
+  if (op === "eq") return current === value;
+  if (op === "ne") return current !== value;
+  if (typeof current !== "number" || typeof value !== "number") return undefined;
+  switch (op) {
+    case "lt": return current < value;
+    case "lte": return current <= value;
+    case "gt": return current > value;
+    case "gte": return current >= value;
+  }
+}
+
+function resolveTransfer(
+  position: Pick<StoryLocation, "episode" | "index" | "commandIndex" | "episodesById">,
+  command: Readonly<StoryTransferCommandV1>,
+  state: Pick<StoryStateV1, "variables">,
+): EpisodeEntry | "end" | TransferRejection {
+  if (position.commandIndex !== position.episode.commands.length - 1) return "INVALID_STORY_TRANSFER";
+  if (command.type === "end_story") return "end";
+
+  let targetId: string;
+  if (command.type === "branch") {
+    const matches = evaluateCondition(state, command.condition);
+    if (matches === undefined) return "INVALID_VARIABLE_CONDITION";
+    targetId = matches ? command.then_episode_id : command.else_episode_id;
+  } else {
+    targetId = command.target_episode_id;
+  }
+  const target = position.episodesById.get(targetId);
+  return target && target.index > position.index ? target : "INVALID_STORY_TRANSFER";
 }
 
 // Only mutates a private draft. Callers discard it on any rejection.
@@ -140,19 +193,28 @@ function locatePosition(
   if (state.gameId !== game.manifest.id) return "WRONG_GAME";
 
   const episodes = game.chapters.flatMap(({ episodes }) => episodes);
-  const startIndex = episodes.findIndex(({ id }) => id === game.manifest.start_episode_id);
-  const episodeIndex = episodes.findIndex(({ id }) => id === state.cursor?.episodeId);
-  if (startIndex < 0 || episodeIndex < startIndex) return "INVALID_CURSOR";
+  const episodesById = new Map(episodes.map((episode, index) => [episode.id, { episode, index }]));
+  const start = episodesById.get(game.manifest.start_episode_id);
+  const current = episodesById.get(state.cursor?.episodeId);
+  if (!start || !current || current.index < start.index) return "INVALID_CURSOR";
 
-  const episode = episodes[episodeIndex];
-  const nextEpisode = episodes[episodeIndex + 1];
+  const { episode, index: currentIndex } = current;
+  const nextEpisode = episodes[currentIndex + 1];
   const commandIndex = state.status === "ready"
     ? episode.commands.findIndex(({ id }) => id === state.cursor.commandId)
     : episode.commands.length;
-  if (commandIndex < 0) return "INVALID_CURSOR";
-  const expected = positionAt(episode, commandIndex);
-  const expectedStatus = state.status === "story-completed" && !nextEpisode ? "story-completed" : expected.status;
-  if (state.status !== expectedStatus || state.cursor.commandId !== expected.cursor.commandId) return "INVALID_CURSOR";
+  if (commandIndex < 0 || state.cursor.commandId !== (episode.commands[commandIndex]?.id ?? null)) {
+    return "INVALID_CURSOR";
+  }
+
+  const legacyRoute = allowLegacy && !Object.prototype.hasOwnProperty.call(state, "visitedEpisodeIds");
+  const visitedEpisodeIds = legacyRoute
+    ? episodes.slice(start.index, currentIndex + 1).map(({ id }) => id)
+    : state.visitedEpisodeIds;
+  if (!Array.isArray(visitedEpisodeIds) || visitedEpisodeIds.length === 0 ||
+      visitedEpisodeIds.length > currentIndex - start.index + 1 || visitedEpisodeIds[visitedEpisodeIds.length - 1] !== episode.id) {
+    return "INVALID_CURSOR";
+  }
 
   if (!Array.isArray(state.messages) || !Array.isArray(state.availableChatIds)) return "INVALID_CURSOR";
   const availableChatIds = new Set(getInitialChatIds(game));
@@ -160,13 +222,33 @@ function locatePosition(
   const legacy = allowLegacy && !Object.prototype.hasOwnProperty.call(state, "variables");
   let storyMinutes = getStartMinutes(game);
   let messageOffset = 0;
-  for (let index = startIndex; index <= episodeIndex; index++) {
-    const { commands } = episodes[index];
-    const executedCount = index === episodeIndex ? commandIndex : commands.length;
+  let expectedIndex: number | undefined = start.index;
+  let endingCommandId: string | undefined;
+  for (let visit = 0; visit < visitedEpisodeIds.length; visit++) {
+    if (expectedIndex === undefined) return "INVALID_CURSOR";
+    const index: number = expectedIndex;
+    const visited = episodes[index];
+    if (!visited || visited.id !== visitedEpisodeIds[visit]) return "INVALID_CURSOR";
+    const { commands } = visited;
+    const lastVisit = visit === visitedEpisodeIds.length - 1;
+    const executedCount = lastVisit ? commandIndex : commands.length;
+    expectedIndex = index + 1;
+
     for (let offset = 0; offset < executedCount; offset++) {
       const command = commands[offset];
-      // Linear replay can reach a transfer but cannot validate progress past it.
-      if (isStoryTransfer(command)) return "INVALID_CURSOR";
+      if (isStoryTransfer(command)) {
+        if (legacyRoute) return "INVALID_CURSOR";
+        const transfer = resolveTransfer({ episode: visited, index, commandIndex: offset, episodesById }, command, { variables });
+        if (transfer === "end") {
+          endingCommandId = command.id;
+          expectedIndex = undefined;
+        } else if (typeof transfer === "string" || lastVisit) {
+          return "INVALID_CURSOR";
+        } else {
+          expectedIndex = transfer.index;
+        }
+        continue;
+      }
       if (command.type === "update_variables") {
         if (legacy || applyEffects(variables, command.effects)) return "INVALID_CURSOR";
         continue;
@@ -199,6 +281,11 @@ function locatePosition(
       if (Object.keys(message).length !== expectedFields) return "INVALID_CURSOR";
     }
   }
+  const positionStatus = positionAt(episode, commandIndex).status;
+  const completedLinearly = positionStatus === "episode-completed" && !nextEpisode && state.status === "story-completed";
+  const expectedStatus = endingCommandId !== undefined || completedLinearly ? "story-completed" : positionStatus;
+  if (state.status !== expectedStatus) return "INVALID_CURSOR";
+
   if (state.messages.length !== messageOffset || state.storyMinutes !== storyMinutes) return "INVALID_CURSOR";
 
   if (state.availableChatIds.length !== availableChatIds.size ||
@@ -207,7 +294,7 @@ function locatePosition(
   if (!legacy && (!Object.prototype.hasOwnProperty.call(state, "variables") || !matchesVariables(state.variables, variables))) {
     return "INVALID_CURSOR";
   }
-  return { episode, commandIndex, nextEpisode, variables };
+  return { ...current, commandIndex, nextEpisode, episodesById, variables, visitedEpisodeIds, endingCommandId };
 }
 
 export function isValidStoryState(game: ValidatedGamePackageV1, state: unknown): state is StoryStateV1 {
@@ -215,13 +302,17 @@ export function isValidStoryState(game: ValidatedGamePackageV1, state: unknown):
     typeof locatePosition(game, state as StoryStateV1) !== "string";
 }
 
-/** Validates a save and supplies initial values for compatible snapshots from before variables. */
+/** Validates a save and fills in fields missing from compatible older snapshots. */
 export function restoreStoryState(game: ValidatedGamePackageV1, snapshot: unknown): StoryStateV1 | undefined {
   if (typeof snapshot !== "object" || snapshot === null) return undefined;
   const state = snapshot as StoryStateV1;
   const position = locatePosition(game, state, true);
   if (typeof position !== "string") {
-    return { ...state, variables: Object.freeze(position.variables) };
+    return {
+      ...state,
+      variables: Object.freeze(position.variables),
+      visitedEpisodeIds: Object.freeze([...position.visitedEpisodeIds]),
+    };
   }
 }
 
@@ -270,15 +361,35 @@ function applyCommand(
   };
 }
 
+function enterEpisode(state: StoryStateV1, episode: EpisodeV1): StoryStateV1 {
+  return {
+    ...state,
+    ...positionAt(episode, 0),
+    visitedEpisodeIds: Object.freeze([...state.visitedEpisodeIds, episode.id]),
+  };
+}
+
 export function createInitialStoryState(game: ValidatedGamePackageV1): StoryStateV1 {
+  const episode = getStartEpisode(game);
   return {
     gameId: game.manifest.id,
     storyMinutes: getStartMinutes(game),
     availableChatIds: [...getInitialChatIds(game)],
     messages: [],
     variables: Object.freeze(initialVariables(game)),
-    ...positionAt(getStartEpisode(game), 0),
+    visitedEpisodeIds: Object.freeze([episode.id]),
+    ...positionAt(episode, 0),
   };
+}
+
+export function getStoryEnding(
+  game: ValidatedGamePackageV1, state: StoryStateV1,
+): StoryCursorV1 | undefined {
+  if (state.status !== "story-completed") return undefined;
+  const position = locatePosition(game, state);
+  if (typeof position !== "string" && position.endingCommandId !== undefined) {
+    return { episodeId: position.episode.id, commandId: position.endingCommandId };
+  }
 }
 
 export function getAvailableChats(game: ValidatedGamePackageV1, state: StoryStateV1): readonly AvailableChatV1[] {
@@ -318,8 +429,14 @@ export function stepStory(
   switch (command.type) {
     case "branch":
     case "goto_episode":
-    case "end_story":
-      return { status: "rejected", reason: "UNSUPPORTED_STORY_TRANSFER", state };
+    case "end_story": {
+      const transfer = resolveTransfer(position, command, state);
+      if (transfer === "end") {
+        return { status: "applied", state: { ...state, status: "story-completed", cursor: { episodeId: episode.id, commandId: null } } };
+      }
+      if (typeof transfer === "string") return { status: "rejected", reason: transfer, state };
+      return { status: "applied", state: enterEpisode(state, transfer.episode) };
+    }
     case "update_variables":
       return applyCommand(state, position, 0, undefined, command.effects);
     case "advance_time":
@@ -384,6 +501,6 @@ export function advanceEpisode(
   const { nextEpisode } = position;
   return {
     status: "applied",
-    state: nextEpisode ? { ...state, ...positionAt(nextEpisode, 0) } : { ...state, status: "story-completed" },
+    state: nextEpisode ? enterEpisode(state, nextEpisode) : { ...state, status: "story-completed" },
   };
 }

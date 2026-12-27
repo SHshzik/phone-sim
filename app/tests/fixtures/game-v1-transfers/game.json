@@ -7,7 +7,8 @@
   "files": {
     "characters": "characters.json",
     "chats": "chats.json",
-    "variables": "variables.json"
+    "variables": "variables.json",
+    "media": "media.json"
   },
   "chapters": [
     {
@@ -44,5 +45,8 @@
         }
       ]
     }
+  ],
+  "initial_chat_ids": [
+    "planning"
   ]
 }
