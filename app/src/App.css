@@ -70,3 +70,12 @@ li p { margin: 0; }
 .viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: end; gap: 1rem; }
 .viewer::backdrop { background: #10191edd; }
 .viewer img { width: 100%; height: 100%; object-fit: contain; }
+
+.game-phone h1,
+.game-phone .home button,
+.game-phone .messages { overflow-wrap: anywhere; }
+.game-phone .messages li { white-space: pre-wrap; }
+.game-phone .messages .message--outgoing { margin-left: auto; background: #305344; }
+.game-phone .message-sender { color: #c1d9df; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.25rem; }
+.game-phone .episode-end { margin: 0; }
+.game-phone .error + .error { margin-top: 0.5rem; }

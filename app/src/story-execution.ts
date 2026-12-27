@@ -20,7 +20,7 @@ export type StoryStepResultV1 =
   | { readonly status: "applied"; readonly state: StoryStateV1 }
   | { readonly status: "rejected"; readonly reason: StepRejection; readonly state: StoryStateV1 };
 
-function startEpisode(game: ValidatedGamePackageV1): EpisodeV1 {
+export function getStartEpisode(game: ValidatedGamePackageV1): EpisodeV1 {
   const startId = game.manifest.start_episode_id;
   for (const chapter of game.chapters) {
     const episode = chapter.episodes.find(({ id }) => id === startId);
@@ -48,7 +48,7 @@ function applyCommand(
 }
 
 export function createInitialStoryState(game: ValidatedGamePackageV1): StoryStateV1 {
-  return { gameId: game.manifest.id, messages: [], ...positionAt(startEpisode(game), 0) };
+  return { gameId: game.manifest.id, messages: [], ...positionAt(getStartEpisode(game), 0) };
 }
 
 export function stepStory(
@@ -58,7 +58,7 @@ export function stepStory(
 ): StoryStepResultV1 {
   if (state.gameId !== game.manifest.id) return { status: "rejected", reason: "WRONG_GAME", state };
 
-  const episode = startEpisode(game);
+  const episode = getStartEpisode(game);
   // In this linear subset, every executed command contributes one message.
   const index = state.messages.length;
   const position = positionAt(episode, index);

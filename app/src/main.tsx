@@ -1,23 +1,23 @@
 import { createRoot } from "react-dom/client";
-import { Phone } from "./App";
-import { parseStory } from "./story";
-import { openStorage } from "./platform/storage";
-import { openSession } from "./session";
-import demo from "./demo/story.json";
+import { GamePhone } from "./GamePhone.tsx";
+import { GamePackageValidationError, loadValidatedGamePackage } from "./game-package-validation.ts";
+import { bundledGameSource } from "./platform/bundled-game.ts";
 
 const root = createRoot(document.getElementById("root")!);
-root.render(<p role="status">Загрузка демо…</p>);
+root.render(<main className="phone"><p role="status">Загрузка игры…</p></main>);
 
-async function start() {
-  const files = import.meta.glob<string>("./demo/*.{png,gif}", {
-    eager: true, query: "?url", import: "default",
+void loadValidatedGamePackage(bundledGameSource)
+  .then((game) => root.render(<GamePhone game={game} />))
+  .catch((error: unknown) => {
+    const details = error instanceof GamePackageValidationError
+      ? error.errors.map(({ message }) => message)
+      : [error instanceof Error ? error.message : String(error)];
+    root.render(
+      <main className="phone game-phone">
+        <header><h1>Не удалось загрузить игру</h1></header>
+        <section className="messages" role="alert">
+          {details.map((detail, index) => <p key={index} className="error">{detail}</p>)}
+        </section>
+      </main>,
+    );
   });
-  const assets = Object.fromEntries(
-    Object.entries(files).map(([path, url]) => [path.slice("./demo/".length), url]),
-  );
-  const story = parseStory(demo, new Set(Object.keys(assets)));
-  const session = await openSession(story, await openStorage());
-  root.render(<Phone session={session} story={story} assets={assets} />);
-}
-
-void start().catch((error: unknown) => root.render(<p role="alert">{String(error)}</p>));

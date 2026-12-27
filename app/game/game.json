@@ -1,0 +1,22 @@
+{
+  "format_version": 1,
+  "id": "evening_screening",
+  "title": "Сеанс во дворе",
+  "player_character_id": "player",
+  "start_episode_id": "before_the_screening",
+  "files": {
+    "characters": "characters.json",
+    "chats": "chats.json"
+  },
+  "chapters": [
+    {
+      "id": "chapter_01",
+      "episodes": [
+        {
+          "id": "before_the_screening",
+          "file": "chapters/chapter_01/before_the_screening.json"
+        }
+      ]
+    }
+  ]
+}

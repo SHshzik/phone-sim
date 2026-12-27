@@ -1,0 +1,3 @@
+[
+  { "id": "courtyard_chat", "title": "Сеанс во дворе", "member_ids": ["player", "neighbor"] }
+]
