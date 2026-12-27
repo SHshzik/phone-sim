@@ -1,0 +1,183 @@
+import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
+import { mergeMediaReceipts, restoreMediaCollection, type MediaCollectionStateV1 } from "./media-collection.ts";
+import { createInitialStoryState, isValidStoryState, type StoryStateV1 } from "./story-execution.ts";
+
+export type ReadingSettings = {
+  readonly speed: 0.5 | 1 | 2;
+  readonly autoReplies: boolean;
+  readonly blur: boolean;
+};
+
+const defaultSettings: ReadingSettings = Object.freeze({ speed: 1, autoReplies: false, blur: true });
+const saveVersion = 1;
+
+type SaveHeader = { readonly save_version: typeof saveVersion; readonly game_id: string };
+type Progress = SaveHeader & { readonly saved_at: string; readonly story: StoryStateV1 };
+export type CurrentSave = Progress & { readonly kind: "current" };
+export type SlotSave = Progress & { readonly kind: "slot"; readonly slot_id: string };
+export type ProfileSave = SaveHeader & {
+  readonly kind: "profile";
+  readonly collection: MediaCollectionStateV1;
+  readonly settings: ReadingSettings;
+};
+type SaveRecords = { current: CurrentSave; slot: SlotSave; profile: ProfileSave };
+type SaveKind = keyof SaveRecords;
+export type SaveRecord = SaveRecords[SaveKind];
+
+type SaveErrorCode = "INVALID_JSON" | "INVALID_FIELD" | "UNSUPPORTED_VERSION" | "WRONG_GAME" |
+  "WRONG_KIND" | "INCOMPATIBLE_STORY";
+
+export class SaveDataError extends Error {
+  readonly code: SaveErrorCode;
+  readonly field: string;
+
+  constructor(code: SaveErrorCode, field: string, message: string) {
+    super(`${field}: ${message}`);
+    this.name = "SaveDataError";
+    this.code = code;
+    this.field = field;
+  }
+}
+
+function invalid(field: string, message: string): never {
+  throw new SaveDataError("INVALID_FIELD", field, message);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function hasFields(value: Record<string, unknown>, fields: readonly string[]): boolean {
+  return Object.keys(value).length === fields.length && fields.every((field) => Object.prototype.hasOwnProperty.call(value, field));
+}
+
+function collectibleIds(game: ValidatedGamePackageV1): ReadonlySet<string> {
+  return new Set((game.media ?? []).filter(({ collectible }) => collectible).map(({ id }) => id));
+}
+
+function readStory(game: ValidatedGamePackageV1, story: unknown): StoryStateV1 {
+  if (!isRecord(story) || !hasFields(story, ["gameId", "status", "cursor", "storyMinutes", "availableChatIds", "messages"]) ||
+      !isRecord(story.cursor) || !hasFields(story.cursor, ["episodeId", "commandId"]) ||
+      !Array.isArray(story.messages) || !Array.isArray(story.availableChatIds)) {
+    invalid("story", "Неверная структура снимка прохождения.");
+  }
+  if (story.gameId !== game.manifest.id) {
+    throw new SaveDataError("WRONG_GAME", "story.gameId", "Снимок прохождения принадлежит другой игре.");
+  }
+  if (!isValidStoryState(game, story)) {
+    throw new SaveDataError("INCOMPATIBLE_STORY", "story", "Курсор или исполненная история не соответствуют текущему пакету.");
+  }
+  return story;
+}
+
+function readSettings(settings: unknown): ReadingSettings {
+  if (!isRecord(settings) || !hasFields(settings, ["speed", "autoReplies", "blur"])) {
+    invalid("settings", "Ожидаются скорость, автоответ и размытие.");
+  }
+  const { speed, autoReplies, blur } = settings;
+  if (speed !== 0.5 && speed !== 1 && speed !== 2) invalid("settings.speed", "Недопустимая скорость сообщений.");
+  if (typeof autoReplies !== "boolean") invalid("settings.autoReplies", "Ожидается логическое значение.");
+  if (typeof blur !== "boolean") invalid("settings.blur", "Ожидается логическое значение.");
+  return { speed, autoReplies, blur };
+}
+
+function readTimestamp(value: unknown): string {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/.test(value)) {
+    invalid("saved_at", "Ожидается дата и время в ISO UTC.");
+  }
+  const millis = Date.parse(value);
+  const canonical = value.length === 20 ? value.replace("Z", ".000Z") : value;
+  if (!Number.isFinite(millis) || new Date(millis).toISOString() !== canonical) {
+    invalid("saved_at", "Несуществующая дата или время.");
+  }
+  return value;
+}
+
+function header(game: ValidatedGamePackageV1): SaveHeader {
+  return { save_version: saveVersion, game_id: game.manifest.id };
+}
+
+function validate<K extends SaveKind>(game: ValidatedGamePackageV1, kind: K, value: unknown): SaveRecords[K];
+function validate(game: ValidatedGamePackageV1, kind: SaveKind, value: unknown): SaveRecord {
+  if (!isRecord(value)) invalid("$", "Ожидается объект сохранения.");
+  if (!Number.isSafeInteger(value.save_version)) invalid("save_version", "Ожидается целая версия сохранения.");
+  if (value.save_version !== saveVersion) {
+    throw new SaveDataError("UNSUPPORTED_VERSION", "save_version", "Версия сохранения не поддерживается.");
+  }
+  if (typeof value.game_id !== "string") invalid("game_id", "Ожидается ID игры.");
+  if (value.game_id !== game.manifest.id) {
+    throw new SaveDataError("WRONG_GAME", "game_id", "Сохранение принадлежит другой игре.");
+  }
+  if (value.kind !== kind || (kind !== "current" && kind !== "slot" && kind !== "profile")) {
+    throw new SaveDataError("WRONG_KIND", "kind", "Неверный вид записи.");
+  }
+
+  const common = ["save_version", "game_id", "kind"];
+  if (kind === "profile") {
+    if (!hasFields(value, [...common, "collection", "settings"])) invalid("$", "Неверные поля профиля.");
+    if (value.collection === undefined) invalid("collection", "Отсутствует состояние коллекции.");
+    let collection: MediaCollectionStateV1;
+    try {
+      collection = restoreMediaCollection(game.manifest.id, collectibleIds(game), value.collection);
+    } catch (error) {
+      invalid("collection", error instanceof Error ? error.message : "Некорректная коллекция.");
+    }
+    return { ...header(game), kind, collection, settings: readSettings(value.settings) };
+  }
+
+  const fields = [...common, "saved_at", "story"];
+  if (kind === "slot") fields.push("slot_id");
+  if (!hasFields(value, fields)) invalid("$", "Неверные поля снимка прохождения.");
+  const progress = { ...header(game), saved_at: readTimestamp(value.saved_at), story: readStory(game, value.story) };
+  if (kind === "current") return { ...progress, kind };
+  const id = value.slot_id;
+  if (typeof id !== "string" || id.length > 64 || !/^[a-z0-9][a-z0-9_-]*$/.test(id) || /\s/.test(id)) {
+    invalid("slot_id", "Ожидается ID из 1–64 строчных латинских букв, цифр, дефисов и подчёркиваний, начиная с буквы или цифры.");
+  }
+  return { ...progress, kind, slot_id: id };
+}
+
+export function createCurrentSave(game: ValidatedGamePackageV1, story: StoryStateV1, savedAt: string): CurrentSave {
+  return validate(game, "current", { ...header(game), kind: "current", saved_at: savedAt, story });
+}
+
+export function createSlotSave(
+  game: ValidatedGamePackageV1, slotId: string, story: StoryStateV1, savedAt: string,
+): SlotSave {
+  return validate(game, "slot", { ...header(game), kind: "slot", slot_id: slotId, saved_at: savedAt, story });
+}
+
+export function createProfileSave(
+  game: ValidatedGamePackageV1,
+  collection = restoreMediaCollection(game.manifest.id, collectibleIds(game), undefined),
+  settings: ReadingSettings = defaultSettings,
+): ProfileSave {
+  return validate(game, "profile", { ...header(game), kind: "profile", collection, settings });
+}
+
+export function serializeSave(game: ValidatedGamePackageV1, record: SaveRecord): string {
+  return JSON.stringify(validate(game, record.kind, record));
+}
+
+export function parseSave<K extends SaveKind>(game: ValidatedGamePackageV1, kind: K, json: string): SaveRecords[K] {
+  let value: unknown;
+  try {
+    value = JSON.parse(json);
+  } catch {
+    throw new SaveDataError("INVALID_JSON", "$", "Не удалось разобрать JSON сохранения.");
+  }
+  return validate(game, kind, value);
+}
+
+export function restoreSavedSession(
+  game: ValidatedGamePackageV1, profile: ProfileSave, progress?: CurrentSave | SlotSave,
+): { readonly story: StoryStateV1; readonly profile: ProfileSave } {
+  const validatedProfile = validate(game, "profile", profile);
+  const story = progress === undefined
+    ? createInitialStoryState(game)
+    : validate(game, progress.kind, progress).story;
+  const collection = mergeMediaReceipts(
+    validatedProfile.collection, collectibleIds(game), game.manifest.player_character_id, story.messages,
+  );
+  return { story, profile: { ...validatedProfile, collection } };
+}
