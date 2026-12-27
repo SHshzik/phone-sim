@@ -1,4 +1,4 @@
-import type { ChatV1, ChoiceOptionV1, EpisodeV1, MessageCommandV1, StoryCommandV1 } from "./game-package.ts";
+import type { ChatV1, ChoiceOptionV1, EpisodeV1, MessageCommandV1, StoryCommandV1, VariableEffectV1, VariableV1 } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 
 export type StoryCursorV1 = { readonly episodeId: string; readonly commandId: string };
@@ -21,21 +21,27 @@ type StoryPositionV1 =
     readonly cursor: { readonly episodeId: string; readonly commandId: null };
   };
 
+export type VariableValueV1 = VariableV1["initial_value"];
+type VariableValues = Record<string, VariableValueV1>;
+
 export type StoryStateV1 = StoryPositionV1 & {
   readonly gameId: string;
   readonly storyMinutes: number;
   readonly availableChatIds: readonly string[];
   readonly messages: readonly StoryMessageV1[];
+  readonly variables: Readonly<VariableValues>;
 };
 
 type PositionRejection = "WRONG_GAME" | "INVALID_CURSOR";
 type ReadyRejection = PositionRejection | "EPISODE_COMPLETED" | "STORY_COMPLETED" | "STALE_CURSOR";
-type CommandRejection = ReadyRejection | "TIME_OVERFLOW" | "CHAT_LOCKED" | "UNSUPPORTED_VARIABLE_EFFECTS";
+type EffectRejection = "INVALID_VARIABLE_EFFECT" | "VARIABLE_OVERFLOW";
+type CommandRejection = ReadyRejection | "TIME_OVERFLOW" | "CHAT_LOCKED" | EffectRejection;
 type StepRejection = CommandRejection | "CHOICE_REQUIRED";
 type ChoiceRejection = CommandRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION";
 type AdvanceRejection = PositionRejection | "EPISODE_NOT_COMPLETED" | "STORY_COMPLETED" | "STALE_EPISODE";
 
 type StoryLocation = { episode: EpisodeV1; commandIndex: number; nextEpisode: EpisodeV1 | undefined };
+type VerifiedPosition = StoryLocation & { variables: VariableValues };
 
 type StoryResultV1<Reason> =
   | { readonly status: "applied"; readonly state: StoryStateV1 }
@@ -71,8 +77,40 @@ function getAdvanceMinutes(command: Exclude<StoryCommandV1, { type: "unlock_chat
   return command.type === "advance_time" ? command.minutes : command.advance_minutes ?? 0;
 }
 
-export function choiceHasVariableEffects(options: readonly Readonly<ChoiceOptionV1>[]): boolean {
-  return options.some(({ effects }) => effects !== undefined && effects.length > 0);
+function initialVariables(game: ValidatedGamePackageV1): VariableValues {
+  return Object.fromEntries(game.variables.map(({ id, initial_value }) => [id, initial_value]));
+}
+
+export function getStoryVariable(state: StoryStateV1, id: string): VariableValueV1 | undefined {
+  return Object.prototype.hasOwnProperty.call(state.variables, id) ? state.variables[id] : undefined;
+}
+
+// Only mutates a private draft. Callers discard it on any rejection.
+function applyEffects(draft: VariableValues, effects: readonly Readonly<VariableEffectV1>[]): EffectRejection | undefined {
+  if (!Array.isArray(effects)) return "INVALID_VARIABLE_EFFECT";
+  for (const effect of effects as readonly Readonly<VariableEffectV1>[]) {
+    if (!effect || !Object.prototype.hasOwnProperty.call(draft, effect.variable_id)) return "INVALID_VARIABLE_EFFECT";
+    const previous = draft[effect.variable_id];
+    const { op, value, variable_id } = effect;
+    if (op === "set" && typeof value === typeof previous &&
+        (typeof value !== "number" || Number.isSafeInteger(value))) {
+      draft[variable_id] = value;
+    } else if (op === "add" && typeof previous === "number" && Number.isSafeInteger(value)) {
+      const sum = previous + value;
+      if (!Number.isSafeInteger(sum)) return "VARIABLE_OVERFLOW";
+      draft[variable_id] = sum;
+    } else {
+      return "INVALID_VARIABLE_EFFECT";
+    }
+  }
+}
+
+function matchesVariables(actual: unknown, expected: VariableValues): boolean {
+  if (typeof actual !== "object" || actual === null || Array.isArray(actual)) return false;
+  const values = actual as Readonly<VariableValues>;
+  const entries = Object.entries(expected);
+  return Object.keys(values).length === entries.length &&
+    entries.every(([id, value]) => Object.prototype.hasOwnProperty.call(values, id) && values[id] === value);
 }
 
 export function getStartEpisode(game: ValidatedGamePackageV1): EpisodeV1 {
@@ -93,7 +131,8 @@ function positionAt(episode: EpisodeV1, index: number): StoryPositionV1 {
 function locatePosition(
   game: ValidatedGamePackageV1,
   state: StoryStateV1,
-): StoryLocation | PositionRejection {
+  allowLegacy = false,
+): VerifiedPosition | PositionRejection {
   if (state.gameId !== game.manifest.id) return "WRONG_GAME";
 
   const episodes = game.chapters.flatMap(({ episodes }) => episodes);
@@ -113,6 +152,8 @@ function locatePosition(
 
   if (!Array.isArray(state.messages) || !Array.isArray(state.availableChatIds)) return "INVALID_CURSOR";
   const availableChatIds = new Set(getInitialChatIds(game));
+  const variables = initialVariables(game);
+  const legacy = allowLegacy && !Object.prototype.hasOwnProperty.call(state, "variables");
   let storyMinutes = getStartMinutes(game);
   let messageOffset = 0;
   for (let index = startIndex; index <= episodeIndex; index++) {
@@ -120,8 +161,10 @@ function locatePosition(
     const executedCount = index === episodeIndex ? commandIndex : commands.length;
     for (let offset = 0; offset < executedCount; offset++) {
       const command = commands[offset];
-      if (command.type === "update_variables" ||
-          (command.type === "choice" && choiceHasVariableEffects(command.options))) return "INVALID_CURSOR";
+      if (command.type === "update_variables") {
+        if (legacy || applyEffects(variables, command.effects)) return "INVALID_CURSOR";
+        continue;
+      }
       if (command.type === "unlock_chat") {
         availableChatIds.add(command.chat_id);
         continue;
@@ -138,8 +181,11 @@ function locatePosition(
           message.chat_id !== command.chat_id || message.sender_id !== senderId) return "INVALID_CURSOR";
       const mediaId = command.type === "message" ? command.media_id : undefined;
       if (message.media_id !== mediaId) return "INVALID_CURSOR";
-      const candidates = command.type === "message" ? [command] : command.options;
-      if (!candidates.some(({ message_id, text }) => message_id === message.message_id && text === message.text)) {
+      const source = command.type === "message" ? command
+        : command.options.find(({ message_id }) => message_id === message.message_id);
+      if (!source || source.message_id !== message.message_id || source.text !== message.text) return "INVALID_CURSOR";
+      if ("effects" in source && source.effects !== undefined &&
+          ((legacy && source.effects.length > 0) || applyEffects(variables, source.effects))) {
         return "INVALID_CURSOR";
       }
       // The four fixed fields are the message ID, chat, sender and timestamp.
@@ -152,12 +198,25 @@ function locatePosition(
   if (state.availableChatIds.length !== availableChatIds.size ||
       [...availableChatIds].some((id, index) => state.availableChatIds[index] !== id)) return "INVALID_CURSOR";
 
-  return { episode, commandIndex, nextEpisode };
+  if (!legacy && (!Object.prototype.hasOwnProperty.call(state, "variables") || !matchesVariables(state.variables, variables))) {
+    return "INVALID_CURSOR";
+  }
+  return { episode, commandIndex, nextEpisode, variables };
 }
 
 export function isValidStoryState(game: ValidatedGamePackageV1, state: unknown): state is StoryStateV1 {
   return typeof state === "object" && state !== null &&
     typeof locatePosition(game, state as StoryStateV1) !== "string";
+}
+
+/** Validates a save and supplies initial values for compatible snapshots from before variables. */
+export function restoreStoryState(game: ValidatedGamePackageV1, snapshot: unknown): StoryStateV1 | undefined {
+  if (typeof snapshot !== "object" || snapshot === null) return undefined;
+  const state = snapshot as StoryStateV1;
+  const position = locatePosition(game, state, true);
+  if (typeof position !== "string") {
+    return { ...state, variables: Object.freeze(position.variables) };
+  }
 }
 
 function locateReadyPosition(
@@ -180,15 +239,25 @@ function applyCommand(
   position: StoryLocation,
   advanceMinutes: number,
   message?: MessageContent,
-): StoryResultV1<"TIME_OVERFLOW"> {
+  effects: readonly Readonly<VariableEffectV1>[] = [],
+): StoryResultV1<"TIME_OVERFLOW" | EffectRejection> {
   const storyMinutes = state.storyMinutes + advanceMinutes;
   if (!Number.isSafeInteger(storyMinutes)) return { status: "rejected", reason: "TIME_OVERFLOW", state };
+
+  let variables = state.variables;
+  if (!Array.isArray(effects) || effects.length > 0) {
+    const draft = { ...variables };
+    const reason = applyEffects(draft, effects);
+    if (reason) return { status: "rejected", reason, state };
+    variables = Object.freeze(draft);
+  }
 
   return {
     status: "applied",
     state: {
       ...state,
       storyMinutes,
+      variables,
       messages: message ? [...state.messages, { ...message, sentAtMinutes: storyMinutes }] : state.messages,
       ...positionAt(position.episode, position.commandIndex + 1),
     },
@@ -201,6 +270,7 @@ export function createInitialStoryState(game: ValidatedGamePackageV1): StoryStat
     storyMinutes: getStartMinutes(game),
     availableChatIds: [...getInitialChatIds(game)],
     messages: [],
+    variables: Object.freeze(initialVariables(game)),
     ...positionAt(getStartEpisode(game), 0),
   };
 }
@@ -241,7 +311,7 @@ export function stepStory(
   const command = episode.commands[commandIndex];
   switch (command.type) {
     case "update_variables":
-      return { status: "rejected", reason: "UNSUPPORTED_VARIABLE_EFFECTS", state };
+      return applyCommand(state, position, 0, undefined, command.effects);
     case "advance_time":
       return applyCommand(state, position, getAdvanceMinutes(command));
     case "unlock_chat": {
@@ -255,7 +325,6 @@ export function stepStory(
     }
     case "choice":
       if (!state.availableChatIds.includes(command.chat_id)) return { status: "rejected", reason: "CHAT_LOCKED", state };
-      if (choiceHasVariableEffects(command.options)) return { status: "rejected", reason: "UNSUPPORTED_VARIABLE_EFFECTS", state };
       return { status: "rejected", reason: "CHOICE_REQUIRED", state };
     case "message": {
       if (!state.availableChatIds.includes(command.chat_id)) return { status: "rejected", reason: "CHAT_LOCKED", state };
@@ -280,7 +349,6 @@ export function selectChoice(
   const command = position.episode.commands[position.commandIndex];
   if (command.type !== "choice") return { status: "rejected", reason: "NO_PENDING_CHOICE", state };
   if (!state.availableChatIds.includes(command.chat_id)) return { status: "rejected", reason: "CHAT_LOCKED", state };
-  if (choiceHasVariableEffects(command.options)) return { status: "rejected", reason: "UNSUPPORTED_VARIABLE_EFFECTS", state };
   const option = command.options.find(({ id }) => id === optionId);
   if (!option) return { status: "rejected", reason: "UNKNOWN_OPTION", state };
 
@@ -289,7 +357,7 @@ export function selectChoice(
     chat_id: command.chat_id,
     sender_id: game.manifest.player_character_id,
     text: option.text,
-  });
+  }, option.effects);
 }
 
 export function advanceEpisode(

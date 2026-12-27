@@ -1,6 +1,6 @@
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import { mergeMediaReceipts, restoreMediaCollection, type MediaCollectionStateV1 } from "./media-collection.ts";
-import { createInitialStoryState, isValidStoryState, type StoryStateV1 } from "./story-execution.ts";
+import { createInitialStoryState, restoreStoryState, type StoryStateV1 } from "./story-execution.ts";
 
 export type ReadingSettings = {
   readonly speed: 0.5 | 1 | 2;
@@ -56,7 +56,9 @@ function collectibleIds(game: ValidatedGamePackageV1): ReadonlySet<string> {
 }
 
 function readStory(game: ValidatedGamePackageV1, story: unknown): StoryStateV1 {
-  if (!isRecord(story) || !hasFields(story, ["gameId", "status", "cursor", "storyMinutes", "availableChatIds", "messages"]) ||
+  const fields = ["gameId", "status", "cursor", "storyMinutes", "availableChatIds", "messages"];
+  if (isRecord(story) && Object.prototype.hasOwnProperty.call(story, "variables")) fields.push("variables");
+  if (!isRecord(story) || !hasFields(story, fields) ||
       !isRecord(story.cursor) || !hasFields(story.cursor, ["episodeId", "commandId"]) ||
       !Array.isArray(story.messages) || !Array.isArray(story.availableChatIds)) {
     invalid("story", "Неверная структура снимка прохождения.");
@@ -64,10 +66,11 @@ function readStory(game: ValidatedGamePackageV1, story: unknown): StoryStateV1 {
   if (story.gameId !== game.manifest.id) {
     throw new SaveDataError("WRONG_GAME", "story.gameId", "Снимок прохождения принадлежит другой игре.");
   }
-  if (!isValidStoryState(game, story)) {
-    throw new SaveDataError("INCOMPATIBLE_STORY", "story", "Курсор или исполненная история не соответствуют текущему пакету.");
+  const restored = restoreStoryState(game, story);
+  if (!restored) {
+    throw new SaveDataError("INCOMPATIBLE_STORY", "story", "Курсор, переменные или исполненная история не соответствуют текущему пакету.");
   }
-  return story;
+  return restored;
 }
 
 function readSettings(settings: unknown): ReadingSettings {

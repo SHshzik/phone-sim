@@ -1,6 +1,6 @@
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import {
-  choiceHasVariableEffects, getNextStoryCommand, getPendingChoice, selectChoice, stepStory,
+  getNextStoryCommand, getPendingChoice, selectChoice, stepStory,
   type StoryCursorV1, type StoryStateV1,
 } from "./story-execution.ts";
 
@@ -86,7 +86,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
       return;
     }
     if (state.status === "ready" && command?.type === "choice" && command.chat_id === activeChatId &&
-        autoReplies && command.options.length === 1 && !choiceHasVariableEffects(command.options)) {
+        autoReplies && command.options.length === 1) {
       const optionId = command.options[0].id;
       if (wait?.kind === "choice" && wait.optionId === optionId && sameCursor(wait.cursor, state.cursor)) return;
       replaceWait();

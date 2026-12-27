@@ -109,8 +109,17 @@ test("restores the bundled story at a choice and keeps the profile across slot a
   await first.flush();
   assert.equal(timers.size, 0);
 
+  // Simulate records written by the previous v1 codec using the accepted author package.
+  for (const key of ["current", "slot-1"]) {
+    const old = JSON.parse(files.get(key));
+    delete old.story.variables;
+    files.set(key, JSON.stringify(old));
+  }
+  const oldCurrent = files.get("current");
+
   const resumed = await open();
   assert.deepEqual(resumed.getStory(), before);
+  assert.equal(files.get("current"), oldCurrent);
   assert.deepEqual(resumed.getSettings(), settings);
   assert.deepEqual(resumed.getCollection().openedMediaIds, ["evening_portrait"]);
   assert.equal(resumed.getView().context.screen, "home");

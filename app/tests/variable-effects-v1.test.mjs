@@ -2,15 +2,15 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { loadValidatedGamePackage } from "../src/game-package-validation.ts";
+import { prepareGameMedia } from "../src/game-media.ts";
 import { openPersistentSession } from "../src/persistent-session.ts";
 import { createSaveRepository } from "../src/platform/save-repository.ts";
-import { createCurrentSave, createProfileSave, parseSave, serializeSave } from "../src/save-data.ts";
-import { createInitialStoryState, selectChoice, stepStory } from "../src/story-execution.ts";
+import { createCurrentSave, createProfileSave, createSlotSave, parseSave, serializeSave } from "../src/save-data.ts";
+import { advanceEpisode, createInitialStoryState, getPendingChoice, getStoryVariable, selectChoice, stepStory } from "../src/story-execution.ts";
 
 const fixture = new URL("./fixtures/game-v1-variables/", import.meta.url);
 const savedAt = "2026-12-27T15:00:00Z";
 const chat = { screen: "chat", chatId: "park_chat" };
-const blocked = "UNSUPPORTED_VARIABLE_EFFECTS";
 
 function source(edits = {}) {
   const reads = [];
@@ -122,79 +122,341 @@ test("loads an omitted registry as empty and reads old saves after adding declar
       return JSON.stringify(manifest);
     },
   });
-  assert.deepEqual(parseSave(changed, "current", serializeSave(oldGame, save)), save);
+  const legacySave = JSON.parse(serializeSave(oldGame, save));
+  delete legacySave.story.variables;
+  assert.deepEqual(parseSave(oldGame, "current", JSON.stringify(legacySave)), save);
+  assert.deepEqual(parseSave(changed, "current", JSON.stringify(legacySave)).story.variables,
+    { agreed: false, trust: -2, place: "" });
 });
 
-for (const target of ["multi-option choice", "auto-reply choice", "standalone command"]) {
-  test(`stops at a ${target} without partial execution, pending timers or autosave`, async () => {
+const initial = { agreed: false, trust: -2, place: "" };
+const accepted = { agreed: true, trust: 1, place: "Парк" };
+const overflowEffects = [
+  { op: "set", variable_id: "place", value: "Площадь" },
+  { op: "set", variable_id: "trust", value: Number.MAX_SAFE_INTEGER },
+  { op: "add", variable_id: "trust", value: 1 },
+];
+
+function applied(result) {
+  assert.equal(result.status, "applied", result.reason);
+  return result.state;
+}
+
+function rejected(result, state, reason) {
+  assert.equal(result.status, "rejected");
+  assert.equal(result.reason, reason);
+  assert.strictEqual(result.state, state);
+}
+
+test("applies only the selected alternative in order and advances each step exactly once", async () => {
+  const game = await loadValidatedGamePackage(source({
+    "variables.json": (variables) => variables.push({ id: "constructor", type: "string", initial_value: "Автор" }),
+    "episode.json": ({ commands }) => { commands[1].advance_minutes = 2; },
+  }));
+  const start = createInitialStoryState(game);
+  assert.deepEqual(start.variables, { ...initial, constructor: "Автор" });
+  assert.equal(getStoryVariable(start, "constructor"), "Автор");
+  for (const id of ["toString", "__proto__", "missing"]) assert.equal(getStoryVariable(start, id), undefined);
+  const waiting = applied(selectChoice(game, start, start.cursor, "reply"));
+  assert.equal(getPendingChoice(game, waiting).options[0].consequence_hint, "Договорённость о встрече");
+
+  for (const [option, variables] of [["yes", accepted], ["later", { ...initial, trust: -3 }], ["maybe", initial]]) {
+    const next = applied(selectChoice(game, waiting, waiting.cursor, option));
+    assert.deepEqual(next.variables, { ...variables, constructor: "Автор" });
+    assert.equal(next.messages.at(-1).message_id, `plans_${option}`);
+    assert.equal(Object.keys(next.messages.at(-1)).length, 5);
+    assert.equal(next.storyMinutes, waiting.storyMinutes + 2);
+    rejected(selectChoice(game, next, waiting.cursor, option), next, "STALE_CURSOR");
+    const complete = applied(stepStory(game, next, next.cursor));
+    assert.deepEqual(complete.variables, { ...next.variables, trust: variables.trust + 1 });
+    assert.equal(complete.status, "episode-completed");
+    assert.equal(complete.storyMinutes, next.storyMinutes);
+    assert.equal(complete.messages, next.messages);
+    assert.equal(complete.availableChatIds, next.availableChatIds);
+    rejected(stepStory(game, complete, next.cursor), complete, "EPISODE_COMPLETED");
+    assert.deepEqual(applied(advanceEpisode(game, complete, complete.cursor.episodeId)).variables, complete.variables);
+  }
+  assert.deepEqual(waiting.variables, start.variables);
+});
+
+test("rejects overflow, a damaged effect, wrong variable values and stale requests atomically", async () => {
+  const game = await loadValidatedGamePackage(source({
+    "episode.json": ({ commands }) => {
+      commands[1].options[0].effects = overflowEffects;
+      commands[1].advance_minutes = 10;
+      commands[2].effects = [
+        { op: "set", variable_id: "agreed", value: true },
+        { op: "set", variable_id: "trust", value: Number.MIN_SAFE_INTEGER },
+        { op: "add", variable_id: "trust", value: -1 },
+      ];
+    },
+  }));
+  const start = createInitialStoryState(game);
+  const waiting = applied(selectChoice(game, start, start.cursor, "reply"));
+  rejected(selectChoice(game, waiting, waiting.cursor, "yes"), waiting, "VARIABLE_OVERFLOW");
+  rejected(selectChoice(game, waiting, start.cursor, "maybe"), waiting, "STALE_CURSOR");
+  rejected(selectChoice(game, waiting, waiting.cursor, "unknown"), waiting, "UNKNOWN_OPTION");
+  const next = applied(selectChoice(game, waiting, waiting.cursor, "maybe"));
+  rejected(stepStory(game, next, next.cursor), next, "VARIABLE_OVERFLOW");
+  const invalid = { ...next, variables: { ...next.variables, trust: "1" } };
+  rejected(stepStory(game, invalid, invalid.cursor), invalid, "INVALID_CURSOR");
+  const { commands } = game.chapters[0].episodes[0];
+  commands[2].effects[1].variable_id = "__proto__";
+  rejected(stepStory(game, next, next.cursor), next, "INVALID_VARIABLE_EFFECT");
+  assert.deepEqual(next.variables, initial);
+  assert.deepEqual(waiting.variables, initial);
+});
+
+test("validates current and slot values against the actual executed choice and legacy prefix", async () => {
+  const game = await loadValidatedGamePackage(source());
+  const start = createInitialStoryState(game);
+  const waiting = applied(selectChoice(game, start, start.cursor, "reply"));
+  const later = applied(selectChoice(game, waiting, waiting.cursor, "later"));
+  const after = applied(stepStory(game, later, later.cursor));
+  for (const state of [start, waiting, later, after]) {
+    const current = createCurrentSave(game, state, savedAt);
+    const slot = createSlotSave(game, "slot-1", state, savedAt);
+    for (const save of [current, slot]) {
+      assert.deepEqual(parseSave(game, save.kind, serializeSave(game, save)), save);
+    }
+  }
+
+  for (const state of [waiting, applied(selectChoice(game, waiting, waiting.cursor, "maybe"))]) {
+    const legacy = JSON.parse(serializeSave(game, createCurrentSave(game, state, savedAt)));
+    delete legacy.story.variables;
+    assert.deepEqual(parseSave(game, "current", JSON.stringify(legacy)).story, state);
+  }
+  for (const state of [later, after]) {
+    const save = createCurrentSave(game, state, savedAt);
+    for (const { variables, ...story } of [
+      state,
+      { ...state, variables: null },
+      { ...state, variables: [] },
+      { ...state, variables: accepted },
+      { ...state, variables: { agreed: false, trust: state.variables.trust } },
+      { ...state, variables: { ...state.variables, extra: false } },
+      { ...state, variables: { ...state.variables, trust: String(state.variables.trust) } },
+    ]) {
+      if (variables !== state.variables) story.variables = variables;
+      assert.throws(() => parseSave(game, "current", JSON.stringify({ ...save, story })), { code: "INCOMPATIBLE_STORY" });
+    }
+  }
+});
+
+function memorySession(game, { media, profile } = {}) {
+  const files = new Map(profile ? [["profile", serializeSave(game, profile)]] : []);
+  const writes = [];
+  const timers = new Map();
+  const addressKey = ({ kind, slotId }) => slotId ?? kind;
+  const repository = createSaveRepository({
+    async read(address) { return files.get(addressKey(address)) ?? null; },
+    async write(address, json) {
+      files.set(addressKey(address), json);
+      writes.push(JSON.parse(json));
+    },
+  });
+  let now = 0;
+  return {
+    files, writes, timers,
+    async open() {
+      const result = await openPersistentSession(game, {
+        repository, media, savedAt: () => savedAt, now: () => now,
+        schedule(delay, callback) {
+          timers.set(callback, delay);
+          return () => timers.delete(callback);
+        },
+      });
+      assert.equal(result.status, "ready", result.error?.message);
+      return result.session;
+    },
+    tick(delay = 0) {
+      assert.equal(timers.size, 1);
+      const [[callback, scheduledDelay]] = timers;
+      assert.equal(scheduledDelay, delay);
+      timers.delete(callback);
+      now += delay;
+      callback();
+      return callback;
+    },
+  };
+}
+
+test("runs control ticks in the story context, resumes a saved choice and keeps the later gallery on slot load", async () => {
+  const game = await loadValidatedGamePackage({
+    readText(path) {
+      if (path === "media.json") {
+        return JSON.stringify([{ id: "park", kind: "image", path: "media/park.png" }]);
+      }
+      if (path === "earlier.json") {
+        return JSON.stringify({ id: "earlier", commands: [{
+          id: "skip", type: "update_variables", effects: [{ op: "set", variable_id: "trust", value: 100 }],
+        }] });
+      }
+      if (path === "finale.json") {
+        return JSON.stringify({ id: "finale", commands: [{
+          id: "photo", type: "message", message_id: "park_photo", chat_id: "friends",
+          sender_id: "mira", media_id: "park", delay_ms: 20,
+        }] });
+      }
+      return source({
+        "game.json": (data) => {
+          data.files.media = "media.json";
+          data.chapters.unshift({ id: "earlier", episodes: [{ id: "earlier", file: "earlier.json" }] });
+          data.chapters.push({ id: "last", episodes: [{ id: "finale", file: "finale.json" }] });
+        },
+        "chats.json": (chats) => chats.push({ id: "friends", title: "Друзья", member_ids: ["player", "mira"] }),
+        "episode.json": ({ commands }) => {
+          const bonus = commands[2];
+          commands[1].advance_minutes = 2;
+          commands.unshift({ ...bonus, id: "bootstrap" });
+        },
+      }).readText(path);
+    },
+  });
+  const media = await prepareGameMedia(game, {
+    find: (path) => ({ url: `/fixture/${path}`, readBytes: () => readFile(new URL(`./fixtures/game-v1-media/${path}`, import.meta.url)) }),
+  });
+  const run = memorySession(game, { media });
+  const play = await run.open();
+  const start = play.getStory();
+  assert.deepEqual(start.variables, initial);
+  assert.equal(start.cursor.episodeId, "variables");
+  assert.equal(run.timers.size, 0);
+  play.activate(chat);
+  assert.equal(run.timers.size, 0);
+  play.activate({ screen: "messenger" });
+  const [cancelledBootstrap] = run.timers.keys();
+  play.activate({ screen: "gallery" });
+  cancelledBootstrap();
+  await play.flush();
+  assert.equal(run.writes.length, 0);
+  play.activate({ screen: "messenger" });
+  const bootstrap = run.tick();
+  bootstrap();
+  await play.flush();
+  assert.equal(run.writes.length, 1);
+  assert.deepEqual(run.writes[0].story.variables, { ...initial, trust: -1 });
+  assert.deepEqual(run.writes[0].story.messages, []);
+  assert.equal(run.writes[0].story.storyMinutes, start.storyMinutes);
+
+  play.activate(chat);
+  assert.equal(play.selectChoice(play.getStory().cursor, "reply"), true);
+  await play.saveSlot("slot-1");
+  const earlier = play.getStory();
+  const resumed = await run.open();
+  assert.deepEqual(resumed.getStory(), earlier);
+  resumed.activate(chat);
+  assert.equal(run.timers.size, 0);
+  assert.equal(resumed.getView().choice.options.length, 3);
+  assert.equal(resumed.selectChoice(earlier.cursor, "yes"), true);
+  const chosen = resumed.getStory();
+  assert.deepEqual(chosen.variables, accepted);
+  assert.equal(chosen.storyMinutes, earlier.storyMinutes + 2);
+  assert.equal(resumed.selectChoice(earlier.cursor, "yes"), false);
+
+  const friends = { screen: "chat", chatId: "friends" };
+  for (const screen of [friends, ...["home", "settings", "gallery", "blocked", "messenger"].map((screen) => ({ screen }))]) {
+    resumed.activate(chat);
+    const [cancelled] = run.timers.keys();
+    resumed.activate(screen);
+    assert.equal(run.timers.size, 0);
+    cancelled();
+    assert.equal(resumed.getStory(), chosen);
+  }
+  await resumed.flush();
+  assert.equal(run.writes.filter(({ kind }) => kind === "current").length, 3);
+  assert.deepEqual(run.writes.filter(({ kind }) => kind === "current").at(-1).story, chosen);
+  resumed.activate(chat);
+  run.tick();
+  const afterBonus = resumed.getStory();
+  assert.deepEqual(afterBonus.variables, { ...accepted, trust: 2 });
+  assert.deepEqual(afterBonus.messages, chosen.messages);
+  assert.equal(afterBonus.storyMinutes, chosen.storyMinutes);
+  assert.deepEqual(resumed.getCollection().openedMediaIds, []);
+  run.tick();
+  assert.equal(resumed.getStory().cursor.episodeId, "finale");
+  assert.equal(run.timers.size, 0);
+  resumed.activate(friends);
+  run.tick(20);
+  assert.deepEqual(resumed.getStory().variables, afterBonus.variables);
+  assert.deepEqual(resumed.getCollection().openedMediaIds, ["park"]);
+  const settings = { speed: 2, autoReplies: true, blur: false };
+  resumed.setSettings(settings);
+  resumed.activate({ screen: "settings" });
+  await resumed.saveSlot("slot-2");
+  const slot = run.files.get("slot-2");
+  const afterRestart = await run.open();
+  assert.deepEqual(afterRestart.getStory(), resumed.getStory());
+  assert.deepEqual(afterRestart.getCollection().openedMediaIds, ["park"]);
+  await resumed.loadSlot("slot-1");
+  assert.deepEqual(resumed.getStory(), earlier);
+  assert.deepEqual(resumed.getCollection().openedMediaIds, ["park"]);
+  assert.deepEqual(resumed.getSettings(), settings);
+  await resumed.startNewStory();
+  assert.deepEqual(resumed.getStory(), start);
+  assert.deepEqual(resumed.getCollection().openedMediaIds, ["park"]);
+  assert.deepEqual(resumed.getSettings(), settings);
+  assert.equal(run.files.get("slot-2"), slot);
+  assert.equal("variables" in JSON.parse(run.files.get("profile")), false);
+});
+
+test("uses the same effects for manual and automatic single replies and ignores cancelled ticks", async () => {
+  const game = await loadValidatedGamePackage(source({
+    "episode.json": ({ commands }) => {
+      commands.shift();
+      commands[0].options.splice(1);
+      commands[0].advance_minutes = 2;
+    },
+  }));
+  const profile = createProfileSave(game, undefined, { speed: 1, autoReplies: true, blur: true });
+  const run = memorySession(game, { profile });
+  const play = await run.open();
+  const waiting = play.getStory();
+  play.activate(chat);
+  const [cancelled] = run.timers.keys();
+  play.activate({ screen: "home" });
+  cancelled();
+  assert.equal(play.getStory(), waiting);
+  await play.flush();
+  assert.equal(run.writes.length, 0);
+  play.activate(chat);
+  const tick = run.tick();
+  tick();
+  const expected = applied(selectChoice(game, waiting, waiting.cursor, "yes"));
+  assert.deepEqual(play.getStory(), expected);
+  await play.flush();
+  assert.deepEqual(run.writes.map(({ story }) => story), [expected]);
+  assert.equal(run.timers.size, 1);
+});
+
+for (const kind of ["choice", "update_variables"]) {
+  test(`rejected ${kind} tick leaves no new save and does not retry itself`, async () => {
     const game = await loadValidatedGamePackage(source({
       "episode.json": ({ commands }) => {
-        commands[0].options[0].consequence_hint = "Обычное приветствие";
-        commands[0].options[0].effects = [];
-        commands[1].advance_minutes = 2;
-        if (target === "auto-reply choice") commands[1].options.splice(1);
-        if (target === "standalone command") commands.splice(1, 1);
+        if (kind === "choice") {
+          commands.splice(0, 1);
+          commands[0].options.splice(1);
+          commands[0].options[0].effects = overflowEffects;
+          commands[0].advance_minutes = 2;
+        } else {
+          commands.splice(0, 2);
+          commands[0].effects = overflowEffects;
+        }
       },
     }));
-    const timers = new Set();
-    const writes = [];
     const profile = createProfileSave(game, undefined, { speed: 1, autoReplies: true, blur: true });
-    const repository = createSaveRepository({
-      async read({ kind }) { return kind === "profile" ? serializeSave(game, profile) : null; },
-      async write(address, json) { writes.push({ kind: address.kind, record: JSON.parse(json) }); },
-    });
-    const result = await openPersistentSession(game, {
-      repository, savedAt: () => savedAt, now: () => 0,
-      schedule(delay, callback) {
-        assert.equal(delay, 0);
-        timers.add(callback);
-        return () => timers.delete(callback);
-      },
-    });
-    assert.equal(result.status, "ready", result.error?.message);
-    const play = result.session;
-    play.activate(chat);
-    assert.equal(timers.size, 1);
-    const [tick] = timers;
-    timers.delete(tick);
+    const run = memorySession(game, { profile });
+    const play = await run.open();
+    const before = play.getStory();
+    play.activate(kind === "choice" ? chat : { screen: "messenger" });
+    const tick = run.tick();
     tick();
-    const waiting = play.getStory();
-    assert.equal(waiting.cursor.commandId, target === "standalone command" ? "trust_bonus" : "plans");
-    assert.equal(timers.size, 0);
-    assert.deepEqual(waiting.messages.map(({ text }) => text), ["Привет!"]);
-    assert.deepEqual(play.getView().route, { status: "blocked", reason: blocked });
-    assert.equal(play.getView().choice, undefined);
+    assert.equal(play.getRejection(), "VARIABLE_OVERFLOW");
+    assert.equal(play.getStory(), before);
+    assert.deepEqual(getPendingChoice(game, before)?.options.map(({ id }) => id), kind === "choice" ? ["yes"] : undefined);
+    assert.equal(run.timers.size, 0);
     await play.flush();
-    assert.deepEqual(writes.map(({ kind, record }) => [kind, record.story]), [["current", waiting]]);
-    assert.equal(stepStory(game, waiting, waiting.cursor).reason, blocked);
-    assert.equal(play.accelerate(waiting.cursor), false);
-    assert.equal(play.send(waiting.cursor), false);
-    if (target !== "standalone command") {
-      for (const { id } of game.chapters[0].episodes[0].commands[1].options) {
-        assert.deepEqual(selectChoice(game, waiting, waiting.cursor, id), {
-          status: "rejected", reason: blocked, state: waiting,
-        });
-        assert.equal(play.selectChoice(waiting.cursor, id), false);
-        assert.equal(play.getRejection(), blocked);
-      }
-    }
-    play.activate({ screen: "messenger" });
-    play.activate(chat);
-    tick();
-    await play.flush();
-    assert.equal(timers.size, 0);
-    assert.equal(play.getStory(), waiting);
-    assert.equal(writes.length, 1);
-
-    const passed = { ...waiting, status: "episode-completed", cursor: { ...waiting.cursor, commandId: null } };
-    if (target === "standalone command") {
-      assert.throws(() => createCurrentSave(game, passed, savedAt), { code: "INCOMPATIBLE_STORY" });
-    } else {
-      const skipped = { ...waiting, cursor: { ...waiting.cursor, commandId: "trust_bonus" },
-        storyMinutes: waiting.storyMinutes + 2,
-        messages: [...waiting.messages, { message_id: "plans_yes", chat_id: "park_chat", sender_id: "player",
-          text: "Встретимся в парке.", sentAtMinutes: waiting.storyMinutes + 2 }] };
-      assert.throws(() => createCurrentSave(game, skipped, savedAt), { code: "INCOMPATIBLE_STORY" });
-    }
+    assert.equal(run.writes.length, 0);
+    assert.equal(run.files.has("current"), false);
   });
 }

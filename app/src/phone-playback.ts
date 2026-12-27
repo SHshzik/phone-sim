@@ -3,7 +3,7 @@ import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import { mergeMediaReceipts, restoreMediaCollection } from "./media-collection.ts";
 import { createMessageScheduler } from "./message-scheduler.ts";
 import {
-  advanceEpisode, choiceHasVariableEffects, getAvailableChats, getNextStoryCommand, getPendingChoice, isValidStoryState, stepStory,
+  advanceEpisode, getAvailableChats, getNextStoryCommand, getPendingChoice, isValidStoryState, stepStory,
   type StoryMessageV1, type StoryStateV1,
 } from "./story-execution.ts";
 
@@ -23,7 +23,7 @@ type AvailableChat = ReturnType<typeof getAvailableChats>[number];
 type StoryRoute =
   | { readonly status: "idle" }
   | { readonly status: "chat"; readonly chat: AvailableChat; readonly waitingForChat: boolean }
-  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" | "UNSUPPORTED_VARIABLE_EFFECTS" };
+  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" };
 
 export type GallerySlot = { readonly key: string; readonly group?: string } & (
   | { readonly status: "locked" }
@@ -81,7 +81,8 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     if (!canProgress) return undefined;
     if (state.status === "episode-completed") return state.cursor;
     const command = getNextStoryCommand(game, state);
-    if (command?.type === "advance_time" || command?.type === "unlock_chat") return state.cursor;
+    if (command?.type === "advance_time" || command?.type === "unlock_chat" ||
+        command?.type === "update_variables") return state.cursor;
   }
 
   function refresh() {
@@ -117,13 +118,9 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
 
   function getRoute(state: StoryStateV1, availableChats: readonly AvailableChat[]): StoryRoute {
     const command = getNextStoryCommand(game, state);
-    if (command?.type === "update_variables") return { status: "blocked", reason: "UNSUPPORTED_VARIABLE_EFFECTS" };
     if (command?.type === "message" || command?.type === "choice") {
       const chat = availableChats.find(({ id }) => id === command.chat_id);
       if (!chat) return { status: "blocked", reason: "CHAT_LOCKED" };
-      if (command.type === "choice" && choiceHasVariableEffects(command.options)) {
-        return { status: "blocked", reason: "UNSUPPORTED_VARIABLE_EFFECTS" };
-      }
       return { status: "chat", chat, waitingForChat: openChatId() !== chat.id };
     }
     const lastChatId = lastMessageChat(state);

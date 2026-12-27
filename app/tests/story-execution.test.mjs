@@ -84,6 +84,7 @@ test("initializes the validated fixture on the first command with empty history"
     status: "ready",
     cursor: firstCursor,
     messages: [],
+    variables: {},
   });
 });
 
@@ -101,6 +102,7 @@ test("applies exactly one message per step without mutating state or package", a
     status: "ready",
     cursor: secondCursor,
     messages: [firstSent],
+    variables: {},
   });
   const completed = applyStep(game, first);
   assert.deepEqual(completed, {
@@ -110,6 +112,7 @@ test("applies exactly one message per step without mutating state or package", a
     status: "episode-completed",
     cursor: { episodeId: "introduction", commandId: null },
     messages: [firstSent, secondSent],
+    variables: {},
   });
   assert.deepEqual(first.messages, [firstSent]);
   assert.deepEqual(game, originalGame);
@@ -193,6 +196,7 @@ test("treats an empty start episode as completed from initialization", async () 
     status: "episode-completed",
     cursor: { episodeId: "introduction", commandId: null },
     messages: [],
+    variables: {},
   });
   expectRejection(game, state, firstCursor, "EPISODE_COMPLETED");
   assert.equal(applyAdvance(game, state).status, "story-completed");
