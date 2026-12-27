@@ -36,6 +36,18 @@ npm run tauri build -- --bundles appimage -- --locked
 
 Результат сборки для x86_64 находится в `app/src-tauri/target/release/bundle/appimage/PhoneSim_0.1.0_amd64.AppImage`. Проверенные сборки архивируются в корневом `histories/`. Ключ `--appimage-extract-and-run` позволяет запустить артефакт без FUSE. [Документация Tauri по AppImage](https://v2.tauri.app/distribute/appimage/)
 
+## Репозиторий сохранений
+
+Нативный адаптер хранит записи v1 в `$XDG_DATA_HOME/dev.phonesim.desktop/saves/v1/<game_id>/`, по умолчанию в `~/.local/share/dev.phonesim.desktop/saves/v1/<game_id>/`. Текущий проход и профиль читаются и записываются отдельно от ручных слотов. Адаптер также перечисляет ID слотов. Каждая запись заменяется атомарно. Очередь операций, автосохранение и подключение к интерфейсу относятся к последующим этапам. [Формат, диагностика и гарантии записи](../docs/10_save_format_v1.md#локальное-хранилище-на-fedora)
+
+Из `app/` команда `npm test` проверяет репозиторий с подменным транспортом. Нативные тесты запускаются после сборки веб-части и используют временный каталог.
+
+```bash
+npm run build
+cd src-tauri
+cargo test --locked
+```
+
 ## Структура
 
 - `game/` содержит авторские данные. Источник `src/platform/bundled-game.ts` передаёт их загрузчику v1. `src/story-execution.ts` выполняет команды, `src/GamePhone.tsx` отображает состояние.

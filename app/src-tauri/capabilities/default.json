@@ -9,6 +9,9 @@
     "store:allow-load",
     "store:allow-get",
     "store:allow-set",
-    "store:allow-save"
+    "store:allow-save",
+    "allow-read-save",
+    "allow-write-save",
+    "allow-list-save-slots"
   ]
 }

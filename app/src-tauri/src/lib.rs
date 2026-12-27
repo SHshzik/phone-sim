@@ -1,7 +1,18 @@
+#[cfg(target_os = "linux")]
+mod save_commands;
+#[cfg(target_os = "linux")]
+mod save_storage;
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
-        .plugin(tauri_plugin_store::Builder::default().build())
+    let builder = tauri::Builder::default().plugin(tauri_plugin_store::Builder::default().build());
+    #[cfg(target_os = "linux")]
+    let builder = builder.invoke_handler(tauri::generate_handler![
+        save_commands::read_save,
+        save_commands::write_save,
+        save_commands::list_save_slots,
+    ]);
+    builder
         .run(tauri::generate_context!())
         .expect("error while running T-001");
 }
