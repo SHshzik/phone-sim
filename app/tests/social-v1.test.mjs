@@ -69,7 +69,7 @@ test("social v1 accepts zero, one and two networks and preserves author order an
   });
   assert.equal(old.social, undefined);
   const oldStart = createInitialStoryState(old);
-  assert.deepEqual(oldStart.social, { availableProfileIds: [], publications: [], subscribedProfileIds: [], viewedPostIds: [], likedPostIds: [], submittedComments: [] });
+  assert.deepEqual(oldStart.social, { availableProfileIds: [], publications: [], subscribedProfileIds: [], viewedPostIds: [], likedPostIds: [], submittedComments: [], commentStories: [] });
   const oldSnapshot = createCurrentSave(old, oldStart, savedAt);
   const legacyStory = { ...oldSnapshot.story };
   delete legacyStory.social;
@@ -241,7 +241,7 @@ test("only opened comment authors are projected and definitions stay out of save
     postId: "notice", profileId: "lantern_editor", publishedAtMinutes: startMinutes,
     mediaIds: [], text: "Добро пожаловать!", liked: false,
     comments: [{
-      kind: "author", id: "greeting", text: "Заходите почаще.",
+      kind: "author", key: "notice/static/greeting", id: "greeting", text: "Заходите почаще.",
       author: { id: "lantern_editor", display_name: "Редакция", handle: "editor" },
     }],
     commentOptions: [
@@ -292,6 +292,7 @@ test("initial state and selectors isolate both networks and keep publication fac
     viewedPostIds: [],
     likedPostIds: [],
     submittedComments: [],
+    commentStories: [],
     availableProfileIds: ["mira_courtyard", "lantern_editor"],
     publications: ["hello", "notice", "park_view"].map((postId) => ({ postId, publishedAtMinutes: startMinutes })),
   });
@@ -630,50 +631,290 @@ function reachSocialBranch(session, run, choice = "share") {
   run.tick();
 }
 
-test("a linked comment is rejected without projecting or saving its local story", async () => {
+test("local comment stories branch, converge and restore without advancing the main story", async () => {
+  const game = await load();
+  const run = await socialSession(game);
+  let session = await run.open();
+  const notice = { ...lantern, postId: "notice" };
+  const park = { ...courtyard, postId: "park_view" };
+  function action(nodeId, optionId, { appId, postId } = notice) {
+    return { ...postView(session, postId, appId), nodeId, optionId };
+  }
+  const view = () => session.getSocialPost("lantern", "notice");
+  const applied = { status: "applied" };
+  const rejected = (reason) => ({ status: "rejected", reason });
+
+  session.activate(courtyard);
+  assert.equal(session.subscribeToSocialProfile(subscription(session)), true);
+  assert.equal(session.activate(park), true);
+  assert.deepEqual(session.submitSocialComment(action(undefined, "ask_route", park)), applied);
+  assert.deepEqual(session.getSocialPost("courtyard", "park_view").commentStory, { status: "waiting", nodeId: "route" });
+  const oldParkAction = action("route", "thanks", park);
+  session.activate(lantern);
+  assert.equal(session.subscribeToSocialProfile(subscription(session, "lantern", "lantern_editor")), true);
+  assert.equal(session.activate(notice), true);
+  await session.flush();
+  const hidden = session.getStory();
+  const before = view();
+  assert.deepEqual(before.commentOptions, [
+    { id: "greeting", text: "Спасибо за приглашение!" },
+    { id: "see_you", text: "До встречи!" },
+  ]);
+  assert.deepEqual(before.comments.map(({ id }) => id), ["greeting"]);
+  const writes = run.writes.length;
+  assert.deepEqual(session.submitSocialComment(action(undefined, "see_you")), rejected("COMMENT_STORY_TARGET_UNAVAILABLE"));
+  assert.strictEqual(session.getStory(), hidden);
+  assert.deepEqual(view(), before);
+  await session.flush();
+  assert.equal(run.writes.length, writes);
+  assert.equal(session.getRejection(), undefined);
+
+  const fakeHidden = structuredClone(createCurrentSave(game, hidden, savedAt));
+  fakeHidden.story.social.submittedComments.push({ postId: "notice", commentOptionId: "see_you" });
+  fakeHidden.story.social.commentStories.push({ postId: "notice", choices: [] });
+  assert.throws(() => parseSave(game, "current", JSON.stringify(fakeHidden)), { code: "INCOMPATIBLE_STORY" });
+
+  reachSocialBranch(session, run);
+  await session.saveSlot("slot-before");
+  assert.equal(session.activate(notice), true);
+  const position = session.getStory();
+  const collection = session.getCollection();
+  const entryWrites = run.writes.length;
+  assert.deepEqual(session.continueSocialCommentStory(action("meeting", "park")), rejected("COMMENT_STORY_NOT_STARTED"));
+  assert.deepEqual(session.submitSocialComment(action(undefined, "see_you")), applied);
+  assert.deepEqual(session.submitSocialComment(action(undefined, "see_you")), rejected("ALREADY_COMMENTED"));
+  assert.deepEqual(view().commentStory, { status: "waiting", nodeId: "meeting" });
+  assert.deepEqual(view().comments.map(({ key }) => key), [
+    "notice/static/greeting", "notice/static/owl_note", "notice/initial/see_you",
+    "notice/node/meeting/reply/reply", "notice/node/meeting/reply/owl_reply",
+  ]);
+  assert.deepEqual(view().comments.at(-1).author, { id: "night_lantern", display_name: "Сова", handle: "night_owl" });
+  assert.deepEqual(view().commentOptions, [
+    { id: "park", text: "Заглянем в парк." }, { id: "bridge", text: "Пройдём по мосту." },
+    { id: "later", text: "Договоримся в другой день." },
+  ]);
+  assert.deepEqual(session.getStory(), {
+    ...position, social: { ...position.social,
+      submittedComments: [...position.social.submittedComments, { postId: "notice", commentOptionId: "see_you" }],
+      commentStories: [...position.social.commentStories, { postId: "notice", choices: [] }],
+    },
+  });
+  assert.strictEqual(session.getCollection(), collection);
+  assert.equal(session.getView().socialNotification, undefined);
+  assert.equal(run.callbacks.size, 0);
+  await session.flush();
+  assert.deepEqual(run.writes.slice(entryWrites), ["current"]);
+  assert.deepEqual(JSON.parse(run.files.get("current")).story.social.commentStories.at(-1), { postId: "notice", choices: [] });
+  await session.saveSlot("slot-entry");
+  const entryView = view();
+  assert.deepEqual(session.continueSocialCommentStory(action("meeting", "agree")), rejected("UNKNOWN_COMMENT_OPTION"));
+  assert.deepEqual(session.continueSocialCommentStory({ ...action("meeting", "park"), appId: "courtyard" }),
+    rejected("INVALID_SOCIAL_CONTEXT"));
+
+  const choosePark = action("meeting", "park");
+  assert.deepEqual(session.continueSocialCommentStory(choosePark), applied);
+  assert.deepEqual(session.continueSocialCommentStory(choosePark), rejected("STALE_COMMENT_STORY_NODE"));
+  assert.deepEqual(view().commentOptions, [{ id: "park", text: "Подходит." }]);
+  assert.deepEqual(view().comments.slice(-2).map(({ text }) => text), ["Заглянем в парк.", "В парке пока тихо."]);
+  await session.saveSlot("slot-park");
+  const parkView = view();
+  const leaveParkBranch = action("park_route", "park");
+  session.activate(park);
+  assert.deepEqual(session.continueSocialCommentStory(leaveParkBranch), rejected("INVALID_SOCIAL_CONTEXT"));
+  assert.deepEqual(session.continueSocialCommentStory(oldParkAction), rejected("INVALID_SOCIAL_CONTEXT"));
+  assert.deepEqual(session.continueSocialCommentStory(action("route", "thanks", park)), applied);
+  assert.deepEqual(session.getSocialPost("courtyard", "park_view").commentStory, { status: "completed" });
+  assert.deepEqual(session.getSocialPost("courtyard", "park_view").comments.at(-1).key, "park_view/node/route/choice/thanks");
+
+  // A local history can wait while the main story resumes and reaches its finale.
+  assert.equal(session.activate(chat("park_chat")), true);
+  for (const id of ["publish_walk", "publish_update", "repeat_update", "finish_shared"]) {
+    assert.equal(session.getStory().cursor.commandId, id);
+    run.tick();
+  }
+  assert.equal(session.getStory().status, "story-completed");
+  assert.deepEqual(view(), parkView);
+  await session.flush();
+  const persisted = run.files.get("current");
+  const beforeReopen = run.writes.length;
+  session = await run.open();
+  assert.deepEqual(view(), parkView);
+  assert.equal(run.writes.length, beforeReopen);
+  assert.equal(run.files.get("current"), persisted);
+  session.activate(notice);
+  assert.deepEqual(session.continueSocialCommentStory(leaveParkBranch), rejected("INVALID_SOCIAL_CONTEXT"));
+  const ending = action("park_route", "park");
+  run.failNextCurrent();
+  assert.deepEqual(session.continueSocialCommentStory(ending), applied);
+  assert.deepEqual(session.continueSocialCommentStory(ending), rejected("COMMENT_STORY_COMPLETED"));
+  assert.deepEqual(view().commentStory, { status: "completed" });
+  assert.deepEqual(view().commentOptions, []);
+  assert.equal(view().comments.filter(({ key }) => key === "notice/node/finish/reply/reply").length, 1);
+  assert.equal(session.getStory().status, "story-completed");
+  assert.equal(run.callbacks.size, 0);
+  await assert.rejects(session.flush(), /current write failed/);
+  assert.equal(run.files.get("current"), persisted);
+  await session.retryAutosave();
+  await session.saveSlot("slot-finish");
+  assert.deepEqual((await run.open()).getSocialPost("lantern", "notice"), view());
+
+  const loading = session.loadSlot("slot-entry");
+  assert.deepEqual(session.continueSocialCommentStory(ending), rejected("INVALID_SOCIAL_CONTEXT"));
+  await loading;
+  assert.deepEqual(view(), entryView);
+  session.activate(notice);
+  assert.deepEqual(session.continueSocialCommentStory(action("meeting", "bridge")), applied);
+  assert.deepEqual(view().comments.slice(-2).map(({ text }) => text), ["Пройдём по мосту.", "С моста видно фонари."]);
+  await session.saveSlot("slot-bridge");
+  const bridgeView = view();
+  await session.loadSlot("slot-park");
+  assert.deepEqual(view(), parkView);
+  await session.loadSlot("slot-bridge");
+  assert.deepEqual(view(), bridgeView);
+  session.activate(notice);
+  assert.deepEqual(session.continueSocialCommentStory(action("bridge_route", "agree")), applied);
+  assert.deepEqual(view().commentStory, { status: "completed" });
+  assert.deepEqual(view().comments.at(-1).text, "Тогда встречаемся вечером.");
+  assert.equal(view().comments.some(({ text }) => text === "В парке пока тихо."), false);
+
+  await session.loadSlot("slot-before");
+  assert.equal(view().commentStory, undefined);
+  assert.deepEqual(view().commentOptions, before.commentOptions);
+  assert.deepEqual(session.getSocialPost("courtyard", "park_view").commentStory, { status: "waiting", nodeId: "route" });
+  session.activate(notice);
+  assert.equal(session.submitSocialComment(action(undefined, "greeting")).status, "applied");
+  const ordinary = session.getStory();
+  const ordinarySlot = structuredClone(createSlotSave(game, "slot-previous", ordinary, savedAt));
+  ordinarySlot.story.social.submittedComments = [{ postId: "notice", commentOptionId: "greeting" }];
+  delete ordinarySlot.story.social.commentStories;
+  assert.deepEqual(parseSave(game, "slot", JSON.stringify(ordinarySlot)).story.social,
+    { ...ordinary.social, submittedComments: ordinarySlot.story.social.submittedComments, commentStories: [] });
+  const lateSlot = run.files.get("slot-finish");
+  const global = session.getCollection();
+  await session.startNewStory();
+  assert.deepEqual(session.getStory(), createInitialStoryState(game));
+  assert.deepEqual(session.getCollection(), global);
+  assert.equal(run.files.get("slot-finish"), lateSlot);
+});
+
+test("a hidden reply blocks continuation atomically until the main story opens its author", async () => {
+  const game = await load(({ social }) => {
+    social.posts[1].comment_story.nodes[0].replies.pop();
+  });
+  const run = await socialSession(game);
+  const session = await run.open();
+  const context = { ...lantern, postId: "notice" };
+  const action = () => ({ ...postView(session, "notice"), nodeId: "meeting", optionId: "bridge" });
+  session.activate(lantern);
+  session.subscribeToSocialProfile(subscription(session, "lantern", "lantern_editor"));
+  session.activate(context);
+  assert.equal(session.submitSocialComment({ ...postView(session, "notice"), optionId: "see_you" }).status, "applied");
+  await session.flush();
+  const state = session.getStory();
+  const view = session.getSocialPost("lantern", "notice");
+  const writes = run.writes.length;
+  assert.deepEqual(session.continueSocialCommentStory(action()), { status: "rejected", reason: "COMMENT_STORY_TARGET_UNAVAILABLE" });
+  assert.strictEqual(session.getStory(), state);
+  assert.deepEqual(session.getSocialPost("lantern", "notice"), view);
+  await session.flush();
+  assert.equal(run.writes.length, writes);
+  reachSocialBranch(session, run);
+  session.activate(context);
+  assert.equal(session.continueSocialCommentStory(action()).status, "applied");
+  assert.deepEqual(session.getSocialPost("lantern", "notice").commentStory, { status: "waiting", nodeId: "bridge_route" });
+  await session.flush();
+});
+
+test("v1 checks an exact local path for each submitted entry and preserves previous saves", async () => {
   const game = await load();
   const run = await socialSession(game);
   const session = await run.open();
   session.activate(lantern);
-  assert.equal(session.subscribeToSocialProfile(subscription(session, "lantern", "lantern_editor")), true);
-  assert.equal(session.activate({ ...lantern, postId: "notice" }), true);
-  await session.flush();
-  const before = session.getStory();
-  const view = session.getSocialPost("lantern", "notice");
-  assert.deepEqual(view.commentOptions, [
-    { id: "greeting", text: "Спасибо за приглашение!" },
-    { id: "see_you", text: "До встречи!" },
-  ]);
-  assert.deepEqual(view.comments.map(({ id }) => id), ["greeting"]);
-  const record = run.files.get("current");
-  const writes = run.writes.length;
-  const action = { ...postView(session, "notice"), optionId: "see_you" };
-  assert.deepEqual(session.submitSocialComment(action), { status: "rejected", reason: "COMMENT_STORY_UNSUPPORTED" });
-  assert.strictEqual(session.getStory(), before);
-  assert.deepEqual(session.getSocialPost("lantern", "notice"), view);
-  assert.equal(session.getRejection(), undefined);
-  await session.flush();
-  assert.equal(run.files.get("current"), record);
-  assert.equal(run.writes.length, writes);
-
-  for (const saved of [createCurrentSave(game, before, savedAt), createSlotSave(game, "slot-test", before, savedAt)]) {
-    const forged = structuredClone(saved);
-    forged.story.social.submittedComments = [{ postId: "notice", commentOptionId: "see_you" }];
-    assert.throws(() => parseSave(game, saved.kind, JSON.stringify(forged)), { code: "INCOMPATIBLE_STORY" });
-    assert.deepEqual(getAccessibleSocialPost(game.social, forged.story.social, "lantern", "notice"), view);
-  }
+  session.subscribeToSocialProfile(subscription(session, "lantern", "lantern_editor"));
+  const legacyState = session.getStory();
   reachSocialBranch(session, run);
-  assert.equal(session.activate({ ...lantern, postId: "notice" }), true);
-  const reopened = session.getSocialPost("lantern", "notice");
-  assert.deepEqual(reopened.comments.map(({ id }) => id), ["greeting", "owl_note"]);
-  assert.deepEqual(reopened.commentOptions, view.commentOptions);
-  const currentAction = postView(session, "notice");
-  assert.deepEqual(session.submitSocialComment({ ...currentAction, optionId: "see_you" }),
-    { status: "rejected", reason: "COMMENT_STORY_UNSUPPORTED" });
-  assert.deepEqual(session.submitSocialComment({ ...currentAction, optionId: "greeting" }), { status: "applied" });
+  session.activate({ ...lantern, postId: "notice" });
+  const action = { ...postView(session, "notice"), optionId: "see_you" };
+  assert.equal(session.submitSocialComment(action).status, "applied");
+  assert.equal(session.continueSocialCommentStory({ ...action, nodeId: "meeting", optionId: "park" }).status, "applied");
+  assert.equal(session.continueSocialCommentStory({ ...action, nodeId: "park_route", optionId: "park" }).status, "applied");
   await session.flush();
-  assert.deepEqual(JSON.parse(run.files.get("current")).story.social.submittedComments,
-    [{ postId: "notice", commentOptionId: "greeting" }]);
+
+  for (const [kind, create] of [
+    ["current", (state) => createCurrentSave(game, state, savedAt)],
+    ["slot", (state) => createSlotSave(game, "slot-test", state, savedAt)],
+  ]) {
+    const legacy = structuredClone(create(legacyState));
+    delete legacy.story.social.commentStories;
+    assert.deepEqual(parseSave(game, kind, JSON.stringify(legacy)).story, legacyState);
+    const valid = create(session.getStory());
+    assert.deepEqual(parseSave(game, kind, JSON.stringify(valid)), valid);
+    for (const edit of [
+      (social) => { delete social.commentStories; },
+      (social) => { social.commentStories = null; },
+      (social) => { social.commentStories = []; },
+      (social) => { social.commentStories.push(social.commentStories[0]); },
+      (social) => { social.submittedComments = []; },
+      (social) => { social.submittedComments[0].commentOptionId = "greeting"; },
+      (social) => { social.subscribedProfileIds = []; },
+      (social) => { social.commentStories[0].postId = "walk"; },
+      (social) => { social.commentStories[0].cursor = "finish"; },
+      (social) => { social.commentStories[0].choices[0].nodeId = "park_route"; },
+      (social) => { social.commentStories[0].choices[1].nodeId = "bridge_route"; },
+      (social) => { social.commentStories[0].choices[1].optionId = "agree"; },
+      (social) => { social.commentStories[0].choices.push({ nodeId: "finish", optionId: "park" }); },
+      (social) => { social.commentStories[0].choices.unshift(social.commentStories[0].choices[0]); },
+      (social) => { social.commentStories[0].choices[0].optionId = "later"; },
+    ]) {
+      const bad = structuredClone(valid);
+      edit(bad.story.social);
+      assert.throws(() => parseSave(game, kind, JSON.stringify(bad)), { code: "INCOMPATIBLE_STORY" });
+      assert.equal(isValidStoryState(game, bad.story), false);
+    }
+  }
+});
+
+test("v1 rejects a local story under a post published only in a skipped main branch", async () => {
+  const game = await load(({ social }) => {
+    const source = social.posts.find(({ id }) => id === "park_view");
+    const target = social.posts.find(({ id }) => id === "courtyard_update");
+    target.comment_options = source.comment_options;
+    target.comment_story = source.comment_story;
+  });
+  const run = await socialSession(game);
+  const session = await run.open();
+  session.activate(courtyard);
+  assert.equal(session.subscribeToSocialProfile(subscription(session)), true);
+  reachSocialBranch(session, run, "keep");
+  run.tick();
+  const state = session.getStory();
+  assert.equal(state.status, "story-completed");
+  assert.equal(session.getSocialPost("courtyard", "courtyard_update"), undefined);
+  const record = structuredClone(createCurrentSave(game, state, savedAt));
+  record.story.social.submittedComments.push({ postId: "courtyard_update", commentOptionId: "ask_route" });
+  record.story.social.commentStories.push({ postId: "courtyard_update", choices: [] });
+  assert.throws(() => parseSave(game, "current", JSON.stringify(record)), { code: "INCOMPATIBLE_STORY" });
+  await session.flush();
+});
+
+test("an entry into a terminal node completes on the same action", async () => {
+  const game = await load(({ social }) => {
+    delete social.posts[3].comment_story.nodes[0].options;
+  });
+  const run = await socialSession(game);
+  const session = await run.open();
+  session.activate(courtyard);
+  assert.equal(session.subscribeToSocialProfile(subscription(session)), true);
+  session.activate({ ...courtyard, postId: "park_view" });
+  const action = { ...postView(session, "park_view", "courtyard"), optionId: "ask_route" };
+  assert.deepEqual(session.submitSocialComment(action), { status: "applied" });
+  const view = session.getSocialPost("courtyard", "park_view");
+  assert.deepEqual(view.commentStory, { status: "completed" });
+  assert.deepEqual(view.commentOptions, []);
+  assert.deepEqual(view.comments.map(({ text }) => text), ["Где начинается тропа?", "У главного входа."]);
+  assert.deepEqual(session.continueSocialCommentStory({ ...action, nodeId: "route" }),
+    { status: "rejected", reason: "COMMENT_STORY_COMPLETED" });
+  await session.flush();
 });
 
 test("likes and comments respect post context, visibility, and the active passage", async () => {
@@ -707,7 +948,7 @@ test("likes and comments respect post context, visibility, and the active passag
   assert.equal(session.submitSocialComment(ownComment).status, "rejected");
   assert.deepEqual(session.getSocialPost("courtyard", "hello").commentOptions, []);
   assert.deepEqual(session.getSocialPost("courtyard", "hello").comments.at(-1),
-    { kind: "player", optionId: "greeting", text: "Привет!" });
+    { kind: "player", key: "hello/initial/greeting", optionId: "greeting", text: "Привет!" });
   assert.equal(session.getSocialPost("lantern", "notice"), undefined);
   const { social } = session.getStory();
   assert.deepEqual(session.getStory(), { ...before, social });
@@ -723,7 +964,8 @@ test("likes and comments respect post context, visibility, and the active passag
 
   session = await run.open();
   assert.equal(session.activate({ ...courtyard, postId: "park_view" }), true);
-  assert.deepEqual(session.getSocialPost("courtyard", "park_view").commentOptions, []);
+  assert.deepEqual(session.getSocialPost("courtyard", "park_view").commentOptions,
+    [{ id: "ask_route", text: "Где начинается тропа?" }]);
   assert.equal(session.submitSocialComment({ ...postView(session, "park_view", "courtyard"), optionId: "greeting" }).status, "rejected");
   session.activate({ ...courtyard, postId: "hello" });
   assert.equal(session.submitSocialComment(ownComment).status, "rejected");
@@ -744,7 +986,7 @@ test("likes and comments respect post context, visibility, and the active passag
   assert.equal(session.submitSocialComment(notice).status, "applied");
   assert.equal(session.submitSocialComment({ ...notice, optionId: "see_you" }).status, "rejected");
   assert.deepEqual(session.getSocialPost("lantern", "notice").comments.at(-1),
-    { kind: "player", optionId: "greeting", text: "Спасибо за приглашение!" });
+    { kind: "player", key: "notice/initial/greeting", optionId: "greeting", text: "Спасибо за приглашение!" });
   assert.equal(session.getSocialPost("courtyard", "hello").liked, false);
 
   reachSocialBranch(session, run);
@@ -826,8 +1068,9 @@ test("interaction facts use the existing autosave retry and save validation", as
     const old = structuredClone(record);
     delete old.story.social.likedPostIds;
     delete old.story.social.submittedComments;
+    delete old.story.social.commentStories;
     assert.deepEqual(parseSave(game, record.kind, JSON.stringify(old)).story.social,
-      { ...record.story.social, likedPostIds: [], submittedComments: [] });
+      { ...record.story.social, likedPostIds: [], submittedComments: [], commentStories: [] });
     for (const edit of [
       (state) => { delete state.likedPostIds; },
       (state) => { delete state.submittedComments; },

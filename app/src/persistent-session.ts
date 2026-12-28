@@ -246,6 +246,8 @@ function createSession(
       !transitioning && playback.setSocialPostLiked(...args),
     submitSocialComment: (...args: Parameters<typeof playback.submitSocialComment>): ReturnType<typeof playback.submitSocialComment> =>
       transitioning ? { status: "rejected", reason: "INVALID_SOCIAL_CONTEXT" } : playback.submitSocialComment(...args),
+    continueSocialCommentStory: (...args: Parameters<typeof playback.continueSocialCommentStory>): ReturnType<typeof playback.continueSocialCommentStory> =>
+      transitioning ? { status: "rejected", reason: "INVALID_SOCIAL_CONTEXT" } : playback.continueSocialCommentStory(...args),
     getSocialAttachment: (...args: Parameters<typeof playback.getSocialAttachment>) =>
       playback.getSocialAttachment(...args),
     subscribeToSocialProfile: (...args: Parameters<typeof playback.subscribeToSocialProfile>) =>

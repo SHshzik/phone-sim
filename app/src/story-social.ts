@@ -1,4 +1,5 @@
 import type { SocialAppV1, SocialCommandV1, SocialCommentOptionV1, SocialProfileV1, SocialRegistryV1, WaitForActionCommandV1 } from "./game-package.ts";
+import { resolveCommentStory, type CommentStoryChoice, type CommentStoryProgress } from "./social-comment-story.ts";
 
 export type SocialPublicationV1 = Readonly<{ postId: string; publishedAtMinutes: number }>;
 type SubmittedSocialComment = Readonly<{ postId: string; commentOptionId: string }>;
@@ -7,6 +8,7 @@ type SocialFacts = Readonly<{
   viewedPostIds: readonly string[];
   likedPostIds: readonly string[];
   submittedComments: readonly SubmittedSocialComment[];
+  commentStories: readonly CommentStoryProgress[];
 }>;
 export type StorySocialStateV1 = Readonly<{
   availableProfileIds: readonly string[];
@@ -56,6 +58,7 @@ export const emptySocialFacts: SocialFacts = Object.freeze({
   viewedPostIds: Object.freeze([]),
   likedPostIds: Object.freeze([]),
   submittedComments: Object.freeze([]),
+  commentStories: Object.freeze([]),
 });
 
 export function readSocialFacts(actual: unknown, allowLegacy: boolean): SocialFacts | undefined {
@@ -73,7 +76,10 @@ export function readSocialFacts(actual: unknown, allowLegacy: boolean): SocialFa
     return { ...emptySocialFacts, subscribedProfileIds: subscriptions, viewedPostIds: views };
   }
   const likes = readIds("likedPostIds");
-  if (!likes || !hasFields(record, ...fields, "submittedComments") || !Array.isArray(record.submittedComments)) return undefined;
+  const commentStories = readCommentStories(record, allowLegacy);
+  if (Object.prototype.hasOwnProperty.call(record, "commentStories")) fields.push("commentStories");
+  if (!likes || !commentStories || !hasFields(record, ...fields, "submittedComments") ||
+      !Array.isArray(record.submittedComments)) return undefined;
   const submittedComments: SubmittedSocialComment[] = [];
   const commentedPostIds = new Set<string>();
   for (const entry of record.submittedComments as readonly unknown[]) {
@@ -83,7 +89,7 @@ export function readSocialFacts(actual: unknown, allowLegacy: boolean): SocialFa
     commentedPostIds.add(entry.postId);
     submittedComments.push({ postId: entry.postId, commentOptionId: entry.commentOptionId });
   }
-  return { subscribedProfileIds: subscriptions, viewedPostIds: views, likedPostIds: likes, submittedComments };
+  return { subscribedProfileIds: subscriptions, viewedPostIds: views, likedPostIds: likes, submittedComments, commentStories };
 
   function readIds(field: "subscribedProfileIds" | "viewedPostIds" | "likedPostIds"): readonly string[] | undefined {
     if (!Object.prototype.hasOwnProperty.call(record, field)) return allowLegacy && field !== "likedPostIds" ? [] : undefined;
@@ -97,6 +103,26 @@ export function readSocialFacts(actual: unknown, allowLegacy: boolean): SocialFa
     }
     return [...ids];
   }
+}
+
+function readCommentStories(record: Record<string, unknown>, allowLegacy: boolean): readonly CommentStoryProgress[] | undefined {
+  if (!Object.prototype.hasOwnProperty.call(record, "commentStories")) return allowLegacy ? [] : undefined;
+  if (!Array.isArray(record.commentStories)) return undefined;
+  const stories: CommentStoryProgress[] = [];
+  const postIds = new Set<string>();
+  for (const story of record.commentStories as readonly unknown[]) {
+    if (!isRecord(story) || !hasFields(story, "postId", "choices") || typeof story.postId !== "string" ||
+        !Array.isArray(story.choices) || postIds.has(story.postId)) return undefined;
+    const choices: CommentStoryChoice[] = [];
+    for (const choice of story.choices as readonly unknown[]) {
+      if (!isRecord(choice) || !hasFields(choice, "nodeId", "optionId") ||
+          typeof choice.nodeId !== "string" || typeof choice.optionId !== "string") return undefined;
+      choices.push({ nodeId: choice.nodeId, optionId: choice.optionId });
+    }
+    postIds.add(story.postId);
+    stories.push({ postId: story.postId, choices });
+  }
+  return stories;
 }
 
 // The executor and save verification use the same private draft. Only a snapshot leaves the draft.
@@ -149,11 +175,22 @@ export function createSocialDraft(registry: SocialRegistryV1 | undefined, startM
         const post = posts.get(postId);
         return post !== undefined && publications.has(postId) && subscriptions.has(post.profile_id);
       }
+      const routes = new Map(facts.commentStories.map(({ postId, choices }) => [postId, choices]));
+      const commentsMatch = facts.submittedComments.every(({ postId, commentOptionId }) => {
+        const post = posts.get(postId);
+        const entry = post?.comment_options?.find(({ id }) => id === commentOptionId);
+        if (!post || !entry || !isAccessible(postId)) return false;
+        const choices = routes.get(postId);
+        if (entry.next_node_id === undefined) return choices === undefined;
+        if (!choices) return false;
+        routes.delete(postId);
+        const appId = profiles.get(post.profile_id)?.app_id;
+        return resolveCommentStory(post, entry, choices,
+          (profileId) => availableProfileIds.has(profileId) && profiles.get(profileId)?.app_id === appId) !== undefined;
+      });
       return facts.subscribedProfileIds.every((id) => availableProfileIds.has(id) && apps.has(profiles.get(id)?.app_id ?? "")) &&
         facts.viewedPostIds.every(isAccessible) && facts.likedPostIds.every(isAccessible) &&
-        facts.submittedComments.every(({ postId, commentOptionId }) =>
-          isAccessible(postId) && posts.get(postId)?.comment_options?.some(
-            ({ id, next_node_id }) => id === commentOptionId && next_node_id === undefined));
+        commentsMatch && routes.size === 0;
     },
     snapshot(facts: SocialFacts = emptySocialFacts): StorySocialStateV1 {
       return Object.freeze({
@@ -161,6 +198,9 @@ export function createSocialDraft(registry: SocialRegistryV1 | undefined, startM
         viewedPostIds: Object.freeze([...facts.viewedPostIds]),
         likedPostIds: Object.freeze([...facts.likedPostIds]),
         submittedComments: Object.freeze(facts.submittedComments.map((entry) => Object.freeze({ ...entry }))),
+        commentStories: Object.freeze(facts.commentStories.map(({ postId, choices }) => Object.freeze({
+          postId, choices: Object.freeze(choices.map((choice) => Object.freeze({ ...choice }))),
+        }))),
         availableProfileIds: Object.freeze([...availableProfileIds]),
         publications: Object.freeze(Array.from(publications, ([postId, publishedAtMinutes]) =>
           Object.freeze({ postId, publishedAtMinutes }))),
@@ -185,13 +225,14 @@ type PublishedSocialPost = SocialPublicationV1 & Readonly<{
   mediaIds: readonly string[];
   liked: boolean;
 }>;
-type SocialPostComment = Readonly<
+type SocialPostComment = Readonly<{ key: string } & (
   | { kind: "author"; id: string; text: string; author: Pick<PublicSocialProfile, "id" | "display_name" | "handle"> }
   | { kind: "player"; optionId: string; text: string }
->;
+)>;
 type SocialPostDetail = PublishedSocialPost & Readonly<{
   comments: readonly SocialPostComment[];
   commentOptions: readonly Pick<SocialCommentOptionV1, "id" | "text">[];
+  commentStory?: Readonly<{ status: "waiting"; nodeId: string } | { status: "completed" }>;
 }>;
 
 export function getSocialApps(registry: SocialRegistryV1 | undefined): readonly SocialAppV1[] {
@@ -299,22 +340,42 @@ export function getAccessibleSocialPost(
   const { post, publication } = entry;
   const profiles = new Map(getAvailableSocialProfiles(registry, state, appId).map((profile) => [profile.id, profile]));
   const comments: SocialPostComment[] = [];
-  for (const comment of post.comments ?? []) {
-    const author = profiles.get(comment.profile_id);
-    if (author) comments.push({
-      kind: "author", id: comment.id, text: comment.text,
-      author: { id: author.id, display_name: author.display_name, handle: author.handle },
-    });
-  }
+  appendReplies(post.comments ?? [], "static");
   const submitted = state.submittedComments.find((comment) => comment.postId === postId);
-  const selected = post.comment_options?.find(({ id, next_node_id }) =>
-    id === submitted?.commentOptionId && next_node_id === undefined);
-  if (selected) comments.push({ kind: "player", optionId: selected.id, text: selected.text });
+  const entryOption = post.comment_options?.find(({ id }) => id === submitted?.commentOptionId);
+  const progress = state.commentStories.find((story) => story.postId === postId);
+  const route = entryOption && progress && resolveCommentStory(post, entryOption, progress.choices, (id) => profiles.has(id));
+  const selected = route || entryOption?.next_node_id === undefined ? entryOption : undefined;
+  if (selected) {
+    comments.push({ kind: "player", key: `${postId}/initial/${selected.id}`, optionId: selected.id, text: selected.text });
+  }
+  if (route) {
+    for (const { node, selected: choice } of route.turns) {
+      appendReplies(node.replies, `node/${node.id}/reply`);
+      if (choice) comments.push({
+        kind: "player", key: `${postId}/node/${node.id}/choice/${choice.id}`, optionId: choice.id, text: choice.text,
+      });
+    }
+  }
+  const options = route ? route.pendingNode?.options : selected ? [] : post.comment_options;
   return {
     ...projectPost(post, publication.publishedAtMinutes, state.likedPostIds.includes(postId)),
     comments,
-    commentOptions: selected ? [] : (post.comment_options ?? []).map(({ id, text }) => ({ id, text })),
+    commentOptions: (options ?? []).map(({ id, text }) => ({ id, text })),
+    ...(route ? { commentStory: route.pendingNode
+      ? { status: "waiting", nodeId: route.pendingNode.id }
+      : { status: "completed" } } : {}),
   };
+
+  function appendReplies(replies: NonNullable<typeof post.comments>, scope: string) {
+    for (const { id, profile_id, text } of replies) {
+      const author = profiles.get(profile_id);
+      if (author) comments.push({
+        kind: "author", key: `${postId}/${scope}/${id}`, id, text,
+        author: { id: author.id, display_name: author.display_name, handle: author.handle },
+      });
+    }
+  }
 }
 
 export function findSubscribedPublication(

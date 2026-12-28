@@ -71,7 +71,7 @@
           {
             "id": "park_route",
             "replies": [{ "id": "reply", "profile_id": "lantern_editor", "text": "В парке пока тихо." }],
-            "options": [{ "id": "agree", "text": "Подходит.", "next_node_id": "finish" }]
+            "options": [{ "id": "park", "text": "Подходит.", "next_node_id": "finish" }]
           },
           {
             "id": "bridge_route",
@@ -86,7 +86,22 @@
       }
     },
     { "id": "plans", "profile_id": "night_lantern", "text": "Завтра будет прогулка.", "media_ids": [], "initially_published": false },
-    { "id": "park_view", "profile_id": "mira_courtyard", "media_ids": ["park", "bridge"], "initially_published": true },
+    {
+      "id": "park_view",
+      "profile_id": "mira_courtyard",
+      "media_ids": ["park", "bridge"],
+      "initially_published": true,
+      "comment_options": [{ "id": "ask_route", "text": "Где начинается тропа?", "next_node_id": "route" }],
+      "comment_story": {
+        "nodes": [
+          {
+            "id": "route",
+            "replies": [{ "id": "reply", "profile_id": "mira_courtyard", "text": "У главного входа." }],
+            "options": [{ "id": "thanks", "text": "Спасибо, нашёл!" }]
+          }
+        ]
+      }
+    },
     { "id": "courtyard_update", "profile_id": "mira_courtyard", "media_ids": ["fountain", "park", "bench"], "initially_published": false },
     {
       "id": "walk",

@@ -9,6 +9,7 @@ import {
   createSocialDraft, emptySocialFacts, findSubscribedPublication, getSocialActionStatus, isAvailableSocialProfile, readSocialFacts,
   type StorySocialStateV1,
 } from "./story-social.ts";
+import { resolveCommentStory } from "./social-comment-story.ts";
 
 export type StoryCursorV1 = { readonly episodeId: string; readonly commandId: string };
 
@@ -522,7 +523,8 @@ export function setSocialPostLiked(
 }
 
 export type SocialCommentRejection = PositionRejection | "SOCIAL_POST_UNAVAILABLE" | "UNKNOWN_COMMENT_OPTION" |
-  "ALREADY_COMMENTED" | "COMMENT_STORY_UNSUPPORTED";
+  "ALREADY_COMMENTED" | "COMMENT_STORY_TARGET_UNAVAILABLE" | "COMMENT_STORY_NOT_STARTED" |
+  "COMMENT_STORY_COMPLETED" | "STALE_COMMENT_STORY_NODE";
 
 export function submitSocialComment(
   game: ValidatedGamePackageV1, state: StoryStateV1, appId: string, postId: string, optionId: string,
@@ -539,11 +541,45 @@ export function submitSocialComment(
   if (comments.some((comment) => comment.postId === postId)) {
     return { status: "rejected", reason: "ALREADY_COMMENTED", state };
   }
+  let commentStories = state.social.commentStories;
   if (option.next_node_id !== undefined) {
-    return { status: "rejected", reason: "COMMENT_STORY_UNSUPPORTED", state };
+    if (!resolveCommentStory(entry.post, option, [],
+      (id) => isAvailableSocialProfile(game.social, state.social, appId, id))) {
+      return { status: "rejected", reason: "COMMENT_STORY_TARGET_UNAVAILABLE", state };
+    }
+    commentStories = Object.freeze([...commentStories, Object.freeze({ postId, choices: Object.freeze([]) })]);
   }
   const submittedComments = Object.freeze([...comments, Object.freeze({ postId, commentOptionId: optionId })]);
-  return { status: "applied", state: { ...state, social: Object.freeze({ ...state.social, submittedComments }) } };
+  return { status: "applied", state: { ...state, social: Object.freeze({ ...state.social, submittedComments, commentStories }) } };
+}
+
+export function continueSocialCommentStory(
+  game: ValidatedGamePackageV1, state: StoryStateV1, appId: string, postId: string, nodeId: string, optionId: string,
+): StoryResultV1<SocialCommentRejection> {
+  const position = locatePosition(game, state);
+  if (typeof position === "string") return { status: "rejected", reason: position, state };
+  const entry = findSubscribedPublication(game.social, state.social, appId, postId);
+  if (!entry) return { status: "rejected", reason: "SOCIAL_POST_UNAVAILABLE", state };
+  const progress = state.social.commentStories.find((story) => story.postId === postId);
+  const submitted = state.social.submittedComments.find((comment) => comment.postId === postId);
+  const initial = entry.post.comment_options?.find(({ id }) => id === submitted?.commentOptionId);
+  if (!progress || !initial) return { status: "rejected", reason: "COMMENT_STORY_NOT_STARTED", state };
+
+  const isAuthorAvailable = (id: string) => isAvailableSocialProfile(game.social, state.social, appId, id);
+  const route = resolveCommentStory(entry.post, initial, progress.choices, isAuthorAvailable);
+  if (!route) return { status: "rejected", reason: "INVALID_SOCIAL_STATE", state };
+  if (!route.pendingNode) return { status: "rejected", reason: "COMMENT_STORY_COMPLETED", state };
+  if (route.pendingNode.id !== nodeId) return { status: "rejected", reason: "STALE_COMMENT_STORY_NODE", state };
+  if (!route.pendingNode.options?.some(({ id }) => id === optionId)) {
+    return { status: "rejected", reason: "UNKNOWN_COMMENT_OPTION", state };
+  }
+  const choices = Object.freeze([...progress.choices, Object.freeze({ nodeId, optionId })]);
+  if (!resolveCommentStory(entry.post, initial, choices, isAuthorAvailable)) {
+    return { status: "rejected", reason: "COMMENT_STORY_TARGET_UNAVAILABLE", state };
+  }
+  const commentStories = Object.freeze(state.social.commentStories.map((story) =>
+    story === progress ? Object.freeze({ postId, choices }) : story));
+  return { status: "applied", state: { ...state, social: Object.freeze({ ...state.social, commentStories }) } };
 }
 
 export function stepStory(

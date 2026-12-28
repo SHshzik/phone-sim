@@ -4,7 +4,7 @@ import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import { mergeStoryMediaReceipts, restoreMediaCollection } from "./media-collection.ts";
 import { createMessageScheduler } from "./message-scheduler.ts";
 import {
-  advanceEpisode, confirmSocialPostView, getAvailableChats, getNextStoryCommand, getPendingChoice, getStoryControlChatId,
+  advanceEpisode, confirmSocialPostView, continueSocialCommentStory, getAvailableChats, getNextStoryCommand, getPendingChoice, getStoryControlChatId,
   inspectActionWait, isValidStoryState, setSocialPostLiked, stepStory, submitSocialComment, subscribeToSocialProfile,
   type SocialCommentRejection, type StoryCursorV1, type StoryMessageV1, type StoryStateV1,
 } from "./story-execution.ts";
@@ -27,6 +27,7 @@ export type SocialSubscriptionAction = Readonly<{ appId: string; profileId: stri
 export type SocialPostViewAction = Readonly<{ appId: string; postId: string; contextToken: symbol }>;
 export type SocialPostLikeAction = SocialPostViewAction & Readonly<{ liked: boolean }>;
 export type SocialCommentAction = SocialPostViewAction & Readonly<{ optionId: string }>;
+export type SocialCommentStoryAction = SocialCommentAction & Readonly<{ nodeId: string }>;
 export type SocialCommentSubmission = Readonly<
   | { status: "applied" }
   | { status: "rejected"; reason: SocialCommentRejection | "INVALID_SOCIAL_CONTEXT" }
@@ -84,6 +85,16 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   function hasSocialContext(appId: string, token: symbol): boolean {
     return context.screen === "social" && context.appId === appId &&
       socialContextToken !== undefined && socialContextToken === token;
+  }
+
+  function hasCommentContext({ appId, postId, contextToken }: SocialCommentAction): boolean {
+    return hasSocialContext(appId, contextToken) && context.screen === "social" && context.postId === postId;
+  }
+
+  function commitComment(result: ReturnType<typeof submitSocialComment>): SocialCommentSubmission {
+    if (result.status === "rejected") return { status: "rejected", reason: result.reason };
+    options.commitStory(result.state, false);
+    return { status: "applied" };
   }
 
   function getActionWaitToken(cursor: StoryCursorV1): symbol {
@@ -296,14 +307,14 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       options.commitStory(result.state, false);
       return true;
     },
-    submitSocialComment({ appId, postId, optionId, contextToken }: SocialCommentAction): SocialCommentSubmission {
-      if (!hasSocialContext(appId, contextToken) || context.screen !== "social" || context.postId !== postId) {
-        return { status: "rejected", reason: "INVALID_SOCIAL_CONTEXT" };
-      }
-      const result = submitSocialComment(game, options.readStory(), appId, postId, optionId);
-      if (result.status === "rejected") return { status: "rejected", reason: result.reason };
-      options.commitStory(result.state, false);
-      return { status: "applied" };
+    submitSocialComment(action: SocialCommentAction): SocialCommentSubmission {
+      if (!hasCommentContext(action)) return { status: "rejected", reason: "INVALID_SOCIAL_CONTEXT" };
+      return commitComment(submitSocialComment(game, options.readStory(), action.appId, action.postId, action.optionId));
+    },
+    continueSocialCommentStory(action: SocialCommentStoryAction): SocialCommentSubmission {
+      if (!hasCommentContext(action)) return { status: "rejected", reason: "INVALID_SOCIAL_CONTEXT" };
+      const { appId, postId, nodeId, optionId } = action;
+      return commitComment(continueSocialCommentStory(game, options.readStory(), appId, postId, nodeId, optionId));
     },
     subscribeToSocialProfile({ appId, profileId, contextToken }: SocialSubscriptionAction): boolean {
       if (!hasSocialContext(appId, contextToken)) return false;

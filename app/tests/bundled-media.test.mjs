@@ -132,7 +132,7 @@ test("PHONESIM_PACKAGE bundles the social registry and its local assets for prod
   const { game, media } = await loadBundledGame();
   assert.equal(game.manifest.id, "social_fixture");
   assert.deepEqual(game.social.apps.map(({ id }) => id), ["courtyard", "lantern"]);
-  const [hello, notice, plans] = game.social.posts;
+  const [hello, notice, plans, parkView] = game.social.posts;
   assert.deepEqual(hello.comments, [{ id: "greeting", profile_id: "mira_courtyard", text: "Рада всех видеть." }]);
   assert.deepEqual(hello.comment_options, [{ id: "greeting", text: "Привет!" }]);
   assert.deepEqual(notice.comments, [
@@ -151,6 +151,8 @@ test("PHONESIM_PACKAGE bundles the social registry and its local assets for prod
   assert.deepEqual(nodes[0].replies.map(({ profile_id }) => profile_id), ["lantern_editor", "night_lantern"]);
   assert.equal(hello.comment_story, undefined);
   assert.equal(plans.comment_story, undefined);
+  assert.equal(parkView.comment_options[0].next_node_id, "route");
+  assert.deepEqual(parkView.comment_story.nodes[0].options, [{ id: "thanks", text: "Спасибо, нашёл!" }]);
   assert.equal(game.social.profiles.find(({ id }) => id === "night_lantern").initially_available, false);
   assert.equal(plans.comments, undefined);
   assert.equal(plans.comment_options, undefined);
