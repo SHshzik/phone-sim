@@ -4535,7 +4535,7 @@ return errors === 0;
 validate29.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 export const validateSocial = validate63;
-const schema109 = {"$schema":"https://json-schema.org/draft/2020-12/schema","title":"PhoneSim social registry v1","type":"object","additionalProperties":false,"required":["apps","profiles","posts"],"properties":{"apps":{"type":"array","maxItems":2,"items":{"$ref":"#/$defs/app"}},"profiles":{"type":"array","items":{"$ref":"#/$defs/profile"}},"posts":{"type":"array","items":{"$ref":"#/$defs/post"}}},"$defs":{"id":{"type":"string","pattern":"^[a-z][a-z0-9_-]*$"},"text":{"type":"string","pattern":"\\S"},"app":{"type":"object","additionalProperties":false,"required":["id","display_name"],"properties":{"id":{"$ref":"#/$defs/id"},"display_name":{"$ref":"#/$defs/text"}}},"profile":{"type":"object","additionalProperties":false,"required":["id","app_id","handle","display_name","initially_available"],"properties":{"id":{"$ref":"#/$defs/id"},"app_id":{"$ref":"#/$defs/id"},"handle":{"$ref":"#/$defs/text"},"display_name":{"$ref":"#/$defs/text"},"description":{"$ref":"#/$defs/text"},"character_id":{"$ref":"#/$defs/id"},"avatar_path":{"type":"string","pattern":"^[^/:\\\\?#%\\u0000-\\u001f\\u007f]+(?:/[^/:\\\\?#%\\u0000-\\u001f\\u007f]+)*$(?![\\s\\S])"},"initially_available":{"type":"boolean"}}},"comment":{"type":"object","additionalProperties":false,"required":["id","profile_id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"}}},"comment_option":{"type":"object","additionalProperties":false,"required":["id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"}}},"post":{"type":"object","additionalProperties":false,"required":["id","profile_id","media_ids","initially_published"],"properties":{"id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"},"media_ids":{"type":"array","items":{"$ref":"#/$defs/id"}},"initially_published":{"type":"boolean"},"comments":{"type":"array","items":{"$ref":"#/$defs/comment"}},"comment_options":{"type":"array","items":{"$ref":"#/$defs/comment_option"}}},"if":{"properties":{"media_ids":{"type":"array","maxItems":0}}},"then":{"properties":{"text":true},"required":["text"]}}}};
+const schema109 = {"$schema":"https://json-schema.org/draft/2020-12/schema","title":"PhoneSim social registry v1","type":"object","additionalProperties":false,"required":["apps","profiles","posts"],"properties":{"apps":{"type":"array","maxItems":2,"items":{"$ref":"#/$defs/app"}},"profiles":{"type":"array","items":{"$ref":"#/$defs/profile"}},"posts":{"type":"array","items":{"$ref":"#/$defs/post"}}},"$defs":{"id":{"type":"string","pattern":"^[a-z][a-z0-9_-]*$"},"text":{"type":"string","pattern":"\\S"},"app":{"type":"object","additionalProperties":false,"required":["id","display_name"],"properties":{"id":{"$ref":"#/$defs/id"},"display_name":{"$ref":"#/$defs/text"}}},"profile":{"type":"object","additionalProperties":false,"required":["id","app_id","handle","display_name","initially_available"],"properties":{"id":{"$ref":"#/$defs/id"},"app_id":{"$ref":"#/$defs/id"},"handle":{"$ref":"#/$defs/text"},"display_name":{"$ref":"#/$defs/text"},"description":{"$ref":"#/$defs/text"},"character_id":{"$ref":"#/$defs/id"},"avatar_path":{"type":"string","pattern":"^[^/:\\\\?#%\\u0000-\\u001f\\u007f]+(?:/[^/:\\\\?#%\\u0000-\\u001f\\u007f]+)*$(?![\\s\\S])"},"initially_available":{"type":"boolean"}}},"comment":{"type":"object","additionalProperties":false,"required":["id","profile_id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"}}},"comment_option":{"type":"object","additionalProperties":false,"required":["id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"},"next_node_id":{"$ref":"#/$defs/id"}}},"comment_story_node":{"type":"object","additionalProperties":false,"required":["id","replies"],"properties":{"id":{"$ref":"#/$defs/id"},"replies":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/comment"}},"options":{"type":"array","items":{"$ref":"#/$defs/comment_option"}}}},"comment_story":{"type":"object","additionalProperties":false,"required":["nodes"],"properties":{"nodes":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/comment_story_node"}}}},"post":{"type":"object","additionalProperties":false,"required":["id","profile_id","media_ids","initially_published"],"properties":{"id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"},"media_ids":{"type":"array","items":{"$ref":"#/$defs/id"}},"initially_published":{"type":"boolean"},"comments":{"type":"array","items":{"$ref":"#/$defs/comment"}},"comment_options":{"type":"array","items":{"$ref":"#/$defs/comment_option"}},"comment_story":{"$ref":"#/$defs/comment_story"}},"if":{"properties":{"media_ids":{"type":"array","maxItems":0}}},"then":{"properties":{"text":true},"required":["text"]}}}};
 const schema110 = {"type":"object","additionalProperties":false,"required":["id","display_name"],"properties":{"id":{"$ref":"#/$defs/id"},"display_name":{"$ref":"#/$defs/text"}}};
 const schema111 = {"type":"string","pattern":"^[a-z][a-z0-9_-]*$"};
 const schema112 = {"type":"string","pattern":"\\S"};
@@ -4837,7 +4837,7 @@ return errors === 0;
 }
 validate66.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema120 = {"type":"object","additionalProperties":false,"required":["id","profile_id","media_ids","initially_published"],"properties":{"id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"},"media_ids":{"type":"array","items":{"$ref":"#/$defs/id"}},"initially_published":{"type":"boolean"},"comments":{"type":"array","items":{"$ref":"#/$defs/comment"}},"comment_options":{"type":"array","items":{"$ref":"#/$defs/comment_option"}}},"if":{"properties":{"media_ids":{"type":"array","maxItems":0}}},"then":{"properties":{"text":true},"required":["text"]}};
+const schema120 = {"type":"object","additionalProperties":false,"required":["id","profile_id","media_ids","initially_published"],"properties":{"id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"},"media_ids":{"type":"array","items":{"$ref":"#/$defs/id"}},"initially_published":{"type":"boolean"},"comments":{"type":"array","items":{"$ref":"#/$defs/comment"}},"comment_options":{"type":"array","items":{"$ref":"#/$defs/comment_option"}},"comment_story":{"$ref":"#/$defs/comment_story"}},"if":{"properties":{"media_ids":{"type":"array","maxItems":0}}},"then":{"properties":{"text":true},"required":["text"]}};
 const schema125 = {"type":"object","additionalProperties":false,"required":["id","profile_id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"}}};
 
 function validate69(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -4947,7 +4947,7 @@ return errors === 0;
 }
 validate69.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema129 = {"type":"object","additionalProperties":false,"required":["id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"}}};
+const schema129 = {"type":"object","additionalProperties":false,"required":["id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"},"next_node_id":{"$ref":"#/$defs/id"}}};
 
 function validate71(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -4969,7 +4969,7 @@ return false;
 else {
 const _errs1 = errors;
 for(const key0 of Object.keys(data)){
-if(!((key0 === "id") || (key0 === "text"))){
+if(!(((key0 === "id") || (key0 === "text")) || (key0 === "next_node_id"))){
 validate71.errors = [{instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"}];
 return false;
 break;
@@ -5019,6 +5019,29 @@ var valid0 = _errs5 === errors;
 else {
 var valid0 = true;
 }
+if(valid0){
+if(data.next_node_id !== undefined && func0.call(data, "next_node_id")){
+let data2 = data.next_node_id;
+const _errs8 = errors;
+const _errs9 = errors;
+if(errors === _errs9){
+if(typeof data2 === "string"){
+if(!pattern4.test(data2)){
+validate71.errors = [{instancePath:instancePath+"/next_node_id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9_-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9_-]*$"+"\""}];
+return false;
+}
+}
+else {
+validate71.errors = [{instancePath:instancePath+"/next_node_id",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+}
+var valid0 = _errs8 === errors;
+}
+else {
+var valid0 = true;
+}
+}
 }
 }
 }
@@ -5032,6 +5055,210 @@ validate71.errors = vErrors;
 return errors === 0;
 }
 validate71.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+const schema133 = {"type":"object","additionalProperties":false,"required":["nodes"],"properties":{"nodes":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/comment_story_node"}}}};
+const schema134 = {"type":"object","additionalProperties":false,"required":["id","replies"],"properties":{"id":{"$ref":"#/$defs/id"},"replies":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/comment"}},"options":{"type":"array","items":{"$ref":"#/$defs/comment_option"}}}};
+
+function validate74(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate74.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(errors === 0){
+if(data && typeof data == "object" && !Array.isArray(data)){
+let missing0;
+if((((data.id === undefined) || (!(func0.call(data, "id")))) && (missing0 = "id")) || (((data.replies === undefined) || (!(func0.call(data, "replies")))) && (missing0 = "replies"))){
+validate74.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
+return false;
+}
+else {
+const _errs1 = errors;
+for(const key0 of Object.keys(data)){
+if(!(((key0 === "id") || (key0 === "replies")) || (key0 === "options"))){
+validate74.errors = [{instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"}];
+return false;
+break;
+}
+}
+if(_errs1 === errors){
+if(data.id !== undefined && func0.call(data, "id")){
+let data0 = data.id;
+const _errs2 = errors;
+const _errs3 = errors;
+if(errors === _errs3){
+if(typeof data0 === "string"){
+if(!pattern4.test(data0)){
+validate74.errors = [{instancePath:instancePath+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9_-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9_-]*$"+"\""}];
+return false;
+}
+}
+else {
+validate74.errors = [{instancePath:instancePath+"/id",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+}
+var valid0 = _errs2 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.replies !== undefined && func0.call(data, "replies")){
+let data1 = data.replies;
+const _errs5 = errors;
+if(errors === _errs5){
+if(Array.isArray(data1)){
+if(data1.length < 1){
+validate74.errors = [{instancePath:instancePath+"/replies",schemaPath:"#/properties/replies/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"}];
+return false;
+}
+else {
+var valid2 = true;
+const len0 = data1.length;
+for(let i0=0; i0<len0; i0++){
+const _errs7 = errors;
+if(!(validate69(data1[i0], {instancePath:instancePath+"/replies/" + i0,parentData:data1,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate69.errors : vErrors.concat(validate69.errors);
+errors = vErrors.length;
+}
+var valid2 = _errs7 === errors;
+if(!valid2){
+break;
+}
+}
+}
+}
+else {
+validate74.errors = [{instancePath:instancePath+"/replies",schemaPath:"#/properties/replies/type",keyword:"type",params:{type: "array"},message:"must be array"}];
+return false;
+}
+}
+var valid0 = _errs5 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.options !== undefined && func0.call(data, "options")){
+let data3 = data.options;
+const _errs8 = errors;
+if(errors === _errs8){
+if(Array.isArray(data3)){
+var valid3 = true;
+const len1 = data3.length;
+for(let i1=0; i1<len1; i1++){
+const _errs10 = errors;
+if(!(validate71(data3[i1], {instancePath:instancePath+"/options/" + i1,parentData:data3,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate71.errors : vErrors.concat(validate71.errors);
+errors = vErrors.length;
+}
+var valid3 = _errs10 === errors;
+if(!valid3){
+break;
+}
+}
+}
+else {
+validate74.errors = [{instancePath:instancePath+"/options",schemaPath:"#/properties/options/type",keyword:"type",params:{type: "array"},message:"must be array"}];
+return false;
+}
+}
+var valid0 = _errs8 === errors;
+}
+else {
+var valid0 = true;
+}
+}
+}
+}
+}
+}
+else {
+validate74.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+validate74.errors = vErrors;
+return errors === 0;
+}
+validate74.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+
+function validate73(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate73.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(errors === 0){
+if(data && typeof data == "object" && !Array.isArray(data)){
+let missing0;
+if(((data.nodes === undefined) || (!(func0.call(data, "nodes")))) && (missing0 = "nodes")){
+validate73.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
+return false;
+}
+else {
+const _errs1 = errors;
+for(const key0 of Object.keys(data)){
+if(!(key0 === "nodes")){
+validate73.errors = [{instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"}];
+return false;
+break;
+}
+}
+if(_errs1 === errors){
+if(data.nodes !== undefined && func0.call(data, "nodes")){
+let data0 = data.nodes;
+const _errs2 = errors;
+if(errors === _errs2){
+if(Array.isArray(data0)){
+if(data0.length < 1){
+validate73.errors = [{instancePath:instancePath+"/nodes",schemaPath:"#/properties/nodes/minItems",keyword:"minItems",params:{limit: 1},message:"must NOT have fewer than 1 items"}];
+return false;
+}
+else {
+var valid1 = true;
+const len0 = data0.length;
+for(let i0=0; i0<len0; i0++){
+const _errs4 = errors;
+if(!(validate74(data0[i0], {instancePath:instancePath+"/nodes/" + i0,parentData:data0,parentDataProperty:i0,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate74.errors : vErrors.concat(validate74.errors);
+errors = vErrors.length;
+}
+var valid1 = _errs4 === errors;
+if(!valid1){
+break;
+}
+}
+}
+}
+else {
+validate73.errors = [{instancePath:instancePath+"/nodes",schemaPath:"#/properties/nodes/type",keyword:"type",params:{type: "array"},message:"must be array"}];
+return false;
+}
+}
+}
+}
+}
+}
+else {
+validate73.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+validate73.errors = vErrors;
+return errors === 0;
+}
+validate73.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 
 function validate68(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -5126,7 +5353,7 @@ return false;
 else {
 const _errs6 = errors;
 for(const key0 of Object.keys(data)){
-if(!(((((((key0 === "id") || (key0 === "profile_id")) || (key0 === "text")) || (key0 === "media_ids")) || (key0 === "initially_published")) || (key0 === "comments")) || (key0 === "comment_options"))){
+if(!((((((((key0 === "id") || (key0 === "profile_id")) || (key0 === "text")) || (key0 === "media_ids")) || (key0 === "initially_published")) || (key0 === "comments")) || (key0 === "comment_options")) || (key0 === "comment_story"))){
 validate68.errors = [{instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"}];
 return false;
 break;
@@ -5309,6 +5536,19 @@ var valid2 = _errs26 === errors;
 }
 else {
 var valid2 = true;
+}
+if(valid2){
+if(data.comment_story !== undefined && func0.call(data, "comment_story")){
+const _errs29 = errors;
+if(!(validate73(data.comment_story, {instancePath:instancePath+"/comment_story",parentData:data,parentDataProperty:"comment_story",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate73.errors : vErrors.concat(validate73.errors);
+errors = vErrors.length;
+}
+var valid2 = _errs29 === errors;
+}
+else {
+var valid2 = true;
+}
 }
 }
 }

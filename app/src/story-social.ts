@@ -152,7 +152,8 @@ export function createSocialDraft(registry: SocialRegistryV1 | undefined, startM
       return facts.subscribedProfileIds.every((id) => availableProfileIds.has(id) && apps.has(profiles.get(id)?.app_id ?? "")) &&
         facts.viewedPostIds.every(isAccessible) && facts.likedPostIds.every(isAccessible) &&
         facts.submittedComments.every(({ postId, commentOptionId }) =>
-          isAccessible(postId) && posts.get(postId)?.comment_options?.some(({ id }) => id === commentOptionId));
+          isAccessible(postId) && posts.get(postId)?.comment_options?.some(
+            ({ id, next_node_id }) => id === commentOptionId && next_node_id === undefined));
     },
     snapshot(facts: SocialFacts = emptySocialFacts): StorySocialStateV1 {
       return Object.freeze({
@@ -190,7 +191,7 @@ type SocialPostComment = Readonly<
 >;
 type SocialPostDetail = PublishedSocialPost & Readonly<{
   comments: readonly SocialPostComment[];
-  commentOptions: readonly SocialCommentOptionV1[];
+  commentOptions: readonly Pick<SocialCommentOptionV1, "id" | "text">[];
 }>;
 
 export function getSocialApps(registry: SocialRegistryV1 | undefined): readonly SocialAppV1[] {
@@ -306,12 +307,13 @@ export function getAccessibleSocialPost(
     });
   }
   const submitted = state.submittedComments.find((comment) => comment.postId === postId);
-  const selected = post.comment_options?.find(({ id }) => id === submitted?.commentOptionId);
+  const selected = post.comment_options?.find(({ id, next_node_id }) =>
+    id === submitted?.commentOptionId && next_node_id === undefined);
   if (selected) comments.push({ kind: "player", optionId: selected.id, text: selected.text });
   return {
     ...projectPost(post, publication.publishedAtMinutes, state.likedPostIds.includes(postId)),
     comments,
-    commentOptions: submitted ? [] : (post.comment_options ?? []).map(({ id, text }) => ({ id, text })),
+    commentOptions: selected ? [] : (post.comment_options ?? []).map(({ id, text }) => ({ id, text })),
   };
 }
 

@@ -141,8 +141,16 @@ test("PHONESIM_PACKAGE bundles the social registry and its local assets for prod
   ]);
   assert.deepEqual(notice.comment_options, [
     { id: "greeting", text: "Спасибо за приглашение!" },
-    { id: "see_you", text: "До встречи!" },
+    { id: "see_you", text: "До встречи!", next_node_id: "meeting" },
   ]);
+  const nodes = notice.comment_story.nodes;
+  assert.deepEqual(nodes.map(({ id }) => id), ["meeting", "park_route", "bridge_route", "finish"]);
+  assert.deepEqual(nodes.map(({ options }) => options?.map(({ next_node_id }) => next_node_id)), [
+    ["park_route", "bridge_route", undefined], ["finish"], ["finish"], undefined,
+  ]);
+  assert.deepEqual(nodes[0].replies.map(({ profile_id }) => profile_id), ["lantern_editor", "night_lantern"]);
+  assert.equal(hello.comment_story, undefined);
+  assert.equal(plans.comment_story, undefined);
   assert.equal(game.social.profiles.find(({ id }) => id === "night_lantern").initially_available, false);
   assert.equal(plans.comments, undefined);
   assert.equal(plans.comment_options, undefined);

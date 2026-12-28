@@ -52,8 +52,38 @@
       ],
       "comment_options": [
         { "id": "greeting", "text": "Спасибо за приглашение!" },
-        { "id": "see_you", "text": "До встречи!" }
-      ]
+        { "id": "see_you", "text": "До встречи!", "next_node_id": "meeting" }
+      ],
+      "comment_story": {
+        "nodes": [
+          {
+            "id": "meeting",
+            "replies": [
+              { "id": "reply", "profile_id": "lantern_editor", "text": "Какую прогулку предложить?" },
+              { "id": "owl_reply", "profile_id": "night_lantern", "text": "Могу показать тихие места." }
+            ],
+            "options": [
+              { "id": "park", "text": "Заглянем в парк.", "next_node_id": "park_route" },
+              { "id": "bridge", "text": "Пройдём по мосту.", "next_node_id": "bridge_route" },
+              { "id": "later", "text": "Договоримся в другой день." }
+            ]
+          },
+          {
+            "id": "park_route",
+            "replies": [{ "id": "reply", "profile_id": "lantern_editor", "text": "В парке пока тихо." }],
+            "options": [{ "id": "agree", "text": "Подходит.", "next_node_id": "finish" }]
+          },
+          {
+            "id": "bridge_route",
+            "replies": [{ "id": "reply", "profile_id": "night_lantern", "text": "С моста видно фонари." }],
+            "options": [{ "id": "agree", "text": "Подходит.", "next_node_id": "finish" }]
+          },
+          {
+            "id": "finish",
+            "replies": [{ "id": "reply", "profile_id": "lantern_editor", "text": "Тогда встречаемся вечером." }]
+          }
+        ]
+      }
     },
     { "id": "plans", "profile_id": "night_lantern", "text": "Завтра будет прогулка.", "media_ids": [], "initially_published": false },
     { "id": "park_view", "profile_id": "mira_courtyard", "media_ids": ["park", "bridge"], "initially_published": true },

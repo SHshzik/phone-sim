@@ -7,6 +7,9 @@ import {
   type GamePackageErrorCode,
   type GamePackageSource,
   type GamePackageV1,
+  type SocialCommentOptionV1,
+  type SocialCommentV1,
+  type SocialPostV1,
   type VariableConditionV1,
   type VariableEffectV1,
   type VariableV1,
@@ -89,6 +92,74 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
     return false;
   }
 
+  function checkSocialComments(comments: readonly SocialCommentV1[], path: string, postId: string, postApp: string | undefined) {
+    const ids = new Map<string, string>();
+    comments.forEach(({ id, profile_id: authorId }, index) => {
+      const commentPath = `${path}/${index}`;
+      recordId(ids, id, `ID комментария публикации «${postId}»`, socialFile, `${commentPath}/id`);
+      const authorPath = `${commentPath}/profile_id`;
+      checkReference(socialProfileIds, authorId, "Профиль", "UNKNOWN_SOCIAL_PROFILE", socialFile, authorPath);
+      const authorApp = appByProfile.get(authorId);
+      if (postApp !== undefined && authorApp !== undefined && authorApp !== postApp) {
+        errors.push(new GamePackageError("SOCIAL_APP_MISMATCH", socialFile,
+          `Профиль «${authorId}» относится к соцсети «${authorApp}», публикация «${postId}» — к «${postApp}».`, authorPath));
+      }
+    });
+  }
+
+  function checkCommentStory(post: SocialPostV1, path: string, postApp: string | undefined) {
+    const { id: postId, comment_options: entries = [], comment_story: story } = post;
+    const nodesPath = `${path}/comment_story/nodes`;
+    const nodeIds = new Map<string, string>();
+    const nodeIndexes = new Map<string, number>();
+    story?.nodes.forEach(({ id }, index) => {
+      if (recordId(nodeIds, id, `ID узла истории публикации «${postId}»`, socialFile, `${nodesPath}/${index}/id`)) {
+        nodeIndexes.set(id, index);
+      }
+    });
+
+    // A single forward pass propagates reachability from the initial options.
+    const reachable = new Set<number>();
+    checkOptions(entries, `${path}/comment_options`, -1);
+    if (story && !entries.some(({ next_node_id }) => next_node_id !== undefined)) {
+      errors.push(new GamePackageError("COMMENT_STORY_NO_ENTRY", socialFile,
+        "Локальной истории нужен начальный вариант комментария с переходом.", `${path}/comment_options`));
+    }
+    const hasValidEntry = reachable.size > 0;
+    story?.nodes.forEach(({ id, replies, options = [] }, index) => {
+      const nodePath = `${nodesPath}/${index}`;
+      if (hasValidEntry && !reachable.has(index) && nodeIndexes.get(id) === index) {
+        errors.push(new GamePackageError("UNREACHABLE_COMMENT_STORY_NODE", socialFile,
+          `Узел «${id}» недостижим из начальных вариантов комментария.`, `${nodePath}/id`));
+      }
+      checkSocialComments(replies, `${nodePath}/replies`, postId, postApp);
+      checkOptions(options, `${nodePath}/options`, index);
+    });
+
+    function checkOptions(options: readonly SocialCommentOptionV1[], optionsPath: string, sourceIndex: number) {
+      const ids = new Map<string, string>();
+      options.forEach(({ id, next_node_id }, index) => {
+        const optionPath = `${optionsPath}/${index}`;
+        recordId(ids, id, `ID варианта комментария публикации «${postId}»`, socialFile, `${optionPath}/id`);
+        if (next_node_id === undefined) return;
+        const linkPath = `${optionPath}/next_node_id`;
+        const target = nodeIndexes.get(next_node_id);
+        if (!story) {
+          errors.push(new GamePackageError("COMMENT_STORY_REQUIRED", socialFile,
+            "Переход требует comment_story в этой публикации.", linkPath));
+        } else if (target === undefined) {
+          errors.push(new GamePackageError("UNKNOWN_COMMENT_STORY_NODE", socialFile,
+            `Узел «${next_node_id}» отсутствует в локальной истории этой публикации.`, linkPath));
+        } else if (target <= sourceIndex) {
+          errors.push(new GamePackageError("INVALID_COMMENT_STORY_TARGET", socialFile,
+            `Переход к узлу «${next_node_id}» должен вести вперёд по nodes.`, linkPath));
+        } else if (sourceIndex === -1 || reachable.has(sourceIndex)) {
+          reachable.add(target);
+        }
+      });
+    }
+  }
+
   if (game.social) {
     const mediaPaths = new Set(game.media?.map(({ path }) => path));
     game.social.apps.forEach(({ id }, index) => {
@@ -113,7 +184,8 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
         }
       }
     });
-    game.social.posts.forEach(({ id, profile_id, media_ids, comments, comment_options }, index) => {
+    game.social.posts.forEach((post, index) => {
+      const { id, profile_id, media_ids, comments } = post;
       const path = `/posts/${index}`;
       const first = recordId(socialPostIds, id, "ID публикации", socialFile, `${path}/id`);
       checkReference(socialProfileIds, profile_id, "Профиль", "UNKNOWN_SOCIAL_PROFILE", socialFile, `${path}/profile_id`);
@@ -128,23 +200,8 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
           checkReference(mediaIds, mediaId, "Медиа", "UNKNOWN_MEDIA", socialFile, fieldPath);
         }
       });
-      const commentIds = new Map<string, string>();
-      comments?.forEach(({ id: commentId, profile_id: authorId }, commentIndex) => {
-        const commentPath = `${path}/comments/${commentIndex}`;
-        recordId(commentIds, commentId, `ID комментария публикации «${id}»`, socialFile, `${commentPath}/id`);
-        const authorPath = `${commentPath}/profile_id`;
-        checkReference(socialProfileIds, authorId, "Профиль", "UNKNOWN_SOCIAL_PROFILE", socialFile, authorPath);
-        const authorApp = appByProfile.get(authorId);
-        if (postApp !== undefined && authorApp !== undefined && authorApp !== postApp) {
-          errors.push(new GamePackageError("SOCIAL_APP_MISMATCH", socialFile,
-            `Профиль «${authorId}» относится к соцсети «${authorApp}», публикация «${id}» — к «${postApp}».`, authorPath));
-        }
-      });
-      const commentOptionIds = new Map<string, string>();
-      comment_options?.forEach(({ id: optionId }, optionIndex) => {
-        recordId(commentOptionIds, optionId, `ID варианта комментария публикации «${id}»`, socialFile,
-          `${path}/comment_options/${optionIndex}/id`);
-      });
+      if (comments) checkSocialComments(comments, `${path}/comments`, id, postApp);
+      if (post.comment_options || post.comment_story) checkCommentStory(post, path, postApp);
     });
   }
 

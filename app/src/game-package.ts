@@ -47,7 +47,13 @@ export type SocialProfileV1 = Readonly<{
   initially_available: boolean;
 }>;
 export type SocialCommentV1 = Readonly<{ id: string; profile_id: string; text: string }>;
-export type SocialCommentOptionV1 = Readonly<{ id: string; text: string }>;
+export type SocialCommentOptionV1 = Readonly<{ id: string; text: string; next_node_id?: string }>;
+export type SocialCommentStoryNodeV1 = Readonly<{
+  id: string;
+  replies: readonly SocialCommentV1[];
+  options?: readonly SocialCommentOptionV1[];
+}>;
+export type SocialCommentStoryV1 = Readonly<{ nodes: readonly SocialCommentStoryNodeV1[] }>;
 export type SocialPostV1 = Readonly<{
   id: string;
   profile_id: string;
@@ -56,6 +62,7 @@ export type SocialPostV1 = Readonly<{
   initially_published: boolean;
   comments?: readonly SocialCommentV1[];
   comment_options?: readonly SocialCommentOptionV1[];
+  comment_story?: SocialCommentStoryV1;
 }>;
 export type SocialRegistryV1 = Readonly<{
   apps: readonly SocialAppV1[];
@@ -204,6 +211,11 @@ export type GamePackageErrorCode =
   | "UNKNOWN_SOCIAL_PROFILE"
   | "UNKNOWN_SOCIAL_POST"
   | "SOCIAL_APP_MISMATCH"
+  | "COMMENT_STORY_REQUIRED"
+  | "COMMENT_STORY_NO_ENTRY"
+  | "UNKNOWN_COMMENT_STORY_NODE"
+  | "INVALID_COMMENT_STORY_TARGET"
+  | "UNREACHABLE_COMMENT_STORY_NODE"
   | "SOCIAL_AVATAR_IS_STORY_MEDIA"
   | "UNKNOWN_MEDIA"
   | "INVALID_MEDIA_EXTENSION"
