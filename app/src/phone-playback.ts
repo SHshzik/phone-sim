@@ -24,7 +24,7 @@ type AvailableChat = ReturnType<typeof getAvailableChats>[number];
 type StoryRoute =
   | { readonly status: "idle" }
   | { readonly status: "chat"; readonly chat: AvailableChat; readonly waitingForChat: boolean }
-  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" | "SOCIAL_COMMAND_UNSUPPORTED" };
+  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" };
 
 export type GallerySlot = { readonly key: string; readonly group?: string } & (
   | { readonly status: "locked" }
@@ -83,7 +83,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     if (state.status === "episode-completed") return state.cursor;
     const command = getNextStoryCommand(game, state);
     if (command?.type === "advance_time" || command?.type === "unlock_chat" ||
-        command?.type === "update_variables" || isStoryTransfer(command)) return state.cursor;
+        command?.type === "update_variables" || isStoryTransfer(command) || isSocialCommand(command)) return state.cursor;
   }
 
   function refresh() {
@@ -119,7 +119,6 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
 
   function getRoute(state: StoryStateV1, availableChats: readonly AvailableChat[]): StoryRoute {
     const command = getNextStoryCommand(game, state);
-    if (isSocialCommand(command)) return { status: "blocked", reason: "SOCIAL_COMMAND_UNSUPPORTED" };
     if (command?.type === "message" || command?.type === "choice") {
       const chat = availableChats.find(({ id }) => id === command.chat_id);
       if (!chat) return { status: "blocked", reason: "CHAT_LOCKED" };

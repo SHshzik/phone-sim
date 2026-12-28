@@ -1,0 +1,6 @@
+{
+  "id": "quiet",
+  "commands": [
+    { "id": "finish_quiet", "type": "end_story" }
+  ]
+}

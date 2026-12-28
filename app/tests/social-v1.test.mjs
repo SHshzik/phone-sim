@@ -4,15 +4,18 @@ import test from "node:test";
 import { prepareGameMedia } from "../src/game-media.ts";
 import { loadValidatedGamePackage, GamePackageValidationError } from "../src/game-package-validation.ts";
 import { createPhonePlayback } from "../src/phone-playback.ts";
-import { createCurrentSave, parseSave } from "../src/save-data.ts";
-import { createInitialStoryState, isValidStoryState, stepStory } from "../src/story-execution.ts";
+import { openPersistentSession } from "../src/persistent-session.ts";
+import { createSaveRepository } from "../src/platform/save-repository.ts";
+import { getSocialApps, getAvailableSocialProfiles, getPublishedSocialPosts, getSocialPublicationTime } from "../src/story-social.ts";
+import { createCurrentSave, createProfileSave, createSlotSave, parseSave } from "../src/save-data.ts";
+import { createInitialStoryState, isValidStoryState, selectChoice, stepStory } from "../src/story-execution.ts";
 
 const fixture = new URL("./fixtures/game-v1-social/", import.meta.url);
 const assets = new URL("./fixtures/game-v1-media/", import.meta.url);
 
 async function load(edit = () => {}) {
   const files = Object.fromEntries(await Promise.all(
-    ["game", "characters", "chats", "media", "social", "episode"].map(async (key) => [
+    ["game", "characters", "chats", "media", "social", "variables", "episode", "with-publication", "quiet"].map(async (key) => [
       key, JSON.parse(await readFile(new URL(key + ".json", fixture), "utf8")),
     ]),
   ));
@@ -33,21 +36,22 @@ const mediaSource = {
 
 test("social v1 accepts zero, one and two networks and preserves author order and metadata", async () => {
   for (const count of [0, 1, 2]) {
-    const game = await load(({ social, episode }) => {
+    const game = await load(({ game, social, episode }) => {
       if (count === 2) return;
       social.apps.length = count;
       social.profiles.length = count;
       social.posts = social.posts.filter(({ profile_id }) => count && profile_id === "mira_courtyard");
-      episode.commands = episode.commands.slice(2);
+      episode.commands = [];
+      game.chapters[0].episodes.length = 1;
     });
     assert.equal(game.social.apps.length, count);
-    assert.equal(game.social.profiles.length, count);
+    assert.equal(game.social.profiles.length, count === 2 ? 3 : count);
     if (count === 2) {
       assert.deepEqual(game.social.apps.map(({ id }) => id), ["courtyard", "lantern"]);
-      assert.deepEqual(game.social.profiles.map(({ character_id }) => character_id), ["mira", "mira"]);
-      assert.deepEqual(game.social.profiles.map(({ initially_available }) => initially_available), [true, false]);
-      assert.deepEqual(game.social.posts.map(({ initially_published }) => initially_published), [true, false, true, false]);
-      assert.deepEqual(game.social.posts.map(({ media_ids }) => media_ids), [[], [], ["park"], ["fountain", "park"]]);
+      assert.deepEqual(game.social.profiles.map(({ character_id }) => character_id), ["mira", "mira", undefined]);
+      assert.deepEqual(game.social.profiles.map(({ initially_available }) => initially_available), [true, false, true]);
+      assert.deepEqual(game.social.posts.map(({ initially_published }) => initially_published), [true, true, false, true, false]);
+      assert.deepEqual(game.social.posts.map(({ media_ids }) => media_ids), [[], [], [], ["park"], ["fountain", "park"]]);
       const media = await prepareGameMedia(game, mediaSource);
       assert.equal(media.resolveSocialAvatar("mira_courtyard").mimeType, "image/jpeg");
       assert.equal(media.resolveSocialAvatar("night_lantern"), undefined);
@@ -58,9 +62,18 @@ test("social v1 accepts zero, one and two networks and preserves author order an
   }
   const old = await load(({ game, episode }) => {
     delete game.files.social;
-    episode.commands = episode.commands.slice(2);
+    episode.commands = [];
+    game.chapters[0].episodes.length = 1;
   });
   assert.equal(old.social, undefined);
+  const oldStart = createInitialStoryState(old);
+  assert.deepEqual(oldStart.social, { availableProfileIds: [], publications: [] });
+  const oldSnapshot = createCurrentSave(old, oldStart, savedAt);
+  const legacyStory = { ...oldSnapshot.story };
+  delete legacyStory.social;
+  delete legacyStory.visitedEpisodeIds;
+  delete legacyStory.variables;
+  assert.deepEqual(parseSave(old, "current", JSON.stringify({ ...oldSnapshot, story: legacyStory })).story, oldStart);
 });
 
 const structuralCases = [
@@ -76,7 +89,7 @@ const structuralCases = [
   ["avatar URL", ({ social }) => { social.profiles[0].avatar_path = "https://example.org/a.png"; }, "INVALID_PATH", "social.json", "/profiles/0/avatar_path"],
   ["avatar traversal", ({ social }) => { social.profiles[0].avatar_path = "media/../a.png"; }, "INVALID_PATH", "social.json", "/profiles/0/avatar_path"],
   ["unknown command", ({ episode }) => { episode.commands[0].type = "subscribe"; }, "INVALID_STRUCTURE", "episode.json", "/commands/0/type"],
-  ["command payload", ({ episode }) => { episode.commands[1].text = "Произвольный пост"; }, "INVALID_STRUCTURE", "episode.json", "/commands/1/text"],
+  ["command payload", ({ episode }) => { episode.commands[0].text = "Произвольный пост"; }, "INVALID_STRUCTURE", "episode.json", "/commands/0/text"],
 ];
 for (const [label, edit, code, file, fieldPath] of structuralCases) {
   test(`social v1 rejects ${label}`, async () => {
@@ -92,15 +105,15 @@ const semanticCases = [
   ["unknown character", ({ social }) => { social.profiles[0].character_id = "unknown"; }, "UNKNOWN_CHARACTER", "/profiles/0/character_id"],
   ["unknown author", ({ social }) => { social.posts[0].profile_id = "unknown"; }, "UNKNOWN_SOCIAL_PROFILE", "/posts/0/profile_id"],
   ["technical media ID", ({ social }) => { social.posts[0].media_ids = ["clouds"]; }, "UNKNOWN_MEDIA", "/posts/0/media_ids/0"],
-  ["duplicate attachment", ({ social }) => social.posts[3].media_ids.push("park"), "DUPLICATE_ID", "/posts/3/media_ids/2"],
+  ["duplicate attachment", ({ social }) => social.posts[4].media_ids.push("park"), "DUPLICATE_ID", "/posts/4/media_ids/2"],
   ["avatar alias", ({ social }) => { social.profiles[0].avatar_path = "media/park.png"; }, "SOCIAL_AVATAR_IS_STORY_MEDIA", "/profiles/0/avatar_path"],
   ["video avatar", ({ social }) => { social.profiles[0].avatar_path = "media/movie.mp4"; }, "INVALID_MEDIA_EXTENSION", "/profiles/0/avatar_path"],
   ["video attachment", ({ media }) => { media[0].path = "media/movie.mp4"; }, "INVALID_MEDIA_EXTENSION", "/0/path", "media.json"],
-  ["unlock across apps", ({ episode }) => { episode.commands[0].app_id = "courtyard"; }, "SOCIAL_APP_MISMATCH", "/commands/0/profile_id", "episode.json"],
-  ["publish across apps", ({ episode }) => { episode.commands[1].app_id = "courtyard"; }, "SOCIAL_APP_MISMATCH", "/commands/1/post_id", "episode.json"],
+  ["unlock across apps", ({ episode }) => { episode.commands[3].app_id = "courtyard"; }, "SOCIAL_APP_MISMATCH", "/commands/3/profile_id", "episode.json"],
+  ["publish across apps", ({ episode }) => { episode.commands[0].app_id = "courtyard"; }, "SOCIAL_APP_MISMATCH", "/commands/0/post_id", "episode.json"],
   ["unknown command app", ({ episode }) => { episode.commands[0].app_id = "unknown"; }, "UNKNOWN_SOCIAL_APP", "/commands/0/app_id", "episode.json"],
-  ["unknown command profile", ({ episode }) => { episode.commands[0].profile_id = "unknown"; }, "UNKNOWN_SOCIAL_PROFILE", "/commands/0/profile_id", "episode.json"],
-  ["unknown command post", ({ episode }) => { episode.commands[1].post_id = "unknown"; }, "UNKNOWN_SOCIAL_POST", "/commands/1/post_id", "episode.json"],
+  ["unknown command profile", ({ episode }) => { episode.commands[3].profile_id = "unknown"; }, "UNKNOWN_SOCIAL_PROFILE", "/commands/3/profile_id", "episode.json"],
+  ["unknown command post", ({ episode }) => { episode.commands[0].post_id = "unknown"; }, "UNKNOWN_SOCIAL_POST", "/commands/0/post_id", "episode.json"],
 ];
 for (const [label, edit, code, fieldPath, file = "social.json"] of semanticCases) {
   test(`social v1 rejects ${label}`, async () => {
@@ -123,31 +136,288 @@ test("avatar bytes must be present and match the static image format", async () 
   }
 });
 
-for (const commandIndex of [0, 1]) {
-  test(`social command ${commandIndex} blocks execution, playback, acceleration and a forged saved cursor`, async () => {
-    const game = await load(({ episode }) => { episode.commands = episode.commands.slice(commandIndex); });
-    const state = createInitialStoryState(game);
-    const blocked = "SOCIAL_COMMAND_UNSUPPORTED";
-    assert.deepEqual(stepStory(game, state, state.cursor), { status: "rejected", reason: blocked, state });
-    assert.equal(isValidStoryState(game, { ...state, cursor: { ...state.cursor, commandId: "finish" } }), false);
-    assert.deepEqual(parseSave(game, "current", JSON.stringify(createCurrentSave(game, state, "2026-12-28T10:00:00Z"))).story, state);
+const savedAt = "2026-12-28T10:00:00Z";
+const startMinutes = 8 * 60 + 40;
+const chat = (chatId) => ({ screen: "chat", chatId });
+const messenger = { screen: "messenger" };
 
-    const reasons = [];
+function step(game, state, id) {
+  assert.equal(state.cursor.commandId, id);
+  const result = stepStory(game, state, state.cursor);
+  assert.equal(result.status, "applied");
+  return result.state;
+}
+
+function posts(game, state, appId, profileId) {
+  return getPublishedSocialPosts(game.social, state.social, appId, profileId).map(({ postId }) => postId);
+}
+
+test("initial state and selectors isolate both networks and keep publication facts private until unlock", async () => {
+  const game = await load();
+  const initial = createInitialStoryState(game);
+  assert.deepEqual(getSocialApps(game.social).map(({ id }) => id), ["courtyard", "lantern"]);
+  assert.deepEqual(initial.social, {
+    availableProfileIds: ["mira_courtyard", "lantern_editor"],
+    publications: ["hello", "notice", "park_view"].map((postId) => ({ postId, publishedAtMinutes: startMinutes })),
+  });
+  assert.deepEqual(getAvailableSocialProfiles(game.social, initial.social, "lantern").map(({ id }) => id), ["lantern_editor"]);
+  assert.deepEqual(getAvailableSocialProfiles(game.social, initial.social, "courtyard"), [
+    { id: "mira_courtyard", app_id: "courtyard", handle: "mira_walks", display_name: "Мира", description: "Заметки о прогулках" },
+  ]);
+  assert.deepEqual(posts(game, initial, "courtyard", "mira_courtyard"), ["hello", "park_view"]);
+  assert.deepEqual(posts(game, initial, "lantern", "lantern_editor"), ["notice"]);
+
+  const published = step(game, initial, "publish");
+  assert.deepEqual(published.social.publications.at(-1), { postId: "plans", publishedAtMinutes: startMinutes });
+  assert.strictEqual(published.messages, initial.messages);
+  assert.strictEqual(published.variables, initial.variables);
+  assert.strictEqual(published.availableChatIds, initial.availableChatIds);
+  assert.equal(published.storyMinutes, initial.storyMinutes);
+  assert.deepEqual(posts(game, published, "lantern", "night_lantern"), []);
+  assert.equal(getSocialPublicationTime(game.social, published.social, "lantern", "plans"), undefined);
+  assert.deepEqual(stepStory(game, published, initial.cursor), { status: "rejected", reason: "STALE_CURSOR", state: published });
+
+  let state = step(game, step(game, published, "greeting"), "advance");
+  const socialBeforeUnlock = state.social;
+  state = step(game, state, "unlock");
+  assert.deepEqual(state.social.availableProfileIds, ["mira_courtyard", "lantern_editor", "night_lantern"]);
+  assert.deepEqual(state.social.publications, socialBeforeUnlock.publications);
+  assert.deepEqual(getAvailableSocialProfiles(game.social, state.social, "lantern").map(({ id }) => id),
+    ["night_lantern", "lantern_editor"]);
+  assert.deepEqual(posts(game, state, "lantern", "night_lantern"), ["plans"]);
+  assert.deepEqual(posts(game, state, "courtyard", "night_lantern"), []);
+  assert.equal(getSocialPublicationTime(game.social, state.social, "courtyard", "plans"), undefined);
+  assert.equal(getSocialPublicationTime(game.social, state.social, "lantern", "plans"), startMinutes);
+  assert.equal(getSocialPublicationTime(game.social, state.social, "lantern", "walk"), undefined);
+
+  const socialAfterUnlock = state.social;
+  state = step(game, step(game, state, "publish_again"), "unlock_again");
+  assert.strictEqual(state.social, socialAfterUnlock);
+  assert.equal(state.storyMinutes, startMinutes + 7);
+  const choice = selectChoice(game, state, state.cursor, "share");
+  assert.equal(choice.status, "applied");
+  state = step(game, step(game, choice.state, "route"), "publish_walk");
+  assert.deepEqual(posts(game, state, "lantern", "night_lantern"), ["walk", "plans"]);
+  assert.equal(getSocialPublicationTime(game.social, state.social, "lantern", "walk"), startMinutes + 7);
+});
+
+test("current and slot verify publication times, availability and the executed route", async () => {
+  const game = await load();
+  const initial = createInitialStoryState(game);
+  const old = createCurrentSave(game, initial, savedAt);
+  const oldJson = JSON.stringify({ ...old, story: { ...old.story, social: undefined } });
+  assert.deepEqual(parseSave(game, "current", oldJson).story, initial);
+
+  let early = initial;
+  for (const id of ["publish", "greeting", "advance", "unlock", "publish_again", "unlock_again"]) early = step(game, early, id);
+  const earlySlot = createSlotSave(game, "early", early, savedAt);
+  assert.deepEqual(parseSave(game, "slot", JSON.stringify(earlySlot)).story, early);
+  const choice = selectChoice(game, early, early.cursor, "keep");
+  assert.equal(choice.status, "applied");
+  const quiet = step(game, step(game, choice.state, "route"), "finish_quiet");
+  assert.deepEqual(quiet.visitedEpisodeIds, ["social", "quiet"]);
+  const quietCurrent = createCurrentSave(game, quiet, savedAt);
+  assert.deepEqual(parseSave(game, "current", JSON.stringify(quietCurrent)).story, quiet);
+
+  for (const edit of [
+    (s) => { delete s.social; },
+    (s) => { s.social = null; },
+    (s) => { s.social.availableProfileIds.push("unknown"); },
+    (s) => { s.social.availableProfileIds.push("night_lantern"); },
+    (s) => { s.social.availableProfileIds.pop(); },
+    (s) => { s.social.publications.push(s.social.publications[0]); },
+    (s) => { s.social.publications.pop(); },
+    (s) => { s.social.publications[0].postId = "unknown"; },
+    (s) => { s.social.publications.at(-1).publishedAtMinutes += 7; },
+    (s) => { s.social.publications.push({ postId: "walk", publishedAtMinutes: s.storyMinutes }); },
+  ]) {
+    for (const record of [quietCurrent, earlySlot]) {
+      const bad = structuredClone(record);
+      edit(bad.story);
+      assert.equal(isValidStoryState(game, bad.story), false);
+      assert.throws(() => parseSave(game, record.kind, JSON.stringify(bad)), { code: "INCOMPATIBLE_STORY" });
+      assert.deepEqual(stepStory(game, bad.story, bad.story.cursor),
+        { status: "rejected", reason: "INVALID_SOCIAL_STATE", state: bad.story });
+    }
+  }
+});
+
+test("invalid live references reject without committing or retrying", async () => {
+  for (const invalid of [{ app_id: "courtyard" }, { post_id: "unknown" }, { app_id: "unknown" }]) {
+    const game = await load();
+    const state = createInitialStoryState(game);
+    Object.assign(game.chapters[0].episodes[0].commands[0], invalid);
+    assert.deepEqual(stepStory(game, state, state.cursor), { status: "rejected", reason: "INVALID_SOCIAL_COMMAND", state });
+    const callbacks = new Set();
+    const rejections = [];
     const playback = createPhonePlayback(game, {
       media: await prepareGameMedia(game, mediaSource),
       now: () => 0,
-      schedule: () => assert.fail("Blocked cursor scheduled a timer"),
+      schedule(delay, callback) {
+        assert.equal(delay, 0);
+        callbacks.add(callback);
+        return () => callbacks.delete(callback);
+      },
       readStory: () => state,
-      commitStory: () => assert.fail("Blocked cursor committed"),
-      reportRejection: (reason) => reasons.push(reason),
+      commitStory: () => assert.fail("Invalid command committed"),
+      reportRejection: (reason) => rejections.push(reason),
     });
-    for (const context of [{ screen: "messenger" }, { screen: "chat", chatId: "park_chat" }]) {
-      playback.update(context, 2, true);
-      assert.deepEqual(playback.getView().route, { status: "blocked", reason: blocked });
-      assert.equal(playback.accelerate(state.cursor), false);
-    }
-    assert.deepEqual(reasons, [blocked, blocked]);
-    assert.deepEqual(playback.getCollection().openedMediaIds, []);
-    assert.deepEqual(playback.getGallery().map(({ key, status }) => [key, status]), [["park", "locked"], ["fountain", "locked"]]);
+    playback.update(messenger, 1, false);
+    const [callback] = callbacks;
+    assert.ok(callbacks.delete(callback));
+    callback();
+    callback();
+    assert.equal(callbacks.size, 0);
+    assert.deepEqual(rejections, ["INVALID_SOCIAL_COMMAND"]);
+  }
+});
+
+test("persistent playback saves social control steps, restores slots and pauses stale callbacks", async () => {
+  const game = await load();
+  const initial = createInitialStoryState(game);
+  const oldCurrent = JSON.stringify({
+    ...createCurrentSave(game, initial, savedAt),
+    story: { ...initial, social: undefined },
   });
-}
+  const global = createProfileSave(game, { gameId: game.manifest.id, openedMediaIds: ["park"] },
+    { speed: 2, blur: false, autoReplies: true, showChoiceConsequences: true });
+  const profileJson = JSON.stringify(global);
+  const files = new Map([["current", oldCurrent], ["profile", profileJson]]);
+  const writes = [];
+  const key = ({ kind, slotId }) => kind === "slot" ? slotId : kind;
+  const repository = createSaveRepository({
+    async read(address) { return files.get(key(address)) ?? null; },
+    async write(address, json) {
+      writes.push(key(address));
+      files.set(key(address), json);
+    },
+    async listSlots() { return [...files.keys()].filter((id) => id.startsWith("slot-")); },
+  });
+
+  const callbacks = new Map();
+  let time = 0;
+  let session;
+  const media = await prepareGameMedia(game, mediaSource);
+  async function reopen() {
+    session?.activate({ screen: "blocked" });
+    assert.equal(callbacks.size, 0);
+    const opened = await openPersistentSession(game, {
+      media, repository, savedAt: () => savedAt, now: () => time,
+      schedule(delay, callback) {
+        callbacks.set(callback, delay);
+        return () => callbacks.delete(callback);
+      },
+    });
+    assert.equal(opened.status, "ready");
+    session = opened.session;
+  }
+
+  function tick(delay = 0) {
+    assert.equal(callbacks.size, 1);
+    const [[callback, scheduledDelay]] = callbacks;
+    assert.equal(scheduledDelay, delay);
+    callbacks.delete(callback);
+    time += delay;
+    callback();
+  }
+
+  await reopen();
+  assert.deepEqual(session.getStory(), initial);
+  await session.flush();
+  assert.equal(files.get("current"), oldCurrent);
+  assert.deepEqual(writes, []);
+  session.activate(messenger);
+  const [bootstrapCancelled] = callbacks.keys();
+  session.activate({ screen: "home" });
+  bootstrapCancelled();
+  await session.flush();
+  assert.deepEqual(writes, []);
+  session.activate(messenger);
+  assert.equal(session.accelerate(initial.cursor), false);
+  tick();
+  await session.flush();
+  const firstPublication = session.getStory();
+  assert.equal(firstPublication.messages.length, 0);
+  assert.deepEqual(JSON.parse(files.get("current")).story, firstPublication);
+  assert.deepEqual(writes, ["current"]);
+  await reopen();
+  assert.deepEqual(session.getStory(), firstPublication);
+  assert.deepEqual(writes, ["current"]);
+
+  session.activate(chat("park_chat"));
+  tick(500);
+  tick();
+  const beforeUnlock = session.getStory();
+  const [unlockCancelled] = callbacks.keys();
+  await session.flush();
+  const beforePause = writes.length;
+  for (const context of [chat("other_chat"), { screen: "gallery" }, { screen: "blocked" }]) {
+    session.activate(context);
+    unlockCancelled();
+    assert.equal(session.accelerate(beforeUnlock.cursor), false);
+    assert.equal(callbacks.size, 0);
+    assert.strictEqual(session.getStory(), beforeUnlock);
+  }
+  await session.flush();
+  assert.equal(writes.length, beforePause);
+  session.activate(chat("park_chat"));
+  unlockCancelled();
+  assert.strictEqual(session.getStory(), beforeUnlock);
+  tick();
+  tick();
+  tick();
+  const early = session.getStory();
+  await session.saveSlot("slot-early");
+  const earlyJson = files.get("slot-early");
+  assert.deepEqual(posts(game, early, "lantern", "night_lantern"), ["plans"]);
+
+  assert.equal(session.selectChoice(early.cursor, "share"), true);
+  tick();
+  assert.equal(session.getStory().cursor.episodeId, "with_publication");
+  tick();
+  await session.flush();
+  const shared = session.getStory();
+  const [finishCancelled] = callbacks.keys();
+  assert.deepEqual(JSON.parse(files.get("current")).story, shared);
+  assert.deepEqual(posts(game, shared, "lantern", "night_lantern"), ["walk", "plans"]);
+  assert.equal(session.getView().context.chatId, "park_chat");
+  await reopen();
+  finishCancelled();
+  assert.deepEqual(session.getStory(), shared);
+  assert.equal(session.getView().context.screen, "home");
+  assert.equal(callbacks.size, 0);
+  await session.saveSlot("slot-shared");
+  const sharedJson = files.get("slot-shared");
+
+  await session.loadSlot("slot-early");
+  assert.deepEqual(session.getStory(), early);
+  session.activate(chat("park_chat"));
+  assert.equal(session.selectChoice(early.cursor, "keep"), true);
+  tick();
+  tick();
+  await session.flush();
+  const quiet = session.getStory();
+  assert.deepEqual(quiet.visitedEpisodeIds, ["social", "quiet"]);
+  assert.deepEqual(posts(game, quiet, "lantern", "night_lantern"), ["plans"]);
+  await reopen();
+  assert.deepEqual(session.getStory(), quiet);
+
+  await session.startNewStory();
+  assert.deepEqual(session.getStory(), initial);
+  assert.deepEqual(session.getSettings(), global.settings);
+  assert.deepEqual(session.getCollection(), global.collection);
+  assert.equal(files.get("profile"), profileJson);
+  assert.equal(files.get("slot-early"), earlyJson);
+  assert.equal(files.get("slot-shared"), sharedJson);
+
+  const corrupt = JSON.stringify({ ...createCurrentSave(game, initial, savedAt), story: { ...initial, social: null } });
+  files.set("current", corrupt);
+  const beforeCorruption = writes.length;
+  const refused = await openPersistentSession(game, {
+    media, repository, savedAt: () => savedAt, now: () => time, schedule: () => assert.fail("Invalid save scheduled a step"),
+  });
+  assert.equal(refused.status, "error");
+  assert.equal(refused.error.cause.code, "INCOMPATIBLE_STORY");
+  assert.equal(files.get("current"), corrupt);
+  assert.equal(writes.length, beforeCorruption);
+});

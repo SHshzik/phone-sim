@@ -1,0 +1,7 @@
+{
+  "id": "with_publication",
+  "commands": [
+    { "id": "publish_walk", "type": "publish_social_post", "app_id": "lantern", "post_id": "walk" },
+    { "id": "finish_shared", "type": "end_story" }
+  ]
+}

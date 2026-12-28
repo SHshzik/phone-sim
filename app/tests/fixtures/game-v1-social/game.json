@@ -4,13 +4,22 @@
   "title": "Проверка соцсетей",
   "player_character_id": "player",
   "start_episode_id": "social",
+  "start_time": "08:40",
   "files": {
     "characters": "characters.json",
     "chats": "chats.json",
     "media": "media.json",
+    "variables": "variables.json",
     "social": "social.json"
   },
   "chapters": [
-    { "id": "chapter", "episodes": [{ "id": "social", "file": "episode.json" }] }
+    {
+      "id": "chapter",
+      "episodes": [
+        { "id": "social", "file": "episode.json" },
+        { "id": "with_publication", "file": "with-publication.json" },
+        { "id": "quiet", "file": "quiet.json" }
+      ]
+    }
   ]
 }

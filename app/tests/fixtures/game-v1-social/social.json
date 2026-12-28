@@ -21,10 +21,18 @@
       "display_name": "Сова",
       "character_id": "mira",
       "initially_available": false
+    },
+    {
+      "id": "lantern_editor",
+      "app_id": "lantern",
+      "handle": "editor",
+      "display_name": "Редакция",
+      "initially_available": true
     }
   ],
   "posts": [
     { "id": "hello", "profile_id": "mira_courtyard", "text": "Всем привет!", "media_ids": [], "initially_published": true },
+    { "id": "notice", "profile_id": "lantern_editor", "text": "Добро пожаловать!", "media_ids": [], "initially_published": true },
     { "id": "plans", "profile_id": "night_lantern", "text": "Завтра будет прогулка.", "media_ids": [], "initially_published": false },
     { "id": "park_view", "profile_id": "mira_courtyard", "media_ids": ["park"], "initially_published": true },
     { "id": "walk", "profile_id": "night_lantern", "media_ids": ["fountain", "park"], "initially_published": false }

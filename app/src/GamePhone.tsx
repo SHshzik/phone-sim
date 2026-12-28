@@ -121,7 +121,6 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
   const time = getStoryTime(story);
   const reason = route.status === "blocked" ? route.reason : rejection;
   const error = reason === "CHAT_LOCKED" ? "Сюжет остановлен. Нужная переписка ещё недоступна."
-    : reason === "SOCIAL_COMMAND_UNSUPPORTED" ? "Сюжет остановлен. Команда соцсети пока не поддерживается."
     : reason === "INVALID_VARIABLE_CONDITION" ? "Сюжет остановлен. Не удалось проверить условие перехода."
     : reason === "INVALID_STORY_TRANSFER" ? "Сюжет остановлен. Недопустимый переход между эпизодами."
     : reason === "VARIABLE_OVERFLOW" ? "Сюжет остановлен. Превышен допустимый диапазон значения переменной."

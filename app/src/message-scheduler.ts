@@ -1,4 +1,3 @@
-import { isSocialCommand } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import {
   getNextStoryCommand, getPendingChoice, selectChoice, stepStory,
@@ -124,10 +123,6 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
     const state = readStory();
     if (state.status !== "ready" || !sameCursor(expectedCursor, state.cursor)) return false;
     const command = getNextStoryCommand(game, state);
-    if (isSocialCommand(command)) {
-      options.reportRejection?.("SOCIAL_COMMAND_UNSUPPORTED");
-      return false;
-    }
     if (command?.type !== "message" || command.chat_id !== activeChatId) return false;
     const isOutgoing = command.sender_id === game.manifest.player_character_id;
     if (isOutgoing !== (direction === "outgoing")) return false;

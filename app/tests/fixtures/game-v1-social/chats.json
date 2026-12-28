@@ -1,3 +1,4 @@
 [
-  { "id": "park_chat", "title": "Мира", "member_ids": ["player", "mira"] }
+  { "id": "park_chat", "title": "Мира", "member_ids": ["player", "mira"] },
+  { "id": "other_chat", "title": "Другая переписка", "member_ids": ["player", "mira"] }
 ]

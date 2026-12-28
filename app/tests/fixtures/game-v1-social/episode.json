@@ -1,8 +1,27 @@
 {
   "id": "social",
   "commands": [
-    { "id": "unlock", "type": "unlock_social_profile", "app_id": "lantern", "profile_id": "night_lantern" },
     { "id": "publish", "type": "publish_social_post", "app_id": "lantern", "post_id": "plans" },
-    { "id": "finish", "type": "end_story" }
+    { "id": "greeting", "type": "message", "message_id": "hello_mira", "chat_id": "park_chat", "sender_id": "mira", "text": "Прогуляемся?" },
+    { "id": "advance", "type": "advance_time", "minutes": 7 },
+    { "id": "unlock", "type": "unlock_social_profile", "app_id": "lantern", "profile_id": "night_lantern" },
+    { "id": "publish_again", "type": "publish_social_post", "app_id": "lantern", "post_id": "plans" },
+    { "id": "unlock_again", "type": "unlock_social_profile", "app_id": "lantern", "profile_id": "night_lantern" },
+    {
+      "id": "reply",
+      "type": "choice",
+      "chat_id": "park_chat",
+      "options": [
+        { "id": "share", "message_id": "share_walk", "text": "Да, и поделимся фото.", "effects": [{ "variable_id": "share_walk", "op": "set", "value": true }] },
+        { "id": "keep", "message_id": "keep_walk", "text": "Да, просто прогуляемся." }
+      ]
+    },
+    {
+      "id": "route",
+      "type": "branch",
+      "condition": { "variable_id": "share_walk", "op": "eq", "value": true },
+      "then_episode_id": "with_publication",
+      "else_episode_id": "quiet"
+    }
   ]
 }
