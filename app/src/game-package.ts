@@ -46,12 +46,16 @@ export type SocialProfileV1 = Readonly<{
   avatar_path?: string;
   initially_available: boolean;
 }>;
+export type SocialCommentV1 = Readonly<{ id: string; profile_id: string; text: string }>;
+export type SocialCommentOptionV1 = Readonly<{ id: string; text: string }>;
 export type SocialPostV1 = Readonly<{
   id: string;
   profile_id: string;
   text?: string;
   media_ids: readonly string[];
   initially_published: boolean;
+  comments?: readonly SocialCommentV1[];
+  comment_options?: readonly SocialCommentOptionV1[];
 }>;
 export type SocialRegistryV1 = Readonly<{
   apps: readonly SocialAppV1[];

@@ -31,8 +31,30 @@
     }
   ],
   "posts": [
-    { "id": "hello", "profile_id": "mira_courtyard", "text": "Всем привет!", "media_ids": [], "initially_published": true },
-    { "id": "notice", "profile_id": "lantern_editor", "text": "Добро пожаловать!", "media_ids": [], "initially_published": true },
+    {
+      "id": "hello",
+      "profile_id": "mira_courtyard",
+      "text": "Всем привет!",
+      "media_ids": [],
+      "initially_published": true,
+      "comments": [{ "id": "greeting", "profile_id": "mira_courtyard", "text": "Рада всех видеть." }],
+      "comment_options": [{ "id": "greeting", "text": "Привет!" }]
+    },
+    {
+      "id": "notice",
+      "profile_id": "lantern_editor",
+      "text": "Добро пожаловать!",
+      "media_ids": [],
+      "initially_published": true,
+      "comments": [
+        { "id": "greeting", "profile_id": "lantern_editor", "text": "Заходите почаще." },
+        { "id": "owl_note", "profile_id": "night_lantern", "text": "Загляну вечером." }
+      ],
+      "comment_options": [
+        { "id": "greeting", "text": "Спасибо за приглашение!" },
+        { "id": "see_you", "text": "До встречи!" }
+      ]
+    },
     { "id": "plans", "profile_id": "night_lantern", "text": "Завтра будет прогулка.", "media_ids": [], "initially_published": false },
     { "id": "park_view", "profile_id": "mira_courtyard", "media_ids": ["park", "bridge"], "initially_published": true },
     { "id": "courtyard_update", "profile_id": "mira_courtyard", "media_ids": ["fountain", "park", "bench"], "initially_published": false },

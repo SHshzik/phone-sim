@@ -36,6 +36,25 @@
         "initially_available": { "type": "boolean" }
       }
     },
+    "comment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "profile_id", "text"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "profile_id": { "$ref": "#/$defs/id" },
+        "text": { "$ref": "#/$defs/text" }
+      }
+    },
+    "comment_option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "text": { "$ref": "#/$defs/text" }
+      }
+    },
     "post": {
       "type": "object",
       "additionalProperties": false,
@@ -48,7 +67,9 @@
           "type": "array",
           "items": { "$ref": "#/$defs/id" }
         },
-        "initially_published": { "type": "boolean" }
+        "initially_published": { "type": "boolean" },
+        "comments": { "type": "array", "items": { "$ref": "#/$defs/comment" } },
+        "comment_options": { "type": "array", "items": { "$ref": "#/$defs/comment_option" } }
       },
       "if": { "properties": { "media_ids": { "type": "array", "maxItems": 0 } } },
       "then": { "properties": { "text": true }, "required": ["text"] }

@@ -113,11 +113,13 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
         }
       }
     });
-    game.social.posts.forEach(({ id, profile_id, media_ids }, index) => {
+    game.social.posts.forEach(({ id, profile_id, media_ids, comments, comment_options }, index) => {
       const path = `/posts/${index}`;
       const first = recordId(socialPostIds, id, "ID публикации", socialFile, `${path}/id`);
-      if (checkReference(socialProfileIds, profile_id, "Профиль", "UNKNOWN_SOCIAL_PROFILE", socialFile, `${path}/profile_id`) && first) {
-        appByPost.set(id, appByProfile.get(profile_id)!);
+      checkReference(socialProfileIds, profile_id, "Профиль", "UNKNOWN_SOCIAL_PROFILE", socialFile, `${path}/profile_id`);
+      const postApp = appByProfile.get(profile_id);
+      if (first && postApp !== undefined) {
+        appByPost.set(id, postApp);
       }
       const attachments = new Map<string, string>();
       media_ids.forEach((mediaId, mediaIndex) => {
@@ -125,6 +127,23 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
         if (recordId(attachments, mediaId, `ID вложения публикации «${id}»`, socialFile, fieldPath)) {
           checkReference(mediaIds, mediaId, "Медиа", "UNKNOWN_MEDIA", socialFile, fieldPath);
         }
+      });
+      const commentIds = new Map<string, string>();
+      comments?.forEach(({ id: commentId, profile_id: authorId }, commentIndex) => {
+        const commentPath = `${path}/comments/${commentIndex}`;
+        recordId(commentIds, commentId, `ID комментария публикации «${id}»`, socialFile, `${commentPath}/id`);
+        const authorPath = `${commentPath}/profile_id`;
+        checkReference(socialProfileIds, authorId, "Профиль", "UNKNOWN_SOCIAL_PROFILE", socialFile, authorPath);
+        const authorApp = appByProfile.get(authorId);
+        if (postApp !== undefined && authorApp !== undefined && authorApp !== postApp) {
+          errors.push(new GamePackageError("SOCIAL_APP_MISMATCH", socialFile,
+            `Профиль «${authorId}» относится к соцсети «${authorApp}», публикация «${id}» — к «${postApp}».`, authorPath));
+        }
+      });
+      const commentOptionIds = new Map<string, string>();
+      comment_options?.forEach(({ id: optionId }, optionIndex) => {
+        recordId(commentOptionIds, optionId, `ID варианта комментария публикации «${id}»`, socialFile,
+          `${path}/comment_options/${optionIndex}/id`);
       });
     });
   }

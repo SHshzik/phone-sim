@@ -4535,7 +4535,7 @@ return errors === 0;
 validate29.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 export const validateSocial = validate63;
-const schema109 = {"$schema":"https://json-schema.org/draft/2020-12/schema","title":"PhoneSim social registry v1","type":"object","additionalProperties":false,"required":["apps","profiles","posts"],"properties":{"apps":{"type":"array","maxItems":2,"items":{"$ref":"#/$defs/app"}},"profiles":{"type":"array","items":{"$ref":"#/$defs/profile"}},"posts":{"type":"array","items":{"$ref":"#/$defs/post"}}},"$defs":{"id":{"type":"string","pattern":"^[a-z][a-z0-9_-]*$"},"text":{"type":"string","pattern":"\\S"},"app":{"type":"object","additionalProperties":false,"required":["id","display_name"],"properties":{"id":{"$ref":"#/$defs/id"},"display_name":{"$ref":"#/$defs/text"}}},"profile":{"type":"object","additionalProperties":false,"required":["id","app_id","handle","display_name","initially_available"],"properties":{"id":{"$ref":"#/$defs/id"},"app_id":{"$ref":"#/$defs/id"},"handle":{"$ref":"#/$defs/text"},"display_name":{"$ref":"#/$defs/text"},"description":{"$ref":"#/$defs/text"},"character_id":{"$ref":"#/$defs/id"},"avatar_path":{"type":"string","pattern":"^[^/:\\\\?#%\\u0000-\\u001f\\u007f]+(?:/[^/:\\\\?#%\\u0000-\\u001f\\u007f]+)*$(?![\\s\\S])"},"initially_available":{"type":"boolean"}}},"post":{"type":"object","additionalProperties":false,"required":["id","profile_id","media_ids","initially_published"],"properties":{"id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"},"media_ids":{"type":"array","items":{"$ref":"#/$defs/id"}},"initially_published":{"type":"boolean"}},"if":{"properties":{"media_ids":{"type":"array","maxItems":0}}},"then":{"properties":{"text":true},"required":["text"]}}}};
+const schema109 = {"$schema":"https://json-schema.org/draft/2020-12/schema","title":"PhoneSim social registry v1","type":"object","additionalProperties":false,"required":["apps","profiles","posts"],"properties":{"apps":{"type":"array","maxItems":2,"items":{"$ref":"#/$defs/app"}},"profiles":{"type":"array","items":{"$ref":"#/$defs/profile"}},"posts":{"type":"array","items":{"$ref":"#/$defs/post"}}},"$defs":{"id":{"type":"string","pattern":"^[a-z][a-z0-9_-]*$"},"text":{"type":"string","pattern":"\\S"},"app":{"type":"object","additionalProperties":false,"required":["id","display_name"],"properties":{"id":{"$ref":"#/$defs/id"},"display_name":{"$ref":"#/$defs/text"}}},"profile":{"type":"object","additionalProperties":false,"required":["id","app_id","handle","display_name","initially_available"],"properties":{"id":{"$ref":"#/$defs/id"},"app_id":{"$ref":"#/$defs/id"},"handle":{"$ref":"#/$defs/text"},"display_name":{"$ref":"#/$defs/text"},"description":{"$ref":"#/$defs/text"},"character_id":{"$ref":"#/$defs/id"},"avatar_path":{"type":"string","pattern":"^[^/:\\\\?#%\\u0000-\\u001f\\u007f]+(?:/[^/:\\\\?#%\\u0000-\\u001f\\u007f]+)*$(?![\\s\\S])"},"initially_available":{"type":"boolean"}}},"comment":{"type":"object","additionalProperties":false,"required":["id","profile_id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"}}},"comment_option":{"type":"object","additionalProperties":false,"required":["id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"}}},"post":{"type":"object","additionalProperties":false,"required":["id","profile_id","media_ids","initially_published"],"properties":{"id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"},"media_ids":{"type":"array","items":{"$ref":"#/$defs/id"}},"initially_published":{"type":"boolean"},"comments":{"type":"array","items":{"$ref":"#/$defs/comment"}},"comment_options":{"type":"array","items":{"$ref":"#/$defs/comment_option"}}},"if":{"properties":{"media_ids":{"type":"array","maxItems":0}}},"then":{"properties":{"text":true},"required":["text"]}}}};
 const schema110 = {"type":"object","additionalProperties":false,"required":["id","display_name"],"properties":{"id":{"$ref":"#/$defs/id"},"display_name":{"$ref":"#/$defs/text"}}};
 const schema111 = {"type":"string","pattern":"^[a-z][a-z0-9_-]*$"};
 const schema112 = {"type":"string","pattern":"\\S"};
@@ -4837,7 +4837,202 @@ return errors === 0;
 }
 validate66.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema120 = {"type":"object","additionalProperties":false,"required":["id","profile_id","media_ids","initially_published"],"properties":{"id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"},"media_ids":{"type":"array","items":{"$ref":"#/$defs/id"}},"initially_published":{"type":"boolean"}},"if":{"properties":{"media_ids":{"type":"array","maxItems":0}}},"then":{"properties":{"text":true},"required":["text"]}};
+const schema120 = {"type":"object","additionalProperties":false,"required":["id","profile_id","media_ids","initially_published"],"properties":{"id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"},"media_ids":{"type":"array","items":{"$ref":"#/$defs/id"}},"initially_published":{"type":"boolean"},"comments":{"type":"array","items":{"$ref":"#/$defs/comment"}},"comment_options":{"type":"array","items":{"$ref":"#/$defs/comment_option"}}},"if":{"properties":{"media_ids":{"type":"array","maxItems":0}}},"then":{"properties":{"text":true},"required":["text"]}};
+const schema125 = {"type":"object","additionalProperties":false,"required":["id","profile_id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"}}};
+
+function validate69(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate69.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(errors === 0){
+if(data && typeof data == "object" && !Array.isArray(data)){
+let missing0;
+if(((((data.id === undefined) || (!(func0.call(data, "id")))) && (missing0 = "id")) || (((data.profile_id === undefined) || (!(func0.call(data, "profile_id")))) && (missing0 = "profile_id"))) || (((data.text === undefined) || (!(func0.call(data, "text")))) && (missing0 = "text"))){
+validate69.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
+return false;
+}
+else {
+const _errs1 = errors;
+for(const key0 of Object.keys(data)){
+if(!(((key0 === "id") || (key0 === "profile_id")) || (key0 === "text"))){
+validate69.errors = [{instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"}];
+return false;
+break;
+}
+}
+if(_errs1 === errors){
+if(data.id !== undefined && func0.call(data, "id")){
+let data0 = data.id;
+const _errs2 = errors;
+const _errs3 = errors;
+if(errors === _errs3){
+if(typeof data0 === "string"){
+if(!pattern4.test(data0)){
+validate69.errors = [{instancePath:instancePath+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9_-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9_-]*$"+"\""}];
+return false;
+}
+}
+else {
+validate69.errors = [{instancePath:instancePath+"/id",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+}
+var valid0 = _errs2 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.profile_id !== undefined && func0.call(data, "profile_id")){
+let data1 = data.profile_id;
+const _errs5 = errors;
+const _errs6 = errors;
+if(errors === _errs6){
+if(typeof data1 === "string"){
+if(!pattern4.test(data1)){
+validate69.errors = [{instancePath:instancePath+"/profile_id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9_-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9_-]*$"+"\""}];
+return false;
+}
+}
+else {
+validate69.errors = [{instancePath:instancePath+"/profile_id",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+}
+var valid0 = _errs5 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.text !== undefined && func0.call(data, "text")){
+let data2 = data.text;
+const _errs8 = errors;
+const _errs9 = errors;
+if(errors === _errs9){
+if(typeof data2 === "string"){
+if(!pattern22.test(data2)){
+validate69.errors = [{instancePath:instancePath+"/text",schemaPath:"#/$defs/text/pattern",keyword:"pattern",params:{pattern: "\\S"},message:"must match pattern \""+"\\S"+"\""}];
+return false;
+}
+}
+else {
+validate69.errors = [{instancePath:instancePath+"/text",schemaPath:"#/$defs/text/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+}
+var valid0 = _errs8 === errors;
+}
+else {
+var valid0 = true;
+}
+}
+}
+}
+}
+}
+else {
+validate69.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+validate69.errors = vErrors;
+return errors === 0;
+}
+validate69.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
+const schema129 = {"type":"object","additionalProperties":false,"required":["id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"}}};
+
+function validate71(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate71.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(errors === 0){
+if(data && typeof data == "object" && !Array.isArray(data)){
+let missing0;
+if((((data.id === undefined) || (!(func0.call(data, "id")))) && (missing0 = "id")) || (((data.text === undefined) || (!(func0.call(data, "text")))) && (missing0 = "text"))){
+validate71.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
+return false;
+}
+else {
+const _errs1 = errors;
+for(const key0 of Object.keys(data)){
+if(!((key0 === "id") || (key0 === "text"))){
+validate71.errors = [{instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"}];
+return false;
+break;
+}
+}
+if(_errs1 === errors){
+if(data.id !== undefined && func0.call(data, "id")){
+let data0 = data.id;
+const _errs2 = errors;
+const _errs3 = errors;
+if(errors === _errs3){
+if(typeof data0 === "string"){
+if(!pattern4.test(data0)){
+validate71.errors = [{instancePath:instancePath+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9_-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9_-]*$"+"\""}];
+return false;
+}
+}
+else {
+validate71.errors = [{instancePath:instancePath+"/id",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+}
+var valid0 = _errs2 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.text !== undefined && func0.call(data, "text")){
+let data1 = data.text;
+const _errs5 = errors;
+const _errs6 = errors;
+if(errors === _errs6){
+if(typeof data1 === "string"){
+if(!pattern22.test(data1)){
+validate71.errors = [{instancePath:instancePath+"/text",schemaPath:"#/$defs/text/pattern",keyword:"pattern",params:{pattern: "\\S"},message:"must match pattern \""+"\\S"+"\""}];
+return false;
+}
+}
+else {
+validate71.errors = [{instancePath:instancePath+"/text",schemaPath:"#/$defs/text/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+}
+var valid0 = _errs5 === errors;
+}
+else {
+var valid0 = true;
+}
+}
+}
+}
+}
+else {
+validate71.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+validate71.errors = vErrors;
+return errors === 0;
+}
+validate71.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
 
 function validate68(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -4931,7 +5126,7 @@ return false;
 else {
 const _errs6 = errors;
 for(const key0 of Object.keys(data)){
-if(!(((((key0 === "id") || (key0 === "profile_id")) || (key0 === "text")) || (key0 === "media_ids")) || (key0 === "initially_published"))){
+if(!(((((((key0 === "id") || (key0 === "profile_id")) || (key0 === "text")) || (key0 === "media_ids")) || (key0 === "initially_published")) || (key0 === "comments")) || (key0 === "comment_options"))){
 validate68.errors = [{instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"}];
 return false;
 break;
@@ -5054,6 +5249,68 @@ var valid2 = _errs21 === errors;
 }
 else {
 var valid2 = true;
+}
+if(valid2){
+if(data.comments !== undefined && func0.call(data, "comments")){
+let data7 = data.comments;
+const _errs23 = errors;
+if(errors === _errs23){
+if(Array.isArray(data7)){
+var valid8 = true;
+const len1 = data7.length;
+for(let i1=0; i1<len1; i1++){
+const _errs25 = errors;
+if(!(validate69(data7[i1], {instancePath:instancePath+"/comments/" + i1,parentData:data7,parentDataProperty:i1,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate69.errors : vErrors.concat(validate69.errors);
+errors = vErrors.length;
+}
+var valid8 = _errs25 === errors;
+if(!valid8){
+break;
+}
+}
+}
+else {
+validate68.errors = [{instancePath:instancePath+"/comments",schemaPath:"#/properties/comments/type",keyword:"type",params:{type: "array"},message:"must be array"}];
+return false;
+}
+}
+var valid2 = _errs23 === errors;
+}
+else {
+var valid2 = true;
+}
+if(valid2){
+if(data.comment_options !== undefined && func0.call(data, "comment_options")){
+let data9 = data.comment_options;
+const _errs26 = errors;
+if(errors === _errs26){
+if(Array.isArray(data9)){
+var valid9 = true;
+const len2 = data9.length;
+for(let i2=0; i2<len2; i2++){
+const _errs28 = errors;
+if(!(validate71(data9[i2], {instancePath:instancePath+"/comment_options/" + i2,parentData:data9,parentDataProperty:i2,rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate71.errors : vErrors.concat(validate71.errors);
+errors = vErrors.length;
+}
+var valid9 = _errs28 === errors;
+if(!valid9){
+break;
+}
+}
+}
+else {
+validate68.errors = [{instancePath:instancePath+"/comment_options",schemaPath:"#/properties/comment_options/type",keyword:"type",params:{type: "array"},message:"must be array"}];
+return false;
+}
+}
+var valid2 = _errs26 === errors;
+}
+else {
+var valid2 = true;
+}
+}
 }
 }
 }

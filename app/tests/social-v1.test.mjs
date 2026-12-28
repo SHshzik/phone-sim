@@ -7,7 +7,7 @@ import { createPhonePlayback } from "../src/phone-playback.ts";
 import { openSocialTarget } from "../src/social-navigation.ts";
 import { openPersistentSession } from "../src/persistent-session.ts";
 import { createSaveRepository } from "../src/platform/save-repository.ts";
-import { getSocialApps, getAvailableSocialProfiles, getPublishedSocialPosts, getSocialPublicationTime } from "../src/story-social.ts";
+import { getAccessibleSocialPost, getSocialApps, getAvailableSocialProfiles, getPublishedSocialPosts, getSocialPublicationTime } from "../src/story-social.ts";
 import { createCurrentSave, createProfileSave, createSlotSave, parseSave } from "../src/save-data.ts";
 import { createInitialStoryState, isValidStoryState, selectChoice, stepStory, subscribeToSocialProfile } from "../src/story-execution.ts";
 
@@ -79,6 +79,16 @@ test("social v1 accepts zero, one and two networks and preserves author order an
 });
 
 const structuralCases = [
+  ["invalid comment ID", ({ social }) => { social.posts[1].comments[0].id = "A B"; }, "INVALID_STRUCTURE", "social.json", "/posts/1/comments/0/id"],
+  ["missing comment author", ({ social }) => { delete social.posts[1].comments[0].profile_id; }, "INVALID_STRUCTURE", "social.json", "/posts/1/comments/0/profile_id"],
+  ["blank comment", ({ social }) => { social.posts[1].comments[0].text = " \n\t"; }, "INVALID_STRUCTURE", "social.json", "/posts/1/comments/0/text"],
+  ["extra comment field", ({ social }) => { social.posts[1].comments[0].media_ids = []; }, "INVALID_STRUCTURE", "social.json", "/posts/1/comments/0/media_ids"],
+  ["wrong comments type", ({ social }) => { social.posts[1].comments = {}; }, "INVALID_STRUCTURE", "social.json", "/posts/1/comments"],
+  ["invalid comment option ID", ({ social }) => { social.posts[1].comment_options[0].id = ""; }, "INVALID_STRUCTURE", "social.json", "/posts/1/comment_options/0/id"],
+  ["empty comment option text", ({ social }) => { social.posts[1].comment_options[0].text = ""; }, "INVALID_STRUCTURE", "social.json", "/posts/1/comment_options/0/text"],
+  ["extra comment option field", ({ social }) => { social.posts[1].comment_options[0].profile_id = "night_lantern"; }, "INVALID_STRUCTURE", "social.json", "/posts/1/comment_options/0/profile_id"],
+  ["wrong comment options type", ({ social }) => { social.posts[1].comment_options = null; }, "INVALID_STRUCTURE", "social.json", "/posts/1/comment_options"],
+  ["wrong comment option item type", ({ social }) => { social.posts[1].comment_options[0] = "Привет!"; }, "INVALID_STRUCTURE", "social.json", "/posts/1/comment_options/0"],
   ["missing registry", ({ game }) => { game.files.social = "missing.json"; }, "FILE_UNREADABLE", "missing.json"],
   ["unsafe registry", ({ game }) => { game.files.social = "../social.json"; }, "INVALID_PATH", "game.json", "/files/social"],
   ["three apps", ({ social }) => social.apps.push({ id: "third", display_name: "Третья" }), "INVALID_STRUCTURE", "social.json", "/apps"],
@@ -100,6 +110,11 @@ for (const [label, edit, code, file, fieldPath] of structuralCases) {
 }
 
 const semanticCases = [
+  ["unknown comment author", ({ social }) => { social.posts[1].comments[0].profile_id = "unknown"; }, "UNKNOWN_SOCIAL_PROFILE", "/posts/1/comments/0/profile_id"],
+  ["unknown network of comment author", ({ social }) => { social.profiles[1].app_id = "unknown"; }, "UNKNOWN_SOCIAL_APP", "/profiles/1/app_id"],
+  ["comment author from another network", ({ social }) => { social.posts[1].comments[0].profile_id = "mira_courtyard"; }, "SOCIAL_APP_MISMATCH", "/posts/1/comments/0/profile_id"],
+  ["duplicate comment ID with different text", ({ social }) => { social.posts[1].comments[1].id = "greeting"; }, "DUPLICATE_ID", "/posts/1/comments/1/id"],
+  ["duplicate comment option ID with different text", ({ social }) => { social.posts[1].comment_options[1].id = "greeting"; }, "DUPLICATE_ID", "/posts/1/comment_options/1/id"],
   ["duplicate app", ({ social }) => { social.apps[1].id = social.apps[0].id; }, "DUPLICATE_ID", "/apps/1/id"],
   ["duplicate profile across apps", ({ social }) => { social.profiles[1].id = social.profiles[0].id; }, "DUPLICATE_ID", "/profiles/1/id"],
   ["duplicate post", ({ social }) => { social.posts[1].id = social.posts[0].id; }, "DUPLICATE_ID", "/posts/1/id"],
@@ -126,6 +141,37 @@ for (const [label, edit, code, fieldPath, file = "social.json"] of semanticCases
     });
   });
 }
+
+test("social v1 accepts empty comment arrays", async () => {
+  const game = await load(({ social }) => {
+    social.posts[0].comments = [];
+    social.posts[0].comment_options = [];
+  });
+  assert.deepEqual(game.social.posts[0].comments, []);
+  assert.deepEqual(game.social.posts[0].comment_options, []);
+});
+
+test("author comment data stays in the registry, outside public posts and saves", async () => {
+  const game = await load();
+  const withoutComments = await load(({ social }) => {
+    for (const post of social.posts) {
+      delete post.comments;
+      delete post.comment_options;
+    }
+  });
+  const initial = createInitialStoryState(game);
+  const subscription = subscribeToSocialProfile(game, initial, "lantern", "lantern_editor");
+  assert.equal(subscription.status, "applied");
+  assert.deepEqual(getAccessibleSocialPost(game.social, subscription.state.social, "lantern", "notice"), {
+    postId: "notice", profileId: "lantern_editor", publishedAtMinutes: startMinutes,
+    mediaIds: [], text: "Добро пожаловать!",
+  });
+  const baseline = subscribeToSocialProfile(withoutComments, createInitialStoryState(withoutComments),
+    "lantern", "lantern_editor");
+  assert.equal(baseline.status, "applied");
+  assert.deepEqual(createCurrentSave(game, subscription.state, savedAt),
+    createCurrentSave(withoutComments, baseline.state, savedAt));
+});
 
 test("avatar bytes must be present and match the static image format", async () => {
   for (const [asset, code] of [
