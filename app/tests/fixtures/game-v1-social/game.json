@@ -1,0 +1,16 @@
+{
+  "format_version": 1,
+  "id": "social_fixture",
+  "title": "Проверка соцсетей",
+  "player_character_id": "player",
+  "start_episode_id": "social",
+  "files": {
+    "characters": "characters.json",
+    "chats": "chats.json",
+    "media": "media.json",
+    "social": "social.json"
+  },
+  "chapters": [
+    { "id": "chapter", "episodes": [{ "id": "social", "file": "episode.json" }] }
+  ]
+}

@@ -1,5 +1,5 @@
 import {
-  isStoryTransfer,
+  isSocialCommand, isStoryTransfer,
   type AdvanceTimeCommandV1, type ChatV1, type ChoiceCommandV1, type ChoiceOptionV1,
   type EpisodeV1, type MessageCommandV1, type StoryCommandV1, type StoryTransferCommandV1,
   type VariableConditionV1, type VariableEffectV1, type VariableV1,
@@ -43,7 +43,7 @@ type ReadyRejection = PositionRejection | "EPISODE_COMPLETED" | "STORY_COMPLETED
 type EffectRejection = "INVALID_VARIABLE_EFFECT" | "VARIABLE_OVERFLOW";
 type CommandRejection = ReadyRejection | "TIME_OVERFLOW" | "CHAT_LOCKED" | EffectRejection;
 type TransferRejection = "INVALID_VARIABLE_CONDITION" | "INVALID_STORY_TRANSFER";
-type StepRejection = CommandRejection | "CHOICE_REQUIRED" | TransferRejection;
+type StepRejection = CommandRejection | "CHOICE_REQUIRED" | "SOCIAL_COMMAND_UNSUPPORTED" | TransferRejection;
 type ChoiceRejection = CommandRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION";
 type AdvanceRejection = PositionRejection | "EPISODE_NOT_COMPLETED" | "STORY_COMPLETED" | "STALE_EPISODE";
 
@@ -258,6 +258,8 @@ function locatePosition(
         continue;
       }
 
+      if (isSocialCommand(command)) return "INVALID_CURSOR";
+
       storyMinutes += getAdvanceMinutes(command);
       if (!Number.isSafeInteger(storyMinutes)) return "INVALID_CURSOR";
       if (command.type === "advance_time") continue;
@@ -427,6 +429,9 @@ export function stepStory(
   const { episode, commandIndex } = position;
   const command = episode.commands[commandIndex];
   switch (command.type) {
+    case "unlock_social_profile":
+    case "publish_social_post":
+      return { status: "rejected", reason: "SOCIAL_COMMAND_UNSUPPORTED", state };
     case "branch":
     case "goto_episode":
     case "end_story": {

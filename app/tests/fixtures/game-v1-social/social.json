@@ -1,0 +1,32 @@
+{
+  "apps": [
+    { "id": "courtyard", "display_name": "Двор" },
+    { "id": "lantern", "display_name": "Фонарь" }
+  ],
+  "profiles": [
+    {
+      "id": "mira_courtyard",
+      "app_id": "courtyard",
+      "handle": "mira_walks",
+      "display_name": "Мира",
+      "description": "Заметки о прогулках",
+      "character_id": "mira",
+      "avatar_path": "media/clouds.jpeg",
+      "initially_available": true
+    },
+    {
+      "id": "night_lantern",
+      "app_id": "lantern",
+      "handle": "night_owl",
+      "display_name": "Сова",
+      "character_id": "mira",
+      "initially_available": false
+    }
+  ],
+  "posts": [
+    { "id": "hello", "profile_id": "mira_courtyard", "text": "Всем привет!", "media_ids": [], "initially_published": true },
+    { "id": "plans", "profile_id": "night_lantern", "text": "Завтра будет прогулка.", "media_ids": [], "initially_published": false },
+    { "id": "park_view", "profile_id": "mira_courtyard", "media_ids": ["park"], "initially_published": true },
+    { "id": "walk", "profile_id": "night_lantern", "media_ids": ["fountain", "park"], "initially_published": false }
+  ]
+}

@@ -1,8 +1,10 @@
 import {
   GamePackageError,
+  isSocialCommand,
   isStoryTransfer,
   loadGamePackage,
   MANIFEST_FILE,
+  type GamePackageErrorCode,
   type GamePackageSource,
   type GamePackageV1,
   type VariableConditionV1,
@@ -68,6 +70,62 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
         errors.push(new GamePackageError("INVALID_MEDIA_EXTENSION", mediaFile,
           `Расширение файла «${path}» не соответствует типу медиа «${kind}».`, `/${index}/path`));
       }
+    });
+  }
+
+  const socialFile = manifest.files.social ?? MANIFEST_FILE;
+  const socialAppIds = new Map<string, string>();
+  const socialProfileIds = new Map<string, string>();
+  const socialPostIds = new Map<string, string>();
+  const appByProfile = new Map<string, string>();
+  const appByPost = new Map<string, string>();
+
+  function checkReference(
+    ids: ReadonlyMap<string, string>, id: string, label: string,
+    code: GamePackageErrorCode, file: string, path: string,
+  ): boolean {
+    if (ids.has(id)) return true;
+    errors.push(new GamePackageError(code, file, `${label} «${id}» отсутствует в реестре.`, path));
+    return false;
+  }
+
+  if (game.social) {
+    const mediaPaths = new Set(game.media?.map(({ path }) => path));
+    game.social.apps.forEach(({ id }, index) => {
+      recordId(socialAppIds, id, "ID соцсети", socialFile, `/apps/${index}/id`);
+    });
+    game.social.profiles.forEach(({ id, app_id, character_id, avatar_path }, index) => {
+      const path = `/profiles/${index}`;
+      if (recordId(socialProfileIds, id, "ID профиля", socialFile, `${path}/id`)) {
+        appByProfile.set(id, app_id);
+      }
+      checkReference(socialAppIds, app_id, "Соцсеть", "UNKNOWN_SOCIAL_APP", socialFile, `${path}/app_id`);
+      if (character_id !== undefined) {
+        checkReference(characterIds, character_id, "Персонаж", "UNKNOWN_CHARACTER", socialFile, `${path}/character_id`);
+      }
+      if (avatar_path !== undefined) {
+        if (!/\.(png|jpe?g|webp)$/i.test(avatar_path)) {
+          errors.push(new GamePackageError("INVALID_MEDIA_EXTENSION", socialFile,
+            `Аватар профиля «${id}» (${avatar_path}) должен быть статическим изображением PNG, JPEG или WebP.`, `${path}/avatar_path`));
+        } else if (mediaPaths.has(avatar_path)) {
+          errors.push(new GamePackageError("SOCIAL_AVATAR_IS_STORY_MEDIA", socialFile,
+            `Аватар профиля «${id}» (${avatar_path}) уже объявлен как сюжетное медиа.`, `${path}/avatar_path`));
+        }
+      }
+    });
+    game.social.posts.forEach(({ id, profile_id, media_ids }, index) => {
+      const path = `/posts/${index}`;
+      const first = recordId(socialPostIds, id, "ID публикации", socialFile, `${path}/id`);
+      if (checkReference(socialProfileIds, profile_id, "Профиль", "UNKNOWN_SOCIAL_PROFILE", socialFile, `${path}/profile_id`) && first) {
+        appByPost.set(id, appByProfile.get(profile_id)!);
+      }
+      const attachments = new Map<string, string>();
+      media_ids.forEach((mediaId, mediaIndex) => {
+        const fieldPath = `${path}/media_ids/${mediaIndex}`;
+        if (recordId(attachments, mediaId, `ID вложения публикации «${id}»`, socialFile, fieldPath)) {
+          checkReference(mediaIds, mediaId, "Медиа", "UNKNOWN_MEDIA", socialFile, fieldPath);
+        }
+      });
     });
   }
 
@@ -186,6 +244,20 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
         if (command.type === "advance_time") return;
         if (command.type === "update_variables") {
           checkEffects(command.effects, file, `${path}/effects`);
+          return;
+        }
+        if (isSocialCommand(command)) {
+          const appExists = checkReference(socialAppIds, command.app_id, "Соцсеть", "UNKNOWN_SOCIAL_APP", file, `${path}/app_id`);
+          const unlock = command.type === "unlock_social_profile";
+          const targetId = unlock ? command.profile_id : command.post_id;
+          const targetPath = `${path}/${unlock ? "profile_id" : "post_id"}`;
+          const targetExists = checkReference(unlock ? socialProfileIds : socialPostIds, targetId,
+            unlock ? "Профиль" : "Публикация", unlock ? "UNKNOWN_SOCIAL_PROFILE" : "UNKNOWN_SOCIAL_POST", file, targetPath);
+          const targetApp = (unlock ? appByProfile : appByPost).get(targetId);
+          if (appExists && targetExists && targetApp !== undefined && targetApp !== command.app_id) {
+            errors.push(new GamePackageError("SOCIAL_APP_MISMATCH", file,
+              `Цель «${targetId}» относится к соцсети «${targetApp}», в команде указана «${command.app_id}».`, targetPath));
+          }
           return;
         }
         const { chat_id: chatId } = command;

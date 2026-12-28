@@ -17,7 +17,7 @@
       "type": "object",
       "required": ["type"],
       "properties": {
-        "type": { "enum": ["message", "choice", "advance_time", "unlock_chat", "update_variables", "branch", "goto_episode", "end_story"] }
+        "type": { "enum": ["message", "choice", "advance_time", "unlock_chat", "update_variables", "branch", "goto_episode", "end_story", "unlock_social_profile", "publish_social_post"] }
       },
       "allOf": [
         {
@@ -59,8 +59,38 @@
         {
           "if": { "properties": { "type": { "const": "end_story" } } },
           "then": { "$ref": "#/$defs/end_story" }
+        },
+        {
+          "if": { "properties": { "type": { "const": "unlock_social_profile" } } },
+          "then": { "$ref": "#/$defs/unlock_social_profile" }
+        },
+        {
+          "if": { "properties": { "type": { "const": "publish_social_post" } } },
+          "then": { "$ref": "#/$defs/publish_social_post" }
         }
       ]
+    },
+    "unlock_social_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "app_id", "profile_id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "const": "unlock_social_profile" },
+        "app_id": { "$ref": "#/$defs/id" },
+        "profile_id": { "$ref": "#/$defs/id" }
+      }
+    },
+    "publish_social_post": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "app_id", "post_id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "const": "publish_social_post" },
+        "app_id": { "$ref": "#/$defs/id" },
+        "post_id": { "$ref": "#/$defs/id" }
+      }
     },
     "message": {
       "type": "object",

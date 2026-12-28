@@ -1,0 +1,4 @@
+[
+  { "id": "park", "kind": "image", "path": "media/park.png", "gallery_group": "Прогулка" },
+  { "id": "fountain", "kind": "gif", "path": "media/fountain.gif", "nsfw": true }
+]

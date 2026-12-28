@@ -15,6 +15,7 @@ const schemaKeys = {
   validateMedia: "media",
   validateVariables: "variables",
   validateEpisode: "episode",
+  validateSocial: "social",
 };
 
 for (const key of Object.values(schemaKeys)) {

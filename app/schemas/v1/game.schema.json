@@ -26,7 +26,8 @@
         "characters": { "$ref": "#/$defs/package_path" },
         "chats": { "$ref": "#/$defs/package_path" },
         "media": { "$ref": "#/$defs/local_registry_path" },
-        "variables": { "$ref": "#/$defs/local_registry_path" }
+        "variables": { "$ref": "#/$defs/local_registry_path" },
+        "social": { "$ref": "#/$defs/local_registry_path" }
       }
     },
     "chapters": {

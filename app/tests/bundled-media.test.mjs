@@ -8,26 +8,35 @@ import { build } from "vite";
 
 const appRoot = fileURLToPath(new URL("../", import.meta.url));
 
-async function buildFixture(t, editPackage) {
+async function buildFixture(t, editPackage, {
+  packageSource = "tests/fixtures/game-v1-media", packageFolder = "game",
+} = {}) {
   const temp = await mkdtemp(join(tmpdir(), "phonesim-media-"));
   t.after(() => rm(temp, { recursive: true, force: true }));
   const root = join(temp, "project");
   const dist = join(temp, "dist");
-  const game = join(root, "game");
+  const game = join(root, packageFolder);
   await mkdir(root);
   await cp(join(appRoot, "src"), join(root, "src"), { recursive: true });
-  await cp(join(appRoot, "tests/fixtures/game-v1-media"), game, { recursive: true });
+  await cp(join(appRoot, packageSource), game, { recursive: true });
   await editPackage?.(game, temp);
 
   // Export the same production loader used by main.tsx for headless execution.
   const entry = join(root, "probe.mjs");
   await writeFile(entry, 'export { loadBundledGame } from "./src/platform/bundled-game.ts";\n');
-  await build({
-    root,
-    configFile: join(appRoot, "vite.config.ts"),
-    logLevel: "error",
-    build: { outDir: dist, rollupOptions: { input: entry, preserveEntrySignatures: "strict" } },
-  });
+  const previousPackage = process.env.PHONESIM_PACKAGE;
+  process.env.PHONESIM_PACKAGE = packageFolder;
+  try {
+    await build({
+      root,
+      configFile: join(appRoot, "vite.config.ts"),
+      logLevel: "error",
+      build: { outDir: dist, rollupOptions: { input: entry, preserveEntrySignatures: "strict" } },
+    });
+  } finally {
+    if (previousPackage === undefined) delete process.env.PHONESIM_PACKAGE;
+    else process.env.PHONESIM_PACKAGE = previousPackage;
+  }
   await rm(root, { recursive: true });
 
   const files = await readdir(join(dist, "assets"));
@@ -106,3 +115,38 @@ test("the production media index excludes symlinked files and directories outsid
   });
   assert.deepEqual(requests, []);
 });
+
+
+test("PHONESIM_PACKAGE bundles the social registry and its local assets for production", async (t) => {
+  const { dist, loadBundledGame } = await buildFixture(t, async (game) => {
+    await mkdir(join(game, "media"));
+    for (const asset of ["clouds.jpeg", "park.png", "fountain.gif"]) {
+      await cp(join(appRoot, "tests/fixtures/game-v1-media/media", asset), join(game, "media", asset));
+    }
+  }, { packageSource: "tests/fixtures/game-v1-social", packageFolder: "game-social-probe" });
+  const requests = readOnlyDist(t, dist);
+  const { game, media } = await loadBundledGame();
+  assert.equal(game.manifest.id, "social_fixture");
+  assert.deepEqual(game.social.apps.map(({ id }) => id), ["courtyard", "lantern"]);
+  assert.deepEqual(game.social.posts.at(-1).media_ids, ["fountain", "park"]);
+  for (const [resource, mimeType] of [
+    [media.resolveSocialAvatar("mira_courtyard"), "image/jpeg"],
+    [media.resolve("park"), "image/png"],
+    [media.resolve("fountain"), "image/gif"],
+  ]) {
+    assert.equal(resource.mimeType, mimeType);
+    assert.ok(requests.includes(resource.url));
+  }
+  assert.equal(requests.length, 3);
+});
+
+for (const [folder, id, mediaCount] of [["game", "same_table", 4], ["game-until-saturday", "until_saturday", 0]]) {
+  test(`production loader loads ${folder} without a social registry`, async (t) => {
+    const { dist, loadBundledGame } = await buildFixture(t, undefined, { packageSource: folder, packageFolder: folder });
+    const requests = readOnlyDist(t, dist);
+    const { game } = await loadBundledGame();
+    assert.equal(game.manifest.id, id);
+    assert.equal(game.social, undefined);
+    assert.equal(requests.length, mediaCount);
+  });
+}

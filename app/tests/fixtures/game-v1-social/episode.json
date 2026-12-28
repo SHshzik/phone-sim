@@ -1,0 +1,8 @@
+{
+  "id": "social",
+  "commands": [
+    { "id": "unlock", "type": "unlock_social_profile", "app_id": "lantern", "profile_id": "night_lantern" },
+    { "id": "publish", "type": "publish_social_post", "app_id": "lantern", "post_id": "plans" },
+    { "id": "finish", "type": "end_story" }
+  ]
+}

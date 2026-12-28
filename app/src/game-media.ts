@@ -11,7 +11,10 @@ type MediaEntry = NonNullable<GamePackageV1["media"]>[number];
 
 export type GameMediaResource = Readonly<MediaEntry & { url: string; mimeType: MediaMimeType }>;
 
+type LocalImageResource = Readonly<{ url: string; mimeType: MediaMimeType }>;
+
 export interface GameMediaResolver {
+  resolveSocialAvatar(profileId: string): LocalImageResource | undefined;
   resolve(id: string): GameMediaResource;
   /** Call after a validated resource fails to decode in the viewer. */
   decodeError(id: string): GamePackageError;
@@ -20,32 +23,43 @@ export interface GameMediaResolver {
 export async function prepareGameMedia(game: ValidatedGamePackageV1, source: GameMediaSource): Promise<GameMediaResolver> {
   const registry = game.manifest.files.media ?? MANIFEST_FILE;
   const resources = new Map<string, { resource: GameMediaResource; fieldPath: string }>();
-  const checkedPaths = new Map<string, { url: string; mimeType: MediaMimeType }>();
+  const avatars = new Map<string, LocalImageResource>();
+  const checkedPaths = new Map<string, LocalImageResource>();
+
+  async function checkImage(path: string, file: string, fieldPath: string, label: string): Promise<LocalImageResource> {
+    const checked = checkedPaths.get(path);
+    if (checked) return checked;
+    const asset = source.find(path);
+    if (!asset) {
+      throw new GamePackageError("MEDIA_UNREADABLE", file, `${label}: файл отсутствует в пакете.`, fieldPath);
+    }
+    let bytes: Uint8Array;
+    try {
+      bytes = await asset.readBytes();
+    } catch {
+      throw new GamePackageError("MEDIA_UNREADABLE", file, `${label}: не удалось прочитать файл пакета.`, fieldPath);
+    }
+    const mimeType = detectMediaMimeType(path, bytes);
+    if (!mimeType) {
+      throw new GamePackageError("INVALID_MEDIA_CONTENT", file,
+        `${label}: содержимое повреждено, не соответствует формату или использует неподдерживаемую анимацию.`, fieldPath);
+    }
+    const resource = Object.freeze({ url: asset.url, mimeType });
+    checkedPaths.set(path, resource);
+    return resource;
+  }
 
   for (const [index, entry] of (game.media ?? []).entries()) {
     const fieldPath = `/${index}/path`;
-    const label = `Медиа «${entry.id}» (${entry.path})`;
-    let checked = checkedPaths.get(entry.path);
-    if (!checked) {
-      const asset = source.find(entry.path);
-      if (!asset) {
-        throw new GamePackageError("MEDIA_UNREADABLE", registry, `${label}: файл отсутствует в пакете.`, fieldPath);
-      }
-      let bytes: Uint8Array;
-      try {
-        bytes = await asset.readBytes();
-      } catch {
-        throw new GamePackageError("MEDIA_UNREADABLE", registry, `${label}: не удалось прочитать файл пакета.`, fieldPath);
-      }
-      const mimeType = detectMediaMimeType(entry.path, bytes);
-      if (!mimeType) {
-        throw new GamePackageError("INVALID_MEDIA_CONTENT", registry,
-          `${label}: содержимое повреждено, не соответствует формату или использует неподдерживаемую анимацию.`, fieldPath);
-      }
-      checked = { url: asset.url, mimeType };
-      checkedPaths.set(entry.path, checked);
-    }
+    const checked = await checkImage(entry.path, registry, fieldPath, `Медиа «${entry.id}» (${entry.path})`);
     resources.set(entry.id, { resource: Object.freeze({ ...entry, ...checked }), fieldPath });
+  }
+
+  for (const [index, { id, avatar_path }] of (game.social?.profiles ?? []).entries()) {
+    if (avatar_path === undefined) continue;
+    const avatar = await checkImage(avatar_path, game.manifest.files.social ?? MANIFEST_FILE,
+      `/profiles/${index}/avatar_path`, `Аватар профиля «${id}» (${avatar_path})`);
+    avatars.set(id, avatar);
   }
 
   function lookup(id: string) {
@@ -55,6 +69,7 @@ export async function prepareGameMedia(game: ValidatedGamePackageV1, source: Gam
   }
 
   return Object.freeze({
+    resolveSocialAvatar: (profileId: string) => avatars.get(profileId),
     resolve(id: string) {
       return lookup(id).resource;
     },
