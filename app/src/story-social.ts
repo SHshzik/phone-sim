@@ -180,3 +180,19 @@ export function getSocialPublicationTime(
   if (!post || !isAvailableSocialProfile(registry, state, appId, post.profile_id)) return undefined;
   return state.publications.find((publication) => publication.postId === postId)?.publishedAtMinutes;
 }
+
+export function getSubscribedSocialPublication(
+  registry: SocialRegistryV1 | undefined, state: StorySocialStateV1, appId: string, postId: string,
+) {
+  const app = registry?.apps.find(({ id }) => id === appId);
+  const post = registry?.posts.find(({ id }) => id === postId);
+  if (!app || !post || !state.subscribedProfileIds.includes(post.profile_id)) return undefined;
+  const profile = registry?.profiles.find(({ id, app_id }) => id === post.profile_id && app_id === appId);
+  if (!profile || !state.availableProfileIds.includes(profile.id)) return undefined;
+  const publication = state.publications.find((entry) => entry.postId === postId);
+  if (!publication) return undefined;
+  return {
+    appId, postId, profileId: profile.id, publishedAtMinutes: publication.publishedAtMinutes,
+    title: `${app.display_name} · @${profile.handle}`,
+  };
+}

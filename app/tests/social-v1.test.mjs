@@ -15,7 +15,7 @@ const assets = new URL("./fixtures/game-v1-media/", import.meta.url);
 
 async function load(edit = () => {}) {
   const files = Object.fromEntries(await Promise.all(
-    ["game", "characters", "chats", "media", "social", "variables", "episode", "with-publication", "quiet"].map(async (key) => [
+    ["game", "characters", "chats", "media", "social", "variables", "episode", "with-publication", "with-notifications", "quiet"].map(async (key) => [
       key, JSON.parse(await readFile(new URL(key + ".json", fixture), "utf8")),
     ]),
   ));
@@ -270,6 +270,7 @@ test("invalid live references reject without committing or retrying", async () =
     callback();
     assert.equal(callbacks.size, 0);
     assert.deepEqual(rejections, ["INVALID_SOCIAL_COMMAND"]);
+    assert.equal(playback.getView().socialNotification, undefined);
   }
 });
 
@@ -540,12 +541,14 @@ test("subscription checks the active network and context token, then the gallery
   assert.equal(session.getStory().cursor.commandId, "publish_walk");
   run.tick();
   assert.deepEqual(session.getCollection().openedMediaIds, ["park", "bridge"]);
+  assert.equal(session.getView().socialNotification, undefined);
   // The pending publication is cancelled in social context, even with an active subscription.
   const [pausedPublication] = run.callbacks.keys();
   session.activate(courtyard);
   pausedPublication();
   assert.equal(run.callbacks.size, 0);
   assert.equal(session.getStory().cursor.commandId, "publish_update");
+  assert.equal(session.getView().socialNotification, undefined);
   session.activate(chat("park_chat"));
   await session.flush();
   const beforePublication = run.writes.length;
@@ -584,12 +587,14 @@ test("late subscription after completion opens all eligible media; older slots a
     run.tick();
   }
   const done = session.getStory();
+  assert.equal(session.getView().socialNotification, undefined);
   assert.deepEqual(session.getCollection().openedMediaIds, ["park"]); // The chat already delivered this image.
   assert.deepEqual(session.getSocialView("courtyard").feed, []);
   assert.equal(done.status, "story-completed");
   session.activate(courtyard);
   const stale = subscription(session);
   assert.equal(session.subscribeToSocialProfile(stale), true);
+  assert.equal(session.getView().socialNotification, undefined);
   assert.deepEqual(session.getStory().cursor, done.cursor);
   assert.equal(session.getStory().storyMinutes, done.storyMinutes);
   assert.equal(run.callbacks.size, 0);
@@ -624,6 +629,7 @@ test("late subscription after completion opens all eligible media; older slots a
   reachSocialBranch(session, run, "keep");
   run.tick();
   assert.deepEqual(session.getStory().visitedEpisodeIds, ["social", "quiet"]);
+  assert.equal(session.getView().socialNotification, undefined);
   assert.deepEqual(session.getSocialView("courtyard").feed.map(({ postId }) => postId), ["hello", "park_view"]);
   assert.deepEqual(session.getCollection().openedMediaIds, ["park", "bridge", "fountain"]);
   await session.flush();
@@ -672,6 +678,133 @@ test("subscription persists profile before current and retries the latest snapsh
   assert.deepEqual(run.writes.slice(beforeLoad), ["profile", "current"]);
   assert.deepEqual(resumed.getCollection().openedMediaIds, ["park", "bridge"]);
   assert.equal(run.files.get("slot-subscribed"), slot);
+});
+
+test("publication notifications follow committed chat steps and are scoped to one playthrough", async () => {
+  const game = await load(({ game }) => {
+    game.chapters.flatMap(({ episodes }) => episodes)
+      .find(({ id }) => id === "with_publication").file = "with-notifications.json";
+  });
+  const run = await socialSession(game);
+  const session = await run.open();
+  const notification = () => session.getView().socialNotification;
+  assert.equal(notification(), undefined);
+  session.activate(courtyard);
+  assert.equal(session.subscribeToSocialProfile(subscription(session)), true);
+  assert.equal(notification(), undefined);
+
+  reachSocialBranch(session, run);
+  assert.equal(notification(), undefined); // The earlier publication was made while its profile was hidden.
+  session.activate(lantern);
+  assert.equal(session.subscribeToSocialProfile(subscription(session, "lantern", "night_lantern")), true);
+  assert.equal(notification(), undefined); // Unlocking and subscribing cannot replay the earlier publication.
+  await session.saveSlot("slot-before-publications");
+  session.activate(chat("park_chat"));
+  run.tick(); // Repeating an initially published post does not notify.
+  assert.equal(notification(), undefined);
+  const [publishWalk] = run.callbacks.keys();
+  run.tick();
+  const first = notification();
+  assert.deepEqual(first, {
+    key: first.key, appId: "lantern", postId: "walk", profileId: "night_lantern",
+    publishedAtMinutes: startMinutes + 7, title: "Фонарь · @night_owl",
+  });
+  assert.equal(Object.isFrozen(first), true);
+  await session.flush();
+  run.tick();
+  const second = notification();
+  assert.deepEqual(second, {
+    key: second.key, appId: "courtyard", postId: "courtyard_update", profileId: "mira_courtyard",
+    publishedAtMinutes: startMinutes + 7, title: "Двор · @mira_walks",
+  });
+  assert.notEqual(first.key, second.key);
+  publishWalk(); // A callback from a completed step cannot replace a newer notification.
+  assert.equal(session.dismissSocialNotification(first.key), false);
+  assert.equal(session.activateSocialNotification(first.key), undefined);
+  assert.strictEqual(notification(), second);
+  session.activate(messenger);
+  assert.strictEqual(notification(), second);
+  session.activate(chat("park_chat"));
+  run.tick(); // Repeating a new post keeps the existing key.
+  assert.strictEqual(notification(), second);
+  run.tick();
+  assert.equal(session.getStory().status, "story-completed");
+  assert.strictEqual(notification(), second);
+  await session.saveSlot("slot-after-publications");
+  assert.equal((await run.open()).getView().socialNotification, undefined);
+
+  const story = session.getStory();
+  const collection = session.getCollection();
+  const writes = run.writes.length;
+  const revision = session.getRevision();
+  const author = game.social.profiles.find(({ id }) => id === second.profileId);
+  author.app_id = "lantern";
+  assert.equal(session.activateSocialNotification(second.key), undefined);
+  assert.strictEqual(notification(), second);
+  author.app_id = "courtyard";
+  assert.deepEqual(session.activateSocialNotification(second.key), { appId: "courtyard", postId: "courtyard_update" });
+  assert.equal(session.getRevision(), revision + 1);
+  assert.equal(notification(), undefined);
+  assert.equal(session.activateSocialNotification(second.key), undefined);
+  assert.strictEqual(session.getStory(), story);
+  assert.strictEqual(session.getCollection(), collection);
+  assert.deepEqual(session.getView().context, chat("park_chat"));
+  await session.flush();
+  assert.equal(run.writes.length, writes);
+
+  await session.loadSlot("slot-before-publications");
+  assert.equal(notification(), undefined);
+  session.activate(chat("park_chat"));
+  run.tick();
+  run.tick();
+  const replay = notification();
+  assert.equal(replay.postId, first.postId);
+  assert.notEqual(replay.key, first.key);
+  assert.equal(session.activateSocialNotification(first.key), undefined);
+  assert.equal(session.dismissSocialNotification(first.key), false);
+  assert.equal(session.dismissSocialNotification(replay.key), true);
+  assert.equal(notification(), undefined);
+  run.tick();
+  const switchingKey = notification().key;
+  const switching = session.loadSlot("slot-after-publications");
+  assert.equal(session.activateSocialNotification(switchingKey), undefined);
+  assert.equal(session.dismissSocialNotification(switchingKey), false);
+  await switching;
+  assert.equal(notification(), undefined);
+  assert.equal(session.activateSocialNotification(switchingKey), undefined);
+
+  await session.loadSlot("slot-before-publications");
+  session.activate(chat("park_chat"));
+  run.tick();
+  run.tick();
+  const beforeNew = notification().key;
+  await session.startNewStory();
+  assert.equal(notification(), undefined);
+  assert.equal(session.activateSocialNotification(beforeNew), undefined);
+});
+
+test("autosave failure and retry do not replay publication notifications", async () => {
+  const game = await load();
+  const run = await socialSession(game);
+  const session = await run.open();
+  session.activate(courtyard);
+  assert.equal(session.subscribeToSocialProfile(subscription(session)), true);
+  reachSocialBranch(session, run);
+  run.tick(); // Unsubscribed network.
+  await session.flush();
+  run.failNextProfile();
+  run.tick(); // The new post unlocks collectible media and the story step commits in memory.
+  const notification = session.getView().socialNotification;
+  assert.equal(notification.postId, "courtyard_update");
+  await assert.rejects(session.flush(), /profile write failed/);
+  assert.strictEqual(session.getView().socialNotification, notification);
+  assert.equal(session.dismissSocialNotification(notification.key), true);
+  await session.retryAutosave();
+  assert.equal(session.getView().socialNotification, undefined);
+  assert.equal((await run.open()).getView().socialNotification, undefined);
+  run.tick(); // Repeating the publication after dismissal cannot produce a new notification.
+  assert.equal(session.getView().socialNotification, undefined);
+  await session.flush();
 });
 
 test("subscription codec accepts earlier v1 with social commands and rejects malformed or unavailable IDs", async () => {

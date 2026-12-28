@@ -7,7 +7,7 @@ import {
   advanceEpisode, getAvailableChats, getNextStoryCommand, getPendingChoice, isValidStoryState, stepStory, subscribeToSocialProfile,
   type StoryMessageV1, type StoryStateV1,
 } from "./story-execution.ts";
-import { getSocialCatalog, getSocialFeed, getSocialSubscriptions } from "./story-social.ts";
+import { getSocialCatalog, getSocialFeed, getSocialSubscriptions, getSubscribedSocialPublication } from "./story-social.ts";
 
 type PlaybackOptions = Omit<Parameters<typeof createMessageScheduler>[1], "commitStory"> & {
   readonly commitStory: (state: StoryStateV1, collectionChanged: boolean) => void;
@@ -21,6 +21,15 @@ export type PhoneContext =
   | { readonly screen: "social"; readonly appId: string };
 
 export type SocialSubscriptionAction = Readonly<{ appId: string; profileId: string; contextToken: symbol }>;
+
+export type SocialPublicationNotification = Readonly<{
+  key: symbol;
+  appId: string;
+  postId: string;
+  profileId: string;
+  publishedAtMinutes: number;
+  title: string;
+}>;
 
 type ControlStep = { readonly episodeId: string; readonly commandId: string | null };
 type PendingControl = ControlStep & { readonly cancel: () => void };
@@ -50,6 +59,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
 
   let context: PhoneContext = { screen: "home" };
   let socialContextToken: symbol | undefined;
+  let socialNotification: SocialPublicationNotification | undefined;
   let speed = 1;
   let autoReplies = false;
   let pendingControl: PendingControl | undefined;
@@ -109,12 +119,18 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       const current = controlStep(state);
       if (current?.episodeId !== episodeId || current.commandId !== commandId) return;
 
+      const command = getNextStoryCommand(game, state);
       const result = commandId === null
         ? advanceEpisode(game, state, episodeId)
         : stepStory(game, state, { episodeId, commandId });
       if (result.status !== "applied") {
         options.reportRejection?.(result.reason);
         return;
+      }
+      if (command?.type === "publish_social_post" &&
+          result.state.social.publications.length > state.social.publications.length) {
+        const publication = getSubscribedSocialPublication(game.social, result.state.social, command.app_id, command.post_id);
+        if (publication) socialNotification = Object.freeze({ ...publication, key: Symbol() });
       }
       publish(result.state);
     });
@@ -150,6 +166,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   function reset() {
     context = { screen: "home" };
     socialContextToken = undefined;
+    socialNotification = undefined;
     stopControl();
     scheduler.reset();
   }
@@ -180,8 +197,22 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
         ...(socialContextToken === undefined ? {} : { socialContextToken }),
         availableChats,
         route,
+        socialNotification,
         choice: route.status === "chat" && !route.waitingForChat ? getPendingChoice(game, state) : undefined,
       } as const;
+    },
+    dismissSocialNotification(key: symbol): boolean {
+      if (!socialNotification || socialNotification.key !== key) return false;
+      socialNotification = undefined;
+      return true;
+    },
+    activateSocialNotification(key: symbol): Readonly<{ appId: string; postId: string }> | undefined {
+      if (!socialNotification || socialNotification.key !== key) return undefined;
+      const { appId, postId, profileId } = socialNotification;
+      const publication = getSubscribedSocialPublication(game.social, options.readStory().social, appId, postId);
+      if (publication?.profileId !== profileId) return undefined;
+      socialNotification = undefined;
+      return { appId, postId };
     },
     getSocialView(appId: string) {
       const { social } = options.readStory();

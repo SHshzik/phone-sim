@@ -225,6 +225,17 @@ function createSession(
     getStory: () => story,
     getSettings: () => settings,
     getView: () => playback.getView(),
+    dismissSocialNotification(key: symbol): boolean {
+      if (transitioning || !playback.dismissSocialNotification(key)) return false;
+      publish();
+      return true;
+    },
+    activateSocialNotification(key: symbol) {
+      if (transitioning) return undefined;
+      const target = playback.activateSocialNotification(key);
+      if (target) publish();
+      return target;
+    },
     getSocialView: (appId: string) => playback.getSocialView(appId),
     getSocialAttachment: (...args: Parameters<typeof playback.getSocialAttachment>) =>
       playback.getSocialAttachment(...args),
