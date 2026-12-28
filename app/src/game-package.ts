@@ -144,9 +144,19 @@ export function isSocialCommand(command: Readonly<StoryCommandV1> | undefined): 
   return command?.type === "unlock_social_profile" || command?.type === "publish_social_post";
 }
 
+export type WaitForActionCommandV1 = {
+  id: string;
+  type: "wait_for_action";
+  chat_id: string;
+  action: { app_id: string } & (
+    | { type: "subscribe_social_profile"; profile_id: string }
+    | { type: "view_social_post"; post_id: string }
+  );
+};
+
 export type StoryCommandV1 =
   | MessageCommandV1 | ChoiceCommandV1 | AdvanceTimeCommandV1 | UnlockChatCommandV1 | UpdateVariablesCommandV1
-  | StoryTransferCommandV1 | SocialCommandV1;
+  | StoryTransferCommandV1 | SocialCommandV1 | WaitForActionCommandV1;
 
 export function isStoryTransfer(command: Readonly<StoryCommandV1> | undefined): command is Readonly<StoryTransferCommandV1> {
   return command?.type === "branch" || command?.type === "goto_episode" || command?.type === "end_story";

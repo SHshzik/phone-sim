@@ -45,7 +45,7 @@ type ReadyRejection = PositionRejection | "EPISODE_COMPLETED" | "STORY_COMPLETED
 type EffectRejection = "INVALID_VARIABLE_EFFECT" | "VARIABLE_OVERFLOW";
 type CommandRejection = ReadyRejection | "TIME_OVERFLOW" | "CHAT_LOCKED" | EffectRejection;
 type TransferRejection = "INVALID_VARIABLE_CONDITION" | "INVALID_STORY_TRANSFER";
-type StepRejection = CommandRejection | "CHOICE_REQUIRED" | "INVALID_SOCIAL_COMMAND" | TransferRejection;
+type StepRejection = CommandRejection | "CHOICE_REQUIRED" | "INVALID_SOCIAL_COMMAND" | "ACTION_WAIT_UNSUPPORTED" | TransferRejection;
 type ChoiceRejection = CommandRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION";
 type AdvanceRejection = PositionRejection | "EPISODE_NOT_COMPLETED" | "STORY_COMPLETED" | "STALE_EPISODE";
 
@@ -243,6 +243,7 @@ function locatePosition(
 
     for (let offset = 0; offset < executedCount; offset++) {
       const command = commands[offset];
+      if (command.type === "wait_for_action") return "INVALID_CURSOR";
       if (isStoryTransfer(command)) {
         if (legacyRoute) return "INVALID_CURSOR";
         const transfer = resolveTransfer({ episode: visited, index, commandIndex: offset, episodesById }, command, { variables });
@@ -471,6 +472,8 @@ export function stepStory(
   const { episode, commandIndex } = position;
   const command = episode.commands[commandIndex];
   switch (command.type) {
+    case "wait_for_action":
+      return { status: "rejected", reason: "ACTION_WAIT_UNSUPPORTED", state };
     case "unlock_social_profile":
     case "publish_social_post": {
       const result = position.social.apply(command, state.storyMinutes);

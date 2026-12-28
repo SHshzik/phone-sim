@@ -209,6 +209,19 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
     }
   }
 
+  function checkSocialTarget(appId: string, field: "profile_id" | "post_id", targetId: string, file: string, path: string) {
+    const appExists = checkReference(socialAppIds, appId, "Соцсеть", "UNKNOWN_SOCIAL_APP", file, `${path}/app_id`);
+    const profile = field === "profile_id";
+    const targetPath = `${path}/${field}`;
+    const targetExists = checkReference(profile ? socialProfileIds : socialPostIds, targetId,
+      profile ? "Профиль" : "Публикация", profile ? "UNKNOWN_SOCIAL_PROFILE" : "UNKNOWN_SOCIAL_POST", file, targetPath);
+    const targetApp = (profile ? appByProfile : appByPost).get(targetId);
+    if (appExists && targetExists && targetApp !== undefined && targetApp !== appId) {
+      errors.push(new GamePackageError("SOCIAL_APP_MISMATCH", file,
+        `Цель «${targetId}» относится к соцсети «${targetApp}», в команде указана «${appId}».`, targetPath));
+    }
+  }
+
   const chapterIds = new Map<string, string>();
   const episodeIds = new Map<string, string>();
   const messageIds = new Map<string, string>();
@@ -247,21 +260,24 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
           return;
         }
         if (isSocialCommand(command)) {
-          const appExists = checkReference(socialAppIds, command.app_id, "Соцсеть", "UNKNOWN_SOCIAL_APP", file, `${path}/app_id`);
-          const unlock = command.type === "unlock_social_profile";
-          const targetId = unlock ? command.profile_id : command.post_id;
-          const targetPath = `${path}/${unlock ? "profile_id" : "post_id"}`;
-          const targetExists = checkReference(unlock ? socialProfileIds : socialPostIds, targetId,
-            unlock ? "Профиль" : "Публикация", unlock ? "UNKNOWN_SOCIAL_PROFILE" : "UNKNOWN_SOCIAL_POST", file, targetPath);
-          const targetApp = (unlock ? appByProfile : appByPost).get(targetId);
-          if (appExists && targetExists && targetApp !== undefined && targetApp !== command.app_id) {
-            errors.push(new GamePackageError("SOCIAL_APP_MISMATCH", file,
-              `Цель «${targetId}» относится к соцсети «${targetApp}», в команде указана «${command.app_id}».`, targetPath));
+          if (command.type === "unlock_social_profile") {
+            checkSocialTarget(command.app_id, "profile_id", command.profile_id, file, path);
+          } else {
+            checkSocialTarget(command.app_id, "post_id", command.post_id, file, path);
           }
           return;
         }
         const { chat_id: chatId } = command;
         switch (command.type) {
+          case "wait_for_action": {
+            const { action } = command;
+            if (action.type === "subscribe_social_profile") {
+              checkSocialTarget(action.app_id, "profile_id", action.profile_id, file, `${path}/action`);
+            } else {
+              checkSocialTarget(action.app_id, "post_id", action.post_id, file, `${path}/action`);
+            }
+            break;
+          }
           case "message":
             recordId(messageIds, command.message_id, "ID сообщения", file, `${path}/message_id`);
             if (command.media_id !== undefined && !mediaIds.has(command.media_id)) {

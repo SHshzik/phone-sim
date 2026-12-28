@@ -15,7 +15,8 @@ const assets = new URL("./fixtures/game-v1-media/", import.meta.url);
 
 async function load(edit = () => {}) {
   const files = Object.fromEntries(await Promise.all(
-    ["game", "characters", "chats", "media", "social", "variables", "episode", "with-publication", "with-notifications", "quiet"].map(async (key) => [
+    ["game", "characters", "chats", "media", "social", "variables", "episode", "with-publication",
+      "with-notifications", "with-action-waits", "quiet"].map(async (key) => [
       key, JSON.parse(await readFile(new URL(key + ".json", fixture), "utf8")),
     ]),
   ));
@@ -805,6 +806,110 @@ test("autosave failure and retry do not replay publication notifications", async
   run.tick(); // Repeating the publication after dismissal cannot produce a new notification.
   assert.equal(session.getView().socialNotification, undefined);
   await session.flush();
+});
+
+function loadActionWaits(edit = () => {}) {
+  return load(({ game, "with-action-waits": episode }) => {
+    game.chapters[0].episodes.find(({ id }) => id === episode.id).file = "with-action-waits.json";
+    edit(episode.commands);
+  });
+}
+
+for (const [label, edit] of [
+  ["missing chat", (commands) => { delete commands[2].chat_id; }],
+  ["missing action", (commands) => { delete commands[2].action; }],
+  ["invalid command ID", (commands) => { commands[2].id = "A B"; }],
+  ["unknown action", (commands) => { commands[2].action.type = "react"; }],
+  ["wrong target field", (commands) => { commands[4].action = { type: "view_social_post", app_id: "lantern", profile_id: "night_lantern" }; }],
+  ["additional target field", (commands) => { commands[2].action.post_id = "hello"; }],
+  ["extra command field", (commands) => { commands[2].delay_ms = 10; }],
+  ["URL in action", (commands) => { commands[4].action.url = "https://example.org"; }],
+  ["action array", (commands) => { commands[2].action = [commands[2].action]; }],
+]) {
+  test(`action wait schema rejects ${label}`, async () => {
+    await assert.rejects(loadActionWaits(edit), { code: "INVALID_STRUCTURE", file: "with-action-waits.json" });
+  });
+}
+
+for (const [label, index, field, value, code, path] of [
+  ["unknown chat", 2, "chat_id", "missing", "UNKNOWN_CHAT", "chat_id"],
+  ["unknown network", 2, "app_id", "missing", "UNKNOWN_SOCIAL_APP", "action/app_id"],
+  ["unknown profile", 2, "profile_id", "missing", "UNKNOWN_SOCIAL_PROFILE", "action/profile_id"],
+  ["unknown post", 4, "post_id", "missing", "UNKNOWN_SOCIAL_POST", "action/post_id"],
+  ["profile in another network", 2, "app_id", "lantern", "SOCIAL_APP_MISMATCH", "action/profile_id"],
+  ["post in another network", 4, "app_id", "courtyard", "SOCIAL_APP_MISMATCH", "action/post_id"],
+  ["duplicate command ID", 2, "id", "offer_post", "DUPLICATE_ID", "id"],
+]) {
+  test(`action wait validation rejects ${label}`, async () => {
+    await assert.rejects(loadActionWaits((commands) => {
+      const command = commands[index];
+      (field === "id" || field === "chat_id" ? command : command.action)[field] = value;
+    }), (error) => {
+      assert.ok(error instanceof GamePackageValidationError);
+      assert.deepEqual(error.errors.map(({ code, file, fieldPath }) => [code, file, fieldPath]),
+        [[code, "with-action-waits.json", `/commands/${index}/${path}`]]);
+      return true;
+    });
+  });
+}
+
+test("action wait loading checks references without assuming route availability", async () => {
+  const game = await loadActionWaits((commands) => {
+    commands[2].action = { type: "subscribe_social_profile", app_id: "lantern", profile_id: "night_lantern" };
+    commands[4].action = { type: "view_social_post", app_id: "courtyard", post_id: "courtyard_update" };
+  });
+  const state = createInitialStoryState(game);
+  assert.equal(state.social.availableProfileIds.includes("night_lantern"), false);
+  assert.equal(state.social.publications.some(({ postId }) => postId === "courtyard_update"), false);
+});
+
+test("action waits stop both direct and scheduled progression and restore only unexecuted cursors", async () => {
+  for (const [waitId, subsequentId] of [["wait_subscription", "mention_lantern"], ["wait_view", "finish_shared"]]) {
+    // Test the second gate independently by removing the earlier one from this package.
+    const game = await loadActionWaits((commands) => {
+      if (waitId === "wait_view") commands.splice(2, 1);
+    });
+    const run = await socialSession(game);
+    const session = await run.open();
+    reachSocialBranch(session, run);
+    run.tick(); // Publish the post before the gate.
+    assert.equal(run.callbacks.size, 1);
+    const [messageTick] = run.callbacks.keys();
+    run.tick(1000);
+    if (waitId === "wait_view") run.tick(1000);
+    const state = session.getStory();
+    const { cursor, storyMinutes } = state;
+    assert.equal(cursor.commandId, waitId);
+    const rejection = stepStory(game, state, cursor);
+    assert.deepEqual(rejection, { status: "rejected", reason: "ACTION_WAIT_UNSUPPORTED", state });
+    assert.strictEqual(rejection.state, state);
+    assert.equal(stepStory(game, state, { ...cursor, commandId: subsequentId }).reason, "STALE_CURSOR");
+    assert.deepEqual(session.getView().route, { status: "blocked", reason: "ACTION_WAIT_UNSUPPORTED" });
+    for (const context of [lantern, messenger, chat("park_chat")]) {
+      assert.equal(session.activate(context), true);
+      assert.equal(session.accelerate(cursor), false);
+      assert.equal(session.send(cursor), false);
+      assert.equal(session.selectChoice(cursor, "share"), false);
+      assert.equal(run.callbacks.size, 0);
+    }
+    messageTick();
+    assert.strictEqual(session.getStory(), state);
+    assert.equal(session.getStory().storyMinutes, storyMinutes);
+    assert.equal(run.callbacks.size, 0);
+    await session.flush();
+    await session.saveSlot("slot-waiting");
+    const restored = await run.open();
+    assert.deepEqual(restored.getStory(), state);
+    await restored.loadSlot("slot-waiting");
+    assert.deepEqual(restored.getStory(), state);
+    assert.deepEqual(restored.getView().route, { status: "blocked", reason: "ACTION_WAIT_UNSUPPORTED" });
+    assert.equal(run.callbacks.size, 0);
+
+    const current = JSON.parse(run.files.get("current"));
+    current.story.cursor.commandId = subsequentId;
+    assert.equal(isValidStoryState(game, current.story), false);
+    assert.throws(() => parseSave(game, "current", JSON.stringify(current)), { code: "INCOMPATIBLE_STORY" });
+  }
 });
 
 test("subscription codec accepts earlier v1 with social commands and rejects malformed or unavailable IDs", async () => {

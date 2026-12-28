@@ -119,6 +119,10 @@ test("the production media index excludes symlinked files and directories outsid
 
 test("PHONESIM_PACKAGE bundles the social registry and its local assets for production", async (t) => {
   const { dist, loadBundledGame } = await buildFixture(t, async (game) => {
+    const manifestPath = join(game, "game.json");
+    const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+    manifest.chapters[0].episodes.find(({ id }) => id === "with_publication").file = "with-action-waits.json";
+    await writeFile(manifestPath, JSON.stringify(manifest));
     await mkdir(join(game, "media"));
     for (const asset of ["clouds.jpeg", "park.png", "bridge.JPG", "bench.webp", "fountain.gif"]) {
       await cp(join(appRoot, "tests/fixtures/game-v1-media/media", asset), join(game, "media", asset));
@@ -129,6 +133,11 @@ test("PHONESIM_PACKAGE bundles the social registry and its local assets for prod
   assert.equal(game.manifest.id, "social_fixture");
   assert.deepEqual(game.social.apps.map(({ id }) => id), ["courtyard", "lantern"]);
   assert.deepEqual(game.social.posts.at(-1).media_ids, ["fountain", "park"]);
+  const waits = game.chapters[0].episodes[1].commands.filter(({ type }) => type === "wait_for_action");
+  assert.deepEqual(waits.map(({ action }) => action), [
+    { type: "subscribe_social_profile", app_id: "courtyard", profile_id: "mira_courtyard" },
+    { type: "view_social_post", app_id: "lantern", post_id: "walk" },
+  ]);
   for (const [resource, mimeType] of [
     [media.resolveSocialAvatar("mira_courtyard"), "image/jpeg"],
     [media.resolve("park"), "image/png"],

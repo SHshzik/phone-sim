@@ -1,0 +1,11 @@
+{
+  "id": "with_publication",
+  "commands": [
+    { "id": "publish_walk", "type": "publish_social_post", "app_id": "lantern", "post_id": "walk" },
+    { "id": "offer_post", "type": "message", "message_id": "offer_walk_post", "chat_id": "park_chat", "sender_id": "mira", "text": "Фото уже в ленте." },
+    { "id": "wait_subscription", "type": "wait_for_action", "chat_id": "park_chat", "action": { "type": "subscribe_social_profile", "app_id": "courtyard", "profile_id": "mira_courtyard" } },
+    { "id": "mention_lantern", "type": "message", "message_id": "mention_lantern_post", "chat_id": "park_chat", "sender_id": "mira", "text": "А в «Фонаре» ещё одно фото." },
+    { "id": "wait_view", "type": "wait_for_action", "chat_id": "park_chat", "action": { "type": "view_social_post", "app_id": "lantern", "post_id": "walk" } },
+    { "id": "finish_shared", "type": "end_story" }
+  ]
+}
