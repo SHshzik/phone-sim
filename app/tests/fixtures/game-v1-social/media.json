@@ -1,4 +1,6 @@
 [
   { "id": "park", "kind": "image", "path": "media/park.png", "gallery_group": "Прогулка" },
+  { "id": "bridge", "kind": "image", "path": "media/bridge.JPG", "gallery_group": "Прогулка" },
+  { "id": "bench", "kind": "image", "path": "media/bench.webp", "collectible": false },
   { "id": "fountain", "kind": "gif", "path": "media/fountain.gif", "nsfw": true }
 ]

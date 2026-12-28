@@ -1,5 +1,5 @@
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
-import { mergeMediaReceipts, restoreMediaCollection, type MediaCollectionStateV1 } from "./media-collection.ts";
+import { mergeStoryMediaReceipts, restoreMediaCollection, type MediaCollectionStateV1 } from "./media-collection.ts";
 import { createInitialStoryState, restoreStoryState, type StoryStateV1 } from "./story-execution.ts";
 
 export type ReadingSettings = {
@@ -187,8 +187,8 @@ export function restoreSavedSession(
   const story = progress === undefined
     ? createInitialStoryState(game)
     : validate(game, progress.kind, progress).story;
-  const collection = mergeMediaReceipts(
-    validatedProfile.collection, collectibleIds(game), game.manifest.player_character_id, story.messages,
+  const collection = mergeStoryMediaReceipts(
+    game, story, validatedProfile.collection, collectibleIds(game),
   );
   return { story, profile: { ...validatedProfile, collection } };
 }

@@ -8,7 +8,7 @@ import { openPersistentSession } from "../src/persistent-session.ts";
 import { createSaveRepository } from "../src/platform/save-repository.ts";
 import { getSocialApps, getAvailableSocialProfiles, getPublishedSocialPosts, getSocialPublicationTime } from "../src/story-social.ts";
 import { createCurrentSave, createProfileSave, createSlotSave, parseSave } from "../src/save-data.ts";
-import { createInitialStoryState, isValidStoryState, selectChoice, stepStory } from "../src/story-execution.ts";
+import { createInitialStoryState, isValidStoryState, selectChoice, stepStory, subscribeToSocialProfile } from "../src/story-execution.ts";
 
 const fixture = new URL("./fixtures/game-v1-social/", import.meta.url);
 const assets = new URL("./fixtures/game-v1-media/", import.meta.url);
@@ -50,8 +50,8 @@ test("social v1 accepts zero, one and two networks and preserves author order an
       assert.deepEqual(game.social.apps.map(({ id }) => id), ["courtyard", "lantern"]);
       assert.deepEqual(game.social.profiles.map(({ character_id }) => character_id), ["mira", "mira", undefined]);
       assert.deepEqual(game.social.profiles.map(({ initially_available }) => initially_available), [true, false, true]);
-      assert.deepEqual(game.social.posts.map(({ initially_published }) => initially_published), [true, true, false, true, false]);
-      assert.deepEqual(game.social.posts.map(({ media_ids }) => media_ids), [[], [], [], ["park"], ["fountain", "park"]]);
+      assert.deepEqual(game.social.posts.map(({ initially_published }) => initially_published), [true, true, false, true, false, false]);
+      assert.deepEqual(game.social.posts.map(({ media_ids }) => media_ids), [[], [], [], ["park", "bridge"], ["fountain", "park", "bench"], ["fountain", "park"]]);
       const media = await prepareGameMedia(game, mediaSource);
       assert.equal(media.resolveSocialAvatar("mira_courtyard").mimeType, "image/jpeg");
       assert.equal(media.resolveSocialAvatar("night_lantern"), undefined);
@@ -67,7 +67,7 @@ test("social v1 accepts zero, one and two networks and preserves author order an
   });
   assert.equal(old.social, undefined);
   const oldStart = createInitialStoryState(old);
-  assert.deepEqual(oldStart.social, { availableProfileIds: [], publications: [] });
+  assert.deepEqual(oldStart.social, { availableProfileIds: [], publications: [], subscribedProfileIds: [] });
   const oldSnapshot = createCurrentSave(old, oldStart, savedAt);
   const legacyStory = { ...oldSnapshot.story };
   delete legacyStory.social;
@@ -105,7 +105,7 @@ const semanticCases = [
   ["unknown character", ({ social }) => { social.profiles[0].character_id = "unknown"; }, "UNKNOWN_CHARACTER", "/profiles/0/character_id"],
   ["unknown author", ({ social }) => { social.posts[0].profile_id = "unknown"; }, "UNKNOWN_SOCIAL_PROFILE", "/posts/0/profile_id"],
   ["technical media ID", ({ social }) => { social.posts[0].media_ids = ["clouds"]; }, "UNKNOWN_MEDIA", "/posts/0/media_ids/0"],
-  ["duplicate attachment", ({ social }) => social.posts[4].media_ids.push("park"), "DUPLICATE_ID", "/posts/4/media_ids/2"],
+  ["duplicate attachment", ({ social }) => social.posts[5].media_ids.push("park"), "DUPLICATE_ID", "/posts/5/media_ids/2"],
   ["avatar alias", ({ social }) => { social.profiles[0].avatar_path = "media/park.png"; }, "SOCIAL_AVATAR_IS_STORY_MEDIA", "/profiles/0/avatar_path"],
   ["video avatar", ({ social }) => { social.profiles[0].avatar_path = "media/movie.mp4"; }, "INVALID_MEDIA_EXTENSION", "/profiles/0/avatar_path"],
   ["video attachment", ({ media }) => { media[0].path = "media/movie.mp4"; }, "INVALID_MEDIA_EXTENSION", "/0/path", "media.json"],
@@ -157,6 +157,7 @@ test("initial state and selectors isolate both networks and keep publication fac
   const initial = createInitialStoryState(game);
   assert.deepEqual(getSocialApps(game.social).map(({ id }) => id), ["courtyard", "lantern"]);
   assert.deepEqual(initial.social, {
+    subscribedProfileIds: [],
     availableProfileIds: ["mira_courtyard", "lantern_editor"],
     publications: ["hello", "notice", "park_view"].map((postId) => ({ postId, publishedAtMinutes: startMinutes })),
   });
@@ -420,4 +421,279 @@ test("persistent playback saves social control steps, restores slots and pauses 
   assert.equal(refused.error.cause.code, "INCOMPATIBLE_STORY");
   assert.equal(files.get("current"), corrupt);
   assert.equal(writes.length, beforeCorruption);
+});
+
+const courtyard = { screen: "social", appId: "courtyard" };
+const lantern = { screen: "social", appId: "lantern" };
+
+function subscription(session, appId = "courtyard", profileId = "mira_courtyard") {
+  return { appId, profileId, contextToken: session.getView().socialContextToken };
+}
+
+async function socialSession(game) {
+  const files = new Map();
+  const writes = [];
+  const callbacks = new Map();
+  const media = await prepareGameMedia(game, mediaSource);
+  const addressKey = ({ kind, slotId }) => kind === "slot" ? slotId : kind;
+  let time = 0;
+  let failProfile = false;
+  const repository = createSaveRepository({
+    async read(address) { return files.get(addressKey(address)) ?? null; },
+    async write(address, json) {
+      writes.push(addressKey(address));
+      if (address.kind === "profile" && failProfile) {
+        failProfile = false;
+        throw new Error("profile write failed");
+      }
+      files.set(addressKey(address), json);
+    },
+    async listSlots() { return [...files.keys()].filter((id) => id.startsWith("slot-")); },
+  });
+  const options = {
+    media, repository, savedAt: () => savedAt, now: () => time,
+    schedule(delay, callback) {
+      callbacks.set(callback, delay);
+      return () => callbacks.delete(callback);
+    },
+  };
+  return {
+    files, writes, callbacks, repository,
+    failNextProfile() { failProfile = true; },
+    async open() {
+      const result = await openPersistentSession(game, options);
+      assert.equal(result.status, "ready");
+      return result.session;
+    },
+    tick(expectedDelay = 0) {
+      assert.equal(callbacks.size, 1);
+      const [[callback, delay]] = callbacks;
+      assert.equal(delay, expectedDelay);
+      callbacks.delete(callback);
+      time += delay;
+      callback();
+    },
+  };
+}
+
+function reachSocialBranch(session, run, choice = "share") {
+  session.activate(messenger);
+  run.tick();
+  session.activate(chat("park_chat"));
+  assert.equal(session.accelerate(session.getStory().cursor), true);
+  for (const id of ["advance", "unlock", "publish_again", "unlock_again"]) {
+    assert.equal(session.getStory().cursor.commandId, id);
+    run.tick();
+  }
+  assert.equal(session.selectChoice(session.getStory().cursor, choice), true);
+  run.tick();
+}
+
+test("subscription checks the active network and context token, then the gallery follows the scenario in chat", async () => {
+  const game = await load();
+  const run = await socialSession(game);
+  const session = await run.open();
+  const initial = session.getStory();
+  assert.deepEqual(initial.social.subscribedProfileIds, []);
+  assert.deepEqual(session.getCollection().openedMediaIds, []);
+  assert.deepEqual(session.getSocialView("lantern").catalog.map(({ id }) => id), ["lantern_editor"]);
+  assert.deepEqual(session.getSocialView("courtyard").catalog.map(({ subscribed }) => subscribed), [false]);
+  assert.deepEqual(session.getSocialView("courtyard").feed, []);
+
+  session.activate(messenger);
+  const [bootstrap] = run.callbacks.keys();
+  assert.equal(session.activate(courtyard), true);
+  const stale = subscription(session);
+  bootstrap();
+  assert.equal(run.callbacks.size, 0);
+  assert.equal(session.activate({ screen: "social", appId: "unknown" }), false);
+  assert.equal(session.subscribeToSocialProfile(subscription(session, "courtyard", "night_lantern")), false);
+  session.activate(lantern);
+  assert.equal(session.subscribeToSocialProfile(stale), false);
+  assert.equal(session.subscribeToSocialProfile(subscription(session, "lantern", "night_lantern")), false);
+  assert.equal(session.subscribeToSocialProfile(subscription(session, "lantern", "mira_courtyard")), false);
+  session.activate({ screen: "blocked" });
+  assert.equal(session.subscribeToSocialProfile(stale), false);
+  session.activate(courtyard);
+  assert.equal(session.subscribeToSocialProfile(stale), false);
+  assert.strictEqual(session.getStory(), initial);
+
+  const action = subscription(session);
+  assert.equal(session.subscribeToSocialProfile(action), true);
+  const subscribed = session.getStory();
+  assert.deepEqual(subscribed, { ...initial, social: { ...initial.social, subscribedProfileIds: ["mira_courtyard"] } });
+  assert.equal(session.subscribeToSocialProfile(action), false);
+  assert.strictEqual(session.getStory(), subscribed);
+  assert.equal(run.callbacks.size, 0);
+  await session.flush();
+  assert.deepEqual(run.writes, ["profile", "current"]);
+  assert.deepEqual(session.getCollection().openedMediaIds, ["park", "bridge"]);
+  assert.deepEqual(session.getSocialView("courtyard").subscriptions.map(({ id }) => id), ["mira_courtyard"]);
+  assert.deepEqual(session.getSocialView("courtyard").catalog.map(({ subscribed }) => subscribed), [true]);
+  assert.deepEqual(session.getSocialView("courtyard").feed.map(({ postId }) => postId), ["hello", "park_view"]);
+  assert.deepEqual(session.getSocialView("lantern").feed, []);
+  assert.equal(session.getGalleryResource("bridge").gallery_group, "Прогулка");
+  assert.equal(session.getGalleryResource("clouds"), undefined);
+  assert.equal(session.getGalleryResource("bench"), undefined);
+
+  reachSocialBranch(session, run);
+  assert.equal(session.getStory().cursor.commandId, "publish_walk");
+  run.tick();
+  assert.deepEqual(session.getCollection().openedMediaIds, ["park", "bridge"]);
+  // The pending publication is cancelled in social context, even with an active subscription.
+  const [pausedPublication] = run.callbacks.keys();
+  session.activate(courtyard);
+  pausedPublication();
+  assert.equal(run.callbacks.size, 0);
+  assert.equal(session.getStory().cursor.commandId, "publish_update");
+  session.activate(chat("park_chat"));
+  await session.flush();
+  const beforePublication = run.writes.length;
+  run.tick();
+  assert.deepEqual(session.getCollection().openedMediaIds, ["park", "bridge", "fountain"]);
+  assert.equal(session.getGalleryResource("fountain").mimeType, "image/gif");
+  assert.equal(session.getGalleryResource("fountain").nsfw, true);
+  assert.equal(session.getGalleryResource("bench"), undefined);
+  assert.equal(session.getView().context.screen, "chat");
+  assert.deepEqual(session.getStory().social.subscribedProfileIds, ["mira_courtyard"]);
+  assert.deepEqual(session.getSocialView("lantern").subscriptions, []);
+  assert.deepEqual(session.getSocialView("courtyard").feed.map(({ postId }) => postId), ["courtyard_update", "hello", "park_view"]);
+  await session.flush();
+  assert.deepEqual(run.writes.slice(beforePublication), ["profile", "current"]);
+  const writes = run.writes.length;
+  run.tick(); // Duplicate publication changes the cursor but cannot change the collection or timestamp.
+  await session.flush();
+  assert.deepEqual(run.writes.slice(writes), ["current"]);
+  assert.deepEqual(session.getCollection().openedMediaIds, ["park", "bridge", "fountain"]);
+  assert.equal(getSocialPublicationTime(game.social, session.getStory().social, "courtyard", "courtyard_update"), startMinutes + 7);
+  run.tick();
+  assert.equal(session.getStory().status, "story-completed");
+  assert.equal(run.callbacks.size, 0);
+});
+
+test("late subscription after completion opens all eligible media; older slots and new games keep global openings", async () => {
+  const game = await load();
+  const run = await socialSession(game);
+  let session = await run.open();
+  await session.saveSlot("slot-early");
+  const earlyJson = run.files.get("slot-early");
+
+  reachSocialBranch(session, run);
+  for (const id of ["publish_walk", "publish_update", "repeat_update", "finish_shared"]) {
+    assert.equal(session.getStory().cursor.commandId, id);
+    run.tick();
+  }
+  const done = session.getStory();
+  assert.deepEqual(session.getCollection().openedMediaIds, ["park"]); // The chat already delivered this image.
+  assert.deepEqual(session.getSocialView("courtyard").feed, []);
+  assert.equal(done.status, "story-completed");
+  session.activate(courtyard);
+  const stale = subscription(session);
+  assert.equal(session.subscribeToSocialProfile(stale), true);
+  assert.deepEqual(session.getStory().cursor, done.cursor);
+  assert.equal(session.getStory().storyMinutes, done.storyMinutes);
+  assert.equal(run.callbacks.size, 0);
+  await session.flush();
+  await session.saveSlot("slot-late");
+  const lateJson = run.files.get("slot-late");
+
+  // A pure repository read accepts the subscription but does not restore a missing global profile.
+  run.files.delete("profile");
+  const current = await run.repository.read(game, { kind: "current", gameId: game.manifest.id });
+  assert.deepEqual(current.story.social.subscribedProfileIds, ["mira_courtyard"]);
+  assert.equal(run.files.has("profile"), false);
+  const before = run.writes.length;
+  session = await run.open();
+  assert.deepEqual(session.getCollection().openedMediaIds, ["park", "bridge", "fountain"]);
+  await session.flush();
+  assert.deepEqual(run.writes.slice(before), ["profile"]);
+  session.activate(courtyard);
+  assert.equal(session.subscribeToSocialProfile(stale), false);
+
+  const beforeSwitch = subscription(session, "courtyard", "mira_courtyard");
+  const switching = session.loadSlot("slot-early");
+  assert.equal(session.subscribeToSocialProfile(beforeSwitch), false);
+  await switching;
+  assert.deepEqual(session.getStory().social.subscribedProfileIds, []);
+  assert.deepEqual(session.getCollection().openedMediaIds, ["park", "bridge", "fountain"]);
+  session.activate(courtyard);
+  assert.equal(session.subscribeToSocialProfile(beforeSwitch), false);
+  assert.equal(session.subscribeToSocialProfile(subscription(session)), true);
+  await session.flush();
+
+  reachSocialBranch(session, run, "keep");
+  run.tick();
+  assert.deepEqual(session.getStory().visitedEpisodeIds, ["social", "quiet"]);
+  assert.deepEqual(session.getSocialView("courtyard").feed.map(({ postId }) => postId), ["hello", "park_view"]);
+  assert.deepEqual(session.getCollection().openedMediaIds, ["park", "bridge", "fountain"]);
+  await session.flush();
+  await session.loadSlot("slot-late");
+  assert.deepEqual(session.getStory().social.subscribedProfileIds, ["mira_courtyard"]);
+  await session.startNewStory();
+  assert.deepEqual(session.getStory(), createInitialStoryState(game));
+  assert.deepEqual(session.getCollection().openedMediaIds, ["park", "bridge", "fountain"]);
+  assert.equal(run.files.get("slot-early"), earlyJson);
+  assert.equal(run.files.get("slot-late"), lateJson);
+});
+
+test("subscription persists profile before current and retries the latest snapshots after a failed write", async () => {
+  const game = await load();
+  const run = await socialSession(game);
+  const session = await run.open();
+  await session.saveSlot("slot-empty");
+  const previous = run.writes.length;
+  session.activate(courtyard);
+  run.failNextProfile();
+  assert.equal(session.subscribeToSocialProfile(subscription(session)), true);
+  await assert.rejects(session.flush(), /profile write failed/);
+  assert.equal(session.getAutosaveStatus().status, "error");
+  assert.deepEqual(run.writes.slice(previous), ["profile"]);
+  assert.equal(run.files.has("current"), false);
+  assert.deepEqual(session.getCollection().openedMediaIds, ["park", "bridge"]);
+  assert.deepEqual(session.getStory().social.subscribedProfileIds, ["mira_courtyard"]);
+
+  session.activate(lantern);
+  assert.equal(session.subscribeToSocialProfile(subscription(session, "lantern", "lantern_editor")), true);
+  assert.deepEqual(run.writes.slice(previous), ["profile"]);
+  await session.retryAutosave();
+  assert.deepEqual(run.writes.slice(previous), ["profile", "profile", "current"]);
+  assert.deepEqual(JSON.parse(run.files.get("current")).story.social.subscribedProfileIds, ["mira_courtyard", "lantern_editor"]);
+  assert.deepEqual(JSON.parse(run.files.get("profile")).collection.openedMediaIds, ["park", "bridge"]);
+  assert.deepEqual(session.getSocialView("lantern").feed.map(({ postId }) => postId), ["notice"]);
+
+  await session.saveSlot("slot-subscribed");
+  const slot = run.files.get("slot-subscribed");
+  await session.loadSlot("slot-empty");
+  run.files.delete("profile");
+  const resumed = await run.open();
+  assert.deepEqual(resumed.getCollection().openedMediaIds, []);
+  const beforeLoad = run.writes.length;
+  await resumed.loadSlot("slot-subscribed");
+  assert.deepEqual(run.writes.slice(beforeLoad), ["profile", "current"]);
+  assert.deepEqual(resumed.getCollection().openedMediaIds, ["park", "bridge"]);
+  assert.equal(run.files.get("slot-subscribed"), slot);
+});
+
+test("subscription codec accepts earlier v1 with social commands and rejects malformed or unavailable IDs", async () => {
+  const game = await load();
+  const initial = createInitialStoryState(game);
+  const denied = subscribeToSocialProfile(game, initial, "lantern", "mira_courtyard");
+  assert.deepEqual(denied, { status: "rejected", reason: "SOCIAL_PROFILE_UNAVAILABLE", state: initial });
+  const result = subscribeToSocialProfile(game, step(game, initial, "publish"), "courtyard", "mira_courtyard");
+  assert.equal(result.status, "applied");
+  const current = createCurrentSave(game, result.state, savedAt);
+  const slot = createSlotSave(game, "slot-test", result.state, savedAt);
+  for (const record of [current, slot]) {
+    const legacy = structuredClone(record);
+    delete legacy.story.social.subscribedProfileIds;
+    const restored = parseSave(game, record.kind, JSON.stringify(legacy));
+    assert.deepEqual(restored.story.social.publications, result.state.social.publications);
+    assert.deepEqual(restored.story.social.subscribedProfileIds, []);
+    assert.deepEqual(parseSave(game, record.kind, JSON.stringify(record)), record);
+    for (const value of [null, {}, "mira_courtyard", [3], ["unknown"], ["night_lantern"], ["mira_courtyard", "mira_courtyard"]]) {
+      const malformed = structuredClone(record);
+      malformed.story.social.subscribedProfileIds = value;
+      assert.throws(() => parseSave(game, record.kind, JSON.stringify(malformed)), { code: "INCOMPATIBLE_STORY" });
+    }
+  }
 });

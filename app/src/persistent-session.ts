@@ -225,6 +225,9 @@ function createSession(
     getStory: () => story,
     getSettings: () => settings,
     getView: () => playback.getView(),
+    getSocialView: (appId: string) => playback.getSocialView(appId),
+    subscribeToSocialProfile: (...args: Parameters<typeof playback.subscribeToSocialProfile>) =>
+      !transitioning && playback.subscribeToSocialProfile(...args),
     getCollection: () => playback.getCollection(),
     getChatHistory: (chatId: string) => playback.getChatHistory(chatId),
     getMessageAttachment: (chatId: string, messageId: string) => playback.getMessageAttachment(chatId, messageId),

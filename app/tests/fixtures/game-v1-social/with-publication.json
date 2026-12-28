@@ -2,6 +2,8 @@
   "id": "with_publication",
   "commands": [
     { "id": "publish_walk", "type": "publish_social_post", "app_id": "lantern", "post_id": "walk" },
+    { "id": "publish_update", "type": "publish_social_post", "app_id": "courtyard", "post_id": "courtyard_update" },
+    { "id": "repeat_update", "type": "publish_social_post", "app_id": "courtyard", "post_id": "courtyard_update" },
     { "id": "finish_shared", "type": "end_story" }
   ]
 }

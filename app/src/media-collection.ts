@@ -1,4 +1,6 @@
-import type { StoryMessageV1 } from "./story-execution.ts";
+import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
+import type { StoryMessageV1, StoryStateV1 } from "./story-execution.ts";
+import { getSubscribedSocialMediaIds } from "./story-social.ts";
 
 export type MediaCollectionStateV1 = {
   readonly gameId: string;
@@ -31,17 +33,21 @@ function collectionState(gameId: string, ids: string[]): MediaCollectionStateV1 
   return Object.freeze({ gameId, openedMediaIds: Object.freeze(ids) });
 }
 
-/** Merges receipts from a successfully applied message or a validated history. */
-export function mergeMediaReceipts(
+/** Merges receipts from a validated snapshot or its newly applied step. */
+export function mergeStoryMediaReceipts(
+  game: ValidatedGamePackageV1,
+  story: StoryStateV1,
   collection: MediaCollectionStateV1,
   collectibleIds: ReadonlySet<string>,
-  playerId: string,
-  messages: readonly StoryMessageV1[],
+  messages: readonly StoryMessageV1[] = story.messages,
 ): MediaCollectionStateV1 {
   const received = messages.flatMap(({ sender_id, media_id }) =>
-    media_id !== undefined && sender_id !== playerId && collectibleIds.has(media_id) ? [media_id] : []);
+    media_id !== undefined && sender_id !== game.manifest.player_character_id ? [media_id] : []);
+  if (story.social.subscribedProfileIds.length > 0) {
+    for (const id of getSubscribedSocialMediaIds(game.social, story.social)) received.push(id);
+  }
   if (received.length === 0) return collection;
-  const opened = new Set([...collection.openedMediaIds, ...received]);
+  const opened = new Set([...collection.openedMediaIds, ...received.filter((id) => collectibleIds.has(id))]);
   return opened.size === collection.openedMediaIds.length
     ? collection
     : collectionState(collection.gameId, [...opened]);

@@ -2,7 +2,7 @@
   "id": "social",
   "commands": [
     { "id": "publish", "type": "publish_social_post", "app_id": "lantern", "post_id": "plans" },
-    { "id": "greeting", "type": "message", "message_id": "hello_mira", "chat_id": "park_chat", "sender_id": "mira", "text": "Прогуляемся?" },
+    { "id": "greeting", "type": "message", "message_id": "hello_mira", "chat_id": "park_chat", "sender_id": "mira", "text": "Прогуляемся?", "media_id": "park" },
     { "id": "advance", "type": "advance_time", "minutes": 7 },
     { "id": "unlock", "type": "unlock_social_profile", "app_id": "lantern", "profile_id": "night_lantern" },
     { "id": "publish_again", "type": "publish_social_post", "app_id": "lantern", "post_id": "plans" },

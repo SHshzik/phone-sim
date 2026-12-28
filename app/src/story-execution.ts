@@ -5,7 +5,7 @@ import {
   type VariableConditionV1, type VariableEffectV1, type VariableV1,
 } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
-import { createSocialDraft, type StorySocialStateV1 } from "./story-social.ts";
+import { createSocialDraft, isAvailableSocialProfile, type StorySocialStateV1 } from "./story-social.ts";
 
 export type StoryCursorV1 = { readonly episodeId: string; readonly commandId: string };
 
@@ -60,6 +60,7 @@ type VerifiedPosition = StoryLocation & {
   visitedEpisodeIds: readonly string[];
   endingCommandId?: string;
   social: ReturnType<typeof createSocialDraft>;
+  subscribedProfileIds: readonly string[];
 };
 
 type StoryResultV1<Reason> =
@@ -305,8 +306,12 @@ function locatePosition(
   if (!legacy && (!Object.prototype.hasOwnProperty.call(state, "variables") || !matchesVariables(state.variables, variables))) {
     return "INVALID_CURSOR";
   }
-  if (!legacySocial && (!hasSocial || !social.matches(state.social))) return "INVALID_SOCIAL_STATE";
-  return { ...current, commandIndex, nextEpisode, episodesById, variables, visitedEpisodeIds, endingCommandId, social };
+  const subscribedProfileIds = legacySocial ? [] : hasSocial ? social.readSubscriptions(state.social, allowLegacy) : undefined;
+  if (!subscribedProfileIds) return "INVALID_SOCIAL_STATE";
+  return {
+    ...current, commandIndex, nextEpisode, episodesById, variables, visitedEpisodeIds, endingCommandId,
+    social, subscribedProfileIds,
+  };
 }
 
 export function isValidStoryState(game: ValidatedGamePackageV1, state: unknown): state is StoryStateV1 {
@@ -324,7 +329,7 @@ export function restoreStoryState(game: ValidatedGamePackageV1, snapshot: unknow
       ...state,
       variables: Object.freeze(position.variables),
       visitedEpisodeIds: Object.freeze([...position.visitedEpisodeIds]),
-      social: position.social.snapshot(),
+      social: position.social.snapshot(position.subscribedProfileIds),
     };
   }
 }
@@ -431,6 +436,30 @@ export function getPendingChoice(game: ValidatedGamePackageV1, state: StoryState
   }
 }
 
+export function subscribeToSocialProfile(
+  game: ValidatedGamePackageV1, state: StoryStateV1, appId: string, profileId: string,
+): StoryResultV1<PositionRejection | "SOCIAL_PROFILE_UNAVAILABLE" | "ALREADY_SUBSCRIBED"> {
+  const position = locatePosition(game, state);
+  if (typeof position === "string") return { status: "rejected", reason: position, state };
+  if (!isAvailableSocialProfile(game.social, state.social, appId, profileId)) {
+    return { status: "rejected", reason: "SOCIAL_PROFILE_UNAVAILABLE", state };
+  }
+  if (state.social.subscribedProfileIds.includes(profileId)) {
+    return { status: "rejected", reason: "ALREADY_SUBSCRIBED", state };
+  }
+
+  return {
+    status: "applied",
+    state: {
+      ...state,
+      social: Object.freeze({
+        ...state.social,
+        subscribedProfileIds: Object.freeze([...state.social.subscribedProfileIds, profileId]),
+      }),
+    },
+  };
+}
+
 export function stepStory(
   game: ValidatedGamePackageV1,
   state: StoryStateV1,
@@ -450,7 +479,7 @@ export function stepStory(
         status: "applied",
         state: {
           ...state,
-          social: result === "unchanged" ? state.social : position.social.snapshot(),
+          social: result === "unchanged" ? state.social : position.social.snapshot(position.subscribedProfileIds),
           ...positionAt(episode, commandIndex + 1),
         },
       };

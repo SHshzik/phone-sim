@@ -4,6 +4,7 @@ export type SocialPublicationV1 = Readonly<{ postId: string; publishedAtMinutes:
 export type StorySocialStateV1 = Readonly<{
   availableProfileIds: readonly string[];
   publications: readonly SocialPublicationV1[];
+  subscribedProfileIds: readonly string[];
 }>;
 
 // The executor and save verification use the same private draft. Only a snapshot leaves the draft.
@@ -31,26 +32,39 @@ export function createSocialDraft(registry: SocialRegistryV1 | undefined, startM
       }
       return "applied";
     },
-    matches(actual: unknown): boolean {
-      if (!isRecord(actual) || !hasFields(actual, "availableProfileIds", "publications")) return false;
+    readSubscriptions(actual: unknown, allowLegacy: boolean): readonly string[] | undefined {
+      if (!isRecord(actual)) return undefined;
+      const fields = ["availableProfileIds", "publications"];
+      const hasSubscriptions = Object.prototype.hasOwnProperty.call(actual, "subscribedProfileIds");
+      if (hasSubscriptions) fields.push("subscribedProfileIds");
+      if ((!hasSubscriptions && !allowLegacy) || !hasFields(actual, ...fields)) return undefined;
       const { availableProfileIds: savedProfiles, publications: savedPublications } = actual;
       if (!Array.isArray(savedProfiles) || savedProfiles.length !== availableProfileIds.size ||
-          !Array.isArray(savedPublications) || savedPublications.length !== publications.size) return false;
+          !Array.isArray(savedPublications) || savedPublications.length !== publications.size) return undefined;
 
       let index = 0;
       for (const id of availableProfileIds) {
-        if (savedProfiles[index++] !== id) return false;
+        if (savedProfiles[index++] !== id) return undefined;
       }
       index = 0;
       for (const [postId, publishedAtMinutes] of publications) {
         const entry: unknown = savedPublications[index++];
         if (!isRecord(entry) || !hasFields(entry, "postId", "publishedAtMinutes") ||
-            entry.postId !== postId || entry.publishedAtMinutes !== publishedAtMinutes) return false;
+            entry.postId !== postId || entry.publishedAtMinutes !== publishedAtMinutes) return undefined;
       }
-      return true;
+      if (!hasSubscriptions) return [];
+      if (!Array.isArray(actual.subscribedProfileIds)) return undefined;
+      const subscriptions = new Set<string>();
+      for (const id of actual.subscribedProfileIds) {
+        if (typeof id !== "string" || !availableProfileIds.has(id) || subscriptions.has(id) ||
+            !apps.has(profiles.get(id)?.app_id ?? "")) return undefined;
+        subscriptions.add(id);
+      }
+      return [...subscriptions];
     },
-    snapshot(): StorySocialStateV1 {
+    snapshot(subscribedProfileIds: readonly string[] = []): StorySocialStateV1 {
       return Object.freeze({
+        subscribedProfileIds: Object.freeze([...subscribedProfileIds]),
         availableProfileIds: Object.freeze([...availableProfileIds]),
         publications: Object.freeze(Array.from(publications, ([postId, publishedAtMinutes]) =>
           Object.freeze({ postId, publishedAtMinutes }))),
@@ -63,9 +77,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function hasFields(value: Record<string, unknown>, first: string, second: string): boolean {
-  return Object.keys(value).length === 2 && Object.prototype.hasOwnProperty.call(value, first) &&
-    Object.prototype.hasOwnProperty.call(value, second);
+function hasFields(value: Record<string, unknown>, ...fields: string[]): boolean {
+  return Object.keys(value).length === fields.length &&
+    fields.every((field) => Object.prototype.hasOwnProperty.call(value, field));
 }
 
 type PublicSocialProfile = Pick<SocialProfileV1, "id" | "app_id" | "handle" | "display_name" | "description">;
@@ -89,29 +103,80 @@ export function getAvailableSocialProfiles(
     })) ?? [];
 }
 
+export function isAvailableSocialProfile(
+  registry: SocialRegistryV1 | undefined, state: StorySocialStateV1, appId: string, profileId: string,
+): boolean {
+  return registry !== undefined && registry.apps.some(({ id }) => id === appId) &&
+    state.availableProfileIds.includes(profileId) &&
+    registry.profiles.some(({ id, app_id }) => id === profileId && app_id === appId);
+}
+
+function publishedPosts(
+  registry: SocialRegistryV1 | undefined, state: StorySocialStateV1, profileIds: ReadonlySet<string>,
+) {
+  if (!registry || profileIds.size === 0) return [];
+  const minutesByPost = new Map(state.publications.map(({ postId, publishedAtMinutes }) => [postId, publishedAtMinutes]));
+  return registry.posts.flatMap((post) => {
+    const publishedAtMinutes = minutesByPost.get(post.id);
+    return profileIds.has(post.profile_id) && publishedAtMinutes !== undefined ? [{ post, publishedAtMinutes }] : [];
+  });
+}
+
+function projectPosts(entries: ReturnType<typeof publishedPosts>): readonly PublishedSocialPost[] {
+  return entries
+    // Stable sort preserves registry order for equal timestamps across all profiles.
+    .sort((left, right) => right.publishedAtMinutes - left.publishedAtMinutes)
+    .map(({ post, publishedAtMinutes }) => ({
+      postId: post.id, profileId: post.profile_id, publishedAtMinutes, mediaIds: [...post.media_ids],
+      ...(post.text === undefined ? {} : { text: post.text }),
+    }));
+}
+
 export function getPublishedSocialPosts(
   registry: SocialRegistryV1 | undefined, state: StorySocialStateV1, appId: string, profileId: string,
 ): readonly PublishedSocialPost[] {
-  if (!registry || !state.availableProfileIds.includes(profileId) ||
-      !registry.profiles.some(({ id, app_id }) => id === profileId && app_id === appId)) return [];
+  return isAvailableSocialProfile(registry, state, appId, profileId)
+    ? projectPosts(publishedPosts(registry, state, new Set([profileId])))
+    : [];
+}
 
-  const minutesByPost = new Map(state.publications.map(({ postId, publishedAtMinutes }) => [postId, publishedAtMinutes]));
-  const posts: PublishedSocialPost[] = [];
-  for (const { id, profile_id, text, media_ids } of registry.posts) {
-    if (profile_id !== profileId) continue;
-    const publishedAtMinutes = minutesByPost.get(id);
-    if (publishedAtMinutes === undefined) continue;
-    posts.push({ postId: id, profileId, publishedAtMinutes, mediaIds: [...media_ids], ...(text === undefined ? {} : { text }) });
-  }
-  // Stable sort preserves registry order for equal timestamps.
-  return posts.sort((left, right) => right.publishedAtMinutes - left.publishedAtMinutes);
+export function getSocialCatalog(
+  registry: SocialRegistryV1 | undefined, state: StorySocialStateV1, appId: string,
+): readonly (PublicSocialProfile & { readonly subscribed: boolean })[] {
+  const subscribed = new Set(state.subscribedProfileIds);
+  return getAvailableSocialProfiles(registry, state, appId).map((profile) => ({
+    ...profile,
+    subscribed: subscribed.has(profile.id),
+  }));
+}
+
+export function getSocialSubscriptions(
+  registry: SocialRegistryV1 | undefined, state: StorySocialStateV1, appId: string,
+): readonly PublicSocialProfile[] {
+  const subscribed = new Set(state.subscribedProfileIds);
+  return getAvailableSocialProfiles(registry, state, appId).filter(({ id }) => subscribed.has(id));
+}
+
+export function getSocialFeed(
+  registry: SocialRegistryV1 | undefined, state: StorySocialStateV1, appId: string,
+): readonly PublishedSocialPost[] {
+  const profiles = getSocialSubscriptions(registry, state, appId);
+  return projectPosts(publishedPosts(registry, state, new Set(profiles.map(({ id }) => id))));
+}
+
+/** Returns candidate receipts; the global collection enforces collectibility and uniqueness. */
+export function getSubscribedSocialMediaIds(
+  registry: SocialRegistryV1 | undefined, state: StorySocialStateV1,
+): readonly string[] {
+  const available = new Set(state.availableProfileIds);
+  const subscribed = new Set(state.subscribedProfileIds.filter((id) => available.has(id)));
+  return publishedPosts(registry, state, subscribed).flatMap(({ post }) => post.media_ids);
 }
 
 export function getSocialPublicationTime(
   registry: SocialRegistryV1 | undefined, state: StorySocialStateV1, appId: string, postId: string,
 ): number | undefined {
   const post = registry?.posts.find(({ id }) => id === postId);
-  if (!post || !state.availableProfileIds.includes(post.profile_id) ||
-      !registry?.profiles.some(({ id, app_id }) => id === post.profile_id && app_id === appId)) return undefined;
+  if (!post || !isAvailableSocialProfile(registry, state, appId, post.profile_id)) return undefined;
   return state.publications.find((publication) => publication.postId === postId)?.publishedAtMinutes;
 }

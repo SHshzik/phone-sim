@@ -85,7 +85,7 @@ test("initializes the validated fixture on the first command with empty history"
     cursor: firstCursor,
     messages: [],
     variables: {},
-    social: { availableProfileIds: [], publications: [] },
+    social: { availableProfileIds: [], publications: [], subscribedProfileIds: [] },
     visitedEpisodeIds: ["introduction"],
   });
 });
@@ -105,7 +105,7 @@ test("applies exactly one message per step without mutating state or package", a
     cursor: secondCursor,
     messages: [firstSent],
     variables: {},
-    social: { availableProfileIds: [], publications: [] },
+    social: { availableProfileIds: [], publications: [], subscribedProfileIds: [] },
     visitedEpisodeIds: ["introduction"],
   });
   const completed = applyStep(game, first);
@@ -117,7 +117,7 @@ test("applies exactly one message per step without mutating state or package", a
     cursor: { episodeId: "introduction", commandId: null },
     messages: [firstSent, secondSent],
     variables: {},
-    social: { availableProfileIds: [], publications: [] },
+    social: { availableProfileIds: [], publications: [], subscribedProfileIds: [] },
     visitedEpisodeIds: ["introduction"],
   });
   assert.deepEqual(first.messages, [firstSent]);
@@ -203,7 +203,7 @@ test("treats an empty start episode as completed from initialization", async () 
     cursor: { episodeId: "introduction", commandId: null },
     messages: [],
     variables: {},
-    social: { availableProfileIds: [], publications: [] },
+    social: { availableProfileIds: [], publications: [], subscribedProfileIds: [] },
     visitedEpisodeIds: ["introduction"],
   });
   expectRejection(game, state, firstCursor, "EPISODE_COMPLETED");

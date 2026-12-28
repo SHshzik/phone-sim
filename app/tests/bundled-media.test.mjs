@@ -120,7 +120,7 @@ test("the production media index excludes symlinked files and directories outsid
 test("PHONESIM_PACKAGE bundles the social registry and its local assets for production", async (t) => {
   const { dist, loadBundledGame } = await buildFixture(t, async (game) => {
     await mkdir(join(game, "media"));
-    for (const asset of ["clouds.jpeg", "park.png", "fountain.gif"]) {
+    for (const asset of ["clouds.jpeg", "park.png", "bridge.JPG", "bench.webp", "fountain.gif"]) {
       await cp(join(appRoot, "tests/fixtures/game-v1-media/media", asset), join(game, "media", asset));
     }
   }, { packageSource: "tests/fixtures/game-v1-social", packageFolder: "game-social-probe" });
@@ -132,12 +132,14 @@ test("PHONESIM_PACKAGE bundles the social registry and its local assets for prod
   for (const [resource, mimeType] of [
     [media.resolveSocialAvatar("mira_courtyard"), "image/jpeg"],
     [media.resolve("park"), "image/png"],
+    [media.resolve("bridge"), "image/jpeg"],
+    [media.resolve("bench"), "image/webp"],
     [media.resolve("fountain"), "image/gif"],
   ]) {
     assert.equal(resource.mimeType, mimeType);
     assert.ok(requests.includes(resource.url));
   }
-  assert.equal(requests.length, 3);
+  assert.equal(requests.length, 5);
 });
 
 for (const [folder, id, mediaCount] of [["game", "same_table", 4], ["game-until-saturday", "until_saturday", 0]]) {

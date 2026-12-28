@@ -1,12 +1,13 @@
 import type { GameMediaResolver, GameMediaResource } from "./game-media.ts";
 import { isSocialCommand, isStoryTransfer } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
-import { mergeMediaReceipts, restoreMediaCollection } from "./media-collection.ts";
+import { mergeStoryMediaReceipts, restoreMediaCollection } from "./media-collection.ts";
 import { createMessageScheduler } from "./message-scheduler.ts";
 import {
-  advanceEpisode, getAvailableChats, getNextStoryCommand, getPendingChoice, isValidStoryState, stepStory,
+  advanceEpisode, getAvailableChats, getNextStoryCommand, getPendingChoice, isValidStoryState, stepStory, subscribeToSocialProfile,
   type StoryMessageV1, type StoryStateV1,
 } from "./story-execution.ts";
+import { getSocialCatalog, getSocialFeed, getSocialSubscriptions } from "./story-social.ts";
 
 type PlaybackOptions = Omit<Parameters<typeof createMessageScheduler>[1], "commitStory"> & {
   readonly commitStory: (state: StoryStateV1, collectionChanged: boolean) => void;
@@ -16,7 +17,10 @@ type PlaybackOptions = Omit<Parameters<typeof createMessageScheduler>[1], "commi
 
 export type PhoneContext =
   | { readonly screen: "home" | "messenger" | "settings" | "gallery" | "blocked" }
-  | { readonly screen: "chat"; readonly chatId: string };
+  | { readonly screen: "chat"; readonly chatId: string }
+  | { readonly screen: "social"; readonly appId: string };
+
+export type SocialSubscriptionAction = Readonly<{ appId: string; profileId: string; contextToken: symbol }>;
 
 type ControlStep = { readonly episodeId: string; readonly commandId: string | null };
 type PendingControl = ControlStep & { readonly cancel: () => void };
@@ -42,9 +46,10 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   const initialStory = options.readStory();
   if (!isValidStoryState(game, initialStory)) throw new Error("Некорректное состояние прохождения.");
   let collection = restoreMediaCollection(game.manifest.id, collectibleIds, options.initialCollection);
-  collect(initialStory.messages);
+  collect(initialStory);
 
   let context: PhoneContext = { screen: "home" };
+  let socialContextToken: symbol | undefined;
   let speed = 1;
   let autoReplies = false;
   let pendingControl: PendingControl | undefined;
@@ -61,13 +66,13 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   function publish(state: StoryStateV1) {
     // A successful step appends at most one message. Merging the last receipt is idempotent.
     const previousCollection = collection;
-    collect(state.messages.slice(-1));
+    collect(state, state.messages.slice(-1));
     options.commitStory(state, collection !== previousCollection);
     refresh();
   }
 
-  function collect(messages: readonly StoryMessageV1[]) {
-    collection = mergeMediaReceipts(collection, collectibleIds, game.manifest.player_character_id, messages);
+  function collect(state: StoryStateV1, messages?: readonly StoryMessageV1[]) {
+    collection = mergeStoryMediaReceipts(game, state, collection, collectibleIds, messages);
   }
 
   function stopControl() {
@@ -144,6 +149,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
 
   function reset() {
     context = { screen: "home" };
+    socialContextToken = undefined;
     stopControl();
     scheduler.reset();
   }
@@ -153,9 +159,12 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       if (next.screen === "chat" && !getAvailableChats(game, options.readStory()).some(({ id }) => id === next.chatId)) {
         return false;
       }
+      if (next.screen === "social" && !game.social?.apps.some(({ id }) => id === next.appId)) return false;
       if (!Number.isFinite(messageSpeed) || messageSpeed <= 0) {
         throw new RangeError("Скорость сообщений должна быть конечной и положительной.");
       }
+      if (next.screen !== "social") socialContextToken = undefined;
+      else if (context.screen !== "social" || context.appId !== next.appId) socialContextToken = Symbol();
       context = { ...next };
       speed = messageSpeed;
       autoReplies = enableAutoReplies;
@@ -168,10 +177,26 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       const route = getRoute(state, availableChats);
       return {
         context: { ...context },
+        ...(socialContextToken === undefined ? {} : { socialContextToken }),
         availableChats,
         route,
         choice: route.status === "chat" && !route.waitingForChat ? getPendingChoice(game, state) : undefined,
       } as const;
+    },
+    getSocialView(appId: string) {
+      const { social } = options.readStory();
+      return {
+        catalog: getSocialCatalog(game.social, social, appId),
+        subscriptions: getSocialSubscriptions(game.social, social, appId),
+        feed: getSocialFeed(game.social, social, appId),
+      } as const;
+    },
+    subscribeToSocialProfile({ appId, profileId, contextToken }: SocialSubscriptionAction): boolean {
+      if (context.screen !== "social" || context.appId !== appId || contextToken !== socialContextToken) return false;
+      const result = subscribeToSocialProfile(game, options.readStory(), appId, profileId);
+      if (result.status !== "applied") return false;
+      publish(result.state);
+      return true;
     },
     getChatHistory,
     getMessageAttachment(chatId: string, messageId: string): GameMediaResource | undefined {
@@ -194,7 +219,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       if (!isValidStoryState(game, snapshot)) return false;
       reset();
       const previousCollection = collection;
-      collect(snapshot.messages);
+      collect(snapshot);
       options.commitStory(snapshot, collection !== previousCollection);
       return true;
     },
