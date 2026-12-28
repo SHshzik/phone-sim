@@ -104,7 +104,7 @@ test("restores the bundled story at a choice and keeps the profile across slot a
 
   first.activate({ screen: "blocked" });
   await first.saveSlot("slot-1");
-  const settings = { speed: 2, autoReplies: true, blur: false };
+  const settings = { speed: 2, autoReplies: true, blur: false, showChoiceConsequences: false };
   first.setSettings(settings);
   await first.flush();
   assert.equal(timers.size, 0);

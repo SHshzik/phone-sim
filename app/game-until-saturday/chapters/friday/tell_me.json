@@ -1,0 +1,42 @@
+{
+  "id": "tell_me",
+  "commands": [
+    {
+      "id": "short_pause",
+      "type": "advance_time",
+      "minutes": 3
+    },
+    {
+      "id": "playful",
+      "type": "message",
+      "message_id": "playful",
+      "chat_id": "lera",
+      "sender_id": "lera",
+      "text": "Сказала, что за лестницу спасибо, а смех у меня особенно красивый, когда я не сваливаюсь с третьей ступеньки.",
+      "delay_ms": 6000
+    },
+    {
+      "id": "shared_joke",
+      "type": "message",
+      "message_id": "shared_joke",
+      "chat_id": "lera",
+      "sender_id": "lera",
+      "text": "Он улыбнулся и придержал дверь. Мне понравилось. И мне нравится, что я могу тебе это вот так написать.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "check_in",
+      "type": "message",
+      "message_id": "check_in",
+      "chat_id": "lera",
+      "sender_id": "lera",
+      "text": "Если захочешь сменить тему, просто скажи. А пока я улыбаюсь в телефон. Скучаю по тебе.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "join_train",
+      "type": "goto_episode",
+      "target_episode_id": "train"
+    }
+  ]
+}

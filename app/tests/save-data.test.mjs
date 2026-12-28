@@ -10,7 +10,7 @@ import { advanceEpisode, createInitialStoryState, selectChoice, stepStory } from
 
 const fixture = new URL("./fixtures/game-v1-media/", import.meta.url);
 const savedAt = "2026-12-27T15:00:00.123Z";
-const settings = { speed: 2, autoReplies: true, blur: false };
+const settings = { speed: 2, autoReplies: true, blur: false, showChoiceConsequences: false };
 
 function loadGame({ id = "media_fixture", greeting = "Привет!", finalText = "До встречи!", nextId = "show_park" } = {}) {
   return loadValidatedGamePackage({
@@ -102,7 +102,7 @@ test("round-trips story checkpoints and restores playback without repeating deli
     assert.deepEqual(roundTrip(game, slot), slot);
     assert.doesNotMatch(serializeSave(game, current), /profile|collection|settings|remainingMs|startedAt|\/media\/|mimeType/);
   }
-  assert.deepEqual(createProfileSave(game).settings, { speed: 1, autoReplies: false, blur: true });
+  assert.deepEqual(createProfileSave(game).settings, { speed: 1, autoReplies: false, blur: true, showChoiceConsequences: false });
   const restore = (story) => playbackSession(game,
     restoreSavedSession(game, profile, roundTrip(game, createCurrentSave(game, story, savedAt))));
 

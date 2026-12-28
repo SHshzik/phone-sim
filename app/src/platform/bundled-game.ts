@@ -1,21 +1,16 @@
+import files from "virtual:phonesim-files";
 import mediaUrls from "virtual:phonesim-media";
 import { prepareGameMedia, type GameMediaSource } from "../game-media.ts";
 import { loadValidatedGamePackage } from "../game-package-validation.ts";
 import type { GamePackageSource } from "../game-package.ts";
 
-const files = import.meta.glob<string>("/game/**/*.json", {
-  eager: true,
-  query: "?raw",
-  import: "default",
-});
-
 export const bundledGameSource: GamePackageSource = {
   async readText(path) {
-    const file = `/game/${path}`;
-    if (!Object.prototype.hasOwnProperty.call(files, file)) {
+    const file = files.get(path);
+    if (file === undefined) {
       throw new Error(`Файл «${path}» отсутствует во встроенном пакете.`);
     }
-    return files[file];
+    return file;
   },
 };
 

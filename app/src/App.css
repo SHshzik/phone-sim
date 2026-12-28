@@ -184,3 +184,5 @@ li p { margin: 0; }
   overflow-wrap: anywhere;
 }
 .game-dialog::backdrop { background: #10191ecc; }
+
+.game-reply-hint { display: block; margin-top: 0.25rem; }

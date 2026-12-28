@@ -1,0 +1,12 @@
+[
+  {
+    "id": "openness",
+    "type": "number",
+    "initial_value": 0
+  },
+  {
+    "id": "invite_anton",
+    "type": "boolean",
+    "initial_value": false
+  }
+]

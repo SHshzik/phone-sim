@@ -6,9 +6,12 @@ export type ReadingSettings = {
   readonly speed: 0.5 | 1 | 2;
   readonly autoReplies: boolean;
   readonly blur: boolean;
+  readonly showChoiceConsequences: boolean;
 };
 
-const defaultSettings: ReadingSettings = Object.freeze({ speed: 1, autoReplies: false, blur: true });
+const defaultSettings: ReadingSettings = Object.freeze({
+  speed: 1, autoReplies: false, blur: true, showChoiceConsequences: false,
+});
 const saveVersion = 1;
 
 type SaveHeader = { readonly save_version: typeof saveVersion; readonly game_id: string };
@@ -77,14 +80,15 @@ function readStory(game: ValidatedGamePackageV1, story: unknown): StoryStateV1 {
 }
 
 function readSettings(settings: unknown): ReadingSettings {
-  if (!isRecord(settings) || !hasFields(settings, ["speed", "autoReplies", "blur"])) {
-    invalid("settings", "Ожидаются скорость, автоответ и размытие.");
-  }
-  const { speed, autoReplies, blur } = settings;
+  const fields = ["speed", "autoReplies", "blur"];
+  if (isRecord(settings) && Object.prototype.hasOwnProperty.call(settings, "showChoiceConsequences")) fields.push("showChoiceConsequences");
+  if (!isRecord(settings) || !hasFields(settings, fields)) invalid("settings", "Неверные поля настроек.");
+  const { speed, autoReplies, blur, showChoiceConsequences = defaultSettings.showChoiceConsequences } = settings;
   if (speed !== 0.5 && speed !== 1 && speed !== 2) invalid("settings.speed", "Недопустимая скорость сообщений.");
   if (typeof autoReplies !== "boolean") invalid("settings.autoReplies", "Ожидается логическое значение.");
   if (typeof blur !== "boolean") invalid("settings.blur", "Ожидается логическое значение.");
-  return { speed, autoReplies, blur };
+  if (typeof showChoiceConsequences !== "boolean") invalid("settings.showChoiceConsequences", "Ожидается логическое значение.");
+  return { speed, autoReplies, blur, showChoiceConsequences };
 }
 
 function readTimestamp(value: unknown): string {

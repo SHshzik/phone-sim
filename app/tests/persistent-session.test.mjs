@@ -11,7 +11,7 @@ const savedAt = "2026-12-27T15:00:00Z";
 const park = { screen: "chat", chatId: "park_chat" };
 const aux = { screen: "chat", chatId: "aux" };
 const home = { screen: "home" };
-const settings = { speed: 2, autoReplies: true, blur: false };
+const settings = { speed: 2, autoReplies: true, blur: false, showChoiceConsequences: false };
 
 async function loadFixture() {
   const game = await loadValidatedGamePackage({
@@ -236,7 +236,7 @@ test("autosaves executed steps, restores choices and reconciles only delivered m
   const recovered = await session(storage);
   await recovered.play.flush();
   assert.deepEqual(recovered.play.getStory(), pending);
-  assert.deepEqual(recovered.play.getSettings(), { speed: 1, autoReplies: false, blur: true });
+  assert.deepEqual(recovered.play.getSettings(), { speed: 1, autoReplies: false, blur: true, showChoiceConsequences: false });
   assert.deepEqual(storage.read("profile").collection.openedMediaIds, ["park_chat"]);
   assert.equal(storage.writes.at(-1).kind, "profile");
   assert.equal(recovered.time.timers.size, 0);

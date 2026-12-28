@@ -1,0 +1,95 @@
+{
+  "id": "train",
+  "commands": [
+    {
+      "id": "overnight",
+      "type": "advance_time",
+      "minutes": 825
+    },
+    {
+      "id": "boarding",
+      "type": "message",
+      "message_id": "boarding",
+      "chat_id": "lera",
+      "sender_id": "lera",
+      "text": "Я в поезде! Антон едет следующим рейсом, у него в Казани монтаж. Я завела чат, чтобы скинуть ему адрес кофейни у вокзала.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "free_morning",
+      "type": "message",
+      "message_id": "free_morning",
+      "chat_id": "lera",
+      "sender_id": "lera",
+      "text": "Он спросил, можно ли поздороваться за кофе. Я сказала, что сначала спрошу тебя. Как хочешь провести утро?",
+      "delay_ms": 1800
+    },
+    {
+      "id": "coffee",
+      "type": "choice",
+      "chat_id": "lera",
+      "options": [
+        {
+          "id": "invite",
+          "message_id": "invite",
+          "text": "Давай позовём его на кофе. А после пойдём гулять вдвоём.",
+          "consequence_hint": "Предложить встречу втроём",
+          "effects": [
+            {
+              "variable_id": "invite_anton",
+              "op": "set",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "two",
+          "message_id": "two",
+          "text": "Я хочу первый кофе только с тобой. Ему можно просто скинуть адрес.",
+          "consequence_hint": "Оставить утро для двоих",
+          "effects": [
+            {
+              "variable_id": "invite_anton",
+              "op": "set",
+              "value": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "open_saturday",
+      "type": "unlock_chat",
+      "chat_id": "saturday_chat"
+    },
+    {
+      "id": "cafe_address",
+      "type": "message",
+      "message_id": "cafe_address",
+      "chat_id": "saturday_chat",
+      "sender_id": "lera",
+      "text": "Антон, вот кофейня: за вокзалом, у цветочного киоска. Там дверь с медной ручкой.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "thanks",
+      "type": "message",
+      "message_id": "thanks",
+      "chat_id": "saturday_chat",
+      "sender_id": "anton",
+      "text": "Спасибо! А то у меня с утра только чай из автомата. Лёгкого вам утра, как бы вы его ни распланировали.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "route",
+      "type": "branch",
+      "condition": {
+        "variable_id": "invite_anton",
+        "op": "eq",
+        "value": true
+      },
+      "then_episode_id": "coffee_for_three",
+      "else_episode_id": "coffee_for_two"
+    }
+  ]
+}

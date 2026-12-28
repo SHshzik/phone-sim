@@ -1,0 +1,53 @@
+{
+  "format_version": 1,
+  "id": "until_saturday",
+  "title": "До субботы",
+  "player_character_id": "misha",
+  "start_episode_id": "evening_call",
+  "initial_chat_ids": [
+    "lera"
+  ],
+  "start_time": "19:00",
+  "files": {
+    "characters": "characters.json",
+    "chats": "chats.json",
+    "variables": "variables.json",
+    "media": "media.json"
+  },
+  "chapters": [
+    {
+      "id": "friday",
+      "episodes": [
+        {
+          "id": "evening_call",
+          "file": "chapters/friday/evening_call.json"
+        },
+        {
+          "id": "tell_me",
+          "file": "chapters/friday/tell_me.json"
+        },
+        {
+          "id": "slow_down",
+          "file": "chapters/friday/slow_down.json"
+        }
+      ]
+    },
+    {
+      "id": "saturday",
+      "episodes": [
+        {
+          "id": "train",
+          "file": "chapters/saturday/train.json"
+        },
+        {
+          "id": "coffee_for_three",
+          "file": "chapters/saturday/coffee_for_three.json"
+        },
+        {
+          "id": "coffee_for_two",
+          "file": "chapters/saturday/coffee_for_two.json"
+        }
+      ]
+    }
+  ]
+}

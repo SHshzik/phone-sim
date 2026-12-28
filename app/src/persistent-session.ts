@@ -241,11 +241,14 @@ function createSession(
     setSettings(next: ReadingSettings) {
       assertIdle();
       const profile = createProfileSave(game, playback.getCollection(), next);
-      if (settings.speed === next.speed && settings.autoReplies === next.autoReplies && settings.blur === next.blur) return;
-      settings = profile.settings;
+      const updated = profile.settings;
+      const readingChanged = settings.speed !== updated.speed || settings.autoReplies !== updated.autoReplies;
+      if (!readingChanged && settings.blur === updated.blur &&
+          settings.showChoiceConsequences === updated.showChoiceConsequences) return;
+      settings = updated;
       dirtyProfile = profile;
       startAutosave();
-      activate(playback.getView().context);
+      if (readingChanged) activate(playback.getView().context);
       publish();
     },
     flush,

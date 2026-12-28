@@ -1,0 +1,45 @@
+{
+  "id": "coffee_for_three",
+  "commands": [
+    {
+      "id": "join_coffee",
+      "type": "message",
+      "message_id": "join_coffee",
+      "chat_id": "saturday_chat",
+      "sender_id": "lera",
+      "text": "Мы займём стол на троих. Только пирог уже обещан Мише. Тут я кремень.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "bring_buns",
+      "type": "message",
+      "message_id": "bring_buns",
+      "chat_id": "saturday_chat",
+      "sender_id": "anton",
+      "text": "Договорились. Возьму к столу булочки. И спасибо, что позвали.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "three_cups",
+      "type": "message",
+      "message_id": "three_cups",
+      "chat_id": "lera",
+      "sender_id": "lera",
+      "text": "Я вижу твой шарф! Закажи пока три кофе, я спускаюсь с платформы.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "walk",
+      "type": "message",
+      "message_id": "walk",
+      "chat_id": "lera",
+      "sender_id": "lera",
+      "text": "А потом покажешь мне свою любимую улицу? Хочу пройти её с тобой за руку, от начала до конца.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "finish_three",
+      "type": "end_story"
+    }
+  ]
+}

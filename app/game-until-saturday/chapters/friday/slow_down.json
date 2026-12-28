@@ -1,0 +1,42 @@
+{
+  "id": "slow_down",
+  "commands": [
+    {
+      "id": "long_pause",
+      "type": "advance_time",
+      "minutes": 12
+    },
+    {
+      "id": "space",
+      "type": "message",
+      "message_id": "space",
+      "chat_id": "lera",
+      "sender_id": "lera",
+      "text": "Конечно. Я пока отрежу себе кусочек пирога. За сохранность остального ручаюсь.",
+      "delay_ms": 6000
+    },
+    {
+      "id": "later",
+      "type": "message",
+      "message_id": "later",
+      "chat_id": "lera",
+      "sender_id": "lera",
+      "text": "Спасибо, что сказал сразу. Мне было приятно услышать комплимент, но больше всего мне сейчас хочется обнять тебя на вокзале.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "no_pressure",
+      "type": "message",
+      "message_id": "no_pressure",
+      "chat_id": "lera",
+      "sender_id": "lera",
+      "text": "Договорим, когда захочешь. Кстати, в пироге слива. Одним краешком уже меньше.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "join_train",
+      "type": "goto_episode",
+      "target_episode_id": "train"
+    }
+  ]
+}

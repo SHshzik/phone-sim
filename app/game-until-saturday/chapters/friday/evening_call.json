@@ -1,0 +1,144 @@
+{
+  "id": "evening_call",
+  "commands": [
+    {
+      "id": "packed",
+      "type": "message",
+      "message_id": "packed",
+      "chat_id": "lera",
+      "sender_id": "lera",
+      "text": "Упаковала тебе нарезанный пирог. До Казани доедет, если я не открою контейнер в поезде.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "station",
+      "type": "message",
+      "message_id": "station",
+      "chat_id": "lera",
+      "sender_id": "lera",
+      "text": "Ты меня завтра встречаешь у главного входа? В Самаре я уже дважды уходила не к тому выходу.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "station_reply",
+      "type": "choice",
+      "chat_id": "lera",
+      "options": [
+        {
+          "id": "meet",
+          "message_id": "meet",
+          "text": "У главного. Возьму твой синий шарф, его видно издалека."
+        }
+      ]
+    },
+    {
+      "id": "adult",
+      "type": "message",
+      "message_id": "adult",
+      "chat_id": "lera",
+      "sender_id": "lera",
+      "text": "Мне двадцать девять, тебе тридцать один, а мы всё ещё назначаем свидания по цвету шарфа.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "ticket",
+      "type": "message",
+      "message_id": "ticket",
+      "chat_id": "lera",
+      "sender_id": "lera",
+      "text": "Билет взяла на утро. Даже чай себе заранее заказала. Вот какой серьёзный у нас роман на расстоянии.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "workshop",
+      "type": "message",
+      "message_id": "workshop",
+      "chat_id": "lera",
+      "sender_id": "lera",
+      "text": "Сегодня помогала закрывать выставку. Антон остался снимать рамы, потом мы дошли до трамвая вместе.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "age",
+      "type": "message",
+      "message_id": "age",
+      "chat_id": "lera",
+      "sender_id": "lera",
+      "text": "Он ровесник моей сестры, ему тридцать. Помнишь, она показывала его смешные рисунки на афишах?",
+      "delay_ms": 1800
+    },
+    {
+      "id": "compliment",
+      "type": "message",
+      "message_id": "compliment",
+      "chat_id": "lera",
+      "sender_id": "lera",
+      "text": "Сказал, что мне идёт командовать стремянкой. И что у меня красивый смех. Я так засмеялась, что чуть трамвай не уехал.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "honest",
+      "type": "message",
+      "message_id": "honest",
+      "chat_id": "lera",
+      "sender_id": "lera",
+      "text": "Я ему сказала, что еду к тебе. А тебе захотелось рассказать самой. Как тебе это слышать?",
+      "delay_ms": 1800
+    },
+    {
+      "id": "offered_to_talk",
+      "type": "update_variables",
+      "effects": [
+        {
+          "variable_id": "openness",
+          "op": "add",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "reaction",
+      "type": "choice",
+      "chat_id": "lera",
+      "options": [
+        {
+          "id": "curious",
+          "message_id": "curious",
+          "text": "Немного ревную. И всё-таки расскажи, как ты ему ответила.",
+          "consequence_hint": "Продолжить разговор",
+          "effects": [
+            {
+              "variable_id": "openness",
+              "op": "add",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "pause",
+          "message_id": "pause",
+          "text": "Я чуть приревновал. Дай мне минутку, а потом поговорим.",
+          "consequence_hint": "Взять паузу",
+          "effects": [
+            {
+              "variable_id": "openness",
+              "op": "add",
+              "value": -1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "route",
+      "type": "branch",
+      "condition": {
+        "variable_id": "openness",
+        "op": "gte",
+        "value": 2
+      },
+      "then_episode_id": "tell_me",
+      "else_episode_id": "slow_down"
+    }
+  ]
+}

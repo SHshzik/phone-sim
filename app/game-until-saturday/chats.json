@@ -1,0 +1,19 @@
+[
+  {
+    "id": "lera",
+    "title": "Лера",
+    "member_ids": [
+      "misha",
+      "lera"
+    ]
+  },
+  {
+    "id": "saturday_chat",
+    "title": "Суббота",
+    "member_ids": [
+      "misha",
+      "lera",
+      "anton"
+    ]
+  }
+]

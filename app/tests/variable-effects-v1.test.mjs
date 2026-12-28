@@ -380,7 +380,7 @@ test("runs control ticks in the story context, resumes a saved choice and keeps 
   run.tick(20);
   assert.deepEqual(resumed.getStory().variables, afterBonus.variables);
   assert.deepEqual(resumed.getCollection().openedMediaIds, ["park"]);
-  const settings = { speed: 2, autoReplies: true, blur: false };
+  const settings = { speed: 2, autoReplies: true, blur: false, showChoiceConsequences: false };
   resumed.setSettings(settings);
   resumed.activate({ screen: "settings" });
   await resumed.saveSlot("slot-2");
@@ -408,7 +408,7 @@ test("uses the same effects for manual and automatic single replies and ignores 
       commands[0].advance_minutes = 2;
     },
   }));
-  const profile = createProfileSave(game, undefined, { speed: 1, autoReplies: true, blur: true });
+  const profile = createProfileSave(game, undefined, { speed: 1, autoReplies: true, blur: true, showChoiceConsequences: false });
   const run = memorySession(game, { profile });
   const play = await run.open();
   const waiting = play.getStory();
@@ -444,7 +444,7 @@ for (const kind of ["choice", "update_variables"]) {
         }
       },
     }));
-    const profile = createProfileSave(game, undefined, { speed: 1, autoReplies: true, blur: true });
+    const profile = createProfileSave(game, undefined, { speed: 1, autoReplies: true, blur: true, showChoiceConsequences: false });
     const run = memorySession(game, { profile });
     const play = await run.open();
     const before = play.getStory();

@@ -1,0 +1,45 @@
+{
+  "id": "coffee_for_two",
+  "commands": [
+    {
+      "id": "separate_coffee",
+      "type": "message",
+      "message_id": "separate_coffee",
+      "chat_id": "saturday_chat",
+      "sender_id": "lera",
+      "text": "Мы с Мишей сегодня отдельно, но скажи потом, как тебе кофе. Удачи с выставкой!",
+      "delay_ms": 1800
+    },
+    {
+      "id": "see_you",
+      "type": "message",
+      "message_id": "see_you",
+      "chat_id": "saturday_chat",
+      "sender_id": "anton",
+      "text": "Спасибо за адрес! Хорошего вам свидания. Пойду искать медную ручку.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "two_cups",
+      "type": "message",
+      "message_id": "two_cups",
+      "chat_id": "lera",
+      "sender_id": "lera",
+      "text": "Я вижу твой шарф! Закажи пока два кофе, я спускаюсь с платформы.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "quiet_table",
+      "type": "message",
+      "message_id": "quiet_table",
+      "chat_id": "lera",
+      "sender_id": "lera",
+      "text": "Если столик у окна свободен, садись туда. Хочу смотреть, как город просыпается, и наконец есть пирог с тобой.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "finish_two",
+      "type": "end_story"
+    }
+  ]
+}

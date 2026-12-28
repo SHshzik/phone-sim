@@ -382,7 +382,7 @@ test("persistent playback saves transfers and endings, respects the target chat 
   const storage = memoryRepository();
   const first = await open(game, storage);
   const walk = { screen: "chat", chatId: "walk" };
-  first.session.setSettings({ speed: 1, autoReplies: true, blur: false });
+  first.session.setSettings({ speed: 1, autoReplies: true, blur: false, showChoiceConsequences: false });
   await first.session.saveSlot("before-choice");
   first.session.activate(chat);
   assert.equal(first.clock.timers.size, 0, "multiple replies require a manual choice");
@@ -448,7 +448,7 @@ test("persistent playback saves transfers and endings, respects the target chat 
   assert.equal(resumed.session.getStory().cursor.commandId, "reply");
   assert.equal(resumed.clock.timers.size, 0);
   assert.deepEqual(resumed.session.getCollection().openedMediaIds, ["park"]);
-  assert.deepEqual(resumed.session.getSettings(), { speed: 1, autoReplies: true, blur: false });
+  assert.deepEqual(resumed.session.getSettings(), { speed: 1, autoReplies: true, blur: false, showChoiceConsequences: false });
   resumed.session.activate(chat);
   assert.equal(resumed.session.selectChoice(resumed.session.getStory().cursor, "discuss"), true);
   resumed.clock.tick(); // branch

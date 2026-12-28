@@ -103,7 +103,7 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
   const story = playback.getStory();
   const rejection = playback.getRejection();
   const settings = playback.getSettings();
-  const { speed, autoReplies, blur } = settings;
+  const { speed, autoReplies, blur, showChoiceConsequences } = settings;
   const autosave = playback.getAutosaveStatus();
   const [screen, setScreen] = useState<Screen>({ screen: "home" });
   const [saveBusy, setSaveBusy] = useState(false);
@@ -255,6 +255,11 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
             <input type="checkbox" disabled={saveBusy} checked={blur} onChange={(event) => playback.setSettings({ ...settings, blur: event.target.checked })} />
             Размытие взрослого содержимого
           </label>
+          <label>
+            <input type="checkbox" disabled={saveBusy} checked={showChoiceConsequences}
+              onChange={(event) => playback.setSettings({ ...settings, showChoiceConsequences: event.target.checked })} />
+            Показывать последствия выбора
+          </label>
           <GameSaves session={playback} busy={saveBusy} setBusy={setSaveBusy} goHome={() => navigate({ screen: "home" })} />
         </section>
       )}
@@ -304,6 +309,9 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
               {choice.options.map((option) => (
                 <button key={option.id} onClick={() => playback.selectChoice(choice.cursor, option.id)}>
                   {option.text}
+                  {showChoiceConsequences && option.consequence_hint && (
+                    <small className="game-reply-hint">{option.consequence_hint}</small>
+                  )}
                 </button>
               ))}
             </footer>
