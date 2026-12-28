@@ -1,0 +1,141 @@
+{
+  "id": "after_lights",
+  "commands": [
+    {
+      "id": "doorstep",
+      "type": "message",
+      "message_id": "doorstep",
+      "chat_id": "nina",
+      "sender_id": "nina",
+      "text": "Я уже у подъезда. Илья ушёл на трамвай, а я забежала домой переодеться к ужину.",
+      "delay_ms": 10000
+    },
+    {
+      "id": "mirror",
+      "type": "message",
+      "message_id": "mirror",
+      "chat_id": "nina",
+      "sender_id": "nina",
+      "text": "Платье теперь кажется мне совсем своим. Даже захотелось оставить один кадр на память.",
+      "delay_ms": 10000
+    },
+    {
+      "id": "different_name",
+      "type": "message",
+      "message_id": "different_name",
+      "chat_id": "nina",
+      "sender_id": "nina",
+      "text": "Завела для таких снимков отдельную страницу в «Бархате», под именем „Чёрная гвоздика“. Сейчас открою её. Туда можешь заглянуть, если хочется.",
+      "delay_ms": 10500
+    },
+    {
+      "id": "later_at_home",
+      "type": "advance_time",
+      "minutes": 29
+    },
+    {
+      "id": "open_clove",
+      "type": "unlock_social_profile",
+      "app_id": "velvet",
+      "profile_id": "velvet_clove"
+    },
+    {
+      "id": "door",
+      "type": "message",
+      "message_id": "door",
+      "chat_id": "nina",
+      "sender_id": "nina",
+      "text": "Готово. А я стою в коридоре и не могу решить, брать ли зонт. На улице ещё капает?",
+      "delay_ms": 11000
+    },
+    {
+      "id": "umbrella",
+      "type": "choice",
+      "chat_id": "nina",
+      "options": [
+        {
+          "id": "first",
+          "message_id": "umbrella_1",
+          "text": "Бери один на двоих. Встречу у подъезда.",
+          "consequence_hint": "Выйти навстречу Нине"
+        },
+        {
+          "id": "second",
+          "message_id": "umbrella_2",
+          "text": "Оставь зонт. Я уже рядом со своим."
+        }
+      ]
+    },
+    {
+      "id": "restaurant",
+      "type": "message",
+      "message_id": "restaurant",
+      "chat_id": "nina",
+      "sender_id": "nina",
+      "text": "Тогда я спускаюсь. Ты не поверишь, я забронировала ещё один столик у окна.",
+      "delay_ms": 10000
+    },
+    {
+      "id": "last",
+      "type": "message",
+      "message_id": "last",
+      "chat_id": "nina",
+      "sender_id": "nina",
+      "text": "На этот раз проверим, шатается ли он, до того как принесут кофе.",
+      "delay_ms": 8500
+    },
+    {
+      "id": "separate_chat",
+      "type": "message",
+      "message_id": "separate_chat",
+      "chat_id": "nina",
+      "sender_id": "nina",
+      "text": "Кстати, Илья попросил твой контакт. У него в альбоме нашёлся рисунок того самого кинотеатра. Я сказала, что можно написать.",
+      "delay_ms": 10000
+    },
+    {
+      "id": "open_ilya",
+      "type": "unlock_chat",
+      "chat_id": "ilya"
+    },
+    {
+      "id": "sketch",
+      "type": "message",
+      "message_id": "sketch",
+      "chat_id": "ilya",
+      "sender_id": "ilya",
+      "text": "Привет! Нина сказала, вы часто ходили в «Луч». У меня есть карандашный фасад, ещё со старой вывеской.",
+      "delay_ms": 4500
+    },
+    {
+      "id": "back_of_sheet",
+      "type": "message",
+      "message_id": "back_of_sheet",
+      "chat_id": "ilya",
+      "sender_id": "ilya",
+      "text": "На обороте даже записал сеансы. Тогда звали друзей по телефону, чтобы выбрать один на всех.",
+      "delay_ms": 10000
+    },
+    {
+      "id": "reply_sketch",
+      "type": "message",
+      "message_id": "reply_sketch",
+      "chat_id": "ilya",
+      "sender_id": "kirill",
+      "text": "Оставь лист себе. Если увидимся, покажешь? Кажется, наш фильм шёл там в четверг."
+    },
+    {
+      "id": "goodnight_ilya",
+      "type": "message",
+      "message_id": "goodnight_ilya",
+      "chat_id": "ilya",
+      "sender_id": "ilya",
+      "text": "Договорились. И спасибо, что одолжил Нине книгу. Я себе тоже записал название.",
+      "delay_ms": 10000
+    },
+    {
+      "id": "finish",
+      "type": "end_story"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "apps": [
+    {
+      "id": "windows",
+      "display_name": "Витрины"
+    },
+    {
+      "id": "velvet",
+      "display_name": "Бархат"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "nina_windows",
+      "app_id": "windows",
+      "handle": "nina_na_uglu",
+      "display_name": "Нина на углу",
+      "description": "Город пешком. Кофе у окна и места, в которые хочется вернуться.",
+      "character_id": "nina",
+      "initially_available": true
+    },
+    {
+      "id": "ilya_windows",
+      "app_id": "windows",
+      "handle": "ilya_sketch",
+      "display_name": "Илья Линиев",
+      "description": "Зарисовки и короткие записи из блокнота.",
+      "character_id": "ilya",
+      "initially_available": true
+    },
+    {
+      "id": "velvet_clove",
+      "app_id": "velvet",
+      "handle": "black_clove",
+      "display_name": "Чёрная гвоздика",
+      "description": "Вечерние образы, мягкий свет и немного смелости перед зеркалом.",
+      "character_id": "nina",
+      "initially_available": false
+    }
+  ],
+  "posts": [
+    {
+      "id": "coffee_post",
+      "profile_id": "nina_windows",
+      "text": "Круассан крошится на страницы. Книге, кажется, всё равно.",
+      "media_ids": [
+        "coffee"
+      ],
+      "initially_published": true
+    },
+    {
+      "id": "city_post",
+      "profile_id": "nina_windows",
+      "text": "Сворачиваю к цветам, даже когда иду совсем в другую сторону.",
+      "media_ids": [
+        "city"
+      ],
+      "initially_published": true
+    },
+    {
+      "id": "evening_post",
+      "profile_id": "nina_windows",
+      "text": "Две чашки, один столик у стекла. Кто-то помнит, что я пью без сахара.",
+      "media_ids": [
+        "evening"
+      ],
+      "initially_published": false
+    },
+    {
+      "id": "opening_hours",
+      "profile_id": "ilya_windows",
+      "text": "У цветочной лавки снова сменили часы. Пока рисовал вывеску, хозяйка угостила чаем.",
+      "media_ids": [],
+      "initially_published": true
+    },
+    {
+      "id": "glamour_post",
+      "profile_id": "velvet_clove",
+      "text": "Обычно я оставляю такое платье для особого случая. Сегодня особый случай — просто хороший вечер.",
+      "media_ids": [
+        "glamour"
+      ],
+      "initially_published": true
+    }
+  ]
+}

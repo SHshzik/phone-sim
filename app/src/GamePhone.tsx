@@ -2,12 +2,15 @@ import { Fragment, useLayoutEffect, useRef, useState, useSyncExternalStore, type
 import type { GameMediaResolver, GameMediaResource } from "./game-media.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import { GameDialog, GameSaves } from "./GameSaves.tsx";
+import { GameSocial } from "./GameSocial.tsx";
 import type { PersistentSession } from "./persistent-session.ts";
 import type { GallerySlot } from "./phone-playback.ts";
 import { formatStoryMinutes, getNextStoryCommand, getPendingChoice, getStoryTime, type StoryCursorV1 } from "./story-execution.ts";
+import { getSocialApps } from "./story-social.ts";
 import "./App.css";
 
-type Screen = { screen: "home" | "messenger" | "settings" | "gallery" } | { screen: "chat"; chatId: string };
+type Screen = { screen: "home" | "messenger" | "settings" | "gallery" }
+  | { screen: "chat"; chatId: string } | { screen: "social"; appId: string };
 type ChatGesture = { cursor: StoryCursorV1; x: number; y: number; scrollTop: number };
 export type CloseState = { status: "pending" } | {
   status: "error";
@@ -112,6 +115,8 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
   const end = useRef<HTMLDivElement>(null);
   const gesture = useRef<ChatGesture | null>(null);
   const { availableChats, route } = playback.getView();
+  const socialApps = getSocialApps(game.social);
+  const socialApp = screen.screen === "social" ? socialApps.find(({ id }) => id === screen.appId) : undefined;
   const activeChatId = screen.screen === "chat" ? screen.chatId : null;
   const chat = availableChats.find(({ id }) => id === activeChatId);
   const next = getNextStoryCommand(game, story);
@@ -192,7 +197,7 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
     <main className="phone game-phone">
       <div className="game-clock"><time>{time.hhmm}</time><span>День {time.day}</span></div>
       <header>
-        <h1>{chat?.title ?? (screen.screen === "settings" ? "Настройки"
+        <h1>{chat?.title ?? socialApp?.display_name ?? (screen.screen === "settings" ? "Настройки"
           : screen.screen === "messenger" ? "Сообщения"
           : screen.screen === "gallery" ? "Галерея" : "Домой")}</h1>
         {screen.screen !== "home" && <button disabled={saveBusy} onClick={() => navigate({ screen: "home" })}>Домой</button>}
@@ -210,6 +215,11 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
           <button onClick={() => navigate({ screen: "messenger" })}><span aria-hidden="true">✉</span> Сообщения</button>
           <button onClick={() => navigate({ screen: "gallery" })}><span aria-hidden="true">▧</span> Галерея</button>
           <button onClick={() => navigate({ screen: "settings" })}><span aria-hidden="true">⚙</span> Настройки</button>
+          {socialApps.map(({ id, display_name }, index) => (
+            <button key={id} onClick={() => navigate({ screen: "social", appId: id })}>
+              <span aria-hidden="true">{index === 0 ? "◇" : "✦"}</span> {display_name}
+            </button>
+          ))}
         </section>
       )}
       {screen.screen === "messenger" && (
@@ -235,6 +245,18 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
       {screen.screen === "gallery" && (
         <Gallery slots={playback.getGallery()} blur={blur} decodeError={decodeError}
           open={(key) => openViewer(playback.getGalleryResource(key))} />
+      )}
+      {socialApp && (
+        <GameSocial key={socialApp.id} appId={socialApp.id} session={playback}
+          renderAttachment={(postId, mediaId) => {
+            const resource = playback.getSocialAttachment(socialApp.id, postId, mediaId);
+            return resource && (
+              <button className="game-media-button" aria-label={`Открыть: ${mediaLabel(resource)}`}
+                onClick={() => openViewer(playback.getSocialAttachment(socialApp.id, postId, mediaId))}>
+                <MediaImage resource={resource} blur={blur} decodeError={decodeError} />
+              </button>
+            );
+          }} />
       )}
       {screen.screen === "settings" && (
         <section className="home game-settings" aria-label="Настройки переписки">

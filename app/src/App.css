@@ -186,3 +186,37 @@ li p { margin: 0; }
 .game-dialog::backdrop { background: #10191ecc; }
 
 .game-reply-hint { display: block; margin-top: 0.25rem; }
+
+.game-home { overflow: auto; }
+.game-social-tabs { display: flex; gap: 0.5rem; padding: 0.55rem 1rem; }
+.game-social-tabs button { flex: 1; }
+.game-social-tabs [aria-pressed="true"] { background: #305344; border-color: #93b4a4; }
+.game-social {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.game-social-card {
+  display: grid;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 1px solid #52717b;
+  border-radius: 0.6rem;
+  background: #1d313a;
+  text-align: left;
+}
+.game-social p { margin: 0; white-space: pre-wrap; }
+.game-social small, .game-social time { color: #c1d9df; font-size: 0.8rem; }
+.game-social-identity { display: flex; align-items: center; gap: 0.6rem; }
+.game-social-identity small { display: block; }
+.game-social-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: #305344;
+}

@@ -191,6 +191,11 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
         feed: getSocialFeed(game.social, social, appId),
       } as const;
     },
+    getSocialAttachment(appId: string, postId: string, mediaId: string): GameMediaResource | undefined {
+      const { social } = options.readStory();
+      const post = getSocialFeed(game.social, social, appId).find((entry) => entry.postId === postId);
+      if (post?.mediaIds.includes(mediaId)) return options.media?.resolve(mediaId);
+    },
     subscribeToSocialProfile({ appId, profileId, contextToken }: SocialSubscriptionAction): boolean {
       if (context.screen !== "social" || context.appId !== appId || contextToken !== socialContextToken) return false;
       const result = subscribeToSocialProfile(game, options.readStory(), appId, profileId);

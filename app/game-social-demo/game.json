@@ -1,0 +1,37 @@
+{
+  "format_version": 1,
+  "id": "social_demo",
+  "title": "Два столика",
+  "player_character_id": "kirill",
+  "start_episode_id": "window",
+  "start_time": "17:40",
+  "initial_chat_ids": [
+    "nina"
+  ],
+  "files": {
+    "characters": "characters.json",
+    "chats": "chats.json",
+    "media": "media.json",
+    "social": "social.json"
+  },
+  "chapters": [
+    {
+      "id": "city",
+      "episodes": [
+        {
+          "id": "window",
+          "file": "window.json"
+        }
+      ]
+    },
+    {
+      "id": "evening",
+      "episodes": [
+        {
+          "id": "after_lights",
+          "file": "after-lights.json"
+        }
+      ]
+    }
+  ]
+}

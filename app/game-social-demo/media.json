@@ -1,0 +1,30 @@
+[
+  {
+    "id": "coffee",
+    "kind": "image",
+    "path": "media/01_coffee.png",
+    "collectible": true,
+    "nsfw": false
+  },
+  {
+    "id": "city",
+    "kind": "image",
+    "path": "media/02_city.png",
+    "collectible": true,
+    "nsfw": false
+  },
+  {
+    "id": "evening",
+    "kind": "image",
+    "path": "media/03_evening.png",
+    "collectible": true,
+    "nsfw": false
+  },
+  {
+    "id": "glamour",
+    "kind": "image",
+    "path": "media/04_glamour.png",
+    "collectible": true,
+    "nsfw": true
+  }
+]

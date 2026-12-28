@@ -1,0 +1,167 @@
+{
+  "id": "window",
+  "commands": [
+    {
+      "id": "at_window",
+      "type": "message",
+      "message_id": "at_window",
+      "chat_id": "nina",
+      "sender_id": "nina",
+      "text": "Нашла тот столик у окна. Шатается всё ещё, даже сложенная салфетка не помогает.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "old_pictures",
+      "type": "message",
+      "message_id": "old_pictures",
+      "chat_id": "nina",
+      "sender_id": "nina",
+      "text": "Помнишь, ты просил показать переулок с цветами? У меня в «Витринах» есть фото. И тот коварный круассан тоже там.",
+      "delay_ms": 12000
+    },
+    {
+      "id": "handle",
+      "type": "message",
+      "message_id": "handle",
+      "chat_id": "nina",
+      "sender_id": "nina",
+      "text": "Ищи „Нина на углу“. Если захочешь, подпишись. Я всё равно напишу тебе, когда пойду домой.",
+      "delay_ms": 10000
+    },
+    {
+      "id": "book",
+      "type": "message",
+      "message_id": "book",
+      "chat_id": "nina",
+      "sender_id": "nina",
+      "text": "Дочитала книжку, которую ты сунул мне в сумку. На сто второй странице обнаружила твой билет из кино.",
+      "delay_ms": 10000
+    },
+    {
+      "id": "movie",
+      "type": "message",
+      "message_id": "movie",
+      "chat_id": "nina",
+      "sender_id": "nina",
+      "text": "Я думала, мы оба забыли, как называется тот фильм. А ты, оказывается, даже билет сохранил.",
+      "delay_ms": 10000
+    },
+    {
+      "id": "reply_movie",
+      "type": "message",
+      "message_id": "reply_movie",
+      "chat_id": "nina",
+      "sender_id": "kirill",
+      "text": "Фильм забыл. Помню, что мы потом шли пешком под дождём."
+    },
+    {
+      "id": "guest",
+      "type": "message",
+      "message_id": "guest",
+      "chat_id": "nina",
+      "sender_id": "nina",
+      "text": "Илья сейчас зайдёт. Как раз нёс свой альбом в мастерскую и предложил посидеть минут двадцать.",
+      "delay_ms": 10000
+    },
+    {
+      "id": "compliment",
+      "type": "message",
+      "message_id": "compliment",
+      "chat_id": "nina",
+      "sender_id": "nina",
+      "text": "Вчера у мастерской сказал, что мне идёт чёрное платье. Я ответила, что ему идёт умение замечать детали. Потом сама засмеялась.",
+      "delay_ms": 10000
+    },
+    {
+      "id": "reaction",
+      "type": "choice",
+      "chat_id": "nina",
+      "options": [
+        {
+          "id": "first",
+          "message_id": "reaction_1",
+          "text": "Немного ревную. Но мне нравится, что ты мне это рассказываешь.",
+          "consequence_hint": "Сказать вслух о ревности"
+        },
+        {
+          "id": "second",
+          "message_id": "reaction_2",
+          "text": "Мне спокойно. И я бы тоже заметил это платье."
+        }
+      ]
+    },
+    {
+      "id": "heard",
+      "type": "message",
+      "message_id": "heard",
+      "chat_id": "nina",
+      "sender_id": "nina",
+      "text": "Я сейчас перечитала твоё сообщение. Хорошо, что мы можем об этом говорить прямо.",
+      "delay_ms": 10000
+    },
+    {
+      "id": "boundary",
+      "type": "message",
+      "message_id": "boundary",
+      "chat_id": "nina",
+      "sender_id": "nina",
+      "text": "Мне приятно немного пофлиртовать. А если разговор пойдёт туда, куда мне не хочется, я скажу.",
+      "delay_ms": 10000
+    },
+    {
+      "id": "reply_boundary",
+      "type": "message",
+      "message_id": "reply_boundary",
+      "chat_id": "nina",
+      "sender_id": "kirill",
+      "text": "Договорились. И давай оставим наш поздний ужин только нам."
+    },
+    {
+      "id": "sugar",
+      "type": "message",
+      "message_id": "sugar",
+      "chat_id": "nina",
+      "sender_id": "nina",
+      "text": "Конечно. О, вот и он. Знаешь, принёс мне кофе без сахара, хотя я сказала об этом всего один раз.",
+      "delay_ms": 10000
+    },
+    {
+      "id": "flowers",
+      "type": "message",
+      "message_id": "flowers",
+      "chat_id": "nina",
+      "sender_id": "nina",
+      "text": "И поставил между чашками один цветок. Говорит, так у рисунка будет середина.",
+      "delay_ms": 10000
+    },
+    {
+      "id": "blue_hour",
+      "type": "message",
+      "message_id": "blue_hour",
+      "chat_id": "nina",
+      "sender_id": "nina",
+      "text": "Свет за окном уже синий. Сниму чашки, пока в стекле видно вывеску.",
+      "delay_ms": 12000
+    },
+    {
+      "id": "later",
+      "type": "advance_time",
+      "minutes": 38
+    },
+    {
+      "id": "post_evening",
+      "type": "publish_social_post",
+      "app_id": "windows",
+      "post_id": "evening_post"
+    },
+    {
+      "id": "cups_online",
+      "type": "message",
+      "message_id": "cups_online",
+      "chat_id": "nina",
+      "sender_id": "nina",
+      "text": "Выложила две чашки в «Витринах». Цветок всё-таки получился главным, а кофе уже остыл.",
+      "delay_ms": 6000
+    }
+  ]
+}

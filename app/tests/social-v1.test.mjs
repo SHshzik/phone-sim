@@ -430,11 +430,11 @@ function subscription(session, appId = "courtyard", profileId = "mira_courtyard"
   return { appId, profileId, contextToken: session.getView().socialContextToken };
 }
 
-async function socialSession(game) {
+async function socialSession(game, source = mediaSource) {
   const files = new Map();
   const writes = [];
   const callbacks = new Map();
-  const media = await prepareGameMedia(game, mediaSource);
+  const media = await prepareGameMedia(game, source);
   const addressKey = ({ kind, slotId }) => kind === "slot" ? slotId : kind;
   let time = 0;
   let failProfile = false;
@@ -696,4 +696,88 @@ test("subscription codec accepts earlier v1 with social commands and rejects mal
       assert.throws(() => parseSave(game, record.kind, JSON.stringify(malformed)), { code: "INCOMPATIBLE_STORY" });
     }
   }
+});
+
+test("social demo drives the phone view, local attachments and restored collection", async () => {
+  const root = new URL("../game-social-demo/", import.meta.url);
+  const game = await loadValidatedGamePackage({ readText: (path) => readFile(new URL(path, root), "utf8") });
+  const run = await socialSession(game, {
+    find: (path) => ({ url: new URL(path, root).href, readBytes: () => readFile(new URL(path, root)) }),
+  });
+  const session = await run.open();
+  const windows = { screen: "social", appId: "windows" };
+  const velvet = { screen: "social", appId: "velvet" };
+  const subscribe = (context, profile) =>
+    session.subscribeToSocialProfile(subscription(session, context.appId, profile));
+  const feed = (context) => session.getSocialView(context.appId).feed.map(({ postId }) => postId);
+
+  assert.deepEqual(getSocialApps(game.social).map(({ id }) => id), ["windows", "velvet"]);
+  assert.deepEqual(session.getGallery().map(({ status }) => status), Array(4).fill("locked"));
+  assert.deepEqual(feed(windows), []);
+  assert.deepEqual(session.getSocialView(velvet.appId).catalog, []);
+  assert.equal(session.getSocialAttachment("windows", "coffee_post", "coffee"), undefined);
+  await session.saveSlot("slot-1");
+
+  session.activate(chat("nina"));
+  run.tick(1800);
+  const queued = [...run.callbacks.keys()][0];
+  const paused = session.getStory();
+  session.activate(windows);
+  assert.equal(run.callbacks.size, 0);
+  queued();
+  assert.equal(subscribe(windows, "nina_windows"), true);
+  assert.equal(subscribe(windows, "nina_windows"), false);
+  assert.deepEqual(session.getStory().cursor, paused.cursor);
+  assert.equal(session.getStory().messages.length, paused.messages.length);
+  assert.deepEqual(feed(windows), ["coffee_post", "city_post"]);
+  assert.deepEqual(session.getCollection().openedMediaIds, ["coffee", "city"]);
+  assert.equal(session.getSocialAttachment("windows", "coffee_post", "coffee").mimeType, "image/png");
+  assert.equal(session.getSocialAttachment("windows", "coffee_post", "city"), undefined);
+  assert.equal(session.getSocialAttachment("velvet", "coffee_post", "coffee"), undefined);
+  const stale = subscription(session, "windows", "ilya_windows");
+  session.activate({ screen: "blocked" });
+  assert.equal(session.subscribeToSocialProfile(stale), false);
+  session.activate(chat("nina"));
+
+  function playThrough(target) {
+    for (let steps = 0; steps < 70; steps++) {
+      const { cursor, status } = session.getStory();
+      if (cursor.commandId === target || status === "story-completed") return;
+      const { route, choice } = session.getView();
+      if (route.status === "chat" && route.waitingForChat) session.activate(chat(route.chat.id));
+      else if (choice) session.selectChoice(choice.cursor, choice.options[0].id);
+      else if (run.callbacks.size) run.tick([...run.callbacks.values()][0]);
+      else assert.equal(session.send(cursor), true);
+    }
+    assert.fail("Story route did not reach " + target);
+  }
+
+  playThrough("cups_online");
+  assert.deepEqual(feed(windows), ["evening_post", "coffee_post", "city_post"]);
+  assert.equal(session.getSocialView("windows").feed[0].publishedAtMinutes, 18 * 60 + 18);
+  assert.deepEqual(session.getCollection().openedMediaIds, ["coffee", "city", "evening"]);
+
+  playThrough("door");
+  session.activate(velvet);
+  assert.deepEqual(feed(velvet), []);
+  assert.deepEqual(session.getSocialView("velvet").catalog.map(({ handle, subscribed }) => [handle, subscribed]),
+    [["black_clove", false]]);
+  assert.equal(session.getGalleryResource("glamour"), undefined);
+  assert.equal(subscribe(velvet, "velvet_clove"), true);
+  assert.equal(session.getSocialAttachment("velvet", "glamour_post", "glamour").nsfw, true);
+  assert.deepEqual(feed(velvet), ["glamour_post"]);
+  playThrough(null);
+  assert.equal(session.getStory().status, "story-completed");
+  await session.flush();
+
+  const restored = await run.open();
+  assert.deepEqual(restored.getStory(), session.getStory());
+  assert.equal(restored.getGallery().filter(({ status }) => status === "opened").length, 4);
+  await restored.loadSlot("slot-1");
+  assert.deepEqual(restored.getSocialView("windows").feed, []);
+  assert.equal(restored.getSocialAttachment("velvet", "glamour_post", "glamour"), undefined);
+  assert.equal(restored.getGalleryResource("glamour").nsfw, true);
+  await restored.startNewStory();
+  assert.equal((await restored.inspectSlot("slot-1")).status, "saved");
+  assert.equal(restored.getCollection().openedMediaIds.length, 4);
 });
