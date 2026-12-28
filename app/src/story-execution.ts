@@ -2,10 +2,13 @@ import {
   isSocialCommand, isStoryTransfer,
   type AdvanceTimeCommandV1, type ChatV1, type ChoiceCommandV1, type ChoiceOptionV1,
   type EpisodeV1, type MessageCommandV1, type StoryCommandV1, type StoryTransferCommandV1,
-  type VariableConditionV1, type VariableEffectV1, type VariableV1,
+  type VariableConditionV1, type VariableEffectV1, type VariableV1, type WaitForActionCommandV1,
 } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
-import { createSocialDraft, isAvailableSocialProfile, type StorySocialStateV1 } from "./story-social.ts";
+import {
+  createSocialDraft, getAccessibleSocialPost, getSocialActionStatus, isAvailableSocialProfile, readSocialFacts,
+  type StorySocialStateV1,
+} from "./story-social.ts";
 
 export type StoryCursorV1 = { readonly episodeId: string; readonly commandId: string };
 
@@ -45,7 +48,7 @@ type ReadyRejection = PositionRejection | "EPISODE_COMPLETED" | "STORY_COMPLETED
 type EffectRejection = "INVALID_VARIABLE_EFFECT" | "VARIABLE_OVERFLOW";
 type CommandRejection = ReadyRejection | "TIME_OVERFLOW" | "CHAT_LOCKED" | EffectRejection;
 type TransferRejection = "INVALID_VARIABLE_CONDITION" | "INVALID_STORY_TRANSFER";
-type StepRejection = CommandRejection | "CHOICE_REQUIRED" | "INVALID_SOCIAL_COMMAND" | "ACTION_WAIT_UNSUPPORTED" | TransferRejection;
+type StepRejection = CommandRejection | "CHOICE_REQUIRED" | "INVALID_SOCIAL_COMMAND" | "ACTION_WAIT_TARGET_UNAVAILABLE" | TransferRejection;
 type ChoiceRejection = CommandRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION";
 type AdvanceRejection = PositionRejection | "EPISODE_NOT_COMPLETED" | "STORY_COMPLETED" | "STALE_EPISODE";
 
@@ -60,14 +63,15 @@ type VerifiedPosition = StoryLocation & {
   visitedEpisodeIds: readonly string[];
   endingCommandId?: string;
   social: ReturnType<typeof createSocialDraft>;
-  subscribedProfileIds: readonly string[];
+  socialFacts: NonNullable<ReturnType<typeof readSocialFacts>>;
+  controlChatId?: string;
 };
 
 type StoryResultV1<Reason> =
   | { readonly status: "applied"; readonly state: StoryStateV1 }
   | { readonly status: "rejected"; readonly reason: Reason; readonly state: StoryStateV1 };
 
-export type StoryStepResultV1 = StoryResultV1<StepRejection>;
+export type StoryStepResultV1 = StoryResultV1<StepRejection> | { readonly status: "waiting"; readonly state: StoryStateV1 };
 export type StoryChoiceResultV1 = StoryResultV1<ChoiceRejection>;
 export type EpisodeAdvanceResultV1 = StoryResultV1<AdvanceRejection>;
 
@@ -228,7 +232,11 @@ function locatePosition(
   const social = createSocialDraft(game.social, storyMinutes);
   const hasSocial = Object.prototype.hasOwnProperty.call(state, "social");
   const legacySocial = allowLegacy && !hasSocial;
+  const socialFacts = legacySocial ? { subscribedProfileIds: [], viewedPostIds: [] }
+    : hasSocial ? readSocialFacts(state.social, allowLegacy) : undefined;
+  if (!socialFacts) return "INVALID_SOCIAL_STATE";
   let messageOffset = 0;
+  let controlChatId: string | undefined;
   let expectedIndex: number | undefined = start.index;
   let endingCommandId: string | undefined;
   for (let visit = 0; visit < visitedEpisodeIds.length; visit++) {
@@ -243,7 +251,13 @@ function locatePosition(
 
     for (let offset = 0; offset < executedCount; offset++) {
       const command = commands[offset];
-      if (command.type === "wait_for_action") return "INVALID_CURSOR";
+      if (command.type === "wait_for_action") {
+        if (!availableChatIds.has(command.chat_id) || !social.actionSatisfied(command.action, socialFacts)) {
+          return "INVALID_CURSOR";
+        }
+        controlChatId = command.chat_id;
+        continue;
+      }
       if (isStoryTransfer(command)) {
         if (legacyRoute) return "INVALID_CURSOR";
         const transfer = resolveTransfer({ episode: visited, index, commandIndex: offset, episodesById }, command, { variables });
@@ -275,6 +289,7 @@ function locatePosition(
       if (!Number.isSafeInteger(storyMinutes)) return "INVALID_CURSOR";
       if (command.type === "advance_time") continue;
       if (!availableChatIds.has(command.chat_id)) return "INVALID_CURSOR";
+      controlChatId = command.chat_id;
 
       const message = state.messages[messageOffset++];
       const senderId = command.type === "message" ? command.sender_id : game.manifest.player_character_id;
@@ -307,11 +322,10 @@ function locatePosition(
   if (!legacy && (!Object.prototype.hasOwnProperty.call(state, "variables") || !matchesVariables(state.variables, variables))) {
     return "INVALID_CURSOR";
   }
-  const subscribedProfileIds = legacySocial ? [] : hasSocial ? social.readSubscriptions(state.social, allowLegacy) : undefined;
-  if (!subscribedProfileIds) return "INVALID_SOCIAL_STATE";
+  if (!legacySocial && !social.matches(state.social, socialFacts)) return "INVALID_SOCIAL_STATE";
   return {
     ...current, commandIndex, nextEpisode, episodesById, variables, visitedEpisodeIds, endingCommandId,
-    social, subscribedProfileIds,
+    social, socialFacts, controlChatId,
   };
 }
 
@@ -330,7 +344,7 @@ export function restoreStoryState(game: ValidatedGamePackageV1, snapshot: unknow
       ...state,
       variables: Object.freeze(position.variables),
       visitedEpisodeIds: Object.freeze([...position.visitedEpisodeIds]),
-      social: position.social.snapshot(position.subscribedProfileIds),
+      social: position.social.snapshot(position.socialFacts),
     };
   }
 }
@@ -429,6 +443,19 @@ export function getNextStoryCommand(
   if (typeof position !== "string") return position.episode.commands[position.commandIndex];
 }
 
+export function getStoryControlChatId(game: ValidatedGamePackageV1, state: StoryStateV1): string | undefined {
+  const position = locatePosition(game, state);
+  if (typeof position !== "string") return position.controlChatId;
+}
+
+export function inspectActionWait(
+  game: ValidatedGamePackageV1, state: StoryStateV1, command: Readonly<WaitForActionCommandV1>,
+) {
+  if (!state.availableChatIds.includes(command.chat_id)) return { status: "blocked", reason: "CHAT_LOCKED" } as const;
+  return getSocialActionStatus(game.social, state.social, command.action) ??
+    { status: "blocked", reason: "ACTION_WAIT_TARGET_UNAVAILABLE" } as const;
+}
+
 export function getPendingChoice(game: ValidatedGamePackageV1, state: StoryStateV1): PendingChoiceV1 | undefined {
   if (state.status !== "ready") return undefined;
   const command = getNextStoryCommand(game, state);
@@ -461,6 +488,24 @@ export function subscribeToSocialProfile(
   };
 }
 
+export function confirmSocialPostView(
+  game: ValidatedGamePackageV1, state: StoryStateV1, appId: string, postId: string,
+): StoryResultV1<PositionRejection | "SOCIAL_POST_UNAVAILABLE" | "ALREADY_VIEWED"> {
+  const position = locatePosition(game, state);
+  if (typeof position === "string") return { status: "rejected", reason: position, state };
+  if (!getAccessibleSocialPost(game.social, state.social, appId, postId)) {
+    return { status: "rejected", reason: "SOCIAL_POST_UNAVAILABLE", state };
+  }
+  if (state.social.viewedPostIds.includes(postId)) return { status: "rejected", reason: "ALREADY_VIEWED", state };
+  return {
+    status: "applied",
+    state: {
+      ...state,
+      social: Object.freeze({ ...state.social, viewedPostIds: Object.freeze([...state.social.viewedPostIds, postId]) }),
+    },
+  };
+}
+
 export function stepStory(
   game: ValidatedGamePackageV1,
   state: StoryStateV1,
@@ -472,8 +517,12 @@ export function stepStory(
   const { episode, commandIndex } = position;
   const command = episode.commands[commandIndex];
   switch (command.type) {
-    case "wait_for_action":
-      return { status: "rejected", reason: "ACTION_WAIT_UNSUPPORTED", state };
+    case "wait_for_action": {
+      const wait = inspectActionWait(game, state, command);
+      if (wait.status === "blocked") return { status: "rejected", reason: wait.reason, state };
+      if (wait.status === "required") return { status: "waiting", state };
+      return applyCommand(state, position, 0);
+    }
     case "unlock_social_profile":
     case "publish_social_post": {
       const result = position.social.apply(command, state.storyMinutes);
@@ -482,7 +531,7 @@ export function stepStory(
         status: "applied",
         state: {
           ...state,
-          social: result === "unchanged" ? state.social : position.social.snapshot(position.subscribedProfileIds),
+          social: result === "unchanged" ? state.social : position.social.snapshot(position.socialFacts),
           ...positionAt(episode, commandIndex + 1),
         },
       };

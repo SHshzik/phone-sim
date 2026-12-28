@@ -129,7 +129,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
 
     const result = stepStory(game, state, expectedCursor);
     if (result.status !== "applied") {
-      options.reportRejection?.(result.reason);
+      if (result.status === "rejected") options.reportRejection?.(result.reason);
       return false;
     }
     return commit(result.state);

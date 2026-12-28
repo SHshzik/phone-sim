@@ -220,3 +220,19 @@ li p { margin: 0; }
   border-radius: 50%;
   background: #305344;
 }
+
+.game-social-banner {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.3rem 0.9rem;
+  flex: none;
+}
+.game-social-banner button { padding: 0.35rem 0.55rem; }
+.game-social-banner button:first-child {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}

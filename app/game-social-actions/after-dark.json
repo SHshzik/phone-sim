@@ -1,0 +1,153 @@
+{
+  "id": "after_dark",
+  "commands": [
+    {
+      "id": "host",
+      "type": "message",
+      "message_id": "host",
+      "chat_id": "misha",
+      "sender_id": "misha",
+      "text": "Лев, я нашёл у подъезда два одинаковых домофона. Для пятницы мне нужен тот, где кнопки слева?",
+      "delay_ms": 5000
+    },
+    {
+      "id": "visit",
+      "type": "choice",
+      "chat_id": "misha",
+      "options": [
+        {
+          "id": "first",
+          "message_id": "visit_first",
+          "text": "У левого домофона. Захвати салфетку с рисунком, если Вера разрешит."
+        },
+        {
+          "id": "second",
+          "message_id": "visit_second",
+          "text": "У левого домофона. Приходи пораньше, поможешь с ужином?"
+        }
+      ]
+    },
+    {
+      "id": "thanks",
+      "type": "message",
+      "message_id": "thanks",
+      "chat_id": "misha",
+      "sender_id": "misha",
+      "text": "Так и сделаю. И спасибо, что позвали. Я соскучился по вашим спорам о том, сколько чеснока считать одним зубчиком.",
+      "delay_ms": 12000
+    },
+    {
+      "id": "home",
+      "type": "message",
+      "message_id": "home",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "text": "Я дома. Вынула серьги, положила на стол, а потом снова надела. Мне сегодня нравится, как я в них выгляжу.",
+      "delay_ms": 12000
+    },
+    {
+      "id": "lamp",
+      "type": "message",
+      "message_id": "lamp",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "text": "Сделала портрет у лампы. Я давно держу для таких кадров отдельную страницу в «Абажуре». Открою её для тебя.",
+      "delay_ms": 12000
+    },
+    {
+      "id": "open_lamp",
+      "type": "unlock_social_profile",
+      "app_id": "lamplight",
+      "profile_id": "vera_lamplight"
+    },
+    {
+      "id": "nickname",
+      "type": "message",
+      "message_id": "nickname",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "text": "Готово. В «Абажуре» я @medny_svet. Там один вечерний портрет, тот самый. Можешь заглянуть прямо сейчас.",
+      "delay_ms": 12000
+    },
+    {
+      "id": "checkpoint",
+      "type": "choice",
+      "chat_id": "vera",
+      "options": [
+        {
+          "id": "first",
+          "message_id": "checkpoint_first",
+          "text": "Я загляну."
+        },
+        {
+          "id": "second",
+          "message_id": "checkpoint_second",
+          "text": "Сначала скажи, что тебе самой в нём понравилось."
+        }
+      ]
+    },
+    {
+      "id": "view_wait",
+      "type": "wait_for_action",
+      "chat_id": "vera",
+      "action": {
+        "type": "view_social_post",
+        "app_id": "lamplight",
+        "post_id": "portrait_post"
+      }
+    },
+    {
+      "id": "time_home",
+      "type": "advance_time",
+      "minutes": 12
+    },
+    {
+      "id": "portrait_reaction",
+      "type": "message",
+      "message_id": "portrait_reaction",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "text": "Там видно, что я улыбаюсь ещё до того, как успела решить, улыбаться ли. Вот это и понравилось.",
+      "delay_ms": 8000
+    },
+    {
+      "id": "in_person",
+      "type": "message",
+      "message_id": "in_person",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "text": "Миша заметил серьги, ты заметил, что мне было важно тебе рассказать. А я, оказывается, сегодня тоже кое-что в себе заметила.",
+      "delay_ms": 12000
+    },
+    {
+      "id": "dinner",
+      "type": "choice",
+      "chat_id": "vera",
+      "options": [
+        {
+          "id": "first",
+          "message_id": "dinner_first",
+          "text": "Приходи в серьгах. Я хочу увидеть ту улыбку вживую."
+        },
+        {
+          "id": "second",
+          "message_id": "dinner_second",
+          "text": "Поставлю наш любимый плейлист. Остальное расскажешь за ужином."
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "type": "message",
+      "message_id": "end",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "text": "Иду. Чайник пока не включай, хочу сама поставить его и услышать, как ты вошёл.",
+      "delay_ms": 6500
+    },
+    {
+      "id": "finish",
+      "type": "end_story"
+    }
+  ]
+}

@@ -1,8 +1,10 @@
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { PersistentSession } from "./persistent-session.ts";
 import { formatStoryMinutes } from "./story-execution.ts";
 
-type Destination = { page: "feed" | "catalog" } | { page: "profile"; id: string };
+import type { SocialDestination } from "./social-navigation.ts";
+
+type Post = NonNullable<ReturnType<PersistentSession["getSocialPost"]>>;
 type Profile = ReturnType<PersistentSession["getSocialView"]>["catalog"][number];
 
 function ProfileName({ profile }: { profile: Profile }) {
@@ -17,26 +19,58 @@ function ProfileName({ profile }: { profile: Profile }) {
   );
 }
 
-export function GameSocial({ appId, session, renderAttachment }: {
+function PostCard({ post, author, open, renderAttachment }: {
+  post: Post;
+  author: Profile | undefined;
+  open?: () => void;
+  renderAttachment: (postId: string, mediaId: string) => ReactNode;
+}) {
+  const time = formatStoryMinutes(post.publishedAtMinutes);
+  return (
+    <article className="game-social-card">
+      {author && <ProfileName profile={author} />}
+      <time>День {time.day} · {time.hhmm}</time>
+      {post.text !== undefined && <p>{post.text}</p>}
+      {post.mediaIds.map((id) => <Fragment key={id}>{renderAttachment(post.postId, id)}</Fragment>)}
+      {open && <button onClick={open} aria-label={post.text ? `Открыть публикацию: ${post.text}` : "Открыть публикацию"}>
+        Открыть публикацию
+      </button>}
+    </article>
+  );
+}
+
+export function GameSocial({ appId, destination = { page: "feed" }, navigate, openedPost, session, renderAttachment }: {
   appId: string;
+  destination?: SocialDestination;
+  navigate: (destination: SocialDestination) => void;
+  openedPost?: Post;
   session: PersistentSession;
   renderAttachment: (postId: string, mediaId: string) => ReactNode;
 }) {
-  const [destination, setDestination] = useState<Destination>({ page: "feed" });
   const { catalog, feed } = session.getSocialView(appId);
   const profile = destination.page === "profile" ? catalog.find(({ id }) => id === destination.id) : undefined;
-  const posts = destination.page === "feed" ? feed : feed.filter(({ profileId }) => profileId === profile?.id);
+  const posts = destination.page === "feed" ? feed : profile ? feed.filter(({ profileId }) => profileId === profile.id) : [];
 
   function subscribe(profileId: string) {
     const { socialContextToken } = session.getView();
     if (socialContextToken) session.subscribeToSocialProfile({ appId, profileId, contextToken: socialContextToken });
   }
 
+  if (destination.page === "post") {
+    return (
+      <section key={destination.id} className="home game-social" aria-label="Публикация">
+        <button onClick={() => navigate(destination.back)}>Назад</button>
+        {openedPost ? <PostCard post={openedPost} author={catalog.find(({ id }) => id === openedPost.profileId)}
+          renderAttachment={renderAttachment} /> : <p>Публикация пока недоступна.</p>}
+      </section>
+    );
+  }
+
   return (
     <>
       <nav className="game-social-tabs" aria-label="Разделы соцсети">
-        <button aria-pressed={destination.page === "feed"} onClick={() => setDestination({ page: "feed" })}>Лента</button>
-        <button aria-pressed={destination.page !== "feed"} onClick={() => setDestination({ page: "catalog" })}>Профили</button>
+        <button aria-pressed={destination.page === "feed"} onClick={() => navigate({ page: "feed" })}>Лента</button>
+        <button aria-pressed={destination.page !== "feed"} onClick={() => navigate({ page: "catalog" })}>Профили</button>
       </nav>
       <section key={profile?.id ?? destination.page} className="home game-social"
         aria-label={destination.page === "feed" ? "Лента" : profile?.display_name ?? "Профили"}>
@@ -45,7 +79,7 @@ export function GameSocial({ appId, session, renderAttachment }: {
             {catalog.length === 0 && <p>Пока нет доступных профилей.</p>}
             {catalog.map((entry) => (
               <button className="game-social-card" key={entry.id}
-                onClick={() => setDestination({ page: "profile", id: entry.id })}>
+                onClick={() => navigate({ page: "profile", id: entry.id })}>
                 <ProfileName profile={entry} />
                 {entry.description && <span>{entry.description}</span>}
                 <small>{entry.subscribed ? "Вы подписаны" : "Нет подписки"}</small>
@@ -55,7 +89,7 @@ export function GameSocial({ appId, session, renderAttachment }: {
         )}
         {destination.page === "profile" && (
           <>
-            <button onClick={() => setDestination({ page: "catalog" })}>Назад</button>
+            <button onClick={() => navigate({ page: "catalog" })}>Назад</button>
             {profile ? (
               <div className="game-social-card">
                 <ProfileName profile={profile} />
@@ -69,18 +103,13 @@ export function GameSocial({ appId, session, renderAttachment }: {
         )}
         {posts.length === 0 && destination.page === "feed" && <p>Здесь появятся посты профилей, на которые вы подпишетесь.</p>}
         {posts.length === 0 && profile?.subscribed && <p>Здесь пока нет публикаций.</p>}
-        {posts.map((post) => {
-          const author = catalog.find(({ id }) => id === post.profileId);
-          const time = formatStoryMinutes(post.publishedAtMinutes);
-          return (
-            <article key={post.postId} className="game-social-card">
-              {author && <ProfileName profile={author} />}
-              <time>День {time.day} · {time.hhmm}</time>
-              {post.text !== undefined && <p>{post.text}</p>}
-              {post.mediaIds.map((id) => <Fragment key={id}>{renderAttachment(post.postId, id)}</Fragment>)}
-            </article>
-          );
-        })}
+        {posts.map((post) => (
+          <PostCard key={post.postId} post={post} author={catalog.find(({ id }) => id === post.profileId)}
+            renderAttachment={renderAttachment}
+            open={() => {
+              if (session.getSocialPost(appId, post.postId)) navigate({ page: "post", id: post.postId, back: destination });
+            }} />
+        ))}
       </section>
     </>
   );

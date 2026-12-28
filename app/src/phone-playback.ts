@@ -4,10 +4,13 @@ import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import { mergeStoryMediaReceipts, restoreMediaCollection } from "./media-collection.ts";
 import { createMessageScheduler } from "./message-scheduler.ts";
 import {
-  advanceEpisode, getAvailableChats, getNextStoryCommand, getPendingChoice, isValidStoryState, stepStory, subscribeToSocialProfile,
-  type StoryMessageV1, type StoryStateV1,
+  advanceEpisode, confirmSocialPostView, getAvailableChats, getNextStoryCommand, getPendingChoice, getStoryControlChatId,
+  inspectActionWait, isValidStoryState, stepStory, subscribeToSocialProfile,
+  type StoryCursorV1, type StoryMessageV1, type StoryStateV1,
 } from "./story-execution.ts";
-import { getSocialCatalog, getSocialFeed, getSocialSubscriptions, getSubscribedSocialPublication } from "./story-social.ts";
+import {
+  getAccessibleSocialPost, getSocialCatalog, getSocialFeed, getSocialSubscriptions, getSubscribedSocialPublication,
+} from "./story-social.ts";
 
 type PlaybackOptions = Omit<Parameters<typeof createMessageScheduler>[1], "commitStory"> & {
   readonly commitStory: (state: StoryStateV1, collectionChanged: boolean) => void;
@@ -21,6 +24,8 @@ export type PhoneContext =
   | { readonly screen: "social"; readonly appId: string };
 
 export type SocialSubscriptionAction = Readonly<{ appId: string; profileId: string; contextToken: symbol }>;
+export type SocialPostViewAction = Readonly<{ appId: string; postId: string; contextToken: symbol }>;
+export type ActionWaitNavigation = Readonly<{ cursor: StoryCursorV1; contextToken: symbol }>;
 
 export type SocialPublicationNotification = Readonly<{
   key: symbol;
@@ -37,16 +42,12 @@ type AvailableChat = ReturnType<typeof getAvailableChats>[number];
 type StoryRoute =
   | { readonly status: "idle" }
   | { readonly status: "chat"; readonly chat: AvailableChat; readonly waitingForChat: boolean }
-  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" | "ACTION_WAIT_UNSUPPORTED" };
+  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" | "ACTION_WAIT_TARGET_UNAVAILABLE" };
 
 export type GallerySlot = { readonly key: string; readonly group?: string } & (
   | { readonly status: "locked" }
   | { readonly status: "opened"; readonly resource: GameMediaResource }
 );
-
-function lastMessageChat(state: StoryStateV1): string | undefined {
-  return state.messages[state.messages.length - 1]?.chat_id;
-}
 
 export function createPhonePlayback(game: ValidatedGamePackageV1, options: PlaybackOptions) {
   if (game.media?.length && !options.media) throw new Error("Для пакета с медиа требуется локальный резолвер.");
@@ -59,6 +60,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
 
   let context: PhoneContext = { screen: "home" };
   let socialContextToken: symbol | undefined;
+  let actionWaitAccess: ActionWaitNavigation | undefined;
   let socialNotification: SocialPublicationNotification | undefined;
   let speed = 1;
   let autoReplies = false;
@@ -71,6 +73,13 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
 
   function openChatId(): string | null {
     return context.screen === "chat" ? context.chatId : null;
+  }
+
+  function getActionWaitToken(cursor: StoryCursorV1): symbol {
+    if (actionWaitAccess?.cursor.episodeId !== cursor.episodeId || actionWaitAccess.cursor.commandId !== cursor.commandId) {
+      actionWaitAccess = { cursor: { ...cursor }, contextToken: Symbol() };
+    }
+    return actionWaitAccess.contextToken;
   }
 
   function publish(state: StoryStateV1) {
@@ -92,13 +101,16 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   }
 
   function controlStep(state: StoryStateV1): ControlStep | undefined {
-    const lastChatId = lastMessageChat(state);
-    const canProgress = lastChatId === undefined ? context.screen === "messenger" : openChatId() === lastChatId;
-    if (!canProgress) return undefined;
-    if (state.status === "episode-completed") return state.cursor;
     const command = getNextStoryCommand(game, state);
-    if (command?.type === "advance_time" || command?.type === "unlock_chat" ||
-        command?.type === "update_variables" || isStoryTransfer(command) || isSocialCommand(command)) return state.cursor;
+    if (command?.type === "wait_for_action") {
+      if (openChatId() === command.chat_id && inspectActionWait(game, state, command).status === "satisfied") return state.cursor;
+      return;
+    }
+    if (state.status === "episode-completed" || command?.type === "advance_time" || command?.type === "unlock_chat" ||
+        command?.type === "update_variables" || isStoryTransfer(command) || isSocialCommand(command)) {
+      const lastChatId = getStoryControlChatId(game, state);
+      if (lastChatId === undefined ? context.screen === "messenger" : openChatId() === lastChatId) return state.cursor;
+    }
   }
 
   function refresh() {
@@ -124,7 +136,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
         ? advanceEpisode(game, state, episodeId)
         : stepStory(game, state, { episodeId, commandId });
       if (result.status !== "applied") {
-        options.reportRejection?.(result.reason);
+        if (result.status === "rejected") options.reportRejection?.(result.reason);
         return;
       }
       if (command?.type === "publish_social_post" &&
@@ -138,17 +150,18 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     pendingControl = pending;
   }
 
-  function getRoute(state: StoryStateV1, availableChats: readonly AvailableChat[]): StoryRoute {
-    const command = getNextStoryCommand(game, state);
-    if (command?.type === "wait_for_action") return { status: "blocked", reason: "ACTION_WAIT_UNSUPPORTED" };
-    if (command?.type === "message" || command?.type === "choice") {
+  function getRoute(state: StoryStateV1, availableChats: readonly AvailableChat[],
+    command: ReturnType<typeof getNextStoryCommand>, wait: ReturnType<typeof inspectActionWait> | undefined): StoryRoute {
+    if (wait?.status === "blocked") return wait;
+    if (command?.type === "message" || command?.type === "choice" || command?.type === "wait_for_action") {
       const chat = availableChats.find(({ id }) => id === command.chat_id);
       if (!chat) return { status: "blocked", reason: "CHAT_LOCKED" };
       return { status: "chat", chat, waitingForChat: openChatId() !== chat.id };
     }
-    const lastChatId = lastMessageChat(state);
+    if (!command && state.status !== "episode-completed") return { status: "idle" };
+    const lastChatId = getStoryControlChatId(game, state);
     const chat = availableChats.find(({ id }) => id === lastChatId);
-    if (chat && (command || state.status === "episode-completed")) {
+    if (chat) {
       return { status: "chat", chat, waitingForChat: openChatId() !== chat.id };
     }
     return { status: "idle" };
@@ -167,6 +180,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   function reset() {
     context = { screen: "home" };
     socialContextToken = undefined;
+    actionWaitAccess = undefined;
     socialNotification = undefined;
     stopControl();
     scheduler.reset();
@@ -183,6 +197,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       }
       if (next.screen !== "social") socialContextToken = undefined;
       else if (context.screen !== "social" || context.appId !== next.appId) socialContextToken = Symbol();
+      if (next.screen !== "chat" || openChatId() !== next.chatId) actionWaitAccess = undefined;
       context = { ...next };
       speed = messageSpeed;
       autoReplies = enableAutoReplies;
@@ -192,15 +207,34 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     getView() {
       const state = options.readStory();
       const availableChats = getAvailableChats(game, state);
-      const route = getRoute(state, availableChats);
+      const command = getNextStoryCommand(game, state);
+      const wait = command?.type === "wait_for_action" ? inspectActionWait(game, state, command) : undefined;
+      const route = getRoute(state, availableChats, command, wait);
       return {
         context: { ...context },
         ...(socialContextToken === undefined ? {} : { socialContextToken }),
         availableChats,
         route,
         socialNotification,
+        actionWait: wait && wait.status !== "blocked" && command?.type === "wait_for_action" && state.status === "ready" ? {
+          ...wait,
+          action: { ...command.action } as Readonly<typeof command.action>,
+          chatId: command.chat_id,
+          cursor: { ...state.cursor },
+          ...(openChatId() === command.chat_id ? { contextToken: getActionWaitToken(state.cursor) } : {}),
+        } as const : undefined,
         choice: route.status === "chat" && !route.waitingForChat ? getPendingChoice(game, state) : undefined,
       } as const;
+    },
+    getActionWaitDestination({ cursor, contextToken }: ActionWaitNavigation) {
+      if (!actionWaitAccess || contextToken !== actionWaitAccess.contextToken ||
+          cursor.episodeId !== actionWaitAccess.cursor.episodeId || cursor.commandId !== actionWaitAccess.cursor.commandId) return undefined;
+      const state = options.readStory();
+      if (state.cursor.episodeId !== cursor.episodeId || state.cursor.commandId !== cursor.commandId) return undefined;
+      const command = getNextStoryCommand(game, state);
+      if (command?.type !== "wait_for_action" || openChatId() !== command.chat_id) return undefined;
+      const wait = inspectActionWait(game, state, command);
+      if (wait.status === "required") return wait.destination;
     },
     dismissSocialNotification(key: symbol): boolean {
       if (!socialNotification || socialNotification.key !== key) return false;
@@ -225,8 +259,18 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     },
     getSocialAttachment(appId: string, postId: string, mediaId: string): GameMediaResource | undefined {
       const { social } = options.readStory();
-      const post = getSocialFeed(game.social, social, appId).find((entry) => entry.postId === postId);
+      const post = getAccessibleSocialPost(game.social, social, appId, postId);
       if (post?.mediaIds.includes(mediaId)) return options.media?.resolve(mediaId);
+    },
+    getSocialPost(appId: string, postId: string) {
+      return getAccessibleSocialPost(game.social, options.readStory().social, appId, postId);
+    },
+    confirmSocialPostView({ appId, postId, contextToken }: SocialPostViewAction): boolean {
+      if (context.screen !== "social" || context.appId !== appId || contextToken !== socialContextToken) return false;
+      const result = confirmSocialPostView(game, options.readStory(), appId, postId);
+      if (result.status !== "applied") return false;
+      options.commitStory(result.state, false);
+      return true;
     },
     subscribeToSocialProfile({ appId, profileId, contextToken }: SocialSubscriptionAction): boolean {
       if (context.screen !== "social" || context.appId !== appId || contextToken !== socialContextToken) return false;

@@ -137,6 +137,7 @@ test("PHONESIM_PACKAGE bundles the social registry and its local assets for prod
   assert.deepEqual(waits.map(({ action }) => action), [
     { type: "subscribe_social_profile", app_id: "courtyard", profile_id: "mira_courtyard" },
     { type: "view_social_post", app_id: "lantern", post_id: "walk" },
+    { type: "view_social_post", app_id: "lantern", post_id: "walk" },
   ]);
   for (const [resource, mimeType] of [
     [media.resolveSocialAvatar("mira_courtyard"), "image/jpeg"],
@@ -161,3 +162,19 @@ for (const [folder, id, mediaCount] of [["game", "same_table", 4], ["game-until-
     assert.equal(requests.length, mediaCount);
   });
 }
+
+test("PHONESIM_PACKAGE bundles Свет в окне with both chapters and the original PNG bytes", async (t) => {
+  const { dist, loadBundledGame } = await buildFixture(t, undefined, {
+    packageSource: "game-social-actions", packageFolder: "game-social-actions",
+  });
+  const requests = readOnlyDist(t, dist);
+  const { game, media } = await loadBundledGame();
+  assert.equal(game.manifest.id, "social_actions");
+  assert.deepEqual(game.chapters.map(({ episodes }) => episodes[0].id), ["before_dark", "after_dark"]);
+  assert.equal(requests.length, 4);
+  for (const entry of game.media) {
+    const resource = media.resolve(entry.id);
+    assert.deepEqual(await readFile(join(dist, decodeURIComponent(resource.url))),
+      await readFile(join(appRoot, "game-social-demo", entry.path)));
+  }
+});

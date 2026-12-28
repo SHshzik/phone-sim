@@ -1,0 +1,18 @@
+[
+  {
+    "id": "vera",
+    "title": "Вера",
+    "member_ids": [
+      "lev",
+      "vera"
+    ]
+  },
+  {
+    "id": "misha",
+    "title": "Миша",
+    "member_ids": [
+      "lev",
+      "misha"
+    ]
+  }
+]

@@ -4,6 +4,7 @@ import test from "node:test";
 import { prepareGameMedia } from "../src/game-media.ts";
 import { loadValidatedGamePackage, GamePackageValidationError } from "../src/game-package-validation.ts";
 import { createPhonePlayback } from "../src/phone-playback.ts";
+import { openSocialTarget } from "../src/social-navigation.ts";
 import { openPersistentSession } from "../src/persistent-session.ts";
 import { createSaveRepository } from "../src/platform/save-repository.ts";
 import { getSocialApps, getAvailableSocialProfiles, getPublishedSocialPosts, getSocialPublicationTime } from "../src/story-social.ts";
@@ -68,7 +69,7 @@ test("social v1 accepts zero, one and two networks and preserves author order an
   });
   assert.equal(old.social, undefined);
   const oldStart = createInitialStoryState(old);
-  assert.deepEqual(oldStart.social, { availableProfileIds: [], publications: [], subscribedProfileIds: [] });
+  assert.deepEqual(oldStart.social, { availableProfileIds: [], publications: [], subscribedProfileIds: [], viewedPostIds: [] });
   const oldSnapshot = createCurrentSave(old, oldStart, savedAt);
   const legacyStory = { ...oldSnapshot.story };
   delete legacyStory.social;
@@ -159,6 +160,7 @@ test("initial state and selectors isolate both networks and keep publication fac
   assert.deepEqual(getSocialApps(game.social).map(({ id }) => id), ["courtyard", "lantern"]);
   assert.deepEqual(initial.social, {
     subscribedProfileIds: [],
+    viewedPostIds: [],
     availableProfileIds: ["mira_courtyard", "lantern_editor"],
     publications: ["hello", "notice", "park_view"].map((postId) => ({ postId, publishedAtMinutes: startMinutes })),
   });
@@ -440,6 +442,7 @@ async function socialSession(game, source = mediaSource) {
   const addressKey = ({ kind, slotId }) => kind === "slot" ? slotId : kind;
   let time = 0;
   let failProfile = false;
+  let failCurrent = false;
   const repository = createSaveRepository({
     async read(address) { return files.get(addressKey(address)) ?? null; },
     async write(address, json) {
@@ -447,6 +450,10 @@ async function socialSession(game, source = mediaSource) {
       if (address.kind === "profile" && failProfile) {
         failProfile = false;
         throw new Error("profile write failed");
+      }
+      if (address.kind === "current" && failCurrent) {
+        failCurrent = false;
+        throw new Error("current write failed");
       }
       files.set(addressKey(address), json);
     },
@@ -462,6 +469,7 @@ async function socialSession(game, source = mediaSource) {
   return {
     files, writes, callbacks, repository,
     failNextProfile() { failProfile = true; },
+    failNextCurrent() { failCurrent = true; },
     async open() {
       const result = await openPersistentSession(game, options);
       assert.equal(result.status, "ready");
@@ -863,52 +871,265 @@ test("action wait loading checks references without assuming route availability"
   assert.equal(state.social.publications.some(({ postId }) => postId === "courtyard_update"), false);
 });
 
-test("action waits stop both direct and scheduled progression and restore only unexecuted cursors", async () => {
-  for (const [waitId, subsequentId] of [["wait_subscription", "mention_lantern"], ["wait_view", "finish_shared"]]) {
-    // Test the second gate independently by removing the earlier one from this package.
-    const game = await loadActionWaits((commands) => {
-      if (waitId === "wait_view") commands.splice(2, 1);
+function postView(session, postId = "walk", appId = "lantern") {
+  return { appId, postId, contextToken: session.getView().socialContextToken };
+}
+
+test("action waits resume once in the explicit chat and persist voluntary facts before the gate advances", async () => {
+  const game = await loadActionWaits((commands) => {
+    for (const command of commands.filter(({ action }) => action?.type === "view_social_post")) command.chat_id = "other_chat";
+  });
+  const run = await socialSession(game);
+  let session = await run.open();
+  session.setSettings({ ...session.getSettings(), autoReplies: true });
+  reachSocialBranch(session, run);
+  run.tick();
+  run.tick(1000);
+  const gate = session.getStory();
+  assert.equal(gate.cursor.commandId, "wait_subscription");
+  assert.deepEqual(stepStory(game, gate, gate.cursor), { status: "waiting", state: gate });
+  assert.equal(run.callbacks.size, 0);
+  assert.equal(session.accelerate(gate.cursor), false);
+  assert.equal(session.send(gate.cursor), false);
+  assert.equal(session.selectChoice(gate.cursor, "share"), false);
+  const shortcut = session.getView().actionWait;
+  assert.equal(shortcut.status, "required");
+  assert.deepEqual(session.getActionWaitDestination(shortcut), { kind: "profile", appId: "courtyard", profileId: "mira_courtyard" });
+  await session.saveSlot("slot-before-actions");
+  session.activate(lantern);
+  assert.equal(session.getActionWaitDestination(shortcut), undefined);
+  assert.equal(session.subscribeToSocialProfile(subscription(session, "lantern", "lantern_editor")), true);
+  assert.equal(session.getView().actionWait.status, "required");
+  session.activate(courtyard);
+  assert.equal(session.subscribeToSocialProfile(subscription(session)), true);
+  assert.deepEqual(session.getStory().cursor, gate.cursor);
+  assert.equal(run.callbacks.size, 0);
+  assert.equal(session.getView().actionWait.status, "satisfied");
+  await session.flush();
+  session.activate(chat("park_chat"));
+  const [cancelledGate] = run.callbacks.keys();
+  session.activate({ screen: "gallery" });
+  cancelledGate();
+  assert.deepEqual(session.getStory().cursor, gate.cursor);
+  session.activate(chat("park_chat"));
+  run.tick();
+  assert.equal(session.getStory().cursor.commandId, "mention_lantern");
+  assert.equal(session.getStory().messages.length, gate.messages.length);
+  assert.equal(stepStory(game, session.getStory(), gate.cursor).reason, "STALE_CURSOR");
+  run.tick(1000);
+
+  const viewing = session.getStory();
+  assert.equal(viewing.cursor.commandId, "wait_view");
+  assert.equal(session.getView().route.chat.id, "other_chat");
+  assert.equal(session.getView().route.waitingForChat, true);
+  assert.equal(run.callbacks.size, 0);
+  session.activate(chat("other_chat"));
+  const viewShortcut = session.getView().actionWait;
+  assert.equal(viewShortcut.action.post_id, "walk");
+  assert.deepEqual(session.getActionWaitDestination(viewShortcut), { kind: "profile", appId: "lantern", profileId: "night_lantern" });
+  session.activate(lantern);
+  assert.equal(session.getSocialPost("lantern", "walk"), undefined);
+  assert.equal(session.confirmSocialPostView(postView(session)), false);
+  assert.equal(session.subscribeToSocialProfile(subscription(session, "lantern", "night_lantern")), true);
+  assert.ok(session.getGalleryResource("fountain"));
+  assert.deepEqual(session.getStory().social.viewedPostIds, []);
+  assert.ok(session.getSocialPost("lantern", "walk"));
+  assert.equal(session.getSocialPost("courtyard", "walk"), undefined);
+  assert.ok(session.getSocialAttachment("lantern", "walk", "fountain"));
+  assert.deepEqual(session.getStory().social.viewedPostIds, []);
+  const staleView = postView(session);
+  session.activate(chat("other_chat"));
+  const validShortcut = session.getView().actionWait;
+  assert.equal(session.getActionWaitDestination(viewShortcut), undefined);
+  assert.deepEqual(session.getActionWaitDestination(validShortcut), { kind: "post", appId: "lantern", postId: "walk" });
+  session.activate(lantern);
+  assert.equal(session.confirmSocialPostView(staleView), false);
+  assert.equal(session.confirmSocialPostView(postView(session, "walk", "courtyard")), false);
+  assert.equal(session.confirmSocialPostView(postView(session, "courtyard_update")), false);
+  await session.flush();
+  run.failNextCurrent();
+  const beforeView = session.getStory();
+  const collection = session.getCollection();
+  assert.equal(session.confirmSocialPostView(postView(session)), true);
+  assert.equal(session.confirmSocialPostView(postView(session)), false);
+  assert.deepEqual(session.getStory(), {
+    ...beforeView, social: { ...beforeView.social, viewedPostIds: ["walk"] },
+  });
+  assert.strictEqual(session.getCollection(), collection);
+  assert.equal(run.callbacks.size, 0);
+  await assert.rejects(session.flush(), /current write failed/);
+  assert.deepEqual(JSON.parse(run.files.get("current")).story.social.viewedPostIds, []);
+  await session.retryAutosave();
+  await session.saveSlot("slot-viewed-on-gate");
+  const persisted = run.files.get("current");
+  const writes = run.writes.length;
+  session = await run.open();
+  assert.equal(run.writes.length, writes);
+  assert.equal(run.files.get("current"), persisted);
+  assert.equal(session.getView().context.screen, "home");
+  assert.equal(session.getView().actionWait.status, "satisfied");
+  assert.equal(session.getActionWaitDestination(validShortcut), undefined);
+  session.activate(chat("park_chat"));
+  assert.equal(run.callbacks.size, 0);
+  session.activate(chat("other_chat"));
+  run.tick();
+  assert.equal(session.getStory().cursor.commandId, "wait_view_again");
+  await session.flush();
+  assert.equal(JSON.parse(run.files.get("current")).story.cursor.commandId, "wait_view_again");
+  run.tick();
+  assert.equal(session.getStory().cursor.commandId, "finish_shared");
+  run.tick(); // A control command after a cross-chat gate uses that gate's chat.
+  assert.equal(session.getStory().status, "story-completed");
+  assert.equal(session.getStory().storyMinutes, gate.storyMinutes);
+  assert.equal(run.callbacks.size, 0);
+  await session.flush();
+  const completed = JSON.parse(run.files.get("current"));
+  for (const change of [
+    (social) => { delete social.viewedPostIds; },
+    (social) => { social.viewedPostIds = ["walk", "walk"]; },
+    (social) => { social.viewedPostIds = ["walk", 1]; },
+    (social) => { social.viewedPostIds = ["walk", "missing"]; },
+    (social) => { social.viewedPostIds = ["walk", "courtyard_update"]; },
+    (social) => { social.subscribedProfileIds = ["lantern_editor", "night_lantern"]; },
+  ]) {
+    const forged = structuredClone(completed);
+    change(forged.story.social);
+    assert.throws(() => parseSave(game, "current", JSON.stringify(forged)), { code: "INCOMPATIBLE_STORY" });
+  }
+  const latePublication = await loadActionWaits((commands) => {
+    const [publish] = commands.splice(0, 1);
+    commands.splice(-1, 0, publish);
+    for (const command of commands.filter(({ action }) => action?.type === "view_social_post")) command.chat_id = "other_chat";
+  });
+  assert.throws(() => parseSave(latePublication, "current", JSON.stringify(completed)), { code: "INCOMPATIBLE_STORY" });
+  // A different post remains viewable after the finale without creating a story tick.
+  session.activate(lantern);
+  assert.equal(session.confirmSocialPostView(postView(session, "notice")), true);
+  assert.equal(session.getStory().status, "story-completed");
+  assert.equal(run.callbacks.size, 0);
+
+  await session.loadSlot("slot-before-actions");
+  assert.equal(session.getView().actionWait.status, "required");
+  assert.deepEqual(session.getStory().social.viewedPostIds, []);
+  assert.deepEqual(session.getStory().social.subscribedProfileIds, []);
+  assert.ok(session.getGalleryResource("fountain"));
+  await session.loadSlot("slot-viewed-on-gate");
+  assert.equal(session.getStory().cursor.commandId, "wait_view");
+  assert.equal(session.getView().actionWait.status, "satisfied");
+  await session.startNewStory();
+  assert.deepEqual(session.getStory().social.viewedPostIds, []);
+  assert.ok(session.getGalleryResource("fountain"));
+});
+
+test("viewing before the wait counts, while notification activation and an unchosen route do not", async () => {
+  const game = await loadActionWaits();
+  const run = await socialSession(game);
+  const session = await run.open();
+  session.activate(courtyard);
+  assert.equal(session.subscribeToSocialProfile(subscription(session)), true);
+  reachSocialBranch(session, run);
+  session.activate(lantern);
+  assert.equal(session.subscribeToSocialProfile(subscription(session, "lantern", "night_lantern")), true);
+  session.activate(chat("park_chat"));
+  run.tick();
+  const notification = session.getView().socialNotification;
+  assert.deepEqual(session.activateSocialNotification(notification.key), { appId: "lantern", postId: "walk" });
+  assert.deepEqual(session.getStory().social.viewedPostIds, []);
+  session.activate(lantern);
+  assert.equal(session.confirmSocialPostView(postView(session)), true);
+  session.activate(chat("park_chat"));
+  run.tick(1000);
+  assert.equal(session.getView().actionWait.status, "satisfied");
+  run.tick();
+  run.tick(1000);
+  assert.equal(session.getView().actionWait.status, "satisfied");
+  run.tick();
+  run.tick();
+  run.tick();
+  assert.equal(session.getStory().status, "story-completed");
+  await session.startNewStory();
+  reachSocialBranch(session, run, "keep");
+  run.tick();
+  assert.equal(session.getStory().status, "story-completed");
+  const forged = createCurrentSave(game, session.getStory(), savedAt);
+  const legacy = structuredClone(forged);
+  delete legacy.story.social.viewedPostIds;
+  assert.deepEqual(parseSave(game, "current", JSON.stringify(legacy)).story, session.getStory());
+  const impossible = structuredClone(forged);
+  impossible.story.social.subscribedProfileIds = ["night_lantern"];
+  impossible.story.social.viewedPostIds = ["walk"];
+  assert.throws(() => parseSave(game, "current", JSON.stringify(impossible)), { code: "INCOMPATIBLE_STORY" });
+});
+
+test("an unpublished required post produces a stable author diagnostic without ticking", async () => {
+  const game = await loadActionWaits((commands) => {
+    const [publish] = commands.splice(0, 1);
+    commands.splice(-1, 0, publish);
+    commands.splice(1, 1); // Reach the view gate without the preceding subscription gate.
+  });
+  const run = await socialSession(game);
+  const session = await run.open();
+  reachSocialBranch(session, run);
+  run.tick(1000);
+  run.tick(1000);
+  const state = session.getStory();
+  assert.deepEqual(stepStory(game, state, state.cursor), { status: "rejected", reason: "ACTION_WAIT_TARGET_UNAVAILABLE", state });
+  assert.deepEqual(session.getView().route, { status: "blocked", reason: "ACTION_WAIT_TARGET_UNAVAILABLE" });
+  assert.equal(session.getView().actionWait, undefined);
+  assert.equal(run.callbacks.size, 0);
+  const old = structuredClone(createCurrentSave(game, state, savedAt));
+  delete old.story.social.viewedPostIds;
+  assert.deepEqual(parseSave(game, "current", JSON.stringify(old)).story, state);
+});
+
+test("the first command can wait in a group and resume across the episode boundary", async () => {
+  const game = await load(({ episode, characters, chats }) => {
+    characters.push({ id: "guest", display_name: "Гость" });
+    chats.find(({ id }) => id === "other_chat").member_ids.push("guest");
+    episode.commands = [{
+      id: "first_wait", type: "wait_for_action", chat_id: "other_chat",
+      action: { type: "subscribe_social_profile", app_id: "courtyard", profile_id: "mira_courtyard" },
+    }];
+  });
+  const run = await socialSession(game);
+  const session = await run.open();
+  session.activate(messenger);
+  assert.equal(session.getView().route.chat.id, "other_chat");
+  assert.equal(run.callbacks.size, 0);
+  session.activate(courtyard);
+  assert.equal(session.subscribeToSocialProfile(subscription(session)), true);
+  session.activate(chat("park_chat"));
+  assert.equal(run.callbacks.size, 0);
+  session.activate(chat("other_chat"));
+  run.tick();
+  assert.equal(session.getStory().status, "episode-completed");
+  assert.deepEqual(session.getStory().messages, []);
+  await session.saveSlot("slot-boundary");
+  await session.loadSlot("slot-boundary");
+  assert.equal(run.callbacks.size, 0);
+  session.activate(messenger);
+  assert.equal(run.callbacks.size, 0);
+  session.activate(chat("other_chat"));
+  run.tick();
+  assert.equal(session.getStory().cursor.episodeId, "with_publication");
+  assert.equal(session.getStory().cursor.commandId, "publish_walk");
+});
+
+test("an inaccessible profile or chat produces a diagnostic without disclosing the target", async () => {
+  for (const [chatId, reason] of [["park_chat", "ACTION_WAIT_TARGET_UNAVAILABLE"], ["other_chat", "CHAT_LOCKED"]]) {
+    const game = await load(({ game, episode }) => {
+      game.initial_chat_ids = ["park_chat"];
+      episode.commands = [{
+        id: "hidden_target", type: "wait_for_action", chat_id: chatId,
+        action: { type: "subscribe_social_profile", app_id: "lantern", profile_id: "night_lantern" },
+      }];
     });
     const run = await socialSession(game);
     const session = await run.open();
-    reachSocialBranch(session, run);
-    run.tick(); // Publish the post before the gate.
-    assert.equal(run.callbacks.size, 1);
-    const [messageTick] = run.callbacks.keys();
-    run.tick(1000);
-    if (waitId === "wait_view") run.tick(1000);
-    const state = session.getStory();
-    const { cursor, storyMinutes } = state;
-    assert.equal(cursor.commandId, waitId);
-    const rejection = stepStory(game, state, cursor);
-    assert.deepEqual(rejection, { status: "rejected", reason: "ACTION_WAIT_UNSUPPORTED", state });
-    assert.strictEqual(rejection.state, state);
-    assert.equal(stepStory(game, state, { ...cursor, commandId: subsequentId }).reason, "STALE_CURSOR");
-    assert.deepEqual(session.getView().route, { status: "blocked", reason: "ACTION_WAIT_UNSUPPORTED" });
-    for (const context of [lantern, messenger, chat("park_chat")]) {
-      assert.equal(session.activate(context), true);
-      assert.equal(session.accelerate(cursor), false);
-      assert.equal(session.send(cursor), false);
-      assert.equal(session.selectChoice(cursor, "share"), false);
-      assert.equal(run.callbacks.size, 0);
-    }
-    messageTick();
-    assert.strictEqual(session.getStory(), state);
-    assert.equal(session.getStory().storyMinutes, storyMinutes);
+    session.activate(chat("park_chat"));
+    assert.deepEqual(session.getView().route, { status: "blocked", reason });
+    assert.equal(session.getView().actionWait, undefined);
     assert.equal(run.callbacks.size, 0);
-    await session.flush();
-    await session.saveSlot("slot-waiting");
-    const restored = await run.open();
-    assert.deepEqual(restored.getStory(), state);
-    await restored.loadSlot("slot-waiting");
-    assert.deepEqual(restored.getStory(), state);
-    assert.deepEqual(restored.getView().route, { status: "blocked", reason: "ACTION_WAIT_UNSUPPORTED" });
-    assert.equal(run.callbacks.size, 0);
-
-    const current = JSON.parse(run.files.get("current"));
-    current.story.cursor.commandId = subsequentId;
-    assert.equal(isValidStoryState(game, current.story), false);
-    assert.throws(() => parseSave(game, "current", JSON.stringify(current)), { code: "INCOMPATIBLE_STORY" });
   }
 });
 
@@ -1019,3 +1240,110 @@ test("social demo drives the phone view, local attachments and restored collecti
   assert.equal((await restored.inspectSlot("slot-1")).status, "saved");
   assert.equal(restored.getCollection().openedMediaIds.length, 4);
 });
+
+test("social post navigation returns to the current feed or profile and keeps networks separate", () => {
+  const profile = openSocialTarget({ kind: "profile", appId: "a", profileId: "author" });
+  const post = openSocialTarget({ kind: "post", appId: "a", postId: "one" }, profile);
+  assert.deepEqual(post.destination, { page: "post", id: "one", back: profile.destination });
+  assert.deepEqual(openSocialTarget({ kind: "post", appId: "a", postId: "two" }, post).destination.back, profile.destination);
+  assert.deepEqual(openSocialTarget({ kind: "post", appId: "b", postId: "three" }, post).destination.back, { page: "feed" });
+});
+
+for (const early of [false, true]) {
+  test(`Свет в окне reaches its finale with ${early ? "early" : "required"} actions`, async () => {
+    const root = new URL("../game-social-actions/", import.meta.url);
+    const game = await loadValidatedGamePackage({ readText: (path) => readFile(new URL(path, root), "utf8") });
+    for (const { path } of game.media) {
+      assert.deepEqual(await readFile(new URL(path, root)), await readFile(new URL("../game-social-demo/" + path, import.meta.url)));
+    }
+    const run = await socialSession(game, {
+      find: (path) => ({ url: new URL(path, root).href, readBytes: () => readFile(new URL(path, root)) }),
+    });
+    let session = await run.open();
+    const vera = chat("vera");
+    const streets = { screen: "social", appId: "streets" };
+    const lamplight = { screen: "social", appId: "lamplight" };
+
+    function reach(target) {
+      for (let steps = 0; steps < 70; steps++) {
+        const { cursor, status } = session.getStory();
+        if (cursor.commandId === target || status === "story-completed") return;
+        const { route, choice } = session.getView();
+        if (route.status === "chat" && route.waitingForChat) session.activate(chat(route.chat.id));
+        else if (choice) assert.equal(session.selectChoice(choice.cursor, choice.options[0].id), true);
+        else if (run.callbacks.size) run.tick([...run.callbacks.values()][0]);
+        else assert.fail("Story stopped at " + cursor.commandId);
+      }
+      assert.fail("Story did not reach " + target);
+    }
+
+    if (!early) {
+      session.activate(vera);
+      reach("subscribe_wait");
+      const wait = session.getView().actionWait;
+      assert.equal(wait.status, "required");
+      assert.deepEqual(session.getActionWaitDestination(wait), { kind: "profile", appId: "streets", profileId: "vera_streets" });
+      assert.equal(session.accelerate(wait.cursor), false);
+      assert.equal(run.callbacks.size, 0);
+    }
+    session.activate(streets);
+    assert.equal(session.subscribeToSocialProfile(subscription(session, "streets", "vera_streets")), true);
+    assert.deepEqual(session.getCollection().openedMediaIds, ["coffee", "city"]);
+    assert.equal(session.getView().socialNotification, undefined);
+    assert.equal(run.callbacks.size, 0);
+
+    reach("feeling");
+    const first = session.getView().socialNotification;
+    assert.equal(first.postId, "note_post");
+    assert.equal(session.dismissSocialNotification(first.key), true);
+    reach("cups");
+    const second = session.getView().socialNotification;
+    assert.equal(second.postId, "evening_post");
+    assert.equal(session.dismissSocialNotification(first.key), false);
+    assert.deepEqual(session.activateSocialNotification(second.key), { appId: "streets", postId: "evening_post" });
+    assert.deepEqual(session.getStory().social.viewedPostIds, []);
+    session.activate(streets);
+    assert.equal(session.confirmSocialPostView(postView(session, "evening_post", "streets")), true);
+    assert.equal(run.callbacks.size, 0);
+    reach("checkpoint");
+    await session.saveSlot("slot-1");
+
+    if (!early) {
+      reach("view_wait");
+      await session.flush();
+      session = await run.open();
+      session.activate(vera);
+      const wait = session.getView().actionWait;
+      assert.equal(wait.status, "required");
+      assert.deepEqual(session.getActionWaitDestination(wait), { kind: "profile", appId: "lamplight", profileId: "vera_lamplight" });
+    }
+    session.activate(lamplight);
+    assert.equal(session.getSocialPost("lamplight", "portrait_post"), undefined);
+    assert.equal(session.subscribeToSocialProfile(subscription(session, "lamplight", "vera_lamplight")), true);
+    assert.equal(session.getGalleryResource("glamour").nsfw, true);
+    assert.deepEqual(session.getStory().social.viewedPostIds, ["evening_post"]);
+    const paused = session.getStory();
+    assert.equal(session.confirmSocialPostView(postView(session, "portrait_post", "lamplight")), true);
+    assert.equal(session.confirmSocialPostView(postView(session, "portrait_post", "lamplight")), false);
+    assert.deepEqual(session.getStory().cursor, paused.cursor);
+    assert.equal(session.getStory().storyMinutes, paused.storyMinutes);
+    assert.equal(run.callbacks.size, 0);
+    await session.flush();
+    session = await run.open();
+    assert.equal(session.getView().socialNotification, undefined);
+
+    reach("finish");
+    assert.deepEqual(session.getStory().social.viewedPostIds, ["evening_post", "portrait_post"]);
+    reach("complete");
+    assert.equal(session.getStory().status, "story-completed");
+    await session.loadSlot("slot-1");
+    assert.deepEqual(session.getStory().social.viewedPostIds, ["evening_post"]);
+    assert.ok(session.getGalleryResource("glamour"));
+    reach("view_wait");
+    assert.equal(session.getView().actionWait.status, "required");
+    await session.startNewStory();
+    assert.equal(session.getView().socialNotification, undefined);
+    assert.equal(session.getSocialView("lamplight").catalog.length, 0);
+    assert.equal(session.getCollection().openedMediaIds.length, 4);
+  });
+}

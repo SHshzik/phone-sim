@@ -237,6 +237,11 @@ function createSession(
       return target;
     },
     getSocialView: (appId: string) => playback.getSocialView(appId),
+    getSocialPost: (...args: Parameters<typeof playback.getSocialPost>) => playback.getSocialPost(...args),
+    getActionWaitDestination: (...args: Parameters<typeof playback.getActionWaitDestination>) =>
+      transitioning ? undefined : playback.getActionWaitDestination(...args),
+    confirmSocialPostView: (...args: Parameters<typeof playback.confirmSocialPostView>) =>
+      !transitioning && playback.confirmSocialPostView(...args),
     getSocialAttachment: (...args: Parameters<typeof playback.getSocialAttachment>) =>
       playback.getSocialAttachment(...args),
     subscribeToSocialProfile: (...args: Parameters<typeof playback.subscribeToSocialProfile>) =>

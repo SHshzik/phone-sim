@@ -1,0 +1,148 @@
+{
+  "id": "before_dark",
+  "commands": [
+    {
+      "id": "window",
+      "type": "message",
+      "message_id": "window",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "text": "Лев, я села у окна, где мы зимой грели руки о чашки. Помнишь, ты тогда утащил мою варежку вместе со своей?",
+      "delay_ms": 2500
+    },
+    {
+      "id": "walk",
+      "type": "message",
+      "message_id": "walk",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "text": "Я прошла от цветочной лавки до кафе и наконец завела страницу для городских кадров. Два уже выложила.",
+      "delay_ms": 12000
+    },
+    {
+      "id": "handle",
+      "type": "message",
+      "message_id": "handle",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "text": "Я в «Переулках» как @vera_kadr. Подпишись, ладно? Сегодня хочу прислать тебе оттуда кое-что.",
+      "delay_ms": 12000
+    },
+    {
+      "id": "subscribe_wait",
+      "type": "wait_for_action",
+      "chat_id": "vera",
+      "action": {
+        "type": "subscribe_social_profile",
+        "app_id": "streets",
+        "profile_id": "vera_streets"
+      }
+    },
+    {
+      "id": "guest",
+      "type": "message",
+      "message_id": "guest",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "text": "Миша заскочил вернуть наш штопор и решил остаться на кофе. Снял шарф и сразу спросил, откуда у меня эти серьги.",
+      "delay_ms": 12000
+    },
+    {
+      "id": "earrings",
+      "type": "message",
+      "message_id": "earrings",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "text": "Я сказала, что это твой подарок. Он ответил: «Хороший вкус у вас обоих». И ведь выдержал паузу ровно столько, сколько надо.",
+      "delay_ms": 12000
+    },
+    {
+      "id": "publish_note",
+      "type": "publish_social_post",
+      "app_id": "streets",
+      "post_id": "note_post"
+    },
+    {
+      "id": "feeling",
+      "type": "message",
+      "message_id": "feeling",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "text": "Мне понравилось. И ещё нравится, что первым делом захотелось рассказать об этом тебе. Как тебе это слышать?",
+      "delay_ms": 12000
+    },
+    {
+      "id": "reaction",
+      "type": "choice",
+      "chat_id": "vera",
+      "options": [
+        {
+          "id": "first",
+          "message_id": "reaction_first",
+          "text": "Чуть кольнуло, а потом я улыбнулся. Спасибо, что сказала."
+        },
+        {
+          "id": "second",
+          "message_id": "reaction_second",
+          "text": "Меня это веселит. Опасно хороший у него тайминг."
+        }
+      ]
+    },
+    {
+      "id": "between_us",
+      "type": "message",
+      "message_id": "between_us",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "text": "Можно я ещё немного поиграю с этим ощущением? Если кому-то станет неловко, скажем сразу.",
+      "delay_ms": 12000
+    },
+    {
+      "id": "boundary",
+      "type": "message",
+      "message_id": "boundary",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "text": "Я Мише так и сказала: комплимент забираю себе, а поздний ужин у меня с тобой. Он поднял чашку: «Принято».",
+      "delay_ms": 12000
+    },
+    {
+      "id": "sketch",
+      "type": "message",
+      "message_id": "sketch",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "text": "Пока я отвечала, он успел набросать мой профиль на салфетке. Себе оставил только пятно от донышка чашки.",
+      "delay_ms": 12000
+    },
+    {
+      "id": "time_coffee",
+      "type": "advance_time",
+      "minutes": 28
+    },
+    {
+      "id": "publish_evening",
+      "type": "publish_social_post",
+      "app_id": "streets",
+      "post_id": "evening_post"
+    },
+    {
+      "id": "cups",
+      "type": "message",
+      "message_id": "cups",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "text": "Сняла наши чашки, пока Миша не унёс всё на стойку. Кажется, я впервые запомню вечер по салфетке.",
+      "delay_ms": 15000
+    },
+    {
+      "id": "misha_chat",
+      "type": "message",
+      "message_id": "misha_chat",
+      "chat_id": "vera",
+      "sender_id": "vera",
+      "text": "Он хочет спросить тебя про пятничный ужин. Скинула ему адрес нашей площадки, так что жди сообщение.",
+      "delay_ms": 12000
+    }
+  ]
+}

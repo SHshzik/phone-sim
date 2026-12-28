@@ -1,0 +1,38 @@
+{
+  "format_version": 1,
+  "id": "social_actions",
+  "title": "Свет в окне",
+  "player_character_id": "lev",
+  "start_episode_id": "before_dark",
+  "start_time": "18:10",
+  "initial_chat_ids": [
+    "vera",
+    "misha"
+  ],
+  "files": {
+    "characters": "characters.json",
+    "chats": "chats.json",
+    "media": "media.json",
+    "social": "social.json"
+  },
+  "chapters": [
+    {
+      "id": "afternoon",
+      "episodes": [
+        {
+          "id": "before_dark",
+          "file": "before-dark.json"
+        }
+      ]
+    },
+    {
+      "id": "evening",
+      "episodes": [
+        {
+          "id": "after_dark",
+          "file": "after-dark.json"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "apps": [
+    {
+      "id": "streets",
+      "display_name": "Переулки"
+    },
+    {
+      "id": "lamplight",
+      "display_name": "Абажур"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "vera_streets",
+      "app_id": "streets",
+      "handle": "vera_kadr",
+      "display_name": "Вера Горина",
+      "description": "Уличные детали и места у окна.",
+      "character_id": "vera",
+      "initially_available": true
+    },
+    {
+      "id": "vera_lamplight",
+      "app_id": "lamplight",
+      "handle": "medny_svet",
+      "display_name": "Медный свет",
+      "description": "Вечерние портреты.",
+      "character_id": "vera",
+      "initially_available": false
+    }
+  ],
+  "posts": [
+    {
+      "id": "coffee_post",
+      "profile_id": "vera_streets",
+      "text": "Дежурный столик у окна. К кофе достался круассан размером с мою ладонь.",
+      "media_ids": [
+        "coffee"
+      ],
+      "initially_published": true
+    },
+    {
+      "id": "city_post",
+      "profile_id": "vera_streets",
+      "text": "Цветочную лавку выдают вёдра у двери. Вывеску я всё равно ни разу не прочитала.",
+      "media_ids": [
+        "city"
+      ],
+      "initially_published": true
+    },
+    {
+      "id": "note_post",
+      "profile_id": "vera_streets",
+      "text": "Сегодня у окна сидит человек, который заметил мои новые серьги раньше меня.",
+      "media_ids": [],
+      "initially_published": false
+    },
+    {
+      "id": "evening_post",
+      "profile_id": "vera_streets",
+      "text": "Миша заказал второй кофе и нарисовал на салфетке мой профиль. Брови получились строже, чем в жизни.",
+      "media_ids": [
+        "evening"
+      ],
+      "initially_published": false
+    },
+    {
+      "id": "portrait_post",
+      "profile_id": "vera_lamplight",
+      "text": "Оставила свет лампы и отодвинула штору. Давно не нравилась себе на фотографии так безоговорочно.",
+      "media_ids": [
+        "glamour"
+      ],
+      "initially_published": true
+    }
+  ]
+}

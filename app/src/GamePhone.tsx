@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type PointerEvent, type UIEvent } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type PointerEvent, type UIEvent } from "react";
 import type { GameMediaResolver, GameMediaResource } from "./game-media.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import { GameDialog, GameSaves } from "./GameSaves.tsx";
@@ -6,11 +6,12 @@ import { GameSocial } from "./GameSocial.tsx";
 import type { PersistentSession } from "./persistent-session.ts";
 import type { GallerySlot } from "./phone-playback.ts";
 import { formatStoryMinutes, getNextStoryCommand, getPendingChoice, getStoryTime, type StoryCursorV1 } from "./story-execution.ts";
+import { openSocialTarget, type SocialScreen } from "./social-navigation.ts";
 import { getSocialApps } from "./story-social.ts";
 import "./App.css";
 
 type Screen = { screen: "home" | "messenger" | "settings" | "gallery" }
-  | { screen: "chat"; chatId: string } | { screen: "social"; appId: string };
+  | { screen: "chat"; chatId: string } | SocialScreen;
 type ChatGesture = { cursor: StoryCursorV1; x: number; y: number; scrollTop: number };
 export type CloseState = { status: "pending" } | {
   status: "error";
@@ -114,10 +115,20 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
   const stickToEnd = useRef(true);
   const end = useRef<HTMLDivElement>(null);
   const gesture = useRef<ChatGesture | null>(null);
-  const { availableChats, route } = playback.getView();
+  const { availableChats, route, actionWait, socialNotification } = playback.getView();
   const socialApps = getSocialApps(game.social);
   const socialApp = screen.screen === "social" ? socialApps.find(({ id }) => id === screen.appId) : undefined;
+  const socialScreen = screen.screen === "social" ? screen : undefined;
+  const postId = socialScreen?.destination?.page === "post" ? socialScreen.destination.id : undefined;
+  const openedPost = socialApp && postId ? playback.getSocialPost(socialApp.id, postId) : undefined;
+  const displayedPostId = openedPost?.postId;
   const activeChatId = screen.screen === "chat" ? screen.chatId : null;
+  const requiredAction = actionWait?.status === "required" && actionWait.chatId === activeChatId ? actionWait : undefined;
+  const subscriptionTarget = requiredAction?.action.type === "subscribe_social_profile" ? requiredAction.destination : undefined;
+  const subscriptionHandle = subscriptionTarget?.kind === "profile"
+    ? playback.getSocialView(subscriptionTarget.appId).catalog.find(({ id }) => id === subscriptionTarget.profileId)?.handle
+    : undefined;
+  const notificationKey = socialNotification?.key;
   const chat = availableChats.find(({ id }) => id === activeChatId);
   const next = getNextStoryCommand(game, story);
   const choice = getPendingChoice(game, story);
@@ -126,6 +137,7 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
   const time = getStoryTime(story);
   const reason = route.status === "blocked" ? route.reason : rejection;
   const error = reason === "CHAT_LOCKED" ? "Сюжет остановлен. Нужная переписка ещё недоступна."
+    : reason === "ACTION_WAIT_TARGET_UNAVAILABLE" ? "Сюжет остановлен. Цель обязательного действия недоступна."
     : reason === "INVALID_VARIABLE_CONDITION" ? "Сюжет остановлен. Не удалось проверить условие перехода."
     : reason === "INVALID_STORY_TRANSFER" ? "Сюжет остановлен. Недопустимый переход между эпизодами."
     : reason === "VARIABLE_OVERFLOW" ? "Сюжет остановлен. Превышен допустимый диапазон значения переменной."
@@ -138,16 +150,31 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
 
   useLayoutEffect(() => {
     function syncPlayback() {
-      playback.activate(document.hidden || rejection || viewer || close ? { screen: "blocked" } : screen);
+      const blocked = document.hidden || rejection || viewer || close;
+      const applied = playback.activate(blocked ? { screen: "blocked" }
+        : socialScreen ? { screen: "social", appId: socialScreen.appId } : screen);
+      if (applied && !blocked && socialScreen && displayedPostId &&
+          !playback.getStory().social.viewedPostIds.includes(displayedPostId)) {
+        const { socialContextToken } = playback.getView();
+        if (socialContextToken) playback.confirmSocialPostView({
+          appId: socialScreen.appId, postId: displayedPostId, contextToken: socialContextToken,
+        });
+      }
     }
     syncPlayback();
     document.addEventListener("visibilitychange", syncPlayback);
     return () => document.removeEventListener("visibilitychange", syncPlayback);
-  }, [close, playback, rejection, screen, viewer]);
+  }, [close, displayedPostId, playback, rejection, screen, socialScreen, viewer]);
+
+  useEffect(() => {
+    if (notificationKey === undefined) return;
+    const timeout = window.setTimeout(() => playback.dismissSocialNotification(notificationKey), 6000);
+    return () => window.clearTimeout(timeout);
+  }, [notificationKey, playback]);
 
   useLayoutEffect(() => {
     if (stickToEnd.current) end.current?.scrollIntoView({ block: "end" });
-  }, [activeChatId, lastMessage]);
+  }, [activeChatId, lastMessage, notificationKey]);
 
   function navigate(target: Screen) {
     gesture.current = null;
@@ -202,6 +229,19 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
           : screen.screen === "gallery" ? "Галерея" : "Домой")}</h1>
         {screen.screen !== "home" && <button disabled={saveBusy} onClick={() => navigate({ screen: "home" })}>Домой</button>}
       </header>
+      {socialNotification && (
+        <aside className="game-social-banner" aria-label="Уведомление соцсети">
+          <button type="button" disabled={saveBusy || Boolean(close)} onClick={() => {
+            const target = playback.activateSocialNotification(socialNotification.key);
+            if (target) navigate(openSocialTarget({ kind: "post", ...target }, socialScreen));
+          }}>
+            <strong>{socialNotification.title}</strong>
+            <span>Новая публикация</span>
+          </button>
+          <button type="button" aria-label="Закрыть уведомление"
+            onClick={() => playback.dismissSocialNotification(socialNotification.key)}>×</button>
+        </aside>
+      )}
       {error && <p className="error" role="alert">{error}</p>}
       {autosave.status === "error" && (
         <div className="error" role="alert">
@@ -246,8 +286,10 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
         <Gallery slots={playback.getGallery()} blur={blur} decodeError={decodeError}
           open={(key) => openViewer(playback.getGalleryResource(key))} />
       )}
-      {socialApp && (
+      {socialApp && socialScreen && (
         <GameSocial key={socialApp.id} appId={socialApp.id} session={playback}
+          destination={socialScreen.destination} openedPost={openedPost}
+          navigate={(destination) => navigate({ ...socialScreen, destination })}
           renderAttachment={(postId, mediaId) => {
             const resource = playback.getSocialAttachment(socialApp.id, postId, mediaId);
             return resource && (
@@ -326,6 +368,19 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
             </ol>
             <div ref={end} />
           </section>
+          {!error && requiredAction && (
+            <footer className="game-replies" aria-label="Обязательное действие">
+              <button onClick={() => {
+                const contextToken = playback.getView().actionWait?.contextToken;
+                if (!contextToken) return;
+                const target = playback.getActionWaitDestination({ cursor: requiredAction.cursor, contextToken });
+                if (target) navigate(openSocialTarget(target));
+              }}>
+                {requiredAction.action.type === "subscribe_social_profile"
+                  ? `Подписаться${subscriptionHandle ? ` на @${subscriptionHandle}` : ""}` : "Открыть публикацию"}
+              </button>
+            </footer>
+          )}
           {!error && choice && choice.chat_id === activeChatId && (
             <footer className="game-replies" aria-label="Варианты ответа">
               {choice.options.map((option) => (
