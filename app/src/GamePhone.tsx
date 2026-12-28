@@ -152,7 +152,7 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
     function syncPlayback() {
       const blocked = document.hidden || rejection || viewer || close;
       const applied = playback.activate(blocked ? { screen: "blocked" }
-        : socialScreen ? { screen: "social", appId: socialScreen.appId } : screen);
+        : socialScreen ? { screen: "social", appId: socialScreen.appId, postId: displayedPostId } : screen);
       if (applied && !blocked && socialScreen && displayedPostId &&
           !playback.getStory().social.viewedPostIds.includes(displayedPostId)) {
         const { socialContextToken } = playback.getView();

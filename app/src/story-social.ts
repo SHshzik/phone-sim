@@ -1,7 +1,13 @@
-import type { SocialAppV1, SocialCommandV1, SocialProfileV1, SocialRegistryV1, WaitForActionCommandV1 } from "./game-package.ts";
+import type { SocialAppV1, SocialCommandV1, SocialCommentOptionV1, SocialProfileV1, SocialRegistryV1, WaitForActionCommandV1 } from "./game-package.ts";
 
 export type SocialPublicationV1 = Readonly<{ postId: string; publishedAtMinutes: number }>;
-type SocialFacts = Readonly<{ subscribedProfileIds: readonly string[]; viewedPostIds: readonly string[] }>;
+type SubmittedSocialComment = Readonly<{ postId: string; commentOptionId: string }>;
+type SocialFacts = Readonly<{
+  subscribedProfileIds: readonly string[];
+  viewedPostIds: readonly string[];
+  likedPostIds: readonly string[];
+  submittedComments: readonly SubmittedSocialComment[];
+}>;
 export type StorySocialStateV1 = Readonly<{
   availableProfileIds: readonly string[];
   publications: readonly SocialPublicationV1[];
@@ -45,7 +51,12 @@ export function getSocialActionStatus(
     (id) => state.publications.some(({ postId }) => postId === id));
 }
 
-const emptyFacts: SocialFacts = { subscribedProfileIds: [], viewedPostIds: [] };
+export const emptySocialFacts: SocialFacts = Object.freeze({
+  subscribedProfileIds: Object.freeze([]),
+  viewedPostIds: Object.freeze([]),
+  likedPostIds: Object.freeze([]),
+  submittedComments: Object.freeze([]),
+});
 
 export function readSocialFacts(actual: unknown, allowLegacy: boolean): SocialFacts | undefined {
   if (!isRecord(actual)) return undefined;
@@ -53,11 +64,29 @@ export function readSocialFacts(actual: unknown, allowLegacy: boolean): SocialFa
   const fields = ["availableProfileIds", "publications"];
   const subscriptions = readIds("subscribedProfileIds");
   const views = readIds("viewedPostIds");
-  if (!subscriptions || !views || !hasFields(actual, ...fields)) return undefined;
-  return { subscribedProfileIds: subscriptions, viewedPostIds: views };
+  if (!subscriptions || !views) return undefined;
+  const legacyInteractions = allowLegacy &&
+    !Object.prototype.hasOwnProperty.call(record, "likedPostIds") &&
+    !Object.prototype.hasOwnProperty.call(record, "submittedComments");
+  if (legacyInteractions) {
+    if (!hasFields(record, ...fields)) return undefined;
+    return { ...emptySocialFacts, subscribedProfileIds: subscriptions, viewedPostIds: views };
+  }
+  const likes = readIds("likedPostIds");
+  if (!likes || !hasFields(record, ...fields, "submittedComments") || !Array.isArray(record.submittedComments)) return undefined;
+  const submittedComments: SubmittedSocialComment[] = [];
+  const commentedPostIds = new Set<string>();
+  for (const entry of record.submittedComments as readonly unknown[]) {
+    if (!isRecord(entry) || !hasFields(entry, "postId", "commentOptionId") ||
+        typeof entry.postId !== "string" || typeof entry.commentOptionId !== "string" ||
+        commentedPostIds.has(entry.postId)) return undefined;
+    commentedPostIds.add(entry.postId);
+    submittedComments.push({ postId: entry.postId, commentOptionId: entry.commentOptionId });
+  }
+  return { subscribedProfileIds: subscriptions, viewedPostIds: views, likedPostIds: likes, submittedComments };
 
-  function readIds(field: keyof SocialFacts): readonly string[] | undefined {
-    if (!Object.prototype.hasOwnProperty.call(record, field)) return allowLegacy ? [] : undefined;
+  function readIds(field: "subscribedProfileIds" | "viewedPostIds" | "likedPostIds"): readonly string[] | undefined {
+    if (!Object.prototype.hasOwnProperty.call(record, field)) return allowLegacy && field !== "likedPostIds" ? [] : undefined;
     fields.push(field);
     const value = record[field];
     if (!Array.isArray(value)) return undefined;
@@ -116,16 +145,21 @@ export function createSocialDraft(registry: SocialRegistryV1 | undefined, startM
             entry.postId !== postId || entry.publishedAtMinutes !== publishedAtMinutes) return false;
       }
       const subscriptions = new Set(facts.subscribedProfileIds);
+      function isAccessible(postId: string): boolean {
+        const post = posts.get(postId);
+        return post !== undefined && publications.has(postId) && subscriptions.has(post.profile_id);
+      }
       return facts.subscribedProfileIds.every((id) => availableProfileIds.has(id) && apps.has(profiles.get(id)?.app_id ?? "")) &&
-        facts.viewedPostIds.every((id) => {
-          const post = posts.get(id);
-          return post !== undefined && publications.has(id) && subscriptions.has(post.profile_id);
-        });
+        facts.viewedPostIds.every(isAccessible) && facts.likedPostIds.every(isAccessible) &&
+        facts.submittedComments.every(({ postId, commentOptionId }) =>
+          isAccessible(postId) && posts.get(postId)?.comment_options?.some(({ id }) => id === commentOptionId));
     },
-    snapshot(facts: SocialFacts = emptyFacts): StorySocialStateV1 {
+    snapshot(facts: SocialFacts = emptySocialFacts): StorySocialStateV1 {
       return Object.freeze({
         subscribedProfileIds: Object.freeze([...facts.subscribedProfileIds]),
         viewedPostIds: Object.freeze([...facts.viewedPostIds]),
+        likedPostIds: Object.freeze([...facts.likedPostIds]),
+        submittedComments: Object.freeze(facts.submittedComments.map((entry) => Object.freeze({ ...entry }))),
         availableProfileIds: Object.freeze([...availableProfileIds]),
         publications: Object.freeze(Array.from(publications, ([postId, publishedAtMinutes]) =>
           Object.freeze({ postId, publishedAtMinutes }))),
@@ -148,6 +182,15 @@ type PublishedSocialPost = SocialPublicationV1 & Readonly<{
   profileId: string;
   text?: string;
   mediaIds: readonly string[];
+  liked: boolean;
+}>;
+type SocialPostComment = Readonly<
+  | { kind: "author"; id: string; text: string; author: Pick<PublicSocialProfile, "id" | "display_name" | "handle"> }
+  | { kind: "player"; optionId: string; text: string }
+>;
+type SocialPostDetail = PublishedSocialPost & Readonly<{
+  comments: readonly SocialPostComment[];
+  commentOptions: readonly SocialCommentOptionV1[];
 }>;
 
 export function getSocialApps(registry: SocialRegistryV1 | undefined): readonly SocialAppV1[] {
@@ -183,16 +226,17 @@ function publishedPosts(
   });
 }
 
-function projectPosts(entries: ReturnType<typeof publishedPosts>): readonly PublishedSocialPost[] {
+function projectPosts(entries: ReturnType<typeof publishedPosts>, state: StorySocialStateV1): readonly PublishedSocialPost[] {
+  const liked = new Set(state.likedPostIds);
   return entries
     // Stable sort preserves registry order for equal timestamps across all profiles.
     .sort((left, right) => right.publishedAtMinutes - left.publishedAtMinutes)
-    .map(({ post, publishedAtMinutes }) => projectPost(post, publishedAtMinutes));
+    .map(({ post, publishedAtMinutes }) => projectPost(post, publishedAtMinutes, liked.has(post.id)));
 }
 
-function projectPost(post: SocialRegistryV1["posts"][number], publishedAtMinutes: number): PublishedSocialPost {
+function projectPost(post: SocialRegistryV1["posts"][number], publishedAtMinutes: number, liked: boolean): PublishedSocialPost {
   return {
-    postId: post.id, profileId: post.profile_id, publishedAtMinutes, mediaIds: [...post.media_ids],
+    postId: post.id, profileId: post.profile_id, publishedAtMinutes, mediaIds: [...post.media_ids], liked,
     ...(post.text === undefined ? {} : { text: post.text }),
   };
 }
@@ -201,7 +245,7 @@ export function getPublishedSocialPosts(
   registry: SocialRegistryV1 | undefined, state: StorySocialStateV1, appId: string, profileId: string,
 ): readonly PublishedSocialPost[] {
   return isAvailableSocialProfile(registry, state, appId, profileId)
-    ? projectPosts(publishedPosts(registry, state, new Set([profileId])))
+    ? projectPosts(publishedPosts(registry, state, new Set([profileId])), state)
     : [];
 }
 
@@ -226,7 +270,7 @@ export function getSocialFeed(
   registry: SocialRegistryV1 | undefined, state: StorySocialStateV1, appId: string,
 ): readonly PublishedSocialPost[] {
   const profiles = getSocialSubscriptions(registry, state, appId);
-  return projectPosts(publishedPosts(registry, state, new Set(profiles.map(({ id }) => id))));
+  return projectPosts(publishedPosts(registry, state, new Set(profiles.map(({ id }) => id))), state);
 }
 
 /** Returns candidate receipts; the global collection enforces collectibility and uniqueness. */
@@ -248,12 +292,30 @@ export function getSocialPublicationTime(
 
 export function getAccessibleSocialPost(
   registry: SocialRegistryV1 | undefined, state: StorySocialStateV1, appId: string, postId: string,
-): PublishedSocialPost | undefined {
+): SocialPostDetail | undefined {
   const entry = findSubscribedPublication(registry, state, appId, postId);
-  if (entry) return projectPost(entry.post, entry.publication.publishedAtMinutes);
+  if (!entry) return undefined;
+  const { post, publication } = entry;
+  const profiles = new Map(getAvailableSocialProfiles(registry, state, appId).map((profile) => [profile.id, profile]));
+  const comments: SocialPostComment[] = [];
+  for (const comment of post.comments ?? []) {
+    const author = profiles.get(comment.profile_id);
+    if (author) comments.push({
+      kind: "author", id: comment.id, text: comment.text,
+      author: { id: author.id, display_name: author.display_name, handle: author.handle },
+    });
+  }
+  const submitted = state.submittedComments.find((comment) => comment.postId === postId);
+  const selected = post.comment_options?.find(({ id }) => id === submitted?.commentOptionId);
+  if (selected) comments.push({ kind: "player", optionId: selected.id, text: selected.text });
+  return {
+    ...projectPost(post, publication.publishedAtMinutes, state.likedPostIds.includes(postId)),
+    comments,
+    commentOptions: submitted ? [] : (post.comment_options ?? []).map(({ id, text }) => ({ id, text })),
+  };
 }
 
-function findSubscribedPublication(
+export function findSubscribedPublication(
   registry: SocialRegistryV1 | undefined, state: StorySocialStateV1, appId: string, postId: string,
 ) {
   const app = registry?.apps.find(({ id }) => id === appId);

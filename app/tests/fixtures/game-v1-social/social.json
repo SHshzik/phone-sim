@@ -58,6 +58,12 @@
     { "id": "plans", "profile_id": "night_lantern", "text": "Завтра будет прогулка.", "media_ids": [], "initially_published": false },
     { "id": "park_view", "profile_id": "mira_courtyard", "media_ids": ["park", "bridge"], "initially_published": true },
     { "id": "courtyard_update", "profile_id": "mira_courtyard", "media_ids": ["fountain", "park", "bench"], "initially_published": false },
-    { "id": "walk", "profile_id": "night_lantern", "media_ids": ["fountain", "park"], "initially_published": false }
+    {
+      "id": "walk",
+      "profile_id": "night_lantern",
+      "media_ids": ["fountain", "park"],
+      "initially_published": false,
+      "comment_options": [{ "id": "greeting", "text": "Отличный маршрут!" }]
+    }
   ]
 }

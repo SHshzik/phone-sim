@@ -5,11 +5,11 @@ import { mergeStoryMediaReceipts, restoreMediaCollection } from "./media-collect
 import { createMessageScheduler } from "./message-scheduler.ts";
 import {
   advanceEpisode, confirmSocialPostView, getAvailableChats, getNextStoryCommand, getPendingChoice, getStoryControlChatId,
-  inspectActionWait, isValidStoryState, stepStory, subscribeToSocialProfile,
+  inspectActionWait, isValidStoryState, setSocialPostLiked, stepStory, submitSocialComment, subscribeToSocialProfile,
   type StoryCursorV1, type StoryMessageV1, type StoryStateV1,
 } from "./story-execution.ts";
 import {
-  getAccessibleSocialPost, getSocialCatalog, getSocialFeed, getSocialSubscriptions, getSubscribedSocialPublication,
+  findSubscribedPublication, getAccessibleSocialPost, getSocialCatalog, getSocialFeed, getSocialSubscriptions, getSubscribedSocialPublication,
 } from "./story-social.ts";
 
 type PlaybackOptions = Omit<Parameters<typeof createMessageScheduler>[1], "commitStory"> & {
@@ -21,10 +21,12 @@ type PlaybackOptions = Omit<Parameters<typeof createMessageScheduler>[1], "commi
 export type PhoneContext =
   | { readonly screen: "home" | "messenger" | "settings" | "gallery" | "blocked" }
   | { readonly screen: "chat"; readonly chatId: string }
-  | { readonly screen: "social"; readonly appId: string };
+  | { readonly screen: "social"; readonly appId: string; readonly postId?: string };
 
 export type SocialSubscriptionAction = Readonly<{ appId: string; profileId: string; contextToken: symbol }>;
 export type SocialPostViewAction = Readonly<{ appId: string; postId: string; contextToken: symbol }>;
+export type SocialPostLikeAction = SocialPostViewAction & Readonly<{ liked: boolean }>;
+export type SocialCommentAction = SocialPostViewAction & Readonly<{ optionId: string }>;
 export type ActionWaitNavigation = Readonly<{ cursor: StoryCursorV1; contextToken: symbol }>;
 
 export type SocialPublicationNotification = Readonly<{
@@ -73,6 +75,11 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
 
   function openChatId(): string | null {
     return context.screen === "chat" ? context.chatId : null;
+  }
+
+  function hasSocialContext(appId: string, token: symbol): boolean {
+    return context.screen === "social" && context.appId === appId &&
+      socialContextToken !== undefined && socialContextToken === token;
   }
 
   function getActionWaitToken(cursor: StoryCursorV1): symbol {
@@ -191,12 +198,17 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       if (next.screen === "chat" && !getAvailableChats(game, options.readStory()).some(({ id }) => id === next.chatId)) {
         return false;
       }
-      if (next.screen === "social" && !game.social?.apps.some(({ id }) => id === next.appId)) return false;
+      if (next.screen === "social" && (!game.social?.apps.some(({ id }) => id === next.appId) ||
+          (next.postId !== undefined && !findSubscribedPublication(game.social, options.readStory().social, next.appId, next.postId)))) {
+        return false;
+      }
       if (!Number.isFinite(messageSpeed) || messageSpeed <= 0) {
         throw new RangeError("Скорость сообщений должна быть конечной и положительной.");
       }
       if (next.screen !== "social") socialContextToken = undefined;
-      else if (context.screen !== "social" || context.appId !== next.appId) socialContextToken = Symbol();
+      else if (context.screen !== "social" || context.appId !== next.appId || context.postId !== next.postId) {
+        socialContextToken = Symbol();
+      }
       if (next.screen !== "chat" || openChatId() !== next.chatId) actionWaitAccess = undefined;
       context = { ...next };
       speed = messageSpeed;
@@ -259,21 +271,36 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     },
     getSocialAttachment(appId: string, postId: string, mediaId: string): GameMediaResource | undefined {
       const { social } = options.readStory();
-      const post = getAccessibleSocialPost(game.social, social, appId, postId);
-      if (post?.mediaIds.includes(mediaId)) return options.media?.resolve(mediaId);
+      const entry = findSubscribedPublication(game.social, social, appId, postId);
+      if (entry?.post.media_ids.includes(mediaId)) return options.media?.resolve(mediaId);
     },
     getSocialPost(appId: string, postId: string) {
       return getAccessibleSocialPost(game.social, options.readStory().social, appId, postId);
     },
     confirmSocialPostView({ appId, postId, contextToken }: SocialPostViewAction): boolean {
-      if (context.screen !== "social" || context.appId !== appId || contextToken !== socialContextToken) return false;
+      if (!hasSocialContext(appId, contextToken)) return false;
       const result = confirmSocialPostView(game, options.readStory(), appId, postId);
       if (result.status !== "applied") return false;
       options.commitStory(result.state, false);
       return true;
     },
+    setSocialPostLiked({ appId, postId, liked, contextToken }: SocialPostLikeAction): boolean {
+      if (!hasSocialContext(appId, contextToken) || context.screen !== "social" ||
+          (context.postId !== undefined && context.postId !== postId)) return false;
+      const result = setSocialPostLiked(game, options.readStory(), appId, postId, liked);
+      if (result.status !== "applied") return false;
+      options.commitStory(result.state, false);
+      return true;
+    },
+    submitSocialComment({ appId, postId, optionId, contextToken }: SocialCommentAction): boolean {
+      if (!hasSocialContext(appId, contextToken) || context.screen !== "social" || context.postId !== postId) return false;
+      const result = submitSocialComment(game, options.readStory(), appId, postId, optionId);
+      if (result.status !== "applied") return false;
+      options.commitStory(result.state, false);
+      return true;
+    },
     subscribeToSocialProfile({ appId, profileId, contextToken }: SocialSubscriptionAction): boolean {
-      if (context.screen !== "social" || context.appId !== appId || contextToken !== socialContextToken) return false;
+      if (!hasSocialContext(appId, contextToken)) return false;
       const result = subscribeToSocialProfile(game, options.readStory(), appId, profileId);
       if (result.status !== "applied") return false;
       publish(result.state);

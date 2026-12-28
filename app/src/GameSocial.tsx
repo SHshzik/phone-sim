@@ -20,7 +20,7 @@ function ProfileName({ profile }: { profile: Profile }) {
 }
 
 function PostCard({ post, author, open, renderAttachment }: {
-  post: Post;
+  post: ReturnType<PersistentSession["getSocialView"]>["feed"][number];
   author: Profile | undefined;
   open?: () => void;
   renderAttachment: (postId: string, mediaId: string) => ReactNode;

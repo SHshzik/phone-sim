@@ -242,6 +242,10 @@ function createSession(
       transitioning ? undefined : playback.getActionWaitDestination(...args),
     confirmSocialPostView: (...args: Parameters<typeof playback.confirmSocialPostView>) =>
       !transitioning && playback.confirmSocialPostView(...args),
+    setSocialPostLiked: (...args: Parameters<typeof playback.setSocialPostLiked>) =>
+      !transitioning && playback.setSocialPostLiked(...args),
+    submitSocialComment: (...args: Parameters<typeof playback.submitSocialComment>) =>
+      !transitioning && playback.submitSocialComment(...args),
     getSocialAttachment: (...args: Parameters<typeof playback.getSocialAttachment>) =>
       playback.getSocialAttachment(...args),
     subscribeToSocialProfile: (...args: Parameters<typeof playback.subscribeToSocialProfile>) =>

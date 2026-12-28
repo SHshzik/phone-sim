@@ -69,7 +69,7 @@ test("social v1 accepts zero, one and two networks and preserves author order an
   });
   assert.equal(old.social, undefined);
   const oldStart = createInitialStoryState(old);
-  assert.deepEqual(oldStart.social, { availableProfileIds: [], publications: [], subscribedProfileIds: [], viewedPostIds: [] });
+  assert.deepEqual(oldStart.social, { availableProfileIds: [], publications: [], subscribedProfileIds: [], viewedPostIds: [], likedPostIds: [], submittedComments: [] });
   const oldSnapshot = createCurrentSave(old, oldStart, savedAt);
   const legacyStory = { ...oldSnapshot.story };
   delete legacyStory.social;
@@ -151,7 +151,7 @@ test("social v1 accepts empty comment arrays", async () => {
   assert.deepEqual(game.social.posts[0].comment_options, []);
 });
 
-test("author comment data stays in the registry, outside public posts and saves", async () => {
+test("only opened comment authors are projected and definitions stay out of saves", async () => {
   const game = await load();
   const withoutComments = await load(({ social }) => {
     for (const post of social.posts) {
@@ -164,7 +164,15 @@ test("author comment data stays in the registry, outside public posts and saves"
   assert.equal(subscription.status, "applied");
   assert.deepEqual(getAccessibleSocialPost(game.social, subscription.state.social, "lantern", "notice"), {
     postId: "notice", profileId: "lantern_editor", publishedAtMinutes: startMinutes,
-    mediaIds: [], text: "Добро пожаловать!",
+    mediaIds: [], text: "Добро пожаловать!", liked: false,
+    comments: [{
+      kind: "author", id: "greeting", text: "Заходите почаще.",
+      author: { id: "lantern_editor", display_name: "Редакция", handle: "editor" },
+    }],
+    commentOptions: [
+      { id: "greeting", text: "Спасибо за приглашение!" },
+      { id: "see_you", text: "До встречи!" },
+    ],
   });
   const baseline = subscribeToSocialProfile(withoutComments, createInitialStoryState(withoutComments),
     "lantern", "lantern_editor");
@@ -207,6 +215,8 @@ test("initial state and selectors isolate both networks and keep publication fac
   assert.deepEqual(initial.social, {
     subscribedProfileIds: [],
     viewedPostIds: [],
+    likedPostIds: [],
+    submittedComments: [],
     availableProfileIds: ["mira_courtyard", "lantern_editor"],
     publications: ["hello", "notice", "park_view"].map((postId) => ({ postId, publishedAtMinutes: startMinutes })),
   });
@@ -544,6 +554,182 @@ function reachSocialBranch(session, run, choice = "share") {
   assert.equal(session.selectChoice(session.getStory().cursor, choice), true);
   run.tick();
 }
+
+test("likes and comments respect post context, visibility, and the active passage", async () => {
+  const game = await load();
+  const run = await socialSession(game);
+  let session = await run.open();
+  session.activate(courtyard);
+  const feedLike = { ...postView(session, "hello", "courtyard"), liked: true };
+  assert.equal(session.setSocialPostLiked(feedLike), false);
+  assert.equal(session.subscribeToSocialProfile(subscription(session)), true);
+  await session.saveSlot("slot-early");
+  const before = session.getStory();
+  const profileJson = run.files.get("profile");
+  const writeCount = run.writes.length;
+  assert.equal(session.submitSocialComment({ ...feedLike, optionId: "greeting" }), false);
+  assert.equal(session.setSocialPostLiked({ ...feedLike, postId: "courtyard_update" }), false);
+  assert.equal(session.setSocialPostLiked({ ...feedLike, liked: "true" }), false);
+  assert.equal(session.setSocialPostLiked(feedLike), true);
+  assert.equal(session.setSocialPostLiked(feedLike), false);
+  assert.equal(session.getSocialView("courtyard").feed.find(({ postId }) => postId === "hello").liked, true);
+  await session.flush();
+  assert.deepEqual(run.writes.slice(writeCount), ["current"]);
+  assert.deepEqual(JSON.parse(run.files.get("current")).story.social.likedPostIds, ["hello"]);
+
+  assert.equal(session.activate({ ...courtyard, postId: "hello" }), true);
+  const ownComment = { ...postView(session, "hello", "courtyard"), optionId: "greeting" };
+  assert.equal(session.setSocialPostLiked({ ...feedLike, liked: false }), false);
+  assert.equal(session.submitSocialComment({ ...ownComment, postId: "park_view" }), false);
+  assert.equal(session.submitSocialComment({ ...ownComment, optionId: "see_you" }), false);
+  assert.equal(session.submitSocialComment(ownComment), true);
+  assert.equal(session.submitSocialComment(ownComment), false);
+  assert.deepEqual(session.getSocialPost("courtyard", "hello").commentOptions, []);
+  assert.deepEqual(session.getSocialPost("courtyard", "hello").comments.at(-1),
+    { kind: "player", optionId: "greeting", text: "Привет!" });
+  assert.equal(session.getSocialPost("lantern", "notice"), undefined);
+  const { social } = session.getStory();
+  assert.deepEqual(session.getStory(), { ...before, social });
+  assert.deepEqual(social, { ...before.social, likedPostIds: ["hello"],
+    submittedComments: [{ postId: "hello", commentOptionId: "greeting" }] });
+  assert.equal(session.getView().socialNotification, undefined);
+  assert.equal(run.callbacks.size, 0);
+  await session.flush();
+  assert.equal(run.files.get("profile"), profileJson);
+  assert.deepEqual(JSON.parse(run.files.get("current")).story.social.submittedComments, social.submittedComments);
+  await session.saveSlot("slot-late");
+  const lateJson = run.files.get("slot-late");
+
+  session = await run.open();
+  assert.equal(session.activate({ ...courtyard, postId: "park_view" }), true);
+  assert.deepEqual(session.getSocialPost("courtyard", "park_view").commentOptions, []);
+  assert.equal(session.submitSocialComment({ ...postView(session, "park_view", "courtyard"), optionId: "greeting" }), false);
+  session.activate({ ...courtyard, postId: "hello" });
+  assert.equal(session.submitSocialComment(ownComment), false);
+  assert.equal(session.getSocialPost("courtyard", "hello").liked, true);
+  const unlike = { ...postView(session, "hello", "courtyard"), liked: false };
+  assert.equal(session.setSocialPostLiked(unlike), true);
+  assert.equal(session.setSocialPostLiked(unlike), false);
+  assert.deepEqual(session.getStory().social.submittedComments, social.submittedComments);
+  await session.flush();
+  assert.deepEqual(JSON.parse(run.files.get("current")).story.social.likedPostIds, []);
+
+  session.activate(lantern);
+  assert.equal(session.subscribeToSocialProfile(subscription(session, "lantern", "lantern_editor")), true);
+  assert.deepEqual(session.getSocialPost("lantern", "notice").comments.map(({ id }) => id), ["greeting"]);
+  session.activate({ ...lantern, postId: "notice" });
+  const notice = { ...postView(session, "notice"), optionId: "greeting" };
+  assert.equal(session.submitSocialComment({ ...notice, appId: "courtyard", postId: "hello" }), false);
+  assert.equal(session.submitSocialComment(notice), true);
+  assert.equal(session.submitSocialComment({ ...notice, optionId: "see_you" }), false);
+  assert.deepEqual(session.getSocialPost("lantern", "notice").comments.at(-1),
+    { kind: "player", optionId: "greeting", text: "Спасибо за приглашение!" });
+  assert.equal(session.getSocialPost("courtyard", "hello").liked, false);
+
+  reachSocialBranch(session, run);
+  for (const id of ["publish_walk", "publish_update", "repeat_update", "finish_shared"]) {
+    assert.equal(session.getStory().cursor.commandId, id);
+    run.tick();
+  }
+  assert.equal(session.getStory().status, "story-completed");
+  assert.deepEqual(session.getSocialPost("lantern", "notice").comments.map(({ kind, id }) => id ?? kind),
+    ["greeting", "owl_note", "player"]);
+  assert.equal(session.getStory().social.subscribedProfileIds.includes("night_lantern"), false);
+  session.activate(lantern);
+  assert.equal(session.subscribeToSocialProfile(subscription(session, "lantern", "night_lantern")), true);
+  assert.equal(session.activate({ ...lantern, postId: "walk" }), true);
+  const walk = { ...postView(session), optionId: "greeting" };
+  assert.equal(session.submitSocialComment({ ...walk, postId: "notice" }), false);
+  assert.equal(session.submitSocialComment(walk), true);
+  assert.equal(session.setSocialPostLiked({ ...walk, liked: true }), true);
+  assert.equal(session.getStory().status, "story-completed");
+  assert.equal(run.callbacks.size, 0);
+  await session.flush();
+
+  const collection = session.getCollection();
+  const switching = session.loadSlot("slot-early");
+  assert.equal(session.setSocialPostLiked({ ...walk, liked: false }), false);
+  await switching;
+  assert.deepEqual(session.getStory().social.likedPostIds, []);
+  assert.deepEqual(session.getStory().social.submittedComments, []);
+  assert.deepEqual(session.getCollection(), collection);
+  session.activate({ ...courtyard, postId: "hello" });
+  assert.equal(session.submitSocialComment(ownComment), false);
+  await session.loadSlot("slot-late");
+  assert.deepEqual(session.getStory().social.submittedComments, social.submittedComments);
+  assert.deepEqual(session.getStory().social.likedPostIds, ["hello"]);
+  session.activate({ ...courtyard, postId: "hello" });
+  const beforeNew = { ...postView(session, "hello", "courtyard"), liked: false };
+  const ending = session.startNewStory();
+  assert.equal(session.setSocialPostLiked(beforeNew), false);
+  await ending;
+  assert.deepEqual(session.getStory(), createInitialStoryState(game));
+  assert.deepEqual(session.getCollection(), collection);
+  assert.equal(run.files.get("slot-late"), lateJson);
+  session.activate(courtyard);
+  assert.equal(session.subscribeToSocialProfile(subscription(session)), true);
+  session.activate({ ...courtyard, postId: "hello" });
+  assert.equal(session.setSocialPostLiked({ ...beforeNew, liked: true }), false);
+  await session.flush();
+});
+
+test("interaction facts use the existing autosave retry and save validation", async () => {
+  const game = await load();
+  const run = await socialSession(game);
+  const session = await run.open();
+  session.activate(courtyard);
+  assert.equal(session.subscribeToSocialProfile(subscription(session)), true);
+  await session.flush();
+  const previous = run.files.get("current");
+  session.activate({ ...courtyard, postId: "hello" });
+  const hello = postView(session, "hello", "courtyard");
+  run.failNextCurrent();
+  assert.equal(session.setSocialPostLiked({ ...hello, liked: true }), true);
+  await assert.rejects(session.flush(), /current write failed/);
+  assert.equal(run.files.get("current"), previous);
+  assert.equal(session.submitSocialComment({ ...hello, optionId: "greeting" }), true);
+  await session.retryAutosave();
+  await session.flush();
+  assert.deepEqual((await run.open()).getStory(), session.getStory());
+
+  reachSocialBranch(session, run, "keep");
+  run.tick();
+  session.activate(lantern);
+  assert.equal(session.subscribeToSocialProfile(subscription(session, "lantern", "night_lantern")), true);
+  assert.equal(session.activate({ ...lantern, postId: "walk" }), false);
+  assert.equal(session.setSocialPostLiked({ ...postView(session), liked: true }), false);
+  for (const record of [
+    createCurrentSave(game, session.getStory(), savedAt),
+    createSlotSave(game, "slot-test", session.getStory(), savedAt),
+  ]) {
+    const old = structuredClone(record);
+    delete old.story.social.likedPostIds;
+    delete old.story.social.submittedComments;
+    assert.deepEqual(parseSave(game, record.kind, JSON.stringify(old)).story.social,
+      { ...record.story.social, likedPostIds: [], submittedComments: [] });
+    for (const edit of [
+      (state) => { delete state.likedPostIds; },
+      (state) => { delete state.submittedComments; },
+      (state) => { state.likedPostIds = null; },
+      (state) => { state.likedPostIds = ["hello", "hello"]; },
+      (state) => { state.likedPostIds = ["walk"]; },
+      (state) => { state.likedPostIds = ["notice"]; },
+      (state) => { state.likedPostIds = ["unknown"]; },
+      (state) => { state.submittedComments = {}; },
+      (state) => { state.submittedComments.push(state.submittedComments[0]); },
+      (state) => { state.submittedComments[0].text = "Подменённый текст"; },
+      (state) => { state.submittedComments[0].commentOptionId = "see_you"; },
+      (state) => { state.submittedComments[0].postId = "walk"; },
+      (state) => { state.submittedComments[0].postId = "notice"; },
+      (state) => { state.submittedComments[0].postId = "park_view"; },
+      (state) => { state.submittedComments[0].postId = "unknown"; },
+    ]) {
+      const bad = structuredClone(record);
+      edit(bad.story.social);
+      assert.throws(() => parseSave(game, record.kind, JSON.stringify(bad)), { code: "INCOMPATIBLE_STORY" });
+    }
+  }
+});
 
 test("subscription checks the active network and context token, then the gallery follows the scenario in chat", async () => {
   const game = await load();
@@ -992,6 +1178,17 @@ test("action waits resume once in the explicit chat and persist voluntary facts 
   assert.equal(session.confirmSocialPostView(staleView), false);
   assert.equal(session.confirmSocialPostView(postView(session, "walk", "courtyard")), false);
   assert.equal(session.confirmSocialPostView(postView(session, "courtyard_update")), false);
+  assert.equal(session.activate({ ...lantern, postId: "walk" }), true);
+  const action = postView(session);
+  assert.equal(session.setSocialPostLiked({ ...action, liked: true }), true);
+  assert.equal(session.submitSocialComment({ ...action, optionId: "greeting" }), true);
+  assert.equal(session.getView().actionWait.status, "required");
+  assert.equal(session.getStory().cursor.commandId, "wait_view");
+  assert.deepEqual(session.getStory().social.viewedPostIds, []);
+  session.activate(chat("other_chat"));
+  assert.equal(run.callbacks.size, 0);
+  assert.equal(session.submitSocialComment({ ...action, optionId: "greeting" }), false);
+  session.activate({ ...lantern, postId: "walk" });
   await session.flush();
   run.failNextCurrent();
   const beforeView = session.getStory();

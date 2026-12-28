@@ -6,7 +6,7 @@ import {
 } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import {
-  createSocialDraft, getAccessibleSocialPost, getSocialActionStatus, isAvailableSocialProfile, readSocialFacts,
+  createSocialDraft, emptySocialFacts, findSubscribedPublication, getSocialActionStatus, isAvailableSocialProfile, readSocialFacts,
   type StorySocialStateV1,
 } from "./story-social.ts";
 
@@ -232,7 +232,7 @@ function locatePosition(
   const social = createSocialDraft(game.social, storyMinutes);
   const hasSocial = Object.prototype.hasOwnProperty.call(state, "social");
   const legacySocial = allowLegacy && !hasSocial;
-  const socialFacts = legacySocial ? { subscribedProfileIds: [], viewedPostIds: [] }
+  const socialFacts = legacySocial ? emptySocialFacts
     : hasSocial ? readSocialFacts(state.social, allowLegacy) : undefined;
   if (!socialFacts) return "INVALID_SOCIAL_STATE";
   let messageOffset = 0;
@@ -493,7 +493,7 @@ export function confirmSocialPostView(
 ): StoryResultV1<PositionRejection | "SOCIAL_POST_UNAVAILABLE" | "ALREADY_VIEWED"> {
   const position = locatePosition(game, state);
   if (typeof position === "string") return { status: "rejected", reason: position, state };
-  if (!getAccessibleSocialPost(game.social, state.social, appId, postId)) {
+  if (!findSubscribedPublication(game.social, state.social, appId, postId)) {
     return { status: "rejected", reason: "SOCIAL_POST_UNAVAILABLE", state };
   }
   if (state.social.viewedPostIds.includes(postId)) return { status: "rejected", reason: "ALREADY_VIEWED", state };
@@ -504,6 +504,39 @@ export function confirmSocialPostView(
       social: Object.freeze({ ...state.social, viewedPostIds: Object.freeze([...state.social.viewedPostIds, postId]) }),
     },
   };
+}
+
+export function setSocialPostLiked(
+  game: ValidatedGamePackageV1, state: StoryStateV1, appId: string, postId: string, liked: boolean,
+): StoryResultV1<PositionRejection | "SOCIAL_POST_UNAVAILABLE" | "INVALID_LIKE" | "LIKE_UNCHANGED"> {
+  const position = locatePosition(game, state);
+  if (typeof position === "string") return { status: "rejected", reason: position, state };
+  if (typeof liked !== "boolean") return { status: "rejected", reason: "INVALID_LIKE", state };
+  if (!findSubscribedPublication(game.social, state.social, appId, postId)) {
+    return { status: "rejected", reason: "SOCIAL_POST_UNAVAILABLE", state };
+  }
+  const ids = state.social.likedPostIds;
+  if (ids.includes(postId) === liked) return { status: "rejected", reason: "LIKE_UNCHANGED", state };
+  const likedPostIds = Object.freeze(liked ? [...ids, postId] : ids.filter((id) => id !== postId));
+  return { status: "applied", state: { ...state, social: Object.freeze({ ...state.social, likedPostIds }) } };
+}
+
+export function submitSocialComment(
+  game: ValidatedGamePackageV1, state: StoryStateV1, appId: string, postId: string, optionId: string,
+): StoryResultV1<PositionRejection | "SOCIAL_POST_UNAVAILABLE" | "UNKNOWN_COMMENT_OPTION" | "ALREADY_COMMENTED"> {
+  const position = locatePosition(game, state);
+  if (typeof position === "string") return { status: "rejected", reason: position, state };
+  const entry = findSubscribedPublication(game.social, state.social, appId, postId);
+  if (!entry) return { status: "rejected", reason: "SOCIAL_POST_UNAVAILABLE", state };
+  if (!entry.post.comment_options?.some(({ id }) => id === optionId)) {
+    return { status: "rejected", reason: "UNKNOWN_COMMENT_OPTION", state };
+  }
+  const comments = state.social.submittedComments;
+  if (comments.some((comment) => comment.postId === postId)) {
+    return { status: "rejected", reason: "ALREADY_COMMENTED", state };
+  }
+  const submittedComments = Object.freeze([...comments, Object.freeze({ postId, commentOptionId: optionId })]);
+  return { status: "applied", state: { ...state, social: Object.freeze({ ...state.social, submittedComments }) } };
 }
 
 export function stepStory(
