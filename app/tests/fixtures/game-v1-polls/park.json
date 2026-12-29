@@ -1,7 +1,7 @@
 {
   "id": "park",
   "commands": [
-    { "id": "meet", "type": "message", "message_id": "gate", "chat_id": "group", "sender_id": "lev", "text": "Я у ворот." },
+    { "id": "meet", "type": "message", "message_id": "gate", "chat_id": "private", "sender_id": "lev", "text": "Я у ворот." },
     { "id": "finish", "type": "end_story" }
   ]
 }

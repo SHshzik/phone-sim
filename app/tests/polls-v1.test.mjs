@@ -72,7 +72,7 @@ for (const [label, edit, code = "INVALID_STRUCTURE", members] of [
   });
 }
 
-test("poll blocks playback, leaves the current save readable and rejects a skipped poll", async () => {
+test("poll waits for an explicit vote, leaves the current save readable and rejects a skipped poll", async () => {
   const game = await load();
   const state = createInitialStoryState(game);
   const snapshot = createCurrentSave(game, state, "2026-12-29T10:00:00Z");
@@ -86,7 +86,8 @@ test("poll blocks playback, leaves the current save readable and rejects a skipp
   });
   playback.update({ screen: "messenger" }, 1, true);
   playback.update({ screen: "chat", chatId: "group" }, 2, true);
-  assert.deepEqual(playback.getView().route, { status: "blocked", reason: "POLL_UNSUPPORTED" });
+  assert.equal(playback.getView().route.waitingForChat, false);
+  assert.equal(playback.getView().poll.message_id, "place_vote");
   assert.equal(playback.getView().choice, undefined);
   assert.equal(playback.send(state.cursor), false);
   assert.equal(playback.accelerate(state.cursor), false);

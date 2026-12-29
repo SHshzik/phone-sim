@@ -97,6 +97,9 @@ function createSession(
       initialCollection: profile.collection,
       readStory: () => story,
       commitStory(next, collectionChanged) {
+        if (next.cursor.episodeId !== story.cursor.episodeId || next.cursor.commandId !== story.cursor.commandId) {
+          rejection = undefined;
+        }
         story = next;
         dirtyCurrent = next;
         if (collectionChanged) dirtyProfile = createProfileSave(game, playback.getCollection(), settings);
@@ -257,6 +260,7 @@ function createSession(
       !transitioning && playback.subscribeToSocialProfile(...args),
     getCollection: () => playback.getCollection(),
     getChatHistory: (chatId: string) => playback.getChatHistory(chatId),
+    getPollResults: (chatId: string) => playback.getPollResults(chatId),
     getMessageAttachment: (chatId: string, messageId: string) => playback.getMessageAttachment(chatId, messageId),
     getGallery: () => playback.getGallery(),
     getGalleryResource: (id: string) => playback.getGalleryResource(id),
@@ -268,6 +272,7 @@ function createSession(
     accelerate: (...args: Parameters<typeof playback.accelerate>) => !transitioning && playback.accelerate(...args),
     send: (...args: Parameters<typeof playback.send>) => !transitioning && playback.send(...args),
     selectChoice: (...args: Parameters<typeof playback.selectChoice>) => !transitioning && playback.selectChoice(...args),
+    selectPollOption: (...args: Parameters<typeof playback.selectPollOption>) => !transitioning && playback.selectPollOption(...args),
     setSettings(next: ReadingSettings) {
       assertIdle();
       const profile = createProfileSave(game, playback.getCollection(), next);

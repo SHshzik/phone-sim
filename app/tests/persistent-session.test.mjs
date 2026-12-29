@@ -63,7 +63,7 @@ function deferred() {
 }
 
 // The fake only moves JSON. All reads and writes go through the production repository and codec.
-function disk() {
+function disk(id = "media_fixture") {
   const files = new Map();
   const writes = [];
   const readErrors = new Map();
@@ -73,7 +73,7 @@ function disk() {
   return {
     files, writes, readErrors,
     read(kind, slotId) {
-      const raw = files.get(key({ gameId: "media_fixture", kind, slotId }));
+      const raw = files.get(key({ gameId: id, kind, slotId }));
       return raw === undefined ? undefined : JSON.parse(raw);
     },
     hold(kind) {
@@ -446,4 +446,287 @@ test("failed current writes and failed slot switches preserve usable progress an
   await play.retryAutosave();
   assert.deepEqual(storage.read("current").story, play.getStory());
   assert.equal(play.getAutosaveStatus().status, "saved");
+});
+
+const group = { screen: "chat", chatId: "group" };
+const direct = { screen: "chat", chatId: "private" };
+const pollsRoot = new URL("./fixtures/game-v1-polls/", import.meta.url);
+
+async function pollFixture(edit = () => {}) {
+  const game = await loadValidatedGamePackage({
+    async readText(path) {
+      const data = JSON.parse(await readFile(new URL(path, pollsRoot), "utf8"));
+      edit(path, data);
+      return JSON.stringify(data);
+    },
+  });
+  const media = await prepareGameMedia(game, {
+    find: path => ({ url: "/fixture/" + path, readBytes: () => readFile(new URL(path, fixture)) }),
+  });
+  const storage = disk(game.manifest.id);
+  return {
+    storage,
+    async start() {
+      const time = clock();
+      const result = await openPersistentSession(game, { ...time, media, repository: storage.repository(), savedAt: () => savedAt });
+      assert.equal(result.status, "ready", result.error?.message);
+      return { play: result.session, time };
+    },
+  };
+}
+
+function pollAction(play, optionId) {
+  const { cursor, contextToken, chat_id, message_id } = play.getView().poll;
+  return { cursor, contextToken, chatId: chat_id, messageId: message_id, optionId };
+}
+
+function cast(play, optionId) {
+  const action = pollAction(play, optionId);
+  assert.equal(play.selectPollOption(action), true);
+  assert.equal(play.selectPollOption(action), false);
+}
+
+test("poll bootstrap and navigation require a fresh action in the open group", async () => {
+  const { storage, start } = await pollFixture();
+  const { play, time } = await start();
+  play.setSettings(settings);
+  await play.flush();
+  const initial = play.getStory();
+  for (const context of [{ screen: "messenger" }, direct, { screen: "contacts" },
+    { screen: "social", appId: "courtyard" }, { screen: "settings" }, { screen: "gallery" }, home, { screen: "blocked" }]) {
+    assert.equal(play.activate(context), true);
+    const view = play.getView();
+    assert.deepEqual(view.context, context);
+    assert.equal(view.route.chat.id, group.chatId);
+    assert.equal(view.route.waitingForChat, true);
+    assert.equal(view.poll, undefined);
+    assert.equal(JSON.stringify(view).includes("Куда пойдём?"), false);
+    assert.equal(play.activate(group), true);
+    const { poll, choice } = play.getView();
+    assert.equal(choice, undefined);
+    assert.equal(poll.sender_id, "mira");
+    assert.equal(poll.message_id, "place_vote");
+    assert.equal(poll.question, "Куда пойдём?");
+    assert.ok(poll.options[0].consequence_hint);
+    assert.doesNotMatch(JSON.stringify(poll), /npc_votes|tie_break_order|effects|winnerId|counts/);
+    const action = pollAction(play, "park");
+    assert.equal(poll.contextToken, action.contextToken);
+    assert.equal(play.send(poll.cursor), false);
+    assert.equal(play.accelerate(poll.cursor), false);
+    assert.equal(play.selectChoice(poll.cursor, "park"), false);
+    for (const wrong of [{ chatId: "private" }, { messageId: "drink_vote" }, { optionId: "tea" },
+      { cursor: { ...poll.cursor, commandId: "drink" } }, { contextToken: Symbol() }]) {
+      assert.equal(play.selectPollOption({ ...action, ...wrong }), false);
+    }
+    play.activate(context);
+    assert.equal(play.selectPollOption(action), false);
+    play.activate(group);
+    assert.notEqual(play.getView().poll.contextToken, action.contextToken);
+    assert.equal(play.selectPollOption(action), false);
+    assert.equal(time.timers.size, 0);
+    time.tick(10000);
+    assert.equal(play.getStory(), initial);
+    assert.deepEqual(play.getChatHistory("group"), []);
+    assert.deepEqual(play.getPollResults("group"), []);
+  }
+  await play.flush();
+  assert.deepEqual(storage.writes.map(r => r.kind), ["profile"]);
+});
+
+test("locked group gives only CHAT_LOCKED and never schedules a poll", async () => {
+  const { storage, start } = await pollFixture((path, data) => {
+    if (path === "game.json") data.initial_chat_ids = ["private"];
+  });
+  const { play, time } = await start();
+  play.activate(direct);
+  assert.equal(play.activate(group), false);
+  assert.deepEqual(play.getView().route, { status: "blocked", reason: "CHAT_LOCKED" });
+  assert.equal(play.getView().poll, undefined);
+  assert.equal(time.timers.size, 0);
+  await play.flush();
+  assert.deepEqual(storage.writes, []);
+});
+
+test("poll rejection reports overflow, keeps the question and allows a different vote", async () => {
+  const { storage, start } = await pollFixture((path, data) => {
+    if (path !== "plan.json") return;
+    const option = data.commands[0].options[0];
+    option.vote_effects.push({ op: "set", variable_id: "score", value: Number.MAX_SAFE_INTEGER });
+    option.winner_effects.push({ op: "add", variable_id: "score", value: 1 });
+  });
+  const { play, time } = await start();
+  play.activate(group);
+  const initial = play.getStory();
+  const action = pollAction(play, "park");
+  assert.equal(play.selectPollOption(action), false);
+  assert.equal(play.getRejection(), "VARIABLE_OVERFLOW");
+  assert.equal(play.getStory(), initial);
+  assert.deepEqual(pollAction(play, "park"), action);
+  assert.equal(time.timers.size, 0);
+  await play.flush();
+  assert.deepEqual(storage.writes, []);
+  cast(play, "pier");
+  assert.equal(play.getRejection(), undefined);
+  await play.flush();
+  assert.equal(storage.writes.length, 1);
+});
+
+test("delayed message and auto-reply callbacks cannot vote, even after restart or slot load", async () => {
+  const { storage, start } = await pollFixture((path, data) => {
+    if (path === "media.json") data.push({ id: "park", kind: "image", path: "media/park.png", collectible: true });
+    if (path === "plan.json") data.commands.unshift(
+      { id: "photo", type: "message", sender_id: "lev", chat_id: "group", message_id: "photo", media_id: "park" },
+      { id: "reply", type: "choice", chat_id: "group", options: [{ id: "ok", text: "Да", message_id: "ok" }] },
+    );
+  });
+  const { play, time } = await start();
+  play.setSettings(settings);
+  play.activate(group);
+  const [delayed] = time.timers.keys();
+  receive(play);
+  const [automatic] = time.timers.keys();
+  time.tick();
+  const old = pollAction(play, "park");
+  delayed();
+  automatic();
+  await play.flush();
+  assert.equal(time.timers.size, 0);
+  assert.deepEqual(ids(storage.read("current").story), ["photo", "ok"]);
+  await play.saveSlot("waiting");
+  const { play: resumed } = await start();
+  resumed.activate(group);
+  assert.equal(resumed.selectPollOption(old), false);
+  const pending = pollAction(resumed, "park");
+  const count = storage.writes.length;
+  cast(resumed, "park");
+  await resumed.flush();
+  assert.equal(storage.writes.length, count + 1);
+  assert.equal(resumed.getPollResults("group")[0].messageIndex, 2);
+  assert.deepEqual(ids(resumed.getStory()), ["photo", "ok", "place_vote"]);
+  await resumed.loadSlot("waiting");
+  resumed.activate(group);
+  assert.equal(resumed.selectPollOption(pending), false);
+  assert.deepEqual(resumed.getPollResults("group"), []);
+  cast(resumed, "pier");
+  await resumed.startNewStory();
+  assert.deepEqual(resumed.getStory().messages, []);
+  assert.deepEqual(resumed.getSettings(), settings);
+  assert.deepEqual(opened(resumed), ["park"]);
+  assert.equal((await resumed.inspectSlot("waiting")).status, "saved");
+});
+
+test("poll snapshots survive write failure, restart, branch cancellation and alternate slot routes", async () => {
+  const { storage, start } = await pollFixture();
+  const { play } = await start();
+  play.setSettings(settings);
+  play.activate(group);
+  await play.saveSlot("before");
+  const failure = storage.hold("current");
+  const revision = play.getRevision();
+  cast(play, "park");
+  assert.equal(play.getRevision(), revision + 1);
+  const snapshot = await failure.started;
+  assert.deepEqual(snapshot.story, play.getStory());
+  assert.equal(snapshot.story.storyMinutes, 542);
+  assert.equal(snapshot.story.cursor.commandId, "drink");
+  assert.equal(snapshot.story.variables.park_won, true);
+  const failed = assert.rejects(play.flush(), /disk full/);
+  failure.fail(new Error("disk full"));
+  await failed;
+  assert.equal(play.getAutosaveStatus().status, "error");
+  assert.equal(storage.read("current"), undefined);
+  await play.retryAutosave();
+  assert.deepEqual(storage.read("current"), snapshot);
+  await play.saveSlot("after");
+
+  const { play: resumed, time } = await start();
+  assert.deepEqual(resumed.getStory(), snapshot.story);
+  resumed.activate(group);
+  cast(resumed, "coffee");
+  await resumed.flush();
+  cast(resumed, "walk");
+  await resumed.flush();
+  assert.equal(resumed.getStory().variables.score, 18);
+  const results = resumed.getPollResults("group");
+  assert.deepEqual(results.map(r => [r.pollOptionId, r.winnerId, r.messageIndex, r.sentAtMinutes]),
+    [["park", "park", 0, 542], ["coffee", "tea", 1, 542], ["walk", "bus", 2, 542]]);
+  assert.deepEqual(results[2].counts, { walk: 1, bus: 1, bike: 0 });
+  assert.deepEqual(resumed.getPollResults("private"), []);
+  assert.deepEqual(resumed.getChatHistory("group").map(m => m.message_id), results.map(r => r.message_id));
+  assert.equal(time.timers.size, 1);
+  const [cancelledBranch] = time.timers.keys();
+  resumed.activate(direct);
+  cancelledBranch();
+  assert.equal(resumed.getStory().cursor.commandId, "route");
+  assert.equal(resumed.getView().route.chat.id, "group");
+  resumed.activate(group);
+  time.tick();
+  assert.equal(resumed.getStory().cursor.episodeId, "park");
+  assert.deepEqual(resumed.getView().context, group);
+  assert.equal(resumed.getView().route.chat.id, "private");
+  assert.equal(time.timers.size, 0);
+  resumed.activate(direct);
+  time.tick(499);
+  assert.deepEqual(resumed.getChatHistory("private"), []);
+  time.tick(1);
+  assert.equal(resumed.getChatHistory("private")[0].message_id, "gate");
+  time.tick();
+  assert.equal(resumed.getStory().status, "story-completed");
+  await resumed.loadSlot("after");
+  assert.deepEqual(resumed.getStory(), snapshot.story);
+  resumed.activate(group);
+  const old = pollAction(resumed, "coffee");
+  const gate = storage.hold("current");
+  cast(resumed, "tea");
+  await gate.started;
+  cast(resumed, "walk");
+  const [stale] = time.timers.keys();
+  const loading = resumed.loadSlot("before");
+  assert.equal(resumed.selectPollOption(old), false);
+  gate.finish();
+  await loading;
+  resumed.activate(group);
+  stale();
+  assert.deepEqual(storage.read("current").story, resumed.getStory());
+  assert.equal(resumed.getView().poll.id, "place");
+  assert.equal(resumed.selectPollOption(old), false);
+  cast(resumed, "pier");
+  cast(resumed, "tea");
+  cast(resumed, "walk");
+  time.tick();
+  assert.equal(resumed.getStory().variables.score, 11);
+  assert.equal(resumed.getStory().cursor.episodeId, "pier");
+  assert.equal(time.timers.size, 0);
+  resumed.activate(direct);
+  time.tick();
+  time.tick();
+  await resumed.flush();
+  assert.deepEqual(ids(storage.read("current").story), ["place_vote", "drink_vote", "travel_vote", "boat"]);
+  assert.equal(resumed.getStory().status, "story-completed");
+  assert.deepEqual(storage.read("slot", "after").story, snapshot.story);
+});
+
+test("a poll ending an episode keeps control in the group until the next explicit chat", async () => {
+  const { storage, start } = await pollFixture((path, data) => {
+    if (path === "plan.json") data.commands.length = 1;
+  });
+  const { play, time } = await start();
+  play.activate(group);
+  cast(play, "park");
+  assert.equal(play.getStory().status, "episode-completed");
+  play.activate({ screen: "messenger" });
+  time.tick();
+  assert.equal(play.getStory().status, "episode-completed");
+  await play.flush();
+  assert.equal(storage.writes.length, 1);
+  const { play: resumed, time: clock } = await start();
+  resumed.activate(direct);
+  clock.tick();
+  assert.equal(resumed.getView().route.chat.id, group.chatId);
+  resumed.activate(group);
+  clock.tick();
+  assert.equal(resumed.getView().route.chat.id, direct.chatId);
+  assert.equal(clock.timers.size, 0);
+  assert.deepEqual(resumed.getView().context, group);
+  await resumed.flush();
 });

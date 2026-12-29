@@ -4,12 +4,14 @@
   "title": "План на вечер",
   "player_character_id": "player",
   "start_episode_id": "plan",
-  "initial_chat_ids": ["group"],
+  "initial_chat_ids": ["group", "private"],
   "files": {
     "characters": "characters.json",
     "chats": "chats.json",
     "variables": "variables.json",
-    "media": "media.json"
+    "media": "media.json",
+    "contacts": "contacts.json",
+    "social": "social.json"
   },
   "chapters": [
     {

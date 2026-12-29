@@ -1,6 +1,6 @@
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import {
-  getNextStoryCommand, getPendingChoice, selectChoice, stepStory,
+  getNextStoryCommand, getPendingChoice, getPendingPoll, selectChoice, selectPollOption, stepStory,
   type StoryCursorV1, type StoryStateV1,
 } from "./story-execution.ts";
 
@@ -171,6 +171,20 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
     },
     selectChoice(expectedCursor: StoryCursorV1, optionId: string) {
       return applyChoice(expectedCursor, optionId, false);
+    },
+    selectPollOption(expectedCursor: StoryCursorV1, chatId: string, messageId: string, optionId: string): boolean {
+      if (activeChatId !== chatId) return false;
+      const state = readStory();
+      if (state.status !== "ready" || !sameCursor(state.cursor, expectedCursor)) return false;
+      const poll = getPendingPoll(game, state);
+      if (!poll || poll.chat_id !== chatId ||
+          poll.message_id !== messageId || !poll.options.some(option => option.id === optionId)) return false;
+      const result = selectPollOption(game, state, expectedCursor, chatId, messageId, optionId);
+      if (result.status === "rejected") {
+        options.reportRejection?.(result.reason);
+        return false;
+      }
+      return commit(result.state);
     },
     reset() {
       activeChatId = null;
