@@ -29,8 +29,16 @@
       "id": "drink", "type": "poll", "message_id": "drink_vote",
       "chat_id": "group", "sender_id": "lev", "question": "Что берём в термосе?",
       "options": [
-        { "id": "tea", "text": "Чай", "winner_effects": [{ "op": "add", "variable_id": "score", "value": 1 }] },
-        { "id": "coffee", "text": "Кофе", "vote_effects": [{ "op": "set", "variable_id": "score", "value": 10 }] }
+        {
+          "id": "tea", "text": "Чай",
+          "vote_effects": [{ "op": "set", "variable_id": "score", "value": 3 }],
+          "winner_effects": [{ "op": "add", "variable_id": "score", "value": 1 }]
+        },
+        {
+          "id": "coffee", "text": "Кофе",
+          "vote_effects": [{ "op": "set", "variable_id": "score", "value": 10 }],
+          "winner_effects": [{ "op": "add", "variable_id": "score", "value": 100 }]
+        }
       ],
       "npc_votes": [
         { "character_id": "mira", "option_id": "tea" },

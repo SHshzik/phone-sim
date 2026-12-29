@@ -127,6 +127,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
 
   function controlStep(state: StoryStateV1): ControlStep | undefined {
     const command = getNextStoryCommand(game, state);
+    if (command?.type === "poll") return;
     if (command?.type === "wait_for_action") {
       if (openChatId() === command.chat_id && inspectActionWait(game, state, command).status === "satisfied") return state.cursor;
       return;

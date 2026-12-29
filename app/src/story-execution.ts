@@ -1,8 +1,9 @@
+import { isValidPoll, pollView, resolvePoll, type PollResultV1 } from "./story-polls.ts";
 import { createContactDraft, type StoryContactsV1 } from "./story-contacts.ts";
 import {
   isSocialCommand, isStoryTransfer,
   type AdvanceTimeCommandV1, type ChatV1, type ChoiceCommandV1, type ChoiceOptionV1,
-  type EpisodeV1, type MessageCommandV1, type StoryCommandV1, type StoryTransferCommandV1,
+  type EpisodeV1, type MessageCommandV1, type PollCommandV1, type StoryCommandV1, type StoryTransferCommandV1,
   type VariableConditionV1, type VariableEffectV1, type VariableV1, type WaitForActionCommandV1,
 } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
@@ -15,7 +16,11 @@ import { resolveCommentStory } from "./social-comment-story.ts";
 export type StoryCursorV1 = { readonly episodeId: string; readonly commandId: string };
 
 type MessageContent = Pick<MessageCommandV1, "message_id" | "chat_id" | "sender_id"> &
-  ({ text: string; media_id?: never } | { text?: string; media_id: string });
+  (
+    | { text: string; media_id?: never; pollOptionId?: never }
+    | { text?: string; media_id: string; pollOptionId?: never }
+    | { pollOptionId: string; text?: never; media_id?: never }
+  );
 export type StoryMessageV1 = Readonly<MessageContent & { sentAtMinutes: number }>;
 type AvailableChatV1 = Readonly<Omit<ChatV1, "member_ids"> & { member_ids: readonly string[] }>;
 
@@ -49,9 +54,10 @@ export type StoryStateV1 = StoryPositionV1 & {
 type PositionRejection = "INVALID_CONTACT_STATE" | "WRONG_GAME" | "INVALID_CURSOR" | "INVALID_SOCIAL_STATE";
 type ReadyRejection = PositionRejection | "EPISODE_COMPLETED" | "STORY_COMPLETED" | "STALE_CURSOR";
 type EffectRejection = "INVALID_VARIABLE_EFFECT" | "VARIABLE_OVERFLOW";
-type CommandRejection = ReadyRejection | "POLL_UNSUPPORTED" | "TIME_OVERFLOW" | "CHAT_LOCKED" | EffectRejection;
+type CommandRejection = ReadyRejection | "TIME_OVERFLOW" | "CHAT_LOCKED" | EffectRejection;
 type TransferRejection = "INVALID_VARIABLE_CONDITION" | "INVALID_STORY_TRANSFER";
-type StepRejection = CommandRejection | "INVALID_CONTACT_COMMAND" | "CHOICE_REQUIRED" | "INVALID_SOCIAL_COMMAND" | "ACTION_WAIT_TARGET_UNAVAILABLE" | TransferRejection;
+type StepRejection = CommandRejection | "POLL_REQUIRED" | "INVALID_CONTACT_COMMAND" | "CHOICE_REQUIRED" | "INVALID_SOCIAL_COMMAND" | "ACTION_WAIT_TARGET_UNAVAILABLE" | TransferRejection;
+type PollRejection = CommandRejection | "NO_PENDING_POLL" | "INVALID_POLL" | "UNKNOWN_OPTION";
 type ChoiceRejection = CommandRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION";
 type AdvanceRejection = PositionRejection | "EPISODE_NOT_COMPLETED" | "STORY_COMPLETED" | "STALE_EPISODE";
 
@@ -101,7 +107,7 @@ function getInitialChatIds(game: ValidatedGamePackageV1): readonly string[] {
   return game.manifest.initial_chat_ids ?? game.chats.map(({ id }) => id);
 }
 
-function getAdvanceMinutes(command: AdvanceTimeCommandV1 | ChoiceCommandV1 | MessageCommandV1): number {
+function getAdvanceMinutes(command: AdvanceTimeCommandV1 | ChoiceCommandV1 | PollCommandV1 | MessageCommandV1): number {
   return command.type === "advance_time" ? command.minutes : command.advance_minutes ?? 0;
 }
 
@@ -201,6 +207,7 @@ function locatePosition(
   game: ValidatedGamePackageV1,
   state: StoryStateV1,
   allowLegacy = false,
+  pollResults?: PollResultV1[],
 ): VerifiedPosition | PositionRejection {
   if (state.gameId !== game.manifest.id) return "WRONG_GAME";
 
@@ -257,7 +264,6 @@ function locatePosition(
 
     for (let offset = 0; offset < executedCount; offset++) {
       const command = commands[offset];
-      if (command.type === "poll") return "INVALID_CURSOR";
       if (command.type === "wait_for_action") {
         if (!availableChatIds.has(command.chat_id) || !social.actionSatisfied(command.action, socialFacts)) {
           return "INVALID_CURSOR";
@@ -303,9 +309,21 @@ function locatePosition(
       controlChatId = command.chat_id;
 
       const message = state.messages[messageOffset++];
-      const senderId = command.type === "message" ? command.sender_id : game.manifest.player_character_id;
+      const senderId = command.type === "choice" ? game.manifest.player_character_id : command.sender_id;
       if (!message || message.sentAtMinutes !== storyMinutes ||
           message.chat_id !== command.chat_id || message.sender_id !== senderId) return "INVALID_CURSOR";
+      if (command.type === "poll") {
+        if (message.message_id !== command.message_id || typeof message.pollOptionId !== "string" ||
+            Object.keys(message).length !== 5) return "INVALID_CURSOR";
+        const vote = resolvePoll(game, command, message.pollOptionId);
+        if (typeof vote === "string" || (legacy && vote.effects.length > 0) ||
+            applyEffects(variables, vote.effects)) return "INVALID_CURSOR";
+        pollResults?.push(Object.freeze({
+          ...pollView(command), ...vote.result, pollOptionId: message.pollOptionId,
+          sentAtMinutes: storyMinutes, messageIndex: messageOffset - 1,
+        }));
+        continue;
+      }
       const mediaId = command.type === "message" ? command.media_id : undefined;
       if (message.media_id !== mediaId) return "INVALID_CURSOR";
       const source = command.type === "message" ? command
@@ -451,10 +469,26 @@ export function getAvailableChats(game: ValidatedGamePackageV1, state: StoryStat
 export function getNextStoryCommand(
   game: ValidatedGamePackageV1,
   state: StoryStateV1,
-): Readonly<StoryCommandV1> | undefined {
+): Readonly<Exclude<StoryCommandV1, PollCommandV1>> | ReturnType<typeof pollView> | undefined {
   if (state.status !== "ready") return undefined;
   const position = locatePosition(game, state);
-  if (typeof position !== "string") return position.episode.commands[position.commandIndex];
+  if (typeof position === "string") return undefined;
+  const command = position.episode.commands[position.commandIndex];
+  if (command.type !== "poll") return command;
+  return isValidPoll(game, command) ? pollView(command) : undefined;
+}
+
+export function getPendingPoll(game: ValidatedGamePackageV1, state: StoryStateV1) {
+  const command = getNextStoryCommand(game, state);
+  if (command?.type === "poll" && state.availableChatIds.includes(command.chat_id)) {
+    return Object.freeze({ ...command, cursor: Object.freeze({ ...state.cursor }) });
+  }
+}
+
+export function getPollResults(game: ValidatedGamePackageV1, state: StoryStateV1): readonly PollResultV1[] {
+  const results: PollResultV1[] = [];
+  const position = locatePosition(game, state, false, results);
+  return typeof position === "string" ? [] : Object.freeze(results);
 }
 
 export function getStoryControlChatId(game: ValidatedGamePackageV1, state: StoryStateV1): string | undefined {
@@ -607,7 +641,8 @@ export function stepStory(
   const command = episode.commands[commandIndex];
   switch (command.type) {
     case "poll":
-      return { status: "rejected", reason: "POLL_UNSUPPORTED", state };
+      if (!state.availableChatIds.includes(command.chat_id)) return { status: "rejected", reason: "CHAT_LOCKED", state };
+      return { status: "rejected", reason: "POLL_REQUIRED", state };
     case "unlock_contact":
     case "reveal_contact_link":
       if (!position.contacts.apply(command)) return { status: "rejected", reason: "INVALID_CONTACT_COMMAND", state };
@@ -671,6 +706,24 @@ export function stepStory(
   }
 }
 
+export function selectPollOption(
+  game: ValidatedGamePackageV1, state: StoryStateV1, expectedCursor: StoryCursorV1,
+  chatId: string, messageId: string, optionId: string,
+): StoryResultV1<PollRejection> {
+  const position = locateReadyPosition(game, state, expectedCursor);
+  if (typeof position === "string") return { status: "rejected", reason: position, state };
+  const command = position.episode.commands[position.commandIndex];
+  if (command.type !== "poll" || command.chat_id !== chatId || command.message_id !== messageId) {
+    return { status: "rejected", reason: "NO_PENDING_POLL", state };
+  }
+  if (!state.availableChatIds.includes(chatId)) return { status: "rejected", reason: "CHAT_LOCKED", state };
+  const vote = resolvePoll(game, command, optionId);
+  if (typeof vote === "string") return { status: "rejected", reason: vote, state };
+  return applyCommand(state, position, getAdvanceMinutes(command), {
+    message_id: messageId, chat_id: chatId, sender_id: command.sender_id, pollOptionId: optionId,
+  }, vote.effects);
+}
+
 export function selectChoice(
   game: ValidatedGamePackageV1,
   state: StoryStateV1,
@@ -681,7 +734,6 @@ export function selectChoice(
   if (typeof position === "string") return { status: "rejected", reason: position, state };
 
   const command = position.episode.commands[position.commandIndex];
-  if (command.type === "poll") return { status: "rejected", reason: "POLL_UNSUPPORTED", state };
   if (command.type !== "choice") return { status: "rejected", reason: "NO_PENDING_CHOICE", state };
   if (!state.availableChatIds.includes(command.chat_id)) return { status: "rejected", reason: "CHAT_LOCKED", state };
   const option = command.options.find(({ id }) => id === optionId);
