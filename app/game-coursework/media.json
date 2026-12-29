@@ -3,30 +3,30 @@
     "id": "purple",
     "kind": "image",
     "path": "media/purple.jpg",
-    "collectible": false
+    "collectible": true
   },
   {
     "id": "ear",
     "kind": "image",
     "path": "media/ear.jpg",
-    "collectible": false
+    "collectible": true
   },
   {
     "id": "white_shirt",
     "kind": "image",
     "path": "media/white_shirt.jpg",
-    "collectible": false
+    "collectible": true
   },
   {
     "id": "shoe",
     "kind": "image",
     "path": "media/shoe.jpg",
-    "collectible": false
+    "collectible": true
   },
   {
     "id": "fries",
     "kind": "image",
     "path": "media/fries.jpg",
-    "collectible": false
+    "collectible": true
   }
 ]
