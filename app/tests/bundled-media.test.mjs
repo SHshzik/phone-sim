@@ -176,7 +176,11 @@ test("PHONESIM_PACKAGE bundles the social registry and its local assets for prod
   assert.equal(requests.length, 5);
 });
 
-for (const [folder, id, mediaCount] of [["game", "same_table", 4], ["game-until-saturday", "until_saturday", 0]]) {
+for (const [folder, id, mediaCount] of [
+  ["game", "same_table", 4],
+  ["game-coursework", "coursework_photos", 5],
+  ["game-until-saturday", "until_saturday", 0],
+]) {
   test(`production loader loads ${folder} without a social registry`, async (t) => {
     const { dist, loadBundledGame } = await buildFixture(t, undefined, { packageSource: folder, packageFolder: folder });
     const requests = readOnlyDist(t, dist);

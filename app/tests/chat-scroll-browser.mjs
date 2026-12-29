@@ -449,10 +449,14 @@ async function run() {
   click(button("Локальная лента"));
   click(button(`Открыть публикацию: ${longText}`));
   const choice = button(longComment);
-  choice.scrollIntoView({ block: "nearest" });
+  const feed = socialArea();
+  const offset = choice.getBoundingClientRect().top - feed.getBoundingClientRect().top;
+  feed.scrollTop += offset - (feed.clientHeight - choice.offsetHeight) / 2;
   await frames();
-  check(noHorizontalScroll(choice) && socialLayout() && choice.getBoundingClientRect().bottom <= systemBar().top &&
-    !timer && clock() === "09:00День 1", "Длинный вариант доступен после возврата, часы и основная история на паузе");
+  const choiceBounds = choice.getBoundingClientRect();
+  check(noHorizontalScroll(choice) && socialLayout() && choiceBounds.top >= socialArea().getBoundingClientRect().top &&
+    choiceBounds.bottom <= systemBar().top && !timer && clock() === "09:00День 1",
+  "Длинный вариант доступен после возврата, часы и основная история на паузе");
   click(choice);
   check(commentsArea().textContent.includes("Увидимся завтра") && !commentsArea().querySelector("button") &&
     session.getStory().cursor === cursor && JSON.stringify(session.getGallery()) === collection,
