@@ -33,27 +33,36 @@ function mediaLabel(resource: Pick<ImageProps["resource"], "kind">) {
   return resource.kind === "gif" ? "GIF" : "Изображение";
 }
 
-function MediaImage({ resource, blur, decodeError }: ImageProps) {
+function MediaImage({ resource, blur, decodeError, reveal }: ImageProps & { reveal?: () => void }) {
   const [failed, setFailed] = useState(false);
   return (
     <div className="game-media-frame">
       {failed ? <span className="game-media-error" role="alert">{decodeError(resource.id).message}</span> :
-        <img src={resource.url} alt={mediaLabel(resource)}
+        <><img src={resource.url} alt={mediaLabel(resource)}
           className={blur && resource.nsfw ? "game-media-blurred" : undefined}
-          draggable={false} onError={() => setFailed(true)} />}
+          draggable={false} onError={() => setFailed(true)} />
+          {reveal && <button type="button" className="game-viewer-reveal" onClick={reveal}>
+            <span>Снять размытие</span>
+          </button>}
+        </>}
     </div>
   );
 }
 
 type MetaContent = NonNullable<ReturnType<PersistentSession["readMetaViewer"]>>;
 
-export function MediaViewer({ close, resource, blur, decodeError, meta }: Omit<ImageProps, "resource"> & {
+export function MediaViewer({ close, resource, blur, decodeError, meta, caption }: Omit<ImageProps, "resource"> & {
   resource?: GameMediaResource;
   meta?: MetaContent;
+  caption?: string;
   close: () => void;
 }) {
   const image = meta ? meta.attachment : resource;
+  const [revealed, setRevealed] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const blurred = !revealed && Boolean(image?.nsfw && (meta?.attachment?.blur ?? blur));
+  const text = meta ? meta.text : caption;
 
   useLayoutEffect(() => {
     const element = dialog.current;
@@ -68,13 +77,17 @@ export function MediaViewer({ close, resource, blur, decodeError, meta }: Omit<I
         close();
       }}>
       <div className="game-viewer-header">
-        <button onClick={close}>Закрыть</button>
-        {meta && <>
-          <strong>Только для игрока · Герой этого не знает</strong>
-          {meta.text && <p>{meta.text}</p>}
-        </>}
+        <button type="button" ref={closeButton} onClick={close}>Закрыть</button>
       </div>
-      {image && <MediaImage resource={image} blur={meta?.attachment?.blur ?? blur} decodeError={decodeError} />}
+      {image && <MediaImage resource={image} blur={blurred} decodeError={decodeError}
+        reveal={blurred ? () => {
+          closeButton.current?.focus();
+          setRevealed(true);
+        } : undefined} />}
+      {(meta || text) && <div className="game-viewer-caption">
+        {meta && <strong>Только для игрока · Герой этого не знает</strong>}
+        {text && <p>{text}</p>}
+      </div>}
     </dialog>
   );
 }
@@ -91,19 +104,26 @@ function Gallery({ slots, open, blur, decodeError }: {
   }
   return (
     <section className="home game-gallery" aria-label="Коллекция">
-      <p>Открыто {slots.filter(({ status }) => status === "opened").length}/{slots.length}</p>
+      <p className="game-gallery-progress">Открыто {slots.filter(({ status }) => status === "opened").length} / {slots.length}</p>
+      {slots.length === 0 && <p className="game-gallery-empty">В коллекции пока нет медиа.</p>}
       {[...groups].map(([group, entries]) => (
         <section key={group ?? ""}>
           {group && <h2>{group}</h2>}
-          <ul className="game-gallery-grid">
+          <ul className="game-gallery-grid" role="list">
             {entries.map((slot) => (
               <li key={slot.key}>
                 {slot.status === "opened" ? (
-                  <button className="game-media-button" aria-label={`Открыть: ${mediaLabel(slot.resource)}`}
+                  <button type="button" className="game-media-button" aria-label={`Открыть: ${mediaLabel(slot.resource)}`}
                     onClick={() => open(slot.key)}>
                     <MediaImage resource={slot.resource} blur={blur} decodeError={decodeError} />
                   </button>
-                ) : <div className="game-gallery-lock" role="img" aria-label="Закрытый слот">🔒</div>}
+                ) : <div className="game-gallery-lock" role="img" aria-label="Закрытый слот">
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="6" y="10" width="12" height="10" rx="2" />
+                    <path d="M9 10V7a3 3 0 0 1 6 0v3m-3 4v2" />
+                  </svg>
+                </div>}
               </li>
             ))}
           </ul>
@@ -131,7 +151,11 @@ export function GamePhone({ game, session: playback, media, close }: {
   const [, setPollToken] = useState<symbol>();
   const [socialToken, setSocialToken] = useState<symbol>();
   const [saveBusy, setSaveBusy] = useState(false);
-  const [viewer, setViewer] = useState<GameMediaResource>();
+  const [opening, setViewer] = useState<{
+    session: PersistentSession; key: number; resource: GameMediaResource; caption?: string;
+  }>();
+  const viewerSequence = useRef(0);
+  const viewer = opening?.session === playback && !playback.isSwitchingStory() ? opening : undefined;
   const [metaToken, setMetaToken] = useState<symbol>();
   const meta = metaToken && playback.readMetaViewer(metaToken);
   const gesture = useRef<ChatGesture | null>(null);
@@ -212,12 +236,13 @@ export function GamePhone({ game, session: playback, media, close }: {
 
   function navigate(target: Screen) {
     gesture.current = null;
+    setViewer(undefined);
     setScreen(target);
   }
 
-  function openViewer(resource: GameMediaResource | undefined) {
+  function openViewer(resource: GameMediaResource | undefined, caption?: string) {
     gesture.current = null;
-    if (resource) setViewer(resource);
+    if (resource) setViewer({ session: playback, key: ++viewerSequence.current, resource, caption });
   }
 
   function beginGesture(event: PointerEvent<HTMLElement>) {
@@ -417,7 +442,7 @@ export function GamePhone({ game, session: playback, media, close }: {
                           <button className="game-media-button" aria-label={`Открыть: ${mediaLabel(resource)}`}
                             onClick={(event) => {
                               event.stopPropagation();
-                              openViewer(playback.getMessageAttachment(chat.id, message.message_id));
+                              openViewer(playback.getMessageAttachment(chat.id, message.message_id), message.text);
                             }}>
                             <MediaImage resource={resource} blur={blur} decodeError={decodeError} />
                           </button>
@@ -494,7 +519,8 @@ export function GamePhone({ game, session: playback, media, close }: {
         playback.closeMetaViewer(metaToken);
         setMetaToken(undefined);
       }} />}
-      {viewer && <MediaViewer resource={viewer} blur={blur} decodeError={decodeError} close={() => setViewer(undefined)} />}
+      {viewer && <MediaViewer key={viewer.key} resource={viewer.resource} caption={viewer.caption}
+        blur={blur} decodeError={decodeError} close={() => setViewer(undefined)} />}
       {close && (
         <GameDialog title="Закрытие игры" cancel={close.status === "error" ? close.cancel : undefined}>
           {close.status === "pending" ? <p role="status">Ожидание записи сохранений…</p> : (

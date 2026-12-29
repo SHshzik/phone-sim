@@ -115,7 +115,14 @@ test("meta viewer labels player-only text and respects projected attachment blur
   for (const blur of [true, false]) {
     const attachment = { id: "dance", url: "/dance.jpg", kind: "image", nsfw: true, blur };
     const photo = render(MediaViewer, { meta: { ...meta, attachment }, blur: !blur });
-    assert.match(photo, /Черновик.*<img.*dance.jpg/);
+    assert.match(photo, /<img.*dance.jpg.*Черновик/);
     assert.equal(photo.includes("game-media-blurred"), blur);
+    assert.equal(photo.includes("Снять размытие"), blur);
   }
+  assert.doesNotMatch(html, /Снять размытие/);
+  const normal = render(MediaViewer, {
+    resource: { id: "park", url: "/park.png", kind: "image", nsfw: false }, blur: true, caption: "На прогулке",
+  });
+  assert.match(normal, /park.png.*На прогулке/);
+  assert.doesNotMatch(normal, /Снять размытие|game-media-blurred|Только для игрока/);
 });

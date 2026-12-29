@@ -20,6 +20,7 @@ const longComment = "Комментарий" + "а".repeat(95);
 const postPhotos = {
   "media/post-city.png": new URL("../game-social-comments/media/02_city.png", document.baseURI),
   "media/post-coffee.png": new URL("../game-social-comments/media/01_coffee.png", document.baseURI),
+  "media/locked.jpg": new URL("../game/media/cafe_sign.jpg", document.baseURI),
 };
 const resourceUrl = path => postPhotos[path] ?? new URL(path, fixture);
 const message = (id, fields = {}) => ({
@@ -43,6 +44,26 @@ const region = () => document.querySelector(".game-phone .messages");
 const frames = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 const bottom = () => Math.abs(region().scrollHeight - region().clientHeight - region().scrollTop) <= 1;
 const count = () => region().querySelectorAll("[data-chat-message]").length;
+const viewer = () => document.querySelector(".game-viewer:modal");
+const revealButton = () => viewer()?.querySelector(".game-viewer-reveal");
+
+async function waitFor(predicate) {
+  for (let attempt = 0; attempt < 60 && !predicate(); attempt++) {
+    await new Promise(resolve => setTimeout(resolve, 25));
+  }
+  if (!predicate()) throw new Error("Интерфейс не завершил обновление");
+}
+
+// An external WebKitGTK runner can capture the current view and deliver native keys.
+async function viewerCheckpoint(stage) {
+  if (!new URLSearchParams(location.search).has("viewer-checkpoints")) return;
+  await frames();
+  await new Promise(resolve => {
+    result.addEventListener("viewer-continue", resolve, { once: true });
+    result.dataset.viewerStage = stage;
+  });
+  delete result.dataset.viewerStage;
+}
 
 async function run() {
   const game = await loadValidatedGamePackage({
@@ -94,9 +115,10 @@ async function run() {
       }
       if (path === "media.json") return JSON.stringify([
         ...file.filter(({ id }) => ["park_chat", "fountain"].includes(id))
-          .map(item => item.id === "park_chat" ? { ...item, nsfw: true } : item),
-        { id: "post_city", kind: "image", path: "media/post-city.png", nsfw: true },
-        { id: "post_coffee", kind: "image", path: "media/post-coffee.png" },
+          .map(item => ({ ...item, nsfw: true })),
+        { id: "locked", kind: "image", path: "media/locked.jpg", gallery_group: "Прогулка" },
+        { id: "post_city", kind: "image", path: "media/post-city.png", nsfw: true, collectible: false },
+        { id: "post_coffee", kind: "image", path: "media/post-coffee.png", collectible: false },
       ]);
       if (path === "characters.json") {
         file[1].avatar_path = "media/clouds.jpeg";
@@ -134,7 +156,7 @@ async function run() {
           { id: "long", message_id: "long_answer", text: longChoice, consequence_hint: choiceHint },
           { id: "short", message_id: "short_answer", text: "Короткий ответ" },
         ] },
-        message("private", { text: "Скрытый оригинал" }),
+        message("private", { text: "Скрытый оригинал", media_id: "post_city" }),
         { id: "delete_private", type: "delete_message", chat_id: chatId, target_message_id: "private", sender_id: "mira" },
       ];
       return JSON.stringify(file);
@@ -148,6 +170,7 @@ async function run() {
   });
   let timer;
   let now = 0;
+  let writeCount = 0;
   const open = async (packageData = game) => {
     const files = new Map();
     const key = ({ kind, slotId }) => slotId ?? kind;
@@ -155,7 +178,7 @@ async function run() {
       media,
       repository: createSaveRepository({
         read: async address => files.get(key(address)) ?? null,
-        write: async (address, json) => { files.set(key(address), json); },
+        write: async (address, json) => { writeCount++; files.set(key(address), json); },
         listSlots: async () => [],
       }),
       savedAt: () => "2026-12-29T12:00:00Z",
@@ -184,6 +207,40 @@ async function run() {
   const firstChat = () => document.querySelector(".game-chat-list button");
   const preview = () => firstChat()?.querySelector(".game-chat-preview");
   const noHorizontalScroll = element => element.scrollWidth <= element.clientWidth;
+  const galleryArea = () => document.querySelector(".game-gallery");
+  function viewerFits() {
+    const phone = document.querySelector(".game-phone").getBoundingClientRect();
+    const box = viewer().getBoundingClientRect();
+    const image = viewer().querySelector("img");
+    const rect = image.getBoundingClientRect();
+    return getComputedStyle(image).objectFit === "contain" &&
+      box.left === phone.left && box.right === phone.right && box.top === phone.top && box.bottom === phone.bottom &&
+      rect.width > 0 && rect.height > 0 && rect.top >= box.top && rect.bottom <= box.bottom &&
+      noHorizontalScroll(viewer());
+  }
+  async function checkReveal(preview, label) {
+    await session.flush();
+    const savedWrites = writeCount;
+    const story = session.getStory();
+    const slots = JSON.stringify(session.getGallery());
+    const action = revealButton();
+    check(action?.textContent.trim() === "Снять размытие" && viewerFits() &&
+      viewer().querySelector(".game-media-blurred") && session.getSettings().blur && !timer,
+    `${label}: полноэкранный просмотр с размытием и паузой`);
+    action.focus();
+    check(document.activeElement === action, `${label}: действие получает фокус с клавиатуры`);
+  if (label === "Чат") await viewerCheckpoint("chat-key");
+  if (label === "Галерея") await viewerCheckpoint("gallery-blurred");
+    if (revealButton()) click(action);
+    await session.flush();
+    check(!revealButton() && !viewer().querySelector(".game-media-blurred") &&
+      (!preview || preview.classList.contains("game-media-blurred")) &&
+      session.getSettings().blur && !timer && session.getStory() === story &&
+      JSON.stringify(session.getGallery()) === slots && writeCount === savedWrites &&
+      document.activeElement === button("Закрыть"),
+    `${label}: раскрытие действует внутри просмотра, сохраняет паузу, настройку, состояние и файлы`);
+    if (label === "Галерея") await viewerCheckpoint("gallery-revealed");
+  }
   const socialArea = () => document.querySelector(".game-social");
   const commentsArea = () => document.querySelector(".game-social-comments");
   const socialLayout = () => noHorizontalScroll(socialArea()) &&
@@ -217,6 +274,13 @@ async function run() {
     getComputedStyle(home).borderRadius === "50%" &&
     Math.abs(target.left + target.right - systemBar().left - systemBar().right) < 1 &&
     target.top >= systemBar().top, "В галерее одна центральная круглая кнопка Домой");
+  const closed = [...galleryArea().querySelectorAll('.game-gallery-lock')];
+  click(closed[0]);
+  check(galleryArea().textContent.includes("Открыто 0 / 3") && closed.length === 3 &&
+    closed.every(node => !node.querySelector("img, button, [src]") && !node.closest("button")) &&
+    !galleryArea().querySelector("img, button") && session.getGalleryResource("locked") === undefined &&
+    !viewer() && !timer && session.getStory() === start && noHorizontalScroll(galleryArea()),
+  "Закрытая коллекция показывает три нейтральных слота без превью, URL и действия открытия");
   click(home);
   click(button("Вторая лента"));
   check(document.querySelector("header h1").textContent === "Вторая лента", "Вторая соцсеть открывается по авторскому имени");
@@ -224,9 +288,9 @@ async function run() {
     button("Лента").getAttribute("aria-pressed") === "true" && socialLayout(), "Пустая лента остаётся читаемой");
   click(button("Домой"));
   click(button("Настройки"));
-  await frames();
+  await waitFor(() => document.querySelector('[aria-label="Сохранить в слот 1"]'));
   click(button("Сохранить в слот 1"));
-  await frames();
+  await waitFor(() => document.querySelector('[aria-label="Загрузить слот 1"]:enabled'));
   check(!button("Загрузить слот 1").disabled && clock() === "09:00День 1", "В настройках доступен сохранённый слот");
   click(button("Домой"));
   click(button("Контакты"));
@@ -391,6 +455,11 @@ async function run() {
   check(dialog.matches(":modal") && dialog.getBoundingClientRect().bottom >= systemBar().bottom &&
     session.getView().context.screen === "blocked" && dialog.querySelector(".game-media-blurred"),
   "Viewer закрывает системную зону, применяет размытие и ставит сюжет на паузу");
+  check(dialog.textContent.includes("Подпись к фото"), "Подпись видна и в полноэкранном просмотре");
+  await checkReveal(photo, "Чат");
+  click(button("Закрыть"));
+  click(attachment);
+  check(revealButton() && viewer().querySelector(".game-media-blurred"), "Повторное открытие фото восстанавливает blur");
   click(button("Закрыть"));
   await frames();
   check(region().scrollTop === 60 && count() === 34, "Viewer возвращает к прежней позиции, без доставки");
@@ -409,6 +478,13 @@ async function run() {
   check(document.querySelector(".game-viewer:modal")?.textContent.includes("Только для игрока") &&
     document.querySelector(".game-viewer .game-media-blurred"),
     "Мета-просмотр открывается поверх системной зоны");
+  check(viewer().textContent.includes("Подпись к фото"), "Мета-просмотр сохраняет авторский текст");
+  await checkReveal(null, "Мета-вложение");
+  click(button("Закрыть"));
+  check(!region().textContent.includes("Подпись к фото") && !region().querySelector(`img[src="${pendingMedia.href}"]`),
+    "После раскрытия мета-вложения оригинал остаётся скрытым в чате");
+  click(button("Посмотреть удалённое сообщение"));
+  check(revealButton(), "Повторный мета-просмотр снова размыт");
   click(button("Закрыть"));
   deliver();
   check(region().scrollTop === 60 && count() === 34 && document.querySelector(".game-clock time").textContent === "09:01",
@@ -472,9 +548,28 @@ async function run() {
   click(button("Домой"));
   click(button("Галерея"));
   const galleryGif = document.querySelector('.game-gallery img[alt="GIF"]');
+  const galleryGroups = [...galleryArea().querySelectorAll("section")];
+  const [photoTile, lockedTile] = [...galleryGroups[0].querySelectorAll("li")].map(node =>
+    node.firstElementChild.getBoundingClientRect());
+  check(galleryArea().textContent.includes("Открыто 2 / 3") && noHorizontalScroll(galleryArea()) &&
+    galleryGroups.map(group => group.querySelector("h2")?.textContent ?? "").join("|") === "Прогулка|" &&
+    galleryGroups[0].querySelector("li:first-child img")?.src === pendingMedia.href &&
+    galleryGroups[0].querySelector("li:nth-child(2) .game-gallery-lock") &&
+    galleryGroups[1].contains(galleryGif) && getComputedStyle(galleryGif).objectFit === "cover" &&
+    galleryGif.classList.contains("game-media-blurred") && photoTile.top === lockedTile.top &&
+    photoTile.right < lockedTile.left && Math.abs(photoTile.width - lockedTile.width) < 1 &&
+    Math.abs(photoTile.height - lockedTile.height) < 1,
+  "Галерея сохраняет авторскую группу, порядок, одинаковые размеры слотов и глобальный blur");
+  await galleryGif.decode();
+  await viewerCheckpoint("gallery");
   click(galleryGif.closest("button"));
   check(document.querySelector('.game-viewer img[alt="GIF"]') &&
     !session.getStory().social.viewedPostIds.includes("other_post"), "Просмотр GIF из галереи не отмечает публикацию");
+  await viewer().querySelector("img").decode();
+  await checkReveal(galleryGif, "Галерея");
+  click(button("Закрыть"));
+  click(galleryGif.closest("button"));
+  check(revealButton(), "После повторного открытия GIF в галерее снова размыт");
   click(button("Закрыть"));
   click(button("Домой"));
   click(button("Сообщения"));
@@ -491,7 +586,14 @@ async function run() {
   click(socialArea().querySelector(".game-social-media button"));
   check(document.querySelector('.game-viewer img[alt="GIF"]')?.getAttribute("src").endsWith("fountain.gif") &&
     !session.getStory().social.viewedPostIds.includes("other_post"), "Лента открывает исходный GIF без подтверждения просмотра");
+  const socialGif = socialArea().querySelector(".game-social-media img");
+  await checkReveal(socialGif, "Соцсеть");
   click(button("Закрыть"));
+  flushSync(() => session.setSettings({ ...session.getSettings(), blur: false }));
+  click(socialGif.closest("button"));
+  check(!revealButton() && !viewer().querySelector(".game-media-blurred"), "При выключенном blur GIF виден сразу");
+  click(button("Закрыть"));
+  flushSync(() => session.setSettings({ ...session.getSettings(), blur: true }));
   click(button("Домой"));
   click(button("Сообщения"));
   click(firstChat());
@@ -499,6 +601,11 @@ async function run() {
   check(socialArea().textContent.includes("Запись второй сети") &&
     session.getStory().social.viewedPostIds.includes("other_post") &&
     session.getView().actionWait?.status === "satisfied" && !timer, "Только открытие обязательной записи удовлетворяет ожидание");
+  click(socialArea().querySelector(".game-social-media button"));
+  check(revealButton() && viewerFits(), "На странице публикации используется тот же просмотрщик с глобальным blur");
+  click(button("Закрыть"));
+  check(socialArea().textContent.includes("Запись второй сети") && session.getView().actionWait?.status === "satisfied",
+    "Закрытие просмотрщика возвращает в ту же публикацию");
   click(button("Домой"));
   click(button("Сообщения"));
   click(firstChat());
@@ -530,17 +637,33 @@ async function run() {
   deliver();
   const deleted = region().querySelector("[data-chat-message]:last-child");
   check(deleted.querySelector(".game-deleted-message")?.textContent === "Сообщение удалено" &&
-    !deleted.textContent.includes("Скрытый оригинал") && !deleted.querySelector(".game-reveal") && count() === 40,
+    !deleted.textContent.includes("Скрытый оригинал") && !deleted.querySelector(".game-media-frame img, .game-reveal") &&
+    session.getMessageAttachment(chatId, "private") === undefined && count() === 40,
     "Удалённый оригинал недоступен без разрешения автора");
 
   click(button("Домой"));
   click(button("Настройки"));
-  await frames();
+  await waitFor(() => document.querySelector('[aria-label="Загрузить слот 1"]:enabled'));
   click(button("Загрузить слот 1"));
   click(button("Подтвердить"));
-  await frames();
+  await waitFor(() => document.querySelector(".game-home"));
   check(homeTiles().length === 6 && clock() === "09:00День 1" && session.getChatHistory(chatId).length === 0,
     "Загрузка слота возвращает на Домой и восстанавливает часы и историю");
+  click(button("Галерея"));
+  click(galleryArea().querySelector('img[alt="GIF"]').closest("button"));
+  check(revealButton(), "После загрузки слота глобальная коллекция доступна, локальное раскрытие сброшено");
+  click(revealButton());
+  click(button("Закрыть"));
+  click(button("Домой"));
+  click(button("Настройки"));
+  click(button("Новая игра"));
+  click(button("Подтвердить"));
+  await waitFor(() => document.querySelector(".game-home"));
+  click(button("Галерея"));
+  click(galleryArea().querySelector('img[alt="GIF"]').closest("button"));
+  check(revealButton() && session.getSettings().blur, "Новая игра сохраняет коллекцию и заново применяет глобальный blur");
+  click(button("Закрыть"));
+  click(button("Домой"));
 
   click(button("Сообщения"));
   click(document.querySelector(".game-chat-list button"));
@@ -555,6 +678,13 @@ async function run() {
   click(button("Контакты"));
   check(document.querySelector(".game-contacts").textContent.includes("Пока нет доступных контактов"),
     "Настроенные пустые Контакты доступны с Домой");
+  click(button("Домой"));
+  const emptyGallery = { ...game, media: game.media.map(item => ({ ...item, collectible: false })) };
+  render(await open(emptyGallery), emptyGallery);
+  click(button("Галерея"));
+  check(galleryArea().textContent.includes("Открыто 0 / 0") &&
+    galleryArea().textContent.includes("В коллекции пока нет медиа") && !galleryArea().querySelector("button, li") &&
+    noHorizontalScroll(galleryArea()), "Пустая коллекция показывает текст и счётчик без фиктивных слотов");
   result.dataset.status = "passed";
 }
 
