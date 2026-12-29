@@ -1,0 +1,12 @@
+[
+  {
+    "id": "outdoors",
+    "type": "boolean",
+    "initial_value": false
+  },
+  {
+    "id": "solo",
+    "type": "boolean",
+    "initial_value": false
+  }
+]

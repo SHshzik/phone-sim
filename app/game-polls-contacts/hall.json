@@ -1,0 +1,19 @@
+{
+  "id": "hall",
+  "commands": [
+    {
+      "id": "hall",
+      "type": "message",
+      "message_id": "hall",
+      "chat_id": "dance",
+      "sender_id": "roman",
+      "text": "Забронировал зал. Там теперь целая стена зеркал!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "next",
+      "type": "goto_episode",
+      "target_episode_id": "finale"
+    }
+  ]
+}

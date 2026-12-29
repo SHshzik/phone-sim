@@ -1,0 +1,19 @@
+{
+  "id": "roof",
+  "commands": [
+    {
+      "id": "roof",
+      "type": "message",
+      "message_id": "roof",
+      "chat_id": "dance",
+      "sender_id": "roman",
+      "text": "Беру гирлянду. Натянем между трубами, как в июле!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "next",
+      "type": "goto_episode",
+      "target_episode_id": "finale"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+[
+  {
+    "id": "lena",
+    "title": "Лена",
+    "member_ids": [
+      "max",
+      "lena"
+    ]
+  },
+  {
+    "id": "dance",
+    "title": "После работы",
+    "member_ids": [
+      "max",
+      "lena",
+      "roman"
+    ]
+  }
+]

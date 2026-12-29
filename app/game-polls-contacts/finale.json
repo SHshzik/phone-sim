@@ -1,0 +1,75 @@
+{
+  "id": "finale",
+  "commands": [
+    {
+      "id": "opening",
+      "type": "poll",
+      "message_id": "opening",
+      "chat_id": "dance",
+      "sender_id": "lena",
+      "question": "Как откроем вечер?",
+      "options": [
+        {
+          "id": "first",
+          "text": "В парах"
+        },
+        {
+          "id": "second",
+          "text": "Соло",
+          "vote_effects": [
+            {
+              "op": "set",
+              "variable_id": "solo",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "npc_votes": [
+        {
+          "character_id": "lena",
+          "option_id": "first"
+        },
+        {
+          "character_id": "roman",
+          "option_id": "first"
+        }
+      ],
+      "tie_break_order": [
+        "first",
+        "second"
+      ]
+    },
+    {
+      "id": "ready",
+      "type": "message",
+      "message_id": "ready",
+      "chat_id": "dance",
+      "sender_id": "roman",
+      "text": "Тогда разбираемся по парам. Лена, обещаю считать вслух!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "private",
+      "type": "message",
+      "message_id": "private",
+      "chat_id": "lena",
+      "sender_id": "lena",
+      "text": "Макс, а последний танец наш?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "promise",
+      "type": "message",
+      "message_id": "promise",
+      "chat_id": "lena",
+      "sender_id": "max",
+      "text": "Наш. И ещё один на кухне, пока чайник закипает.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "end",
+      "type": "end_story"
+    }
+  ]
+}

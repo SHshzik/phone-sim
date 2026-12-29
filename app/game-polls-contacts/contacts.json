@@ -1,0 +1,37 @@
+[
+  {
+    "id": "love",
+    "character_id": "lena",
+    "description": "Моя жена. Вместе с первого урока свинга.",
+    "initially_available": true,
+    "links": [
+      {
+        "id": "talk",
+        "type": "chat",
+        "chat_id": "lena",
+        "initially_revealed": true
+      }
+    ]
+  },
+  {
+    "id": "host",
+    "character_id": "roman",
+    "description": "Ведёт пятничные танцы для взрослых.",
+    "initially_available": false,
+    "links": [
+      {
+        "id": "party",
+        "type": "chat",
+        "chat_id": "dance",
+        "initially_revealed": true
+      },
+      {
+        "id": "alias",
+        "type": "social_profile",
+        "app_id": "rhythm",
+        "profile_id": "fox",
+        "initially_revealed": false
+      }
+    ]
+  }
+]

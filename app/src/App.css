@@ -274,3 +274,17 @@ li p { margin: 0; }
 .game-social-comments li p {
   margin: 0.2rem 0 0;
 }
+
+.game-contacts { overflow: auto; overflow-wrap: anywhere; }
+.game-contacts article { display: grid; gap: .55rem; padding: 1rem 0; border-bottom: 1px solid #49585f; }
+.game-contacts p { margin: 0; }
+.game-contacts strong { display: flex; align-items: center; gap: .65rem; }
+.game-contacts strong > * {
+  flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; object-fit: cover;
+  display: grid; place-items: center; background: #305344;
+}
+.game-poll { overflow-wrap: anywhere; }
+.game-poll button { min-height: 44px; }
+.game-poll div { margin-top: .55rem; padding-top: .45rem; border-top: 1px solid #ffffff36; }
+.game-poll div small, .game-poll div b { display: block; font-size: .85rem; }
+.game-poll div b { color: #a4f3cd; }

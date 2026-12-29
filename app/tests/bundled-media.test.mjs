@@ -202,3 +202,17 @@ test("PHONESIM_PACKAGE bundles Свет в окне with both chapters and the o
       await readFile(join(appRoot, "game-social-demo", entry.path)));
   }
 });
+
+for (const [folder, id] of [
+  ["game-social-demo", "social_demo"],
+  ["game-social-comments", "social_comments"],
+  ["game-polls-contacts", "polls_contacts"],
+]) {
+  test(`production loader loads ${folder} with its own registries`, async t => {
+    const { dist, loadBundledGame } = await buildFixture(t, undefined, { packageSource: folder, packageFolder: folder });
+    readOnlyDist(t, dist);
+    const { game } = await loadBundledGame();
+    assert.equal(game.manifest.id, id);
+    assert.equal(game.contacts?.length, id === "polls_contacts" ? 2 : undefined);
+  });
+}

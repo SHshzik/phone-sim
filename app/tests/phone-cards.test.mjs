@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { after, test } from "node:test";
+import { pathToFileURL } from "node:url";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { build } from "vite";
+import { getContactView } from "../src/contact-view.ts";
+import { loadValidatedGamePackage } from "../src/game-package-validation.ts";
+import {
+  createInitialStoryState, getPendingPoll, getPollResults, selectPollOption, stepStory,
+} from "../src/story-execution.ts";
+
+const outDir = await mkdtemp("node_modules/.phone-cards-");
+after(() => rm(outDir, { recursive: true, force: true }));
+await build({
+  logLevel: "error",
+  build: { ssr: "src/PhoneCards.tsx", outDir, rollupOptions: { output: { entryFileNames: "cards.mjs" } } },
+});
+const { ContactsIcon, ContactList, PollPrompt, PollResult } =
+  await import(pathToFileURL(outDir + "/cards.mjs"));
+const render = (component, props) => renderToStaticMarkup(createElement(component, props));
+const load = folder => loadValidatedGamePackage({
+  readText: path => readFile(new URL(`../${folder}/${path}`, import.meta.url), "utf8"),
+});
+
+test("contacts icon follows the registry, including an empty registry", async () => {
+  const old = await load("game");
+  assert.equal(render(ContactsIcon, getContactView(old, createInitialStoryState(old))), "");
+  const empty = { ...old, contacts: [] };
+  const view = getContactView(empty, createInitialStoryState(empty));
+  assert.match(render(ContactsIcon, view), /Контакты/);
+  assert.match(render(ContactList, view), /Пока нет/);
+});
+
+for (const option of ["first", "second"]) {
+  test(`dance invitation through ${option} and a losing solo vote`, async () => {
+    const game = await load("game-polls-contacts");
+    let state = createInitialStoryState(game);
+    const cards = () => render(ContactList, getContactView(game, state));
+    const step = () => {
+      const result = stepStory(game, state, state.cursor);
+      assert.equal(result.status, "applied", result.reason);
+      state = result.state;
+    };
+    const vote = id => {
+      const poll = getPendingPoll(game, state);
+      const result = selectPollOption(game, state, poll.cursor, poll.chat_id, poll.message_id, id);
+      assert.equal(result.status, "applied", result.reason);
+      state = result.state;
+    };
+    assert.doesNotMatch(cards(), /Роман|Лис|swingfox/);
+    while (state.cursor.commandId !== "guess") step();
+    assert.match(cards(), /Роман.*Чат · После работы/);
+    assert.doesNotMatch(cards(), /Лис|swingfox/);
+    while (!getPendingPoll(game, state)) step();
+    assert.match(cards(), /Профиль · Лис в кедах/);
+    const prompt = { poll: getPendingPoll(game, state), sender: "Роман" };
+    const html = render(PollPrompt, prompt);
+    assert.match(html, /Роман.*Где танцуем/);
+    assert.equal(html.match(/<button/g).length, 2);
+    assert.doesNotMatch(html, /Победитель|Ваш голос|Предложишь|outdoors| — [0-9]/);
+    assert.match(render(PollPrompt, { ...prompt, hints: true }), /Предложишь/);
+    vote(option);
+    step();
+    assert.equal(state.cursor.episodeId, option === "first" ? "roof" : "hall");
+    while (!getPendingPoll(game, state)) step();
+    vote("second");
+    assert.equal(state.variables.solo, true);
+    const results = getPollResults(game, state);
+    assert.deepEqual(results.map(r => r.winnerId), [option, "first"]);
+    const history = results.map(result => render(PollResult, { result })).join("");
+    assert.equal(history.match(/Победитель/g).length, 2);
+    assert.match(history, /В парах — 2.*Победитель.*Соло — 1.*Ваш голос/);
+    assert.doesNotMatch(history, /<button|Предложишь/);
+  });
+}

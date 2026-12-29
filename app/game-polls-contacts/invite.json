@@ -1,0 +1,135 @@
+{
+  "id": "invite",
+  "commands": [
+    {
+      "id": "hello",
+      "type": "message",
+      "message_id": "hello",
+      "chat_id": "lena",
+      "sender_id": "lena",
+      "text": "Любимый, Рома из студии позвал меня на первый танец. Говорит, с моей улыбкой он вечно сбивается со счёта.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "ask",
+      "type": "message",
+      "message_id": "ask",
+      "chat_id": "lena",
+      "sender_id": "lena",
+      "text": "Я бы согласилась. Как ты?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "answer",
+      "type": "message",
+      "message_id": "answer",
+      "chat_id": "lena",
+      "sender_id": "max",
+      "text": "Улыбаюсь. Хочу увидеть, на каком счёте он сдастся.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "invite_us",
+      "type": "message",
+      "message_id": "invite_us",
+      "chat_id": "lena",
+      "sender_id": "lena",
+      "text": "На третьем :) Я добавила тебя в нашу компанию.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "group",
+      "type": "unlock_chat",
+      "chat_id": "dance"
+    },
+    {
+      "id": "host",
+      "type": "unlock_contact",
+      "contact_id": "host"
+    },
+    {
+      "id": "welcome",
+      "type": "message",
+      "message_id": "welcome",
+      "chat_id": "dance",
+      "sender_id": "roman",
+      "text": "Макс, привет! Я Рома. Ты спрашивал у Лены, кто собирает наши плейлисты?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "guess",
+      "type": "message",
+      "message_id": "guess",
+      "chat_id": "dance",
+      "sender_id": "max",
+      "text": "Ага. Знаю только, что у него рыжий хвост.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "reveal",
+      "type": "message",
+      "message_id": "reveal",
+      "chat_id": "dance",
+      "sender_id": "roman",
+      "text": "Тогда мы уже знакомы. Лис в кедах в «Ритме» — это я.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "link",
+      "type": "reveal_contact_link",
+      "contact_id": "host",
+      "link_id": "alias"
+    },
+    {
+      "id": "place",
+      "type": "poll",
+      "message_id": "place",
+      "chat_id": "dance",
+      "sender_id": "roman",
+      "question": "Где танцуем сегодня?",
+      "options": [
+        {
+          "id": "first",
+          "text": "На крыше",
+          "winner_effects": [
+            {
+              "op": "set",
+              "variable_id": "outdoors",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "second",
+          "text": "В зале",
+          "consequence_hint": "Предложишь танцы под крышей."
+        }
+      ],
+      "npc_votes": [
+        {
+          "character_id": "lena",
+          "option_id": "first"
+        },
+        {
+          "character_id": "roman",
+          "option_id": "second"
+        }
+      ],
+      "tie_break_order": [
+        "first",
+        "second"
+      ]
+    },
+    {
+      "id": "route",
+      "type": "branch",
+      "condition": {
+        "variable_id": "outdoors",
+        "op": "eq",
+        "value": true
+      },
+      "then_episode_id": "roof",
+      "else_episode_id": "hall"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "format_version": 1,
+  "id": "polls_contacts",
+  "title": "Танец на двоих",
+  "player_character_id": "max",
+  "start_episode_id": "invite",
+  "start_time": "18:20",
+  "initial_chat_ids": [
+    "lena"
+  ],
+  "files": {
+    "characters": "characters.json",
+    "chats": "chats.json",
+    "contacts": "contacts.json",
+    "social": "social.json",
+    "variables": "variables.json"
+  },
+  "chapters": [
+    {
+      "id": "friday",
+      "episodes": [
+        {
+          "id": "invite",
+          "file": "invite.json"
+        },
+        {
+          "id": "roof",
+          "file": "roof.json"
+        },
+        {
+          "id": "hall",
+          "file": "hall.json"
+        },
+        {
+          "id": "finale",
+          "file": "finale.json"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "apps": [
+    {
+      "id": "rhythm",
+      "display_name": "Ритм"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "fox",
+      "app_id": "rhythm",
+      "display_name": "Лис в кедах",
+      "handle": "swingfox",
+      "character_id": "roman",
+      "initially_available": true
+    }
+  ],
+  "posts": []
+}
