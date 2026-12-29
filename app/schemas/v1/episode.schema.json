@@ -318,7 +318,7 @@
       "properties": {
         "id": {"$ref": "#/$defs/id"},
         "type": {"const": "branch"},
-        "condition": {"$ref": "#/$defs/variable_condition"},
+        "condition": {"$ref": "#/$defs/branch_condition"},
         "then_episode_id": {"$ref": "#/$defs/id"},
         "else_episode_id": {"$ref": "#/$defs/id"}
       }
@@ -341,6 +341,32 @@
         "id": {"$ref": "#/$defs/id"},
         "type": {"const": "end_story"}
       }
+    },
+    "branch_condition": {
+      "type": "object",
+      "if": { "properties": { "type": true }, "required": ["type"] },
+      "then": {
+        "additionalProperties": false,
+        "required": ["app_id", "post_id"],
+        "properties": {
+          "type": { "enum": ["local_comment_selected", "local_story_completed"] },
+          "app_id": { "$ref": "#/$defs/id" },
+          "post_id": { "$ref": "#/$defs/id" },
+          "node_id": { "$ref": "#/$defs/id" },
+          "option_id": { "$ref": "#/$defs/id" }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "type": { "const": "local_comment_selected" } } },
+            "then": { "properties": { "option_id": true }, "required": ["option_id"] }
+          },
+          {
+            "if": { "properties": { "type": { "const": "local_story_completed" } } },
+            "then": { "properties": { "node_id": false, "option_id": false } }
+          }
+        ]
+      },
+      "else": { "$ref": "#/$defs/variable_condition" }
     },
     "variable_condition": {
       "type": "object",

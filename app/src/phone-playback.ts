@@ -7,7 +7,7 @@ import { createMessageScheduler } from "./message-scheduler.ts";
 import {
   advanceEpisode, confirmSocialPostView, continueSocialCommentStory, getAvailableChats, getChatMessageViews,
   getDeletedMessageOriginal, getMessageView, getNextStoryCommand, getPendingChoice, getPollResults, getStoryControlChatId,
-  inspectActionWait, isValidStoryState, setSocialPostLiked, stepStory, submitSocialComment, subscribeToSocialProfile,
+  hasUnsupportedLocalCondition, inspectActionWait, isValidStoryState, setSocialPostLiked, stepStory, submitSocialComment, subscribeToSocialProfile,
   type SocialCommentRejection, type StoryCursorV1, type StoryMessageV1, type StoryStateV1,
 } from "./story-execution.ts";
 import {
@@ -56,7 +56,7 @@ type AvailableChat = ReturnType<typeof getAvailableChats>[number];
 type StoryRoute =
   | { readonly status: "idle" }
   | { readonly status: "chat"; readonly chat: AvailableChat; readonly waitingForChat: boolean }
-  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" | "ACTION_WAIT_TARGET_UNAVAILABLE" };
+  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" | "ACTION_WAIT_TARGET_UNAVAILABLE" | "UNSUPPORTED_LOCAL_STORY_CONDITION" };
 
 export type GallerySlot = { readonly key: string; readonly group?: string } & (
   | { readonly status: "locked" }
@@ -139,7 +139,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
 
   function controlStep(state: StoryStateV1): ControlStep | undefined {
     const command = getNextStoryCommand(game, state);
-    if (command?.type === "poll" || isMessageEvent(command)) return;
+    if (command?.type === "poll" || isMessageEvent(command) || hasUnsupportedLocalCondition(command)) return;
     if (command?.type === "wait_for_action") {
       if (openChatId() === command.chat_id && inspectActionWait(game, state, command).status === "satisfied") return state.cursor;
       return;
@@ -191,6 +191,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
 
   function getRoute(state: StoryStateV1, availableChats: readonly AvailableChat[],
     command: ReturnType<typeof getNextStoryCommand>, wait: ReturnType<typeof inspectActionWait> | undefined): StoryRoute {
+    if (hasUnsupportedLocalCondition(command)) return { status: "blocked", reason: "UNSUPPORTED_LOCAL_STORY_CONDITION" };
     if (wait?.status === "blocked") return wait;
     if (isMessageEvent(command) || command?.type === "message" || command?.type === "choice" || command?.type === "poll" || command?.type === "wait_for_action") {
       const chat = availableChats.find(({ id }) => id === command.chat_id);

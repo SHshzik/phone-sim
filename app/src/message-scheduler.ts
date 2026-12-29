@@ -1,7 +1,7 @@
 import { isMessageEvent } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import {
-  getNextStoryCommand, getPendingChoice, getPendingPoll, selectChoice, selectPollOption, stepStory,
+  getNextStoryCommand, getPendingChoice, getPendingPoll, hasUnsupportedLocalCondition, selectChoice, selectPollOption, stepStory,
   type StoryCursorV1, type StoryStateV1,
 } from "./story-execution.ts";
 
@@ -42,7 +42,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
   let activeChatId: string | null = null;
   let speed = 1;
   let autoReplies = false;
-  let failedEvent: StoryCursorV1 | undefined;
+  let failedCursor: StoryCursorV1 | undefined;
   let wait: Wait | RunningWait | undefined;
 
   function replaceWait(next?: Wait) {
@@ -82,9 +82,15 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
   function refresh() {
     const state = readStory();
     const command = getNextStoryCommand(game, state);
-    if (failedEvent && (state.status !== "ready" || !sameCursor(failedEvent, state.cursor))) failedEvent = undefined;
-    if (command?.type === "poll" || failedEvent) {
+    if (failedCursor && (state.status !== "ready" || !sameCursor(failedCursor, state.cursor))) failedCursor = undefined;
+    if (command?.type === "poll" || failedCursor) {
       replaceWait();
+      return;
+    }
+    if (state.status === "ready" && hasUnsupportedLocalCondition(command)) {
+      replaceWait();
+      failedCursor = state.cursor;
+      options.reportRejection?.("UNSUPPORTED_LOCAL_STORY_CONDITION");
       return;
     }
     if ((command?.type === "message" || command?.type === "choice" || isMessageEvent(command)) &&
@@ -131,14 +137,14 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
     if (state.status !== "ready" || !sameCursor(expectedCursor, state.cursor)) return false;
     const command = getNextStoryCommand(game, state);
     if ((!isMessageEvent(command) && command?.type !== "message") || command.chat_id !== activeChatId ||
-        (failedEvent && sameCursor(failedEvent, state.cursor))) return false;
+        (failedCursor && sameCursor(failedCursor, state.cursor))) return false;
     const isOutgoing = command.type === "message" && command.sender_id === game.manifest.player_character_id;
     if (isOutgoing !== (direction === "outgoing")) return false;
 
     const result = stepStory(game, state, expectedCursor);
     if (result.status !== "applied") {
       if (isMessageEvent(command)) {
-        failedEvent = state.cursor;
+        failedCursor = state.cursor;
         replaceWait();
       }
       if (result.status === "rejected") options.reportRejection?.(result.reason);
@@ -200,7 +206,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
       return commit(result.state);
     },
     reset() {
-      failedEvent = undefined;
+      failedCursor = undefined;
       activeChatId = null;
       replaceWait();
     },

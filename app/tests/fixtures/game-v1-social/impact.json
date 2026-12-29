@@ -1,0 +1,18 @@
+{
+  "id": "social",
+  "commands": [
+    {
+      "id": "route",
+      "type": "branch",
+      "condition": {
+        "type": "local_comment_selected",
+        "app_id": "lantern",
+        "post_id": "notice",
+        "node_id": "meeting",
+        "option_id": "park"
+      },
+      "then_episode_id": "with_publication",
+      "else_episode_id": "quiet"
+    }
+  ]
+}

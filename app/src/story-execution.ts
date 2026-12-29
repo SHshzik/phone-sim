@@ -53,11 +53,11 @@ export type StoryStateV1 = StoryPositionV1 & {
   readonly social: StorySocialStateV1;
 };
 
-type PositionRejection = "INVALID_CONTACT_STATE" | "WRONG_GAME" | "INVALID_CURSOR" | "INVALID_SOCIAL_STATE";
+type PositionRejection = "UNSUPPORTED_LOCAL_STORY_CONDITION" | "INVALID_CONTACT_STATE" | "WRONG_GAME" | "INVALID_CURSOR" | "INVALID_SOCIAL_STATE";
 type ReadyRejection = PositionRejection | "EPISODE_COMPLETED" | "STORY_COMPLETED" | "STALE_CURSOR";
 type EffectRejection = "INVALID_VARIABLE_EFFECT" | "VARIABLE_OVERFLOW";
 type CommandRejection = ReadyRejection | "TIME_OVERFLOW" | "CHAT_LOCKED" | EffectRejection;
-type TransferRejection = "INVALID_VARIABLE_CONDITION" | "INVALID_STORY_TRANSFER";
+type TransferRejection = "UNSUPPORTED_LOCAL_STORY_CONDITION" | "INVALID_VARIABLE_CONDITION" | "INVALID_STORY_TRANSFER";
 type StepRejection = EventRejection | CommandRejection | "POLL_REQUIRED" | "INVALID_CONTACT_COMMAND" | "CHOICE_REQUIRED" | "INVALID_SOCIAL_COMMAND" | "ACTION_WAIT_TARGET_UNAVAILABLE" | TransferRejection;
 type PollRejection = CommandRejection | "NO_PENDING_POLL" | "INVALID_POLL" | "UNKNOWN_OPTION";
 type ChoiceRejection = CommandRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION";
@@ -153,6 +153,7 @@ function resolveTransfer(
 
   let targetId: string;
   if (command.type === "branch") {
+    if (command.condition && "type" in command.condition) return "UNSUPPORTED_LOCAL_STORY_CONDITION";
     const matches = evaluateCondition(state, command.condition);
     if (matches === undefined) return "INVALID_VARIABLE_CONDITION";
     targetId = matches ? command.then_episode_id : command.else_episode_id;
@@ -284,8 +285,9 @@ function locatePosition(
         continue;
       }
       if (isStoryTransfer(command)) {
-        if (legacyRoute) return "INVALID_CURSOR";
         const transfer = resolveTransfer({ episode: visited, index, commandIndex: offset, episodesById }, command, { variables });
+        if (transfer === "UNSUPPORTED_LOCAL_STORY_CONDITION") return transfer;
+        if (legacyRoute) return "INVALID_CURSOR";
         if (transfer === "end") {
           endingCommandId = command.id;
           expectedIndex = undefined;
@@ -379,10 +381,11 @@ export function isValidStoryState(game: ValidatedGamePackageV1, state: unknown):
 }
 
 /** Validates a save and fills in fields missing from compatible older snapshots. */
-export function restoreStoryState(game: ValidatedGamePackageV1, snapshot: unknown): StoryStateV1 | undefined {
+export function restoreStoryState(game: ValidatedGamePackageV1, snapshot: unknown): StoryStateV1 | "UNSUPPORTED_LOCAL_STORY_CONDITION" | undefined {
   if (typeof snapshot !== "object" || snapshot === null) return undefined;
   const state = snapshot as StoryStateV1;
   const position = locatePosition(game, state, true);
+  if (position === "UNSUPPORTED_LOCAL_STORY_CONDITION") return position;
   if (typeof position !== "string") {
     return {
       ...state,
@@ -480,6 +483,10 @@ export function getAvailableChats(game: ValidatedGamePackageV1, state: StoryStat
 
   const chatsById = new Map(game.chats.map((chat) => [chat.id, chat]));
   return state.availableChatIds.map((id) => chatsById.get(id)!);
+}
+
+export function hasUnsupportedLocalCondition(command: ReturnType<typeof getNextStoryCommand>): boolean {
+  return command?.type === "branch" && "type" in command.condition;
 }
 
 export function getNextStoryCommand(

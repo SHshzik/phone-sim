@@ -165,10 +165,15 @@ export type VariableConditionV1 = { variable_id: string } & (
   | { op: "lt" | "lte" | "gt" | "gte"; value: number }
 );
 
+export type LocalStoryConditionV1 = { app_id: string; post_id: string } & (
+  | { type: "local_comment_selected"; node_id?: string; option_id: string }
+  | { type: "local_story_completed" }
+);
+
 export type BranchCommandV1 = {
   id: string;
   type: "branch";
-  condition: VariableConditionV1;
+  condition: VariableConditionV1 | LocalStoryConditionV1;
   then_episode_id: string;
   else_episode_id: string;
 };
@@ -277,6 +282,7 @@ export type GamePackageErrorCode =
   | "SOCIAL_APP_MISMATCH"
   | "COMMENT_STORY_REQUIRED"
   | "COMMENT_STORY_NO_ENTRY"
+  | "UNKNOWN_COMMENT_OPTION"
   | "UNKNOWN_COMMENT_STORY_NODE"
   | "INVALID_COMMENT_STORY_TARGET"
   | "UNREACHABLE_COMMENT_STORY_NODE"

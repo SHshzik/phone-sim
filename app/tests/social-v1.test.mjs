@@ -17,7 +17,7 @@ const assets = new URL("./fixtures/game-v1-media/", import.meta.url);
 async function load(edit = () => {}) {
   const files = Object.fromEntries(await Promise.all(
     ["game", "characters", "chats", "media", "social", "variables", "episode", "with-publication",
-      "with-notifications", "with-action-waits", "quiet"].map(async (key) => [
+      "with-notifications", "with-action-waits", "impact", "quiet"].map(async (key) => [
       key, JSON.parse(await readFile(new URL(key + ".json", fixture), "utf8")),
     ]),
   ));
@@ -2091,4 +2091,102 @@ test("На полях restores two independent local stories and replays a diffe
   assert.deepEqual(session.getStory().social.commentStories, []);
   assert.equal(session.getCollection().openedMediaIds.length, 4);
   for (const id of ["slot-1", "slot-2"]) assert.equal((await session.inspectSlot(id)).status, "saved");
+});
+
+function loadImpact(condition, edit = () => {}) {
+  return load(({ game, impact, social }) => {
+    game.chapters[0].episodes[0].file = "impact.json";
+    const [branch] = impact.commands;
+    if (condition) branch.condition = condition;
+    edit(branch, impact, social);
+  });
+}
+
+const notice = { app_id: "lantern", post_id: "notice" };
+const entry = { type: "local_comment_selected", ...notice, option_id: "see_you" };
+const completed = { type: "local_story_completed", ...notice };
+
+test("local branch references are scoped to a network, post and optional node independent of availability", async () => {
+  await loadImpact();
+  await loadImpact({ ...entry, app_id: "courtyard", post_id: "hello", option_id: "greeting" });
+  await loadImpact({ ...entry, node_id: "park_route", option_id: "park" });
+  await loadImpact({ ...entry, node_id: "bridge_route", option_id: "agree" });
+  await loadImpact(entry, (_, __, social) => { social.posts[1].initially_published = false; });
+  await loadImpact(completed);
+});
+
+test("local branch rejects invalid scoped references and transfers at exact fields", async () => {
+  for (const [condition, code, path, edit] of [
+    [{ ...entry, app_id: "missing" }, "UNKNOWN_SOCIAL_APP", "condition/app_id"],
+    [{ ...entry, app_id: "courtyard" }, "SOCIAL_APP_MISMATCH", "condition/post_id"],
+    [{ ...completed, post_id: "missing" }, "UNKNOWN_SOCIAL_POST", "condition/post_id"],
+    [{ ...completed, post_id: "plans" }, "COMMENT_STORY_REQUIRED", "condition/post_id"],
+    [{ ...entry, post_id: "plans" }, "UNKNOWN_COMMENT_OPTION", "condition/option_id"],
+    [{ ...entry, option_id: "park" }, "UNKNOWN_COMMENT_OPTION", "condition/option_id"],
+    [{ ...entry, node_id: "missing" }, "UNKNOWN_COMMENT_STORY_NODE", "condition/node_id"],
+    [{ ...entry, node_id: "meeting" }, "UNKNOWN_COMMENT_OPTION", "condition/option_id"],
+    [{ ...entry, node_id: "park_route", option_id: "agree" }, "UNKNOWN_COMMENT_OPTION", "condition/option_id"],
+    [completed, "INVALID_EPISODE_TARGET", "then_episode_id", b => { b.then_episode_id = "social"; }],
+    [entry, "UNKNOWN_EPISODE", "else_episode_id", b => { b.else_episode_id = "missing"; }],
+    [entry, "MISPLACED_STORY_TRANSFER", "type", (_, e) => e.commands.push({ id: "end", type: "end_story" })],
+  ]) {
+    await assert.rejects(loadImpact(condition, edit), error => {
+      assert.deepEqual(error.errors.map(e => [e.file, e.fieldPath, e.code]), [["impact.json", "/commands/0/" + path, code]]);
+      return true;
+    });
+  }
+});
+
+test("local conditions have closed shapes and require both targets", async () => {
+  for (const [condition, field, edit] of [
+    [{ ...entry, type: "expression" }, "condition/type"],
+    [{ ...entry, node_id: null }, "condition/node_id"],
+    [{ ...entry, option_id: undefined }, "condition/option_id"],
+    [{ ...entry, op: "eq" }, "condition/op"],
+    [{ ...completed, value: true }, "condition/value"],
+    [{ ...completed, variable_id: "share_walk" }, "condition/variable_id"],
+    [{ ...completed, node_id: "meeting" }, "condition/node_id"],
+    [{ ...completed, option_id: "park" }, "condition/option_id"],
+    [entry, "then_episode_id", b => { delete b.then_episode_id; }],
+    [completed, "else_episode_id", b => { delete b.else_episode_id; }],
+  ]) {
+    await assert.rejects(loadImpact(condition, edit), {
+      code: "INVALID_STRUCTURE", file: "impact.json", fieldPath: "/commands/0/" + field,
+    });
+  }
+});
+
+test("unsupported local branches stop playback and save replay at the exact boundary", async () => {
+  const reason = "UNSUPPORTED_LOCAL_STORY_CONDITION";
+  for (const condition of [undefined, entry, completed]) {
+    const game = await loadImpact(condition);
+    const state = createInitialStoryState(game);
+    const before = structuredClone(state);
+    const result = stepStory(game, state, state.cursor);
+    assert.deepEqual(result, { status: "rejected", reason, state });
+    assert.equal(result.state, state);
+    const errors = [];
+    const playback = createPhonePlayback(game, {
+      media: await prepareGameMedia(game, mediaSource),
+      now: () => 0, readStory: () => state,
+      schedule: () => assert.fail("Unexpected timer"),
+      commitStory: () => assert.fail("Unexpected commit"),
+      reportRejection: error => errors.push(error),
+    });
+    for (const context of [messenger, messenger, { screen: "chat", chatId: "park_chat" }]) {
+      playback.update(context, 1, true);
+      assert.deepEqual(playback.getView().route, { status: "blocked", reason });
+    }
+    assert.deepEqual(errors, [reason]);
+    assert.deepEqual(state, before);
+    for (const save of [createCurrentSave(game, state, savedAt), createSlotSave(game, "early", state, savedAt)]) {
+      assert.deepEqual(parseSave(game, save.kind, JSON.stringify(save)).story, before);
+      for (const episode of game.chapters[0].episodes.slice(1)) {
+        const story = { ...before, visitedEpisodeIds: ["social", episode.id],
+          cursor: { episodeId: episode.id, commandId: episode.commands[0].id } };
+        assert.equal(isValidStoryState(game, story), false);
+        assert.throws(() => parseSave(game, save.kind, JSON.stringify({ ...save, story })), { code: reason });
+      }
+    }
+  }
 });

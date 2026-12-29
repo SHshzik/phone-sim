@@ -13,7 +13,7 @@ import {
   type SocialCommentOptionV1,
   type SocialCommentV1,
   type SocialPostV1,
-  type VariableConditionV1,
+  type BranchCommandV1,
   type VariableEffectV1,
   type VariableV1,
 } from "./game-package.ts";
@@ -306,7 +306,36 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
     }
   }
 
-  function checkCondition({ variable_id, op, value }: VariableConditionV1, file: string, path: string) {
+  function checkCondition(condition: BranchCommandV1["condition"], file: string, path: string) {
+    if ("type" in condition) {
+      const { app_id, post_id } = condition;
+      checkSocialTarget(app_id, "post_id", post_id, file, path);
+      const post = game.social?.posts.find(({ id }) => id === post_id);
+      if (!post || appByPost.get(post_id) !== app_id) return;
+      if (condition.type === "local_story_completed") {
+        if (!post.comment_story) errors.push(new GamePackageError("COMMENT_STORY_REQUIRED", file,
+          `У публикации «${post_id}» нет локальной истории.`, `${path}/post_id`));
+        return;
+      }
+      const { node_id, option_id } = condition;
+      let options = post.comment_options;
+      if (node_id !== undefined) {
+        const node = post.comment_story?.nodes.find(({ id }) => id === node_id);
+        if (!node) {
+          errors.push(new GamePackageError("UNKNOWN_COMMENT_STORY_NODE", file,
+            `У публикации «${post_id}» нет узла «${node_id}».`, `${path}/node_id`));
+          return;
+        }
+        options = node.options;
+      }
+      if (!options?.some(({ id }) => id === option_id)) {
+        const scope = node_id === undefined ? "начальных комментариях" : `узле «${node_id}»`;
+        errors.push(new GamePackageError("UNKNOWN_COMMENT_OPTION", file,
+          `В ${scope} публикации «${post_id}» нет варианта «${option_id}».`, `${path}/option_id`));
+      }
+      return;
+    }
+    const { variable_id, op, value } = condition;
     const type = variableTypes.get(variable_id);
     if (type === undefined) {
       errors.push(new GamePackageError("UNKNOWN_VARIABLE", file,
