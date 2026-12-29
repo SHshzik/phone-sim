@@ -1,0 +1,48 @@
+{
+  "id": "kiss_no",
+  "commands": [
+    {
+      "id": "here",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "here",
+      "sender_id": "mira",
+      "text": "Уже. Завернулась в твой пиджак, сижу на кухне.",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "sleeve",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "sleeve",
+      "sender_id": "yan",
+      "text": "Сунь руку в левый рукав.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "hand",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "hand",
+      "sender_id": "mira",
+      "text": "Там дырка!",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "hold",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "hold",
+      "sender_id": "yan",
+      "text": "Это для большого пальца. Теперь мы за руки.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "next",
+      "type": "goto_episode",
+      "target_episode_id": "bridge"
+    }
+  ]
+}

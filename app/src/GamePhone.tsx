@@ -3,7 +3,7 @@ import { isMessageEvent } from "./game-package.ts";
 import type { GameMediaResolver, GameMediaResource } from "./game-media.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import { GameDialog, GameSaves } from "./GameSaves.tsx";
-import { ContactList, ContactsIcon, PollPrompt, PollResult } from "./PhoneCards.tsx";
+import { ContactList, ContactsIcon, MessageBody, PollPrompt, PollResult } from "./PhoneCards.tsx";
 import { GameSocial } from "./GameSocial.tsx";
 import type { PersistentSession } from "./persistent-session.ts";
 import type { GallerySlot } from "./phone-playback.ts";
@@ -23,12 +23,12 @@ export type CloseState = { status: "pending" } | {
 };
 
 type ImageProps = {
-  resource: GameMediaResource;
+  resource: Pick<GameMediaResource, "id" | "kind" | "url" | "nsfw">;
   blur: boolean;
   decodeError: GameMediaResolver["decodeError"];
 };
 
-function mediaLabel(resource: GameMediaResource) {
+function mediaLabel(resource: ImageProps["resource"]) {
   return resource.kind === "gif" ? "GIF" : "Изображение";
 }
 
@@ -44,7 +44,14 @@ function MediaImage({ resource, blur, decodeError }: ImageProps) {
   );
 }
 
-function MediaViewer({ close, ...image }: ImageProps & { close: () => void }) {
+type MetaContent = NonNullable<ReturnType<PersistentSession["readMetaViewer"]>>;
+
+export function MediaViewer({ close, resource, blur, decodeError, meta }: Omit<ImageProps, "resource"> & {
+  resource?: GameMediaResource;
+  meta?: MetaContent;
+  close: () => void;
+}) {
+  const image = meta ? meta.attachment : resource;
   const dialog = useRef<HTMLDialogElement>(null);
 
   useLayoutEffect(() => {
@@ -54,13 +61,19 @@ function MediaViewer({ close, ...image }: ImageProps & { close: () => void }) {
   }, []);
 
   return (
-    <dialog className="viewer game-viewer" ref={dialog} aria-label="Просмотр медиа"
+    <dialog className="viewer game-viewer" ref={dialog} aria-label={meta ? "Удалённое сообщение" : "Просмотр медиа"}
       onCancel={(event) => {
         event.preventDefault();
         close();
       }}>
-      <button onClick={close}>Закрыть</button>
-      <MediaImage {...image} />
+      <div className="game-viewer-header">
+        <button onClick={close}>Закрыть</button>
+        {meta && <>
+          <strong>Только для игрока · Герой этого не знает</strong>
+          {meta.text && <p>{meta.text}</p>}
+        </>}
+      </div>
+      {image && <MediaImage resource={image} blur={meta?.attachment?.blur ?? blur} decodeError={decodeError} />}
     </dialog>
   );
 }
@@ -117,6 +130,8 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
   const [socialToken, setSocialToken] = useState<symbol>();
   const [saveBusy, setSaveBusy] = useState(false);
   const [viewer, setViewer] = useState<GameMediaResource>();
+  const [metaToken, setMetaToken] = useState<symbol>();
+  const meta = metaToken && playback.readMetaViewer(metaToken);
   const stickToEnd = useRef(true);
   const end = useRef<HTMLDivElement>(null);
   const gesture = useRef<ChatGesture | null>(null);
@@ -161,6 +176,8 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
 
   useLayoutEffect(() => {
     function syncPlayback() {
+      // openMetaViewer already paused playback. Activating any screen revokes its token.
+      if (metaToken && !close && playback.readMetaViewer(metaToken)) return;
       const blocked = document.hidden || rejection || viewer || close;
       const applied = playback.activate(blocked ? { screen: "blocked" }
         : socialScreen ? { screen: "social", appId: socialScreen.appId, postId: displayedPostId } : screen);
@@ -179,7 +196,7 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
     syncPlayback();
     document.addEventListener("visibilitychange", syncPlayback);
     return () => document.removeEventListener("visibilitychange", syncPlayback);
-  }, [close, displayedPostId, playback, rejection, screen, socialScreen, viewer]);
+  }, [close, displayedPostId, playback, rejection, screen, socialScreen, viewer, metaToken]);
 
   useEffect(() => {
     if (notificationKey === undefined) return;
@@ -375,7 +392,7 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
                   <Fragment key={message.message_id}>
                     {dayChanged && <li className="game-day">День {sent.day}</li>}
                     <li className={outgoing ? "message--outgoing" : undefined}>
-                      {(result || !outgoing) && chat.member_ids.length > 2 && (
+                      {(message.deleted || ((result || !outgoing) && chat.member_ids.length > 2)) && (
                         <p className="message-sender">
                           {game.characters.find(({ id }) => id === message.sender_id)?.display_name}
                         </p>
@@ -389,7 +406,13 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
                           <MediaImage resource={resource} blur={blur} decodeError={decodeError} />
                         </button>
                       )}
-                      {result ? <PollResult result={result} /> : message.text !== undefined && <p>{message.text}</p>}
+                      {result ? <PollResult result={result} /> : <MessageBody message={message} reveal={() => {
+                        gesture.current = null;
+                        const { chatContextToken } = playback.getView();
+                        if (chatContextToken) setMetaToken(playback.openMetaViewer({
+                          chatId: chat.id, messageId: message.message_id, contextToken: chatContextToken,
+                        }));
+                      }} />}
                       <time className="message-time">{sent.hhmm}</time>
                     </li>
                   </Fragment>
@@ -445,6 +468,10 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
           )}
         </>
       )}
+      {meta && metaToken && <MediaViewer meta={meta} blur={blur} decodeError={decodeError} close={() => {
+        playback.closeMetaViewer(metaToken);
+        setMetaToken(undefined);
+      }} />}
       {viewer && <MediaViewer resource={viewer} blur={blur} decodeError={decodeError} close={() => setViewer(undefined)} />}
       {close && (
         <GameDialog title="Закрытие игры" cancel={close.status === "error" ? close.cancel : undefined}>

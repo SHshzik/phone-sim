@@ -288,3 +288,24 @@ li p { margin: 0; }
 .game-poll div { margin-top: .55rem; padding-top: .45rem; border-top: 1px solid #ffffff36; }
 .game-poll div small, .game-poll div b { display: block; font-size: .85rem; }
 .game-poll div b { color: #a4f3cd; }
+
+.game-reaction, .game-reveal {
+  display: inline-block;
+  margin: 0.35rem 0.25rem 0 0;
+  padding: 0.25rem 0.45rem;
+  font-size: 0.82rem;
+  border-radius: 0.65rem;
+  background: #122831;
+  color: #e0f6fa;
+  overflow-wrap: anywhere;
+}
+.game-reveal { border: 1px solid #8cc6cd; }
+.game-viewer-header {
+  width: 100%;
+  max-height: 45vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  color: #e0f6fa;
+}
+.game-viewer-header button { display: block; margin-left: auto; }
+.game-viewer-header strong { display: block; margin-top: 0.75rem; color: #ffda99; }

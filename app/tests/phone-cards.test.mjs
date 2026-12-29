@@ -75,3 +75,39 @@ for (const option of ["first", "second"]) {
     assert.doesNotMatch(history, /<button|Предложишь/);
   });
 }
+
+test("message projections render named reactions and gate deleted originals", async () => {
+  const { MessageBody } = await import(pathToFileURL(outDir + "/cards.mjs"));
+  const body = message => render(MessageBody, { message });
+  const visible = body({ text: "Кораблик", reactions: [
+    { actorId: "liza", displayName: "Лиза", emoji: "❤️" },
+    { actorId: "mira", displayName: "Мира", emoji: "❤️" },
+  ] });
+  assert.match(visible, /❤️ Лиза.*❤️ Мира/);
+  assert.doesNotMatch(visible, /button/);
+  for (const canReveal of [false, true]) {
+    const html = body({ text: "Сообщение удалено", deleted: true, canReveal });
+    assert.match(html, /Сообщение удалено/);
+    assert.equal(html.includes("Посмотреть удалённое сообщение"), canReveal);
+    assert.doesNotMatch(html, /Кораблик|❤️|img/);
+  }
+});
+
+test("meta viewer labels player-only text and respects projected attachment blur", async () => {
+  await build({
+    logLevel: "error",
+    build: { ssr: "src/GamePhone.tsx", outDir, emptyOutDir: false,
+      rollupOptions: { output: { entryFileNames: "phone.mjs" } } },
+  });
+  const { MediaViewer } = await import(pathToFileURL(outDir + "/phone.mjs"));
+  const meta = { text: "Черновик" };
+  const html = render(MediaViewer, { meta });
+  assert.match(html, /Только для игрока.*Герой этого не знает.*Черновик/);
+  assert.doesNotMatch(html, /img/);
+  for (const blur of [true, false]) {
+    const attachment = { id: "dance", url: "/dance.jpg", kind: "image", nsfw: true, blur };
+    const photo = render(MediaViewer, { meta: { ...meta, attachment }, blur: !blur });
+    assert.match(photo, /Черновик.*<img.*dance.jpg/);
+    assert.equal(photo.includes("game-media-blurred"), blur);
+  }
+});

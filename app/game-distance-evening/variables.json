@@ -1,0 +1,12 @@
+[
+  {
+    "id": "tease",
+    "type": "boolean",
+    "initial_value": false
+  },
+  {
+    "id": "kiss",
+    "type": "boolean",
+    "initial_value": false
+  }
+]

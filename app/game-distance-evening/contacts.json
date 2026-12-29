@@ -1,0 +1,44 @@
+[
+  {
+    "id": "mira",
+    "character_id": "mira",
+    "description": "Мира, 31. Амстердам. Моя любимая уже шесть лет. В «Полуночи» только мы двое знаем, кто такая Атлас.",
+    "initially_available": true,
+    "links": [
+      {
+        "id": "talk",
+        "type": "chat",
+        "chat_id": "mira",
+        "initially_revealed": true
+      },
+      {
+        "id": "page",
+        "type": "social_profile",
+        "app_id": "midnight",
+        "profile_id": "satin",
+        "initially_revealed": true
+      }
+    ]
+  },
+  {
+    "id": "liza",
+    "character_id": "liza",
+    "description": "Лиза, 32. Моя сестра, держит фотолабораторию в Берлине.",
+    "initially_available": true,
+    "links": [
+      {
+        "id": "talk",
+        "type": "chat",
+        "chat_id": "liza",
+        "initially_revealed": true
+      },
+      {
+        "id": "page",
+        "type": "social_profile",
+        "app_id": "bank",
+        "profile_id": "film",
+        "initially_revealed": true
+      }
+    ]
+  }
+]

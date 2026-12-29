@@ -1,0 +1,207 @@
+{
+  "id": "balcony",
+  "commands": [
+    {
+      "id": "sos",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "sos",
+      "sender_id": "mira",
+      "text": "Ян, у нас бедствие. У меня одна луна.",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "ear",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "ear",
+      "sender_id": "yan",
+      "text": "Вторая в кармане моего синего пиджака. Ты в нём вчера ходила за хлебом.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "found",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "found",
+      "sender_id": "mira",
+      "text": "Нашла! Пиджак, кстати, остаётся в Амстердаме.",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "rent",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "rent",
+      "sender_id": "yan",
+      "text": "Тогда с тебя фото за аренду.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "portrait",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "portrait",
+      "sender_id": "mira",
+      "text": "Ну как?",
+      "advance_minutes": 1,
+      "media_id": "moon",
+      "delay_ms": 1600
+    },
+    {
+      "id": "reply",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "reply",
+      "sender_id": "yan",
+      "text": "Шесть лет вместе, а я всё ещё забываю, что хотел написать.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "signal_6",
+      "type": "set_message_reaction",
+      "chat_id": "mira",
+      "target_message_id": "reply",
+      "sender_id": "mira",
+      "emoji": "🥰",
+      "delay_ms": 1200
+    },
+    {
+      "id": "shy",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "shy",
+      "sender_id": "mira",
+      "text": "Ой. Я же собиралась отправить серьгу крупным планом.",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "remove_portrait",
+      "type": "delete_message",
+      "chat_id": "mira",
+      "target_message_id": "portrait",
+      "sender_id": "mira",
+      "reveal_to_player": false,
+      "delay_ms": 5000,
+      "advance_minutes": 1
+    },
+    {
+      "id": "keep",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "keep",
+      "sender_id": "mira",
+      "text": "У себя оставь. Я просто не могу смотреть, как я там хохочу 😅",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "roof",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "roof",
+      "sender_id": "yan",
+      "text": "Лови мой серьёзный берлинский автопортрет. Профиль, острый нос.",
+      "advance_minutes": 1,
+      "media_id": "berlin"
+    },
+    {
+      "id": "signal_11",
+      "type": "set_message_reaction",
+      "chat_id": "mira",
+      "target_message_id": "roof",
+      "sender_id": "mira",
+      "emoji": "😂",
+      "delay_ms": 1200
+    },
+    {
+      "id": "paper",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "paper",
+      "sender_id": "mira",
+      "text": "Ты всё-таки научился складывать! У меня такой же в сумочке.",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "date",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "date",
+      "sender_id": "mira",
+      "text": "Том уже у канала. Говорит, весь день репетировал, как позовёт меня танцевать.",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "habit",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "habit",
+      "sender_id": "yan",
+      "text": "У нас как обычно? Ты гуляешь, а я жду одну хорошую историю к ночи?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "yes",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "yes",
+      "sender_id": "mira",
+      "text": "Ага. И как обычно, про твои свидания завтра за кофе 😉",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "pulse",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "pulse",
+      "sender_id": "mira",
+      "text": "Только скажи, ты сейчас улыбаешься или кусаешь губу?",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "tease",
+      "type": "choice",
+      "chat_id": "mira",
+      "options": [
+        {
+          "id": "yes",
+          "message_id": "tease_yes",
+          "text": "Оба сразу. Скажи Тому, что я уже ревную к его чувству ритма.",
+          "consequence_hint": "Мира подхватит шутку.",
+          "effects": [
+            {
+              "op": "set",
+              "variable_id": "tease",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "no",
+          "message_id": "tease_no",
+          "text": "Немного щемит. Хочется на минуту оказаться рядом.",
+          "consequence_hint": "Мира задержится с тобой ещё на минуту."
+        }
+      ]
+    },
+    {
+      "id": "fork",
+      "type": "branch",
+      "condition": {
+        "variable_id": "tease",
+        "op": "eq",
+        "value": true
+      },
+      "then_episode_id": "tease_yes",
+      "else_episode_id": "tease_no"
+    }
+  ]
+}

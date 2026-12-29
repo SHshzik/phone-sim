@@ -216,3 +216,19 @@ for (const [folder, id] of [
     assert.equal(game.contacts?.length, id === "polls_contacts" ? 2 : undefined);
   });
 }
+
+test("Два берега embeds both chapters and all five original JPEGs", async t => {
+  const folder = "game-distance-evening";
+  const { dist, loadBundledGame } = await buildFixture(t, undefined, { packageSource: folder, packageFolder: folder });
+  const requests = readOnlyDist(t, dist);
+  const { game, media } = await loadBundledGame();
+  assert.equal(game.manifest.id, "distance_evening");
+  assert.deepEqual(game.chapters.map(chapter => chapter.id), ["before", "after"]);
+  assert.equal(requests.length, 5);
+  for (const entry of game.media) {
+    const resource = media.resolve(entry.id);
+    assert.equal(resource.mimeType, "image/jpeg");
+    assert.deepEqual(await readFile(join(dist, decodeURIComponent(resource.url))),
+      await readFile(join(appRoot, folder, entry.path)));
+  }
+});

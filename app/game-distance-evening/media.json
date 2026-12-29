@@ -1,0 +1,41 @@
+[
+  {
+    "id": "berlin",
+    "path": "media/berlin.jpg",
+    "kind": "image",
+    "nsfw": false,
+    "collectible": true,
+    "gallery_group": "Два берега"
+  },
+  {
+    "id": "moon",
+    "path": "media/moon.jpg",
+    "kind": "image",
+    "nsfw": false,
+    "collectible": true,
+    "gallery_group": "Два берега"
+  },
+  {
+    "id": "silk",
+    "path": "media/silk.jpg",
+    "kind": "image",
+    "nsfw": true,
+    "collectible": true,
+    "gallery_group": "Два берега"
+  },
+  {
+    "id": "cider",
+    "path": "media/cider.jpg",
+    "kind": "image",
+    "nsfw": false,
+    "collectible": true,
+    "gallery_group": "Два берега"
+  },
+  {
+    "id": "dance",
+    "path": "media/dance.jpg",
+    "kind": "image",
+    "nsfw": true,
+    "collectible": false
+  }
+]

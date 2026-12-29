@@ -1,0 +1,63 @@
+{
+  "format_version": 1,
+  "id": "distance_evening",
+  "title": "Два берега",
+  "player_character_id": "yan",
+  "start_episode_id": "balcony",
+  "start_time": "18:40",
+  "initial_chat_ids": [
+    "mira"
+  ],
+  "files": {
+    "characters": "characters.json",
+    "chats": "chats.json",
+    "contacts": "contacts.json",
+    "variables": "variables.json",
+    "media": "media.json",
+    "social": "social.json"
+  },
+  "chapters": [
+    {
+      "id": "before",
+      "episodes": [
+        {
+          "id": "balcony",
+          "file": "balcony.json"
+        },
+        {
+          "id": "tease_yes",
+          "file": "tease_yes.json"
+        },
+        {
+          "id": "tease_no",
+          "file": "tease_no.json"
+        },
+        {
+          "id": "harbour",
+          "file": "harbour.json"
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "episodes": [
+        {
+          "id": "afterparty",
+          "file": "afterparty.json"
+        },
+        {
+          "id": "kiss_yes",
+          "file": "kiss_yes.json"
+        },
+        {
+          "id": "kiss_no",
+          "file": "kiss_no.json"
+        },
+        {
+          "id": "bridge",
+          "file": "bridge.json"
+        }
+      ]
+    }
+  ]
+}

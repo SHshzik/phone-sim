@@ -1,0 +1,71 @@
+{
+  "apps": [
+    {
+      "id": "bank",
+      "display_name": "Берег"
+    },
+    {
+      "id": "midnight",
+      "display_name": "Полночь 18+"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "film",
+      "app_id": "bank",
+      "handle": "riverfilm",
+      "display_name": "Лиза",
+      "character_id": "liza",
+      "initially_available": true
+    },
+    {
+      "id": "satin",
+      "app_id": "midnight",
+      "handle": "satin",
+      "display_name": "Атлас",
+      "character_id": "mira",
+      "initially_available": true
+    }
+  ],
+  "posts": [
+    {
+      "id": "invite",
+      "media_ids": [
+        "berlin"
+      ],
+      "profile_id": "film",
+      "text": "На обложке — кораблик Яна. В воскресенье проявляем плёнку с двух рек. Входной билет — бумажный кораблик. Можно мятый.",
+      "initially_published": true,
+      "comment_options": [
+        {
+          "id": "ticket",
+          "text": "А если он уже плавал?",
+          "next_node_id": "reply"
+        }
+      ],
+      "comment_story": {
+        "nodes": [
+          {
+            "id": "reply",
+            "replies": [
+              {
+                "id": "wet",
+                "profile_id": "film",
+                "text": "Тогда с тебя ещё и полотенце, капитан."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "knot",
+      "profile_id": "satin",
+      "text": "Бант получился только с четвёртой попытки. Кое-кто очень отвлекал меня с другого берега.",
+      "initially_published": false,
+      "media_ids": [
+        "silk"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "tease_no",
+  "commands": [
+    {
+      "id": "signal_0",
+      "type": "set_message_reaction",
+      "chat_id": "mira",
+      "target_message_id": "tease_no",
+      "sender_id": "mira",
+      "emoji": "❤️",
+      "delay_ms": 1200
+    },
+    {
+      "id": "minute",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "minute",
+      "sender_id": "mira",
+      "text": "Я села на ступеньку. Давай минутку вместе посмотрим, как зажигаются фонари?",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "light",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "light",
+      "sender_id": "yan",
+      "text": "У меня первый. Вот теперь хорошо.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "next",
+      "type": "goto_episode",
+      "target_episode_id": "harbour"
+    }
+  ]
+}

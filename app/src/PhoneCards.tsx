@@ -62,3 +62,17 @@ export function PollResult({ result }: { result: PollResultV1 }) {
     ))}
   </div>;
 }
+
+type ChatMessage = ReturnType<PersistentSession["getChatHistory"]>[number];
+
+export function MessageBody({ message, reveal }: { message: ChatMessage; reveal: () => void }) {
+  return <>
+    {message.text !== undefined && <p>{message.text}</p>}
+    {message.deleted && message.canReveal && (
+      <button className="game-reveal" onClick={reveal}>Посмотреть удалённое сообщение</button>
+    )}
+    {message.reactions?.map(({ actorId, displayName, emoji }) =>
+      <span className="game-reaction" key={actorId}>{emoji} {displayName}</span>
+    )}
+  </>;
+}

@@ -1,0 +1,48 @@
+{
+  "id": "kiss_yes",
+  "commands": [
+    {
+      "id": "step",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "step",
+      "sender_id": "mira",
+      "text": "Я. Он всё мялся, а я взяла за руку. И знаешь, что он сказал?",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "what",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "what",
+      "sender_id": "yan",
+      "text": "«Простите, я обычно танцую с мебелью»?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "compliment",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "compliment",
+      "sender_id": "mira",
+      "text": "«Когда ты смеёшься, я забываю шаги». У меня, похоже, типаж.",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "same",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "same",
+      "sender_id": "yan",
+      "text": "Клуб забывчивых. Я председатель.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "next",
+      "type": "goto_episode",
+      "target_episode_id": "bridge"
+    }
+  ]
+}

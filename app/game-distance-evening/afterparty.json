@@ -1,0 +1,236 @@
+{
+  "id": "afterparty",
+  "commands": [
+    {
+      "id": "evening",
+      "type": "advance_time",
+      "minutes": 235
+    },
+    {
+      "id": "awake",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "awake",
+      "sender_id": "mira",
+      "text": "Берлин, ты спишь? Я уже дома.",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "publish",
+      "type": "publish_social_post",
+      "app_id": "midnight",
+      "post_id": "knot"
+    },
+    {
+      "id": "live",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "live",
+      "sender_id": "mira",
+      "text": "О, и бант наконец появился! Посмотри, что я там про тебя написала.",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "look",
+      "type": "wait_for_action",
+      "chat_id": "mira",
+      "action": {
+        "type": "view_social_post",
+        "app_id": "midnight",
+        "post_id": "knot"
+      }
+    },
+    {
+      "id": "guilty",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "guilty",
+      "sender_id": "yan",
+      "text": "Признаю. Отвлекал умышленно. Буду ещё.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "signal_6",
+      "type": "set_message_reaction",
+      "chat_id": "mira",
+      "target_message_id": "guilty",
+      "sender_id": "mira",
+      "emoji": "💋",
+      "delay_ms": 1200
+    },
+    {
+      "id": "table",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "table",
+      "sender_id": "mira",
+      "text": "А вот и компания за нашим столом.",
+      "advance_minutes": 1,
+      "media_id": "cider",
+      "delay_ms": 1600
+    },
+    {
+      "id": "captain",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "captain",
+      "sender_id": "yan",
+      "text": "Капитан на месте. А как прошёл его первый бал?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "address",
+      "type": "message",
+      "message_id": "address",
+      "sender_id": "mira",
+      "chat_id": "mira",
+      "text": "У Тома теперь студия прямо над залом, на третьем этаже.",
+      "delay_ms": 1700
+    },
+    {
+      "id": "floor",
+      "type": "message",
+      "message_id": "floor",
+      "sender_id": "mira",
+      "chat_id": "mira",
+      "text": "Он даже принёс сверху красную бумагу для второго кораблика.",
+      "delay_ms": 2100
+    },
+    {
+      "id": "privacy",
+      "type": "delete_message",
+      "sender_id": "mira",
+      "chat_id": "mira",
+      "target_message_id": "address",
+      "delay_ms": 5000
+    },
+    {
+      "id": "discretion",
+      "type": "message",
+      "message_id": "discretion",
+      "sender_id": "mira",
+      "chat_id": "mira",
+      "text": "Зря я про адрес. Сейчас покажу, где оказался первый.",
+      "delay_ms": 1800
+    },
+    {
+      "id": "oops",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "oops",
+      "sender_id": "mira",
+      "text": "Ой, это из серии.",
+      "advance_minutes": 1,
+      "media_id": "dance",
+      "delay_ms": 1600
+    },
+    {
+      "id": "remove_oops",
+      "type": "delete_message",
+      "chat_id": "mira",
+      "target_message_id": "oops",
+      "sender_id": "mira",
+      "reveal_to_player": true,
+      "delay_ms": 5000,
+      "advance_minutes": 1
+    },
+    {
+      "id": "crop",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "crop",
+      "sender_id": "mira",
+      "text": "Хотела отправить только кораблик. Том просил без снимков с ним, даже по частям.",
+      "advance_minutes": 1,
+      "delay_ms": 5000
+    },
+    {
+      "id": "fair",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "fair",
+      "sender_id": "yan",
+      "text": "Тогда словами. Билет уцелел?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "heel",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "heel",
+      "sender_id": "mira",
+      "text": "Едва. Том наступил на него, пока я его целовала.",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "draft",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "draft",
+      "sender_id": "mira",
+      "text": "И я на секунду представила, как ты на нас смотришь.",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "remove_draft",
+      "type": "delete_message",
+      "chat_id": "mira",
+      "target_message_id": "draft",
+      "sender_id": "mira",
+      "reveal_to_player": true,
+      "delay_ms": 5000,
+      "advance_minutes": 1
+    },
+    {
+      "id": "check",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "check",
+      "sender_id": "mira",
+      "text": "Стоп, я разогналась. Тебе сегодня хочется подробностей?",
+      "advance_minutes": 1,
+      "delay_ms": 5000
+    },
+    {
+      "id": "kiss",
+      "type": "choice",
+      "chat_id": "mira",
+      "options": [
+        {
+          "id": "yes",
+          "message_id": "kiss_yes",
+          "text": "Одну. Кто кого всё-таки позвал танцевать?",
+          "consequence_hint": "Услышишь историю о первом шаге.",
+          "effects": [
+            {
+              "op": "set",
+              "variable_id": "kiss",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "no",
+          "message_id": "kiss_no",
+          "text": "Давай остальное останется у вас. Побудь со мной?",
+          "consequence_hint": "Вечер закончится наедине."
+        }
+      ]
+    },
+    {
+      "id": "fork",
+      "type": "branch",
+      "condition": {
+        "variable_id": "kiss",
+        "op": "eq",
+        "value": true
+      },
+      "then_episode_id": "kiss_yes",
+      "else_episode_id": "kiss_no"
+    }
+  ]
+}

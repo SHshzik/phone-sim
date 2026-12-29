@@ -1,0 +1,85 @@
+{
+  "id": "bridge",
+  "commands": [
+    {
+      "id": "late",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "late",
+      "sender_id": "mira",
+      "text": "Кстати, а где ты будешь в субботу в одиннадцать?",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "betray",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "betray",
+      "sender_id": "yan",
+      "text": "Лиза сдала?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "screen",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "screen",
+      "sender_id": "mira",
+      "text": "Нет, любимый. Ты переслал мне письмо с билетами на воскресенье. Вместе со всей перепиской с Лизой.",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "bridge",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "bridge",
+      "sender_id": "yan",
+      "text": "Ну вот. А я хотел стоять у нашего моста с букетом.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "request",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "request",
+      "sender_id": "mira",
+      "text": "Стой. Только вместо букета принеси свой кораблик.",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "last",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "last",
+      "sender_id": "yan",
+      "text": "Договорились. И встречай в пиджаке. Я соскучился по вам обоим.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "home",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "home",
+      "sender_id": "mira",
+      "text": "Люблю тебя, Ян. До субботы осталось два сна. Пойду сокращать до одного.",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "signal_7",
+      "type": "set_message_reaction",
+      "chat_id": "mira",
+      "target_message_id": "last",
+      "sender_id": "mira",
+      "emoji": "❤️",
+      "delay_ms": 1200
+    },
+    {
+      "id": "end",
+      "type": "end_story"
+    }
+  ]
+}

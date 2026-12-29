@@ -1,0 +1,263 @@
+{
+  "id": "harbour",
+  "commands": [
+    {
+      "id": "bow",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "bow",
+      "sender_id": "mira",
+      "text": "А пока ты меня отвлекал, я всё-таки завязала бант.",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "channel",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "channel",
+      "sender_id": "mira",
+      "text": "Кину в мой «Атлас». Ты с нового аккаунта на меня ещё не подписался?",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "private",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "private",
+      "sender_id": "yan",
+      "text": "Сейчас найду. По-прежнему без лица и без имён, помню.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "follow",
+      "type": "wait_for_action",
+      "chat_id": "mira",
+      "action": {
+        "type": "subscribe_social_profile",
+        "app_id": "midnight",
+        "profile_id": "satin"
+      }
+    },
+    {
+      "id": "promise",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "promise",
+      "sender_id": "mira",
+      "text": "Поставлю на вечер. А сейчас побегу, меня уже встречают с цветами!",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "bye",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "bye",
+      "sender_id": "yan",
+      "text": "Целую в обе луны. Хорошего свидания, родная.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "club",
+      "type": "unlock_chat",
+      "chat_id": "crew"
+    },
+    {
+      "id": "club_news",
+      "type": "message",
+      "chat_id": "crew",
+      "message_id": "club_news",
+      "sender_id": "liza",
+      "text": "Речной клуб, у нас в воскресенье показ! Афиша в «Береге».",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "ship",
+      "type": "message",
+      "chat_id": "crew",
+      "message_id": "ship",
+      "sender_id": "yan",
+      "text": "У меня готов билет. Он даже держится на воде.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "signal_9",
+      "type": "set_message_reaction",
+      "chat_id": "crew",
+      "target_message_id": "ship",
+      "sender_id": "mira",
+      "emoji": "❤️",
+      "delay_ms": 1200
+    },
+    {
+      "id": "signal_10",
+      "type": "set_message_reaction",
+      "chat_id": "crew",
+      "target_message_id": "ship",
+      "sender_id": "liza",
+      "emoji": "❤️",
+      "delay_ms": 1200
+    },
+    {
+      "id": "shipyard",
+      "type": "message",
+      "chat_id": "crew",
+      "message_id": "shipyard",
+      "sender_id": "liza",
+      "text": "Ян, ещё один сложишь? У меня опять вышла шапка.",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "captain",
+      "type": "choice",
+      "chat_id": "crew",
+      "options": [
+        {
+          "id": "fold",
+          "message_id": "fold",
+          "text": "Ладно. В 30 лет открываю свою верфь на балконе."
+        }
+      ]
+    },
+    {
+      "id": "signal_13",
+      "type": "set_message_reaction",
+      "chat_id": "crew",
+      "target_message_id": "fold",
+      "sender_id": "liza",
+      "emoji": "👍",
+      "delay_ms": 1200
+    },
+    {
+      "id": "signal_14",
+      "type": "set_message_reaction",
+      "chat_id": "crew",
+      "target_message_id": "fold",
+      "sender_id": "mira",
+      "emoji": "😂",
+      "delay_ms": 1200
+    },
+    {
+      "id": "signal_15",
+      "type": "set_message_reaction",
+      "chat_id": "crew",
+      "target_message_id": "fold",
+      "sender_id": "liza",
+      "emoji": "😂",
+      "delay_ms": 5000
+    },
+    {
+      "id": "signal_16",
+      "type": "set_message_reaction",
+      "chat_id": "crew",
+      "target_message_id": "fold",
+      "sender_id": "liza",
+      "emoji": "😂",
+      "delay_ms": 1200
+    },
+    {
+      "id": "vote",
+      "type": "poll",
+      "chat_id": "crew",
+      "message_id": "vote",
+      "sender_id": "liza",
+      "question": "Что покажем первым?",
+      "options": [
+        {
+          "id": "east",
+          "text": "Шпрее на рассвете"
+        },
+        {
+          "id": "west",
+          "text": "Амстел в сумерках"
+        }
+      ],
+      "npc_votes": [
+        {
+          "character_id": "liza",
+          "option_id": "east"
+        },
+        {
+          "character_id": "mira",
+          "option_id": "west"
+        }
+      ],
+      "tie_break_order": [
+        "west",
+        "east"
+      ]
+    },
+    {
+      "id": "deal",
+      "type": "message",
+      "chat_id": "crew",
+      "message_id": "deal",
+      "sender_id": "liza",
+      "text": "Принято! Вторую реку оставим на десерт.",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "sister",
+      "type": "unlock_chat",
+      "chat_id": "liza"
+    },
+    {
+      "id": "secret",
+      "type": "message",
+      "chat_id": "liza",
+      "message_id": "secret",
+      "sender_id": "liza",
+      "text": "Ян, только между нами. Ты в субботу на каком поезде?",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "train",
+      "type": "message",
+      "chat_id": "liza",
+      "message_id": "train",
+      "sender_id": "yan",
+      "text": "В Амстердаме буду в 11. Миру хочу встретить у моста, как в первый раз.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "tickets",
+      "type": "message",
+      "chat_id": "liza",
+      "message_id": "tickets",
+      "sender_id": "liza",
+      "text": "Тогда я ваш воскресный обратный беру на двоих?",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "two",
+      "type": "message",
+      "chat_id": "liza",
+      "message_id": "two",
+      "sender_id": "yan",
+      "text": "Да! И оставь нам два места в первом ряду.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "night",
+      "type": "message",
+      "chat_id": "liza",
+      "message_id": "night",
+      "sender_id": "liza",
+      "text": "Уже. Билеты у тебя на почте. Всё, закрываю лабораторию. Спокойной ночи, судостроитель.",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "next",
+      "type": "goto_episode",
+      "target_episode_id": "afterparty"
+    }
+  ]
+}

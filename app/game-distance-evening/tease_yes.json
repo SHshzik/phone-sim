@@ -1,0 +1,38 @@
+{
+  "id": "tease_yes",
+  "commands": [
+    {
+      "id": "signal_0",
+      "type": "set_message_reaction",
+      "chat_id": "mira",
+      "target_message_id": "tease_yes",
+      "sender_id": "mira",
+      "emoji": "🔥",
+      "delay_ms": 1200
+    },
+    {
+      "id": "feet",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "feet",
+      "sender_id": "mira",
+      "text": "К ритму зря. На прошлом уроке он извинился перед вешалкой.",
+      "advance_minutes": 1,
+      "delay_ms": 1600
+    },
+    {
+      "id": "danger",
+      "type": "message",
+      "chat_id": "mira",
+      "message_id": "danger",
+      "sender_id": "yan",
+      "text": "Теперь ревную к его манерам.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "next",
+      "type": "goto_episode",
+      "target_episode_id": "harbour"
+    }
+  ]
+}

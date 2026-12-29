@@ -1,0 +1,27 @@
+[
+  {
+    "id": "mira",
+    "title": "Мира",
+    "member_ids": [
+      "yan",
+      "mira"
+    ]
+  },
+  {
+    "id": "crew",
+    "title": "Речной клуб",
+    "member_ids": [
+      "yan",
+      "mira",
+      "liza"
+    ]
+  },
+  {
+    "id": "liza",
+    "title": "Лиза",
+    "member_ids": [
+      "yan",
+      "liza"
+    ]
+  }
+]
