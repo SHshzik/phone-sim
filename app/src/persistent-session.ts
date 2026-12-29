@@ -7,7 +7,7 @@ import {
 } from "./save-data.ts";
 import type { StoryStateV1 } from "./story-execution.ts";
 
-type Options = Omit<Parameters<typeof createPhonePlayback>[1], "readStory" | "commitStory" | "initialCollection"> & {
+type Options = Omit<Parameters<typeof createPhonePlayback>[1], "readStory" | "commitStory" | "initialCollection" | "readBlur"> & {
   readonly repository: SaveRepository;
   readonly savedAt: () => string;
 };
@@ -94,6 +94,7 @@ function createSession(
         publish();
         reportRejection?.(reason);
       },
+      readBlur: () => settings.blur,
       initialCollection: profile.collection,
       readStory: () => story,
       commitStory(next, collectionChanged) {
@@ -259,6 +260,18 @@ function createSession(
     subscribeToSocialProfile: (...args: Parameters<typeof playback.subscribeToSocialProfile>) =>
       !transitioning && playback.subscribeToSocialProfile(...args),
     getCollection: () => playback.getCollection(),
+    openMetaViewer(...args: Parameters<typeof playback.openMetaViewer>) {
+      if (transitioning) return;
+      const token = playback.openMetaViewer(...args);
+      if (token) publish();
+      return token;
+    },
+    readMetaViewer: (token: symbol) => transitioning ? undefined : playback.readMetaViewer(token),
+    closeMetaViewer(token: symbol) {
+      if (transitioning || !playback.closeMetaViewer(token)) return false;
+      publish();
+      return true;
+    },
     getChatHistory: (chatId: string) => playback.getChatHistory(chatId),
     getPollResults: (chatId: string) => playback.getPollResults(chatId),
     getMessageAttachment: (chatId: string, messageId: string) => playback.getMessageAttachment(chatId, messageId),
@@ -283,7 +296,7 @@ function createSession(
       settings = updated;
       dirtyProfile = profile;
       startAutosave();
-      if (readingChanged) activate(playback.getView().context);
+      if (readingChanged) playback.updateReading(settings.speed, settings.autoReplies);
       publish();
     },
     flush,

@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type PointerEvent, type UIEvent } from "react";
+import { isMessageEvent } from "./game-package.ts";
 import type { GameMediaResolver, GameMediaResource } from "./game-media.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import { GameDialog, GameSaves } from "./GameSaves.tsx";
@@ -13,7 +14,7 @@ import "./App.css";
 
 type Screen = { screen: "home" | "messenger" | "settings" | "gallery" | "contacts" }
   | { screen: "chat"; chatId: string } | SocialScreen;
-type ChatGesture = { cursor: StoryCursorV1; x: number; y: number; scrollTop: number };
+type ChatGesture = { token: symbol; cursor: StoryCursorV1; x: number; y: number; scrollTop: number };
 export type CloseState = { status: "pending" } | {
   status: "error";
   error: unknown;
@@ -144,6 +145,9 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
   const time = getStoryTime(story);
   const reason = route.status === "blocked" ? route.reason : rejection;
   const error = reason === "CHAT_LOCKED" ? "Сюжет остановлен. Нужная переписка ещё недоступна."
+    : reason === "MESSAGE_NOT_DELIVERED" ? "Сюжет остановлен. Нужное сообщение не доставлено в эту переписку."
+    : reason === "MESSAGE_DELETED" ? "Сюжет остановлен. Сообщение уже удалено."
+    : reason === "INVALID_MESSAGE_EVENT" ? "Сюжет остановлен. Недопустимое действие с сообщением."
     : reason === "ACTION_WAIT_TARGET_UNAVAILABLE" ? "Сюжет остановлен. Цель обязательного действия недоступна."
     : reason === "INVALID_VARIABLE_CONDITION" ? "Сюжет остановлен. Не удалось проверить условие перехода."
     : reason === "INVALID_STORY_TRANSFER" ? "Сюжет остановлен. Недопустимый переход между эпизодами."
@@ -209,9 +213,11 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
     const region = event.currentTarget;
     const contentRight = region.getBoundingClientRect().left + region.clientWidth;
     if ((event.target instanceof Element && event.target.closest("button")) || !event.isPrimary || event.button !== 0 || event.clientX >= contentRight ||
-        error || story.status !== "ready" || next?.type !== "message" || next.chat_id !== activeChatId ||
-        next.sender_id === game.manifest.player_character_id) return;
-    gesture.current = { cursor: story.cursor, x: event.clientX, y: event.clientY, scrollTop: region.scrollTop };
+        error || story.status !== "ready" || (!isMessageEvent(next) && next?.type !== "message") ||
+        next.chat_id !== activeChatId || next.sender_id === game.manifest.player_character_id) return;
+    const token = playback.getView().chatContextToken;
+    if (!token) return;
+    gesture.current = { token, cursor: story.cursor, x: event.clientX, y: event.clientY, scrollTop: region.scrollTop };
   }
 
   function trackGesture(event: PointerEvent<HTMLElement>) {
@@ -224,7 +230,7 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
     gesture.current = null;
     if (!start || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 5 ||
         start.scrollTop !== event.currentTarget.scrollTop || window.getSelection()?.isCollapsed === false) return;
-    playback.accelerate(start.cursor);
+    if (playback.getView().chatContextToken === start.token) playback.accelerate(start.cursor);
   }
 
   function clearGesture() {
@@ -378,7 +384,7 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
                         <button className="game-media-button" aria-label={`Открыть: ${mediaLabel(resource)}`}
                           onClick={(event) => {
                             event.stopPropagation();
-                            openViewer(resource);
+                            openViewer(playback.getMessageAttachment(chat.id, message.message_id));
                           }}>
                           <MediaImage resource={resource} blur={blur} decodeError={decodeError} />
                         </button>

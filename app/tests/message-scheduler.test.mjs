@@ -189,3 +189,69 @@ test("rejects invalid timing options", async () => {
   }
   assert.equal(clock.pending.size, 0);
 });
+
+test("message events share the incoming clock, cancel stale callbacks and never act as send", async () => {
+  const game = await loadGame(commands => {
+    const target = { chat_id: chat, sender_id: "mira", target_message_id: "park_invitation" };
+    commands.splice(1, 0,
+      { ...target, id: "like", type: "set_message_reaction", emoji: "❤️", delay_ms: 500, advance_minutes: 2 },
+      { ...target, id: "remove", type: "delete_message" });
+  });
+  const { scheduler, clock, readStory } = setup(game, { defaultDelayMs: 200 });
+  scheduler.update(chat, 2);
+  clock.tick(300);
+  const delivered = readStory();
+  const [first] = clock.pending;
+  assert.equal(first.due, 550);
+  assert.equal(scheduler.send(delivered.cursor), false);
+  clock.tick(100);
+  scheduler.update(chat, 0.5, { autoReplies: true });
+  const [second] = clock.pending;
+  assert.notEqual(first, second);
+  assert.equal(second.due, 550);
+  scheduler.update("elsewhere");
+  clock.tick(5000);
+  first.callback();
+  second.callback();
+  assert.equal(readStory(), delivered);
+  scheduler.update(chat, 0.5);
+  const [resumed] = clock.pending;
+  clock.tick(149);
+  assert.equal(readStory(), delivered);
+  clock.tick(1);
+  const reacted = readStory();
+  assert.equal(reacted.storyMinutes, delivered.storyMinutes + 2);
+  assert.equal(reacted.messages[0].sentAtMinutes, delivered.messages[0].sentAtMinutes);
+  assert.equal(scheduler.accelerate(delivered.cursor), false);
+  resumed.callback();
+  assert.equal(readStory(), reacted);
+  const [remove] = clock.pending;
+  assert.equal(remove.due, clock.now() + 400);
+  assert.equal(scheduler.accelerate(reacted.cursor), true);
+  assert.equal(scheduler.accelerate(reacted.cursor), false);
+  remove.callback();
+  assert.equal(readStory().messageEvents.deletions.length, 1);
+  assert.equal(readStory().messages.length, 1);
+  assert.equal(clock.pending.size, 0);
+});
+
+test("rejected event cancels its pending wait and cannot loop on refresh", async () => {
+  const game = await loadGame(commands => commands.splice(1, 0, {
+    id: "overflow", type: "delete_message", sender_id: "mira", chat_id: chat,
+    target_message_id: "park_invitation", advance_minutes: Number.MAX_SAFE_INTEGER,
+  }));
+  const errors = [];
+  const { scheduler, clock, readStory } = setup(game, { reportRejection: reason => errors.push(reason) });
+  scheduler.update(chat);
+  clock.tick(600);
+  const state = readStory();
+  const [pending] = clock.pending;
+  assert.equal(scheduler.accelerate(state.cursor), false);
+  pending.callback();
+  scheduler.update(null);
+  scheduler.update(chat);
+  clock.tick(5000);
+  assert.equal(readStory(), state);
+  assert.deepEqual(errors, ["TIME_OVERFLOW"]);
+  assert.equal(clock.pending.size, 0);
+});

@@ -42,6 +42,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
   let activeChatId: string | null = null;
   let speed = 1;
   let autoReplies = false;
+  let failedEvent: StoryCursorV1 | undefined;
   let wait: Wait | RunningWait | undefined;
 
   function replaceWait(next?: Wait) {
@@ -81,11 +82,12 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
   function refresh() {
     const state = readStory();
     const command = getNextStoryCommand(game, state);
-    if (command?.type === "poll" || isMessageEvent(command)) {
+    if (failedEvent && (state.status !== "ready" || !sameCursor(failedEvent, state.cursor))) failedEvent = undefined;
+    if (command?.type === "poll" || failedEvent) {
       replaceWait();
       return;
     }
-    if ((command?.type === "message" || command?.type === "choice") &&
+    if ((command?.type === "message" || command?.type === "choice" || isMessageEvent(command)) &&
         !state.availableChatIds.includes(command.chat_id)) {
       replaceWait();
       return;
@@ -99,8 +101,8 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
       return;
     }
 
-    if (state.status !== "ready" || command?.type !== "message" ||
-        command.sender_id === game.manifest.player_character_id) {
+    if (state.status !== "ready" || (!isMessageEvent(command) &&
+        (command?.type !== "message" || command.sender_id === game.manifest.player_character_id))) {
       replaceWait();
       return;
     }
@@ -128,12 +130,17 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
     const state = readStory();
     if (state.status !== "ready" || !sameCursor(expectedCursor, state.cursor)) return false;
     const command = getNextStoryCommand(game, state);
-    if (command?.type !== "message" || command.chat_id !== activeChatId) return false;
-    const isOutgoing = command.sender_id === game.manifest.player_character_id;
+    if ((!isMessageEvent(command) && command?.type !== "message") || command.chat_id !== activeChatId ||
+        (failedEvent && sameCursor(failedEvent, state.cursor))) return false;
+    const isOutgoing = command.type === "message" && command.sender_id === game.manifest.player_character_id;
     if (isOutgoing !== (direction === "outgoing")) return false;
 
     const result = stepStory(game, state, expectedCursor);
     if (result.status !== "applied") {
+      if (isMessageEvent(command)) {
+        failedEvent = state.cursor;
+        replaceWait();
+      }
       if (result.status === "rejected") options.reportRejection?.(result.reason);
       return false;
     }
@@ -158,6 +165,11 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
     update(chatId: string | null, messageSpeed = 1, settings?: { readonly autoReplies: boolean }) {
       if (!Number.isFinite(messageSpeed) || messageSpeed <= 0) {
         throw new RangeError("Скорость сообщений должна быть конечной и положительной.");
+      }
+      // Invalidate the old callback, preserving the already scaled interval.
+      if (wait?.kind === "incoming" && "startedAt" in wait &&
+          (speed !== messageSpeed || (settings && settings.autoReplies !== autoReplies))) {
+        replaceWait({ kind: "incoming", cursor: wait.cursor, remainingMs: timeLeft(wait) });
       }
       activeChatId = chatId;
       speed = messageSpeed;
@@ -188,6 +200,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
       return commit(result.state);
     },
     reset() {
+      failedEvent = undefined;
       activeChatId = null;
       replaceWait();
     },

@@ -505,6 +505,26 @@ export function getMessageView(game: ValidatedGamePackageV1, state: StoryStateV1
   if (!isValidStoryState(game, state)) return;
   const message = state.messages.find(item => item.message_id === messageId);
   if (!message) return;
+  return projectMessage(game, state, message);
+}
+
+type ChatMessageView = StoryMessageV1 & Readonly<{
+  deleted?: boolean;
+  canReveal?: boolean;
+  reactions?: readonly Readonly<{ actorId: string; displayName: string; emoji: string }>[];
+}>;
+
+// Share the single-message projection, but verify the route only once for a whole chat.
+export function getChatMessageViews(game: ValidatedGamePackageV1, state: StoryStateV1, chatId: string): readonly ChatMessageView[] {
+  if (!isValidStoryState(game, state) || !state.availableChatIds.includes(chatId)) return [];
+  return Object.freeze(state.messages.filter(message => message.chat_id === chatId).map(message => {
+    const view = projectMessage(game, state, message);
+    return view.deleted || view.reactions.length ? view : Object.freeze({ ...message });
+  }));
+}
+
+function projectMessage(game: ValidatedGamePackageV1, state: StoryStateV1, message: StoryMessageV1) {
+  const messageId = message.message_id;
   const deletion = state.messageEvents.deletions.find(item => item.messageId === messageId);
   if (deletion) {
     return Object.freeze({ ...deletedPlaceholder(message), deleted: true, canReveal: deletion.revealToPlayer });

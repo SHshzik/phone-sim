@@ -70,7 +70,7 @@ test("polls cannot receive events, choice replies cannot be deleted", async () =
     e.fieldPath === "/commands/3/target_message_id"));
 });
 
-async function playback(game, state) {
+async function playback(game, state, options = {}) {
   const media = await prepareGameMedia(game, {
     find(path) {
       const url = new URL("../game-v1-media/" + path, root);
@@ -78,12 +78,12 @@ async function playback(game, state) {
     },
   });
   return createPhonePlayback(game, {
-    readStory: () => state, commitStory: assert.fail, schedule: assert.fail, now: () => 0, media,
+    readStory: () => state, commitStory: assert.fail, schedule: assert.fail, now: () => 0, media, ...options,
   });
 }
 
 for (const type of ["delete_message", "set_message_reaction"]) {
-  test(type + " blocks playback and rejects legacy saves beyond the event", async () => {
+  test(type + " waits in the target chat and rejects legacy saves beyond the event", async () => {
     const game = await load(commands => {
       if (type === "delete_message") commands.splice(1, 1);
     });
@@ -93,16 +93,17 @@ for (const type of ["delete_message", "set_message_reaction"]) {
     const snapshot = createCurrentSave(game, state, "2026-12-29T10:00:00Z");
     const read = () => parseSave(game, "current", JSON.stringify(snapshot)).story;
     delete snapshot.story.messageEvents;
-    const phone = await playback(game, state);
+    const phone = await playback(game, state, { schedule: () => () => {} });
     for (const screen of ["messenger", "chat", "home", "chat"]) {
       phone.update(screen === "chat" ? { screen, chatId: "group" } : { screen }, 2, true);
       const view = phone.getView();
-      assert.deepEqual(view.route, { status: "blocked", reason: "UNSUPPORTED_MESSAGE_EVENT" });
+      assert.equal(view.route.chat.id, "group");
+      assert.equal(view.route.waitingForChat, screen !== "chat");
       assert.equal(view.choice, undefined);
       assert.equal(view.poll, undefined);
       assert.equal(JSON.stringify(view).includes("В парк?"), false);
       assert.equal(phone.send(state.cursor), false);
-      assert.equal(phone.accelerate(state.cursor), false);
+      if (screen !== "chat") assert.equal(phone.accelerate(state.cursor), false);
       assert.equal(phone.selectChoice(state.cursor, "yes"), false);
     }
     assert.deepEqual(state, before);
@@ -168,7 +169,7 @@ test("text deletion keeps history and hides prior reactions, including from play
   assert.deepEqual(getMessageView(game, removed, "question"),
     { ...placeholder, deleted: true, canReveal: false });
   assert.equal(getDeletedMessageOriginal(game, removed, "question"), undefined);
-  assert.deepEqual((await playback(game, removed)).getChatHistory("group"), [placeholder]);
+  assert.deepEqual((await playback(game, removed)).getChatHistory("group"), [{ ...placeholder, deleted: true, canReveal: false }]);
   const restored = parseSave(game, "slot", serializeSave(game, early)).story;
   assert.equal(getMessageView(game, restored, "question").text, "В парк?");
   assert.equal(getMessageView(game, restored, "question").reactions.length, 1);
@@ -323,4 +324,107 @@ test("even a recorded poll is not an eligible message target", async () => {
   reject(game, voted, "MESSAGE_NOT_DELIVERED");
   commands[1] = { ...commands[2], id: commands[1].id };
   reject(game, voted, "MESSAGE_NOT_DELIVERED");
+});
+
+const group = { screen: "chat", chatId: "group" };
+function metaAction(phone, messageId) {
+  return { chatId: "group", messageId, contextToken: phone.getView().chatContextToken };
+}
+
+test("meta viewer pauses the next reaction and never exposes a hidden or stale original", async () => {
+  const game = await load(commands => {
+    commands[0].media_id = "private_view";
+    commands[2].reveal_to_player = true;
+  });
+  let state = step(game, branch(game, "yes"));
+  let now = 0;
+  let timer;
+  const phone = await playback(game, state, {
+    now: () => now, readStory: () => state, commitStory: next => { state = next; },
+    schedule(delay, callback) {
+      timer = { delay, callback };
+      return () => { timer = undefined; };
+    },
+  });
+  phone.update(group, 1, true);
+  assert.equal(timer.delay, 400);
+  const old = metaAction(phone, "question");
+  const history = phone.getChatHistory("group");
+  assert.equal(history[0].canReveal, true);
+  assert.equal(history[0].reactions, undefined);
+  assert.equal(history[0].media_id, undefined);
+  assert.equal(phone.getMessageAttachment("group", "question"), undefined);
+  assert.equal(JSON.stringify(history).includes("В парк?"), false);
+  assert.deepEqual(history[1].reactions.map(r => r.actorId), ["mira"]);
+  for (const id of ["going", "busy", "view", "missing"]) {
+    assert.equal(phone.openMetaViewer(metaAction(phone, id)), undefined);
+  }
+  assert.equal(phone.openMetaViewer({ ...old, chatId: "private" }), undefined);
+  phone.update({ screen: "home" }, 1, false);
+  phone.update(group, 1, false);
+  assert.equal(phone.openMetaViewer(old), undefined);
+  const before = structuredClone(state);
+  const expired = timer.callback;
+  now = 125;
+  const action = metaAction(phone, "question");
+  const token = phone.openMetaViewer(action);
+  assert.equal(typeof token, "symbol");
+  assert.equal(timer, undefined);
+  assert.equal(phone.getView().context.screen, "blocked");
+  assert.equal(phone.readMetaViewer(Symbol()), undefined);
+  assert.equal(phone.closeMetaViewer(Symbol()), false);
+  const view = phone.readMetaViewer(token);
+  assert.equal(view.text, "В парк?");
+  assert.equal(view.attachment.nsfw, true);
+  assert.equal(view.attachment.blur, true);
+  assert.equal("path" in view.attachment, false);
+  assert.equal(phone.getGalleryResource("private_view"), undefined);
+  assert.deepEqual(phone.getCollection().openedMediaIds, []);
+  assert.equal(phone.accelerate(state.cursor), false);
+  now += 1000;
+  expired();
+  assert.equal(phone.closeMetaViewer(token), true);
+  assert.equal(phone.readMetaViewer(token), undefined);
+  assert.equal(phone.openMetaViewer(action), undefined);
+  assert.deepEqual(phone.getView().context, group);
+  assert.equal(timer.delay, 275);
+  assert.deepEqual(state, before);
+  const stale = metaAction(phone, "question");
+  now += 275;
+  timer.callback();
+  assert.equal(phone.openMetaViewer(stale), undefined);
+  const reactions = () => phone.getChatHistory("group")[1].reactions.map(r => r.emoji);
+  assert.deepEqual(reactions(), ["❤️", "🙌"]);
+  assert.equal(phone.accelerate(state.cursor), true);
+  assert.deepEqual(reactions(), ["❤️", "🙌"]);
+  assert.equal(phone.accelerate(state.cursor), true);
+  assert.deepEqual(reactions(), ["👩🏽‍💻", "🙌"]);
+  const active = phone.openMetaViewer(metaAction(phone, "question"));
+  phone.reset();
+  assert.equal(phone.readMetaViewer(active), undefined);
+  assert.equal(phone.closeMetaViewer(active), false);
+});
+
+test("hidden text stays private, last photo preview changes only when deletion fires", async () => {
+  const game = await load();
+  let state = photoRoute(game).finish;
+  let callback;
+  const phone = await playback(game, state, {
+    readStory: () => state, commitStory: next => { state = next; },
+    schedule(delay, run) { callback = run; return () => {}; },
+  });
+  phone.update(group, 1, false);
+  assert.equal(phone.getChatHistory("group").at(-1).media_id, "park_view");
+  assert.equal(phone.openMetaViewer(metaAction(phone, "view")), undefined);
+  assert.equal(phone.openMetaViewer(metaAction(phone, "question")), undefined);
+  assert.equal(phone.accelerate(state.cursor), true);
+  const last = phone.getChatHistory("group").at(-1);
+  assert.equal(last.text, "Сообщение удалено");
+  assert.equal(last.media_id, undefined);
+  assert.equal(phone.getMessageAttachment("group", "view"), undefined);
+  const token = phone.openMetaViewer(metaAction(phone, "view"));
+  assert.equal(phone.readMetaViewer(token).attachment.url, phone.getGalleryResource("park_view").url);
+  callback();
+  assert.equal(state.status, "episode-completed");
+  assert.equal(phone.closeMetaViewer(token), true);
 });

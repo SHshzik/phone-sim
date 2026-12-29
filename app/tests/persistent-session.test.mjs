@@ -452,10 +452,10 @@ const group = { screen: "chat", chatId: "group" };
 const direct = { screen: "chat", chatId: "private" };
 const pollsRoot = new URL("./fixtures/game-v1-polls/", import.meta.url);
 
-async function pollFixture(edit = () => {}) {
+async function sessionFixture(edit = () => {}, root = pollsRoot) {
   const game = await loadValidatedGamePackage({
     async readText(path) {
-      const data = JSON.parse(await readFile(new URL(path, pollsRoot), "utf8"));
+      const data = JSON.parse(await readFile(new URL(path, root), "utf8"));
       edit(path, data);
       return JSON.stringify(data);
     },
@@ -487,7 +487,7 @@ function cast(play, optionId) {
 }
 
 test("poll bootstrap and navigation require a fresh action in the open group", async () => {
-  const { storage, start } = await pollFixture();
+  const { storage, start } = await sessionFixture();
   const { play, time } = await start();
   play.setSettings(settings);
   await play.flush();
@@ -534,7 +534,7 @@ test("poll bootstrap and navigation require a fresh action in the open group", a
 });
 
 test("locked group gives only CHAT_LOCKED and never schedules a poll", async () => {
-  const { storage, start } = await pollFixture((path, data) => {
+  const { storage, start } = await sessionFixture((path, data) => {
     if (path === "game.json") data.initial_chat_ids = ["private"];
   });
   const { play, time } = await start();
@@ -548,7 +548,7 @@ test("locked group gives only CHAT_LOCKED and never schedules a poll", async () 
 });
 
 test("poll rejection reports overflow, keeps the question and allows a different vote", async () => {
-  const { storage, start } = await pollFixture((path, data) => {
+  const { storage, start } = await sessionFixture((path, data) => {
     if (path !== "plan.json") return;
     const option = data.commands[0].options[0];
     option.vote_effects.push({ op: "set", variable_id: "score", value: Number.MAX_SAFE_INTEGER });
@@ -572,7 +572,7 @@ test("poll rejection reports overflow, keeps the question and allows a different
 });
 
 test("delayed message and auto-reply callbacks cannot vote, even after restart or slot load", async () => {
-  const { storage, start } = await pollFixture((path, data) => {
+  const { storage, start } = await sessionFixture((path, data) => {
     if (path === "media.json") data.push({ id: "park", kind: "image", path: "media/park.png", collectible: true });
     if (path === "plan.json") data.commands.unshift(
       { id: "photo", type: "message", sender_id: "lev", chat_id: "group", message_id: "photo", media_id: "park" },
@@ -616,7 +616,7 @@ test("delayed message and auto-reply callbacks cannot vote, even after restart o
 });
 
 test("poll snapshots survive write failure, restart, branch cancellation and alternate slot routes", async () => {
-  const { storage, start } = await pollFixture();
+  const { storage, start } = await sessionFixture();
   const { play } = await start();
   play.setSettings(settings);
   play.activate(group);
@@ -707,7 +707,7 @@ test("poll snapshots survive write failure, restart, branch cancellation and alt
 });
 
 test("a poll ending an episode keeps control in the group until the next explicit chat", async () => {
-  const { storage, start } = await pollFixture((path, data) => {
+  const { storage, start } = await sessionFixture((path, data) => {
     if (path === "plan.json") data.commands.length = 1;
   });
   const { play, time } = await start();
@@ -729,4 +729,155 @@ test("a poll ending an episode keeps control in the group until the next explici
   assert.equal(clock.timers.size, 0);
   assert.deepEqual(resumed.getView().context, group);
   await resumed.flush();
+});
+
+const eventsRoot = new URL("./fixtures/game-v1-message-events/", import.meta.url);
+
+test("events autosave atomically across retries, restart, manual slots and alternate routes", async () => {
+  const { storage, start } = await sessionFixture(undefined, eventsRoot);
+  const { play, time } = await start();
+  play.setSettings(settings);
+  play.activate(group);
+  receive(play);
+  await play.flush();
+  const fail = storage.hold("current");
+  const [expired] = time.timers.keys();
+  time.tick(100);
+  const reacted = await fail.started;
+  assert.deepEqual(reacted.story, play.getStory());
+  assert.equal(reacted.story.cursor.commandId, "remove");
+  assert.equal(reacted.story.storyMinutes, 541);
+  assert.equal(reacted.story.messageEvents.reactions.length, 1);
+  const rejected = assert.rejects(play.flush(), /disk full/);
+  fail.fail(new Error("disk full"));
+  await rejected;
+  expired();
+  await play.retryAutosave();
+  assert.deepEqual(storage.read("current"), reacted);
+
+  const { play: resumed, time: timers } = await start();
+  assert.deepEqual(resumed.getStory(), reacted.story);
+  resumed.activate(group);
+  await resumed.saveSlot("reacted");
+  receive(resumed);
+  await resumed.flush();
+  assert.equal(storage.read("current").story.messageEvents.deletions.length, 1);
+  await resumed.saveSlot("choice");
+  assert.equal(resumed.selectChoice(resumed.getStory().cursor, "yes"), true);
+  timers.tick();
+  receive(resumed);
+  receive(resumed);
+  await resumed.flush();
+  const before = resumed.getStory();
+  const held = storage.hold("current");
+  receive(resumed);
+  const repeat = await held.started;
+  assert.deepEqual(repeat.story.messageEvents, before.messageEvents);
+  assert.equal(repeat.story.storyMinutes, before.storyMinutes + 3);
+  assert.equal(repeat.story.cursor.commandId, "change");
+  receive(resumed);
+  const changed = resumed.getStory();
+  held.finish();
+  await resumed.flush();
+  assert.deepEqual(storage.read("current").story, changed);
+  assert.equal(changed.messageEvents.reactions[1].emoji, "👩🏽‍💻");
+  receive(resumed);
+  timers.tick();
+  await resumed.flush();
+  await resumed.saveSlot("photo");
+  const [old] = timers.timers.keys();
+  const delayed = storage.hold("current");
+  receive(resumed);
+  const removed = await delayed.started;
+  assert.equal(removed.story.messageEvents.deletions.length, 2);
+  assert.equal(removed.story.messages.at(-1).media_id, "park_view");
+  const loading = resumed.loadSlot("photo");
+  assert.equal(resumed.accelerate(resumed.getStory().cursor), false);
+  delayed.finish();
+  await loading;
+  resumed.activate(group);
+  old();
+  assert.equal(resumed.getMessageAttachment("group", "view").id, "park_view");
+  receive(resumed);
+  await resumed.flush();
+  await resumed.saveSlot("hidden");
+  const { play: latest, time: lastClock } = await start();
+  assert.deepEqual(latest.getStory(), removed.story);
+  latest.activate(group);
+  const action = { chatId: "group", messageId: "view", contextToken: latest.getView().chatContextToken };
+  const writes = storage.writes.length;
+  const token = latest.openMetaViewer(action);
+  assert.equal(latest.readMetaViewer(token).attachment.id, "park_view");
+  assert.equal(latest.closeMetaViewer(token), true);
+  assert.equal(latest.openMetaViewer(action), undefined);
+  await latest.flush();
+  assert.equal(storage.writes.length, writes);
+  const viewer = latest.openMetaViewer({ ...action, contextToken: latest.getView().chatContextToken });
+  await latest.loadSlot("reacted");
+  assert.equal(latest.readMetaViewer(viewer), undefined);
+  assert.equal(latest.closeMetaViewer(viewer), false);
+  assert.deepEqual(latest.getStory(), reacted.story);
+  assert.equal(latest.getChatHistory("group")[0].reactions[0].emoji, "👍🏽");
+  await latest.loadSlot("hidden");
+  latest.activate(group);
+  assert.equal(latest.openMetaViewer(action), undefined);
+  const stale = latest.openMetaViewer({ ...action, contextToken: latest.getView().chatContextToken });
+  await latest.startNewStory();
+  assert.equal(latest.readMetaViewer(stale), undefined);
+  assert.deepEqual(latest.getStory().messageEvents, { deletions: [], reactions: [] });
+  assert.deepEqual(opened(latest), ["park_view"]);
+  assert.deepEqual(latest.getSettings(), settings);
+  assert.deepEqual(storage.read("slot", "hidden").story, removed.story);
+  await latest.loadSlot("choice");
+  latest.activate(group);
+  assert.equal(latest.selectChoice(latest.getStory().cursor, "no"), true);
+  lastClock.tick();
+  await latest.flush();
+  const skipped = latest.getStory();
+  const count = storage.writes.length;
+  assert.deepEqual(skipped.visitedEpisodeIds, ["plan", "finish"]);
+  assert.equal(skipped.messageEvents.deletions.length, 1);
+  lastClock.tick(600);
+  assert.equal(latest.getRejection(), "MESSAGE_NOT_DELIVERED");
+  latest.activate(home);
+  latest.activate(group);
+  assert.equal(lastClock.timers.size, 0);
+  assert.equal(latest.getStory(), skipped);
+  await latest.flush();
+  assert.equal(storage.writes.length, count);
+});
+
+test("meta access follows global blur and stays paused on reading changes", async () => {
+  const { storage, start } = await sessionFixture((path, data) => {
+    if (path === "plan.json") {
+      data.commands[0].media_id = "private_view";
+      data.commands[2].reveal_to_player = true;
+      data.commands[3].options.pop();
+    }
+  }, eventsRoot);
+  const { play, time } = await start();
+  play.activate(group);
+  receive(play);
+  receive(play);
+  receive(play);
+  await play.flush();
+  const writes = storage.writes.length;
+  const action = () => ({ chatId: "group", messageId: "question", contextToken: play.getView().chatContextToken });
+  play.activate(direct);
+  assert.equal(play.openMetaViewer({ ...action(), chatId: "private" }), undefined);
+  play.activate(group);
+  const token = play.openMetaViewer(action());
+  assert.equal(play.readMetaViewer(token).attachment.blur, true);
+  play.setSettings(settings);
+  assert.equal(play.readMetaViewer(token).attachment.blur, false);
+  assert.equal(play.getView().context.screen, "blocked");
+  assert.equal(time.timers.size, 0);
+  assert.equal(play.getStory().cursor.commandId, "reply");
+  assert.deepEqual(opened(play), []);
+  await play.flush();
+  assert.deepEqual(storage.writes.slice(writes).map(record => record.kind), ["profile"]);
+  assert.equal(play.closeMetaViewer(token), true);
+  time.tick();
+  assert.equal(play.getStory().cursor.commandId, "route");
+  await play.flush();
 });

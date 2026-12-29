@@ -1,3 +1,4 @@
 [
-  { "id": "park_view", "kind": "image", "path": "media/park.png" }
+  { "id": "park_view", "kind": "image", "path": "media/park.png" },
+  { "id": "private_view", "kind": "image", "path": "media/bench.webp", "collectible": false, "nsfw": true }
 ]

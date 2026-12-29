@@ -283,3 +283,51 @@ for (const command of [message("early", "b", "lee", 5), choice("b", "early_reply
     }
   });
 }
+
+test("event targets A after B and restores A as the control chat across episode boundaries", async () => {
+  const game = await loadFixture(files => {
+    files["first.json"].commands.splice(6, 1,
+      { id: "remove", type: "delete_message", chat_id: "a", target_message_id: "first_a",
+        sender_id: "mira", delay_ms: 80, reveal_to_player: true },
+      { id: "after", type: "advance_time", minutes: 1 });
+  });
+  const run = runWithClock(game);
+  const { playback, navigate, state } = run;
+  navigate(messenger);
+  for (let i = 0; i < 4; i++) run.tick();
+  navigate(chat("a"));
+  playback.accelerate(state().cursor);
+  run.tick();
+  navigate(chat("b"));
+  playback.accelerate(state().cursor);
+  expectRoute(playback, "a", true);
+  run.assertPaused();
+  assert.equal(playback.accelerate(state().cursor), false);
+  navigate(chat("a"));
+  const stale = run.timer(80);
+  run.wait(30);
+  for (const screen of [chat("b"), messenger, settings, home, blocked, { screen: "gallery" }]) {
+    navigate(screen);
+    run.assertPaused();
+    run.wait(100);
+  }
+  navigate(chat("a"));
+  stale();
+  run.timer(50);
+  run.wait(50);
+  run.tick();
+  assert.equal(state().messages.at(-1).chat_id, "b");
+  assert.equal(playback.getChatHistory("a")[0].text, "Сообщение удалено");
+  const restored = runWithClock(game);
+  assert.equal(restored.playback.replaceStory(roundTrip(state())), true);
+  restored.navigate(chat("b"));
+  restored.assertPaused();
+  expectRoute(restored.playback, "a", true);
+  restored.navigate(chat("a"));
+  restored.tick();
+  restored.tick();
+  assert.equal(restored.state().cursor.episodeId, "empty_middle");
+  restored.tick();
+  expectRoute(restored.playback, "group", true);
+  restored.assertPaused();
+});

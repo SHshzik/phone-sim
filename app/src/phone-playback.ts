@@ -1,4 +1,3 @@
-import { deletedPlaceholder } from "./story-message-events.ts";
 import { getContactDestination, getContactView } from "./contact-view.ts";
 import type { GameMediaResolver, GameMediaResource } from "./game-media.ts";
 import { isMessageEvent, isSocialCommand, isStoryTransfer } from "./game-package.ts";
@@ -6,7 +5,8 @@ import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import { mergeStoryMediaReceipts, restoreMediaCollection } from "./media-collection.ts";
 import { createMessageScheduler } from "./message-scheduler.ts";
 import {
-  advanceEpisode, confirmSocialPostView, continueSocialCommentStory, getAvailableChats, getNextStoryCommand, getPendingChoice, getPollResults, getStoryControlChatId,
+  advanceEpisode, confirmSocialPostView, continueSocialCommentStory, getAvailableChats, getChatMessageViews,
+  getDeletedMessageOriginal, getMessageView, getNextStoryCommand, getPendingChoice, getPollResults, getStoryControlChatId,
   inspectActionWait, isValidStoryState, setSocialPostLiked, stepStory, submitSocialComment, subscribeToSocialProfile,
   type SocialCommentRejection, type StoryCursorV1, type StoryMessageV1, type StoryStateV1,
 } from "./story-execution.ts";
@@ -18,6 +18,7 @@ type PlaybackOptions = Omit<Parameters<typeof createMessageScheduler>[1], "commi
   readonly commitStory: (state: StoryStateV1, collectionChanged: boolean) => void;
   readonly media?: Pick<GameMediaResolver, "resolve" | "resolveContactAvatars">;
   readonly initialCollection?: unknown;
+  readonly readBlur?: () => boolean;
 };
 
 export type PhoneContext =
@@ -35,6 +36,7 @@ export type SocialCommentSubmission = Readonly<
   | { status: "rejected"; reason: SocialCommentRejection | "INVALID_SOCIAL_CONTEXT" }
 >;
 export type ContactNavigation = Readonly<{ contactId: string; linkId: string; contextToken: symbol }>;
+export type MetaMessageAction = Readonly<{ chatId: string; messageId: string; contextToken: symbol }>;
 type ChatAccess = Readonly<{ cursor: StoryCursorV1; contextToken: symbol }>;
 export type ActionWaitNavigation = ChatAccess;
 export type PollAction = ChatAccess & Readonly<{ chatId: string; messageId: string; optionId: string }>;
@@ -54,7 +56,7 @@ type AvailableChat = ReturnType<typeof getAvailableChats>[number];
 type StoryRoute =
   | { readonly status: "idle" }
   | { readonly status: "chat"; readonly chat: AvailableChat; readonly waitingForChat: boolean }
-  | { readonly status: "blocked"; readonly reason: "UNSUPPORTED_MESSAGE_EVENT" | "CHAT_LOCKED" | "ACTION_WAIT_TARGET_UNAVAILABLE" };
+  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" | "ACTION_WAIT_TARGET_UNAVAILABLE" };
 
 export type GallerySlot = { readonly key: string; readonly group?: string } & (
   | { readonly status: "locked" }
@@ -73,7 +75,8 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   let context: PhoneContext = { screen: "home" };
   let contactContextToken: symbol | undefined;
   let socialContextToken: symbol | undefined;
-  let chatAccess: ChatAccess | undefined;
+  let chatAccess: { cursor: ControlStep; contextToken: symbol } | undefined;
+  let metaViewer: { chatId: string; messageId: string; token: symbol } | undefined;
   let socialNotification: SocialPublicationNotification | undefined;
   let speed = 1;
   let autoReplies = false;
@@ -103,7 +106,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     return { status: "applied" };
   }
 
-  function getChatToken(cursor: StoryCursorV1): symbol {
+  function getChatToken(cursor: ControlStep): symbol {
     if (chatAccess?.cursor.episodeId !== cursor.episodeId || chatAccess.cursor.commandId !== cursor.commandId) {
       chatAccess = { cursor: { ...cursor }, contextToken: Symbol() };
     }
@@ -188,9 +191,8 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
 
   function getRoute(state: StoryStateV1, availableChats: readonly AvailableChat[],
     command: ReturnType<typeof getNextStoryCommand>, wait: ReturnType<typeof inspectActionWait> | undefined): StoryRoute {
-    if (isMessageEvent(command)) return { status: "blocked", reason: "UNSUPPORTED_MESSAGE_EVENT" };
     if (wait?.status === "blocked") return wait;
-    if (command?.type === "message" || command?.type === "choice" || command?.type === "poll" || command?.type === "wait_for_action") {
+    if (isMessageEvent(command) || command?.type === "message" || command?.type === "choice" || command?.type === "poll" || command?.type === "wait_for_action") {
       const chat = availableChats.find(({ id }) => id === command.chat_id);
       if (!chat) return { status: "blocked", reason: "CHAT_LOCKED" };
       return { status: "chat", chat, waitingForChat: openChatId() !== chat.id };
@@ -204,12 +206,20 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     return { status: "idle" };
   }
 
-  function getChatHistory(chatId: string): readonly StoryMessageV1[] {
-    const state = options.readStory();
-    if (!getAvailableChats(game, state).some(({ id }) => id === chatId)) return [];
-    const deleted = new Set(state.messageEvents.deletions.map(item => item.messageId));
-    return state.messages.filter(({ chat_id }) => chat_id === chatId)
-      .map(message => deleted.has(message.message_id) ? deletedPlaceholder(message) : message);
+  function getChatHistory(chatId: string) {
+    return getChatMessageViews(game, options.readStory(), chatId);
+  }
+
+  function metaContent(chatId: string, messageId: string) {
+    const original = getDeletedMessageOriginal(game, options.readStory(), messageId);
+    if (!original || original.chat_id !== chatId) return;
+    const resource = original.media_id === undefined ? undefined : options.media?.resolve(original.media_id);
+    if (resource?.collectible && !collection.openedMediaIds.includes(resource.id)) return;
+    const attachment = resource && Object.freeze({
+      id: resource.id, kind: resource.kind, url: resource.url, mimeType: resource.mimeType,
+      nsfw: resource.nsfw, blur: resource.nsfw && (options.readBlur?.() ?? true),
+    });
+    return Object.freeze({ chatId, messageId, text: original.text, attachment });
   }
 
   function getGalleryResource(key: string): GameMediaResource | undefined {
@@ -217,6 +227,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   }
 
   function reset() {
+    metaViewer = undefined;
     context = { screen: "home" };
     contactContextToken = undefined;
     socialContextToken = undefined;
@@ -226,7 +237,24 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     scheduler.reset();
   }
 
+  function checkSpeed(messageSpeed: number) {
+    if (!Number.isFinite(messageSpeed) || messageSpeed <= 0) {
+      throw new RangeError("Скорость сообщений должна быть конечной и положительной.");
+    }
+  }
+
+  function applyReadingSettings(messageSpeed: number, enableAutoReplies: boolean) {
+    if (speed !== messageSpeed || autoReplies !== enableAutoReplies) chatAccess = undefined;
+    speed = messageSpeed;
+    autoReplies = enableAutoReplies;
+    refresh();
+  }
+
   return {
+    updateReading(messageSpeed: number, enableAutoReplies: boolean) {
+      checkSpeed(messageSpeed);
+      applyReadingSettings(messageSpeed, enableAutoReplies);
+    },
     update(next: PhoneContext, messageSpeed: number, enableAutoReplies: boolean): boolean {
       if (next.screen === "contacts" && !game.contacts) return false;
       if (next.screen === "chat" && !getAvailableChats(game, options.readStory()).some(({ id }) => id === next.chatId)) {
@@ -236,9 +264,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
           (next.postId !== undefined && !findSubscribedPublication(game.social, options.readStory().social, next.appId, next.postId)))) {
         return false;
       }
-      if (!Number.isFinite(messageSpeed) || messageSpeed <= 0) {
-        throw new RangeError("Скорость сообщений должна быть конечной и положительной.");
-      }
+      checkSpeed(messageSpeed);
       if (next.screen !== "contacts") contactContextToken = undefined;
       else if (context.screen !== "contacts") contactContextToken = Symbol();
       if (next.screen !== "social") socialContextToken = undefined;
@@ -246,9 +272,27 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
         socialContextToken = Symbol();
       }
       if (next.screen !== "chat" || openChatId() !== next.chatId) chatAccess = undefined;
+      metaViewer = undefined;
       context = { ...next };
-      speed = messageSpeed;
-      autoReplies = enableAutoReplies;
+      applyReadingSettings(messageSpeed, enableAutoReplies);
+      return true;
+    },
+    openMetaViewer({ chatId, messageId, contextToken }: MetaMessageAction): symbol | undefined {
+      if (openChatId() !== chatId || !chatAccess || chatAccess.contextToken !== contextToken ||
+          getChatToken(options.readStory().cursor) !== contextToken || !metaContent(chatId, messageId)) return;
+      chatAccess = undefined;
+      context = { screen: "blocked" };
+      metaViewer = { chatId, messageId, token: Symbol() };
+      refresh();
+      return metaViewer.token;
+    },
+    readMetaViewer(token: symbol) {
+      if (metaViewer && metaViewer.token === token) return metaContent(metaViewer.chatId, metaViewer.messageId);
+    },
+    closeMetaViewer(token: symbol): boolean {
+      if (!metaViewer || metaViewer.token !== token) return false;
+      context = { screen: "chat", chatId: metaViewer.chatId };
+      metaViewer = undefined;
       refresh();
       return true;
     },
@@ -260,6 +304,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       const route = getRoute(state, availableChats, command, wait);
       return {
         context: { ...context },
+        ...(openChatId() === null ? {} : { chatContextToken: getChatToken(state.cursor) }),
         ...(contactContextToken === undefined ? {} : { contactContextToken }),
         ...(socialContextToken === undefined ? {} : { socialContextToken }),
         availableChats,
@@ -362,8 +407,10 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       return scheduler.selectPollOption(cursor, chatId, messageId, optionId);
     },
     getMessageAttachment(chatId: string, messageId: string): GameMediaResource | undefined {
-      const id = getChatHistory(chatId).find(({ message_id }) => message_id === messageId)?.media_id;
-      if (id !== undefined) return options.media?.resolve(id);
+      const view = getMessageView(game, options.readStory(), messageId);
+      if (view && !view.deleted && view.chat_id === chatId && view.media_id !== undefined) {
+        return options.media?.resolve(view.media_id);
+      }
     },
     getCollection() {
       return collection;
