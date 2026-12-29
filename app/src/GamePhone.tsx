@@ -3,7 +3,7 @@ import { isMessageEvent } from "./game-package.ts";
 import type { GameMediaResolver, GameMediaResource } from "./game-media.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import { GameDialog, GameSaves } from "./GameSaves.tsx";
-import { Avatar, ContactList, ContactsIcon, MessageBody, PollPrompt, PollResult } from "./PhoneCards.tsx";
+import { AppTile, Avatar, ContactList, ContactsIcon, MessageBody, PollPrompt, PollResult } from "./PhoneCards.tsx";
 import { GameSocial } from "./GameSocial.tsx";
 import type { PersistentSession } from "./persistent-session.ts";
 import type { GallerySlot } from "./phone-playback.ts";
@@ -250,222 +250,231 @@ export function GamePhone({ game, session: playback, media, close }: {
   }
 
   return (
-    <main className="phone game-phone">
+    <main className="phone game-phone" data-screen={screen.screen}>
       <div className="game-clock"><time>{time.hhmm}</time><span>День {time.day}</span></div>
-      <header>
-        <h1 className={chat ? "game-avatar-label" : undefined}>
-          {chat && <Avatar image={chatAvatar(chat)} />}
-          {chat?.title ?? socialApp?.display_name ?? (screen.screen === "settings" ? "Настройки"
-          : screen.screen === "messenger" ? "Сообщения"
-          : screen.screen === "contacts" ? "Контакты"
-          : screen.screen === "gallery" ? "Галерея" : "Домой")}</h1>
-        {screen.screen !== "home" && <button disabled={saveBusy} onClick={() => navigate({ screen: "home" })}>Домой</button>}
-      </header>
-      {socialNotification && (
-        <aside className="game-social-banner" aria-label="Уведомление соцсети">
-          <button type="button" disabled={saveBusy || Boolean(close)} onClick={() => {
-            const target = playback.activateSocialNotification(socialNotification.key);
-            if (target) navigate(openSocialTarget({ kind: "post", ...target }, socialScreen));
-          }}>
-            <strong>{socialNotification.title}</strong>
-            <span>Новая публикация</span>
-          </button>
-          <button type="button" aria-label="Закрыть уведомление"
-            onClick={() => playback.dismissSocialNotification(socialNotification.key)}>×</button>
-        </aside>
-      )}
-      {error && <p className="error" role="alert">{error}</p>}
-      {autosave.status === "error" && (
-        <div className="error" role="alert">
-          <p>Есть несохранённые изменения. {String(autosave.error)}</p>
-          <button disabled={Boolean(close) || saveBusy}
-            onClick={() => { void playback.retryAutosave().catch(() => undefined); }}>Повторить запись</button>
-        </div>
-      )}
-      {screen.screen === "home" && (
-        <section className="home game-home">
-          <button onClick={() => navigate({ screen: "messenger" })}><span aria-hidden="true">✉</span> Сообщения</button>
-          <ContactsIcon configured={game.contacts !== undefined} open={() => navigate({ screen: "contacts" })} />
-          <button onClick={() => navigate({ screen: "gallery" })}><span aria-hidden="true">▧</span> Галерея</button>
-          <button onClick={() => navigate({ screen: "settings" })}><span aria-hidden="true">⚙</span> Настройки</button>
-          {socialApps.map(({ id, display_name }, index) => (
-            <button key={id} onClick={() => navigate({ screen: "social", appId: id })}>
-              <span aria-hidden="true">{index === 0 ? "◇" : "✦"}</span> {display_name}
+      <div className="game-app">
+        {screen.screen !== "home" && (
+          <header>
+            <h1 className={chat ? "game-avatar-label" : undefined}>
+              {chat && <Avatar image={chatAvatar(chat)} />}
+              {chat?.title ?? socialApp?.display_name ?? (screen.screen === "settings" ? "Настройки"
+                : screen.screen === "messenger" ? "Сообщения"
+                : screen.screen === "contacts" ? "Контакты"
+                : screen.screen === "gallery" ? "Галерея" : undefined)}
+            </h1>
+          </header>
+        )}
+        {socialNotification && (
+          <aside className="game-social-banner" aria-label="Уведомление соцсети">
+            <button type="button" disabled={saveBusy || Boolean(close)} onClick={() => {
+              const target = playback.activateSocialNotification(socialNotification.key);
+              if (target) navigate(openSocialTarget({ kind: "post", ...target }, socialScreen));
+            }}>
+              <strong>{socialNotification.title}</strong>
+              <span>Новая публикация</span>
             </button>
-          ))}
-        </section>
-      )}
-      {screen.screen === "contacts" && (
-        <ContactList contacts={playback.getContactView().contacts} open={(contactId, linkId) => {
-          if (!contactToken) return;
-          const target = playback.getContactDestination({ contactId, linkId, contextToken: contactToken });
-          if (target?.type === "chat") navigate({ screen: "chat", chatId: target.chatId });
-          if (target?.type === "social_profile") navigate(openSocialTarget({
-            kind: "profile", appId: target.appId, profileId: target.profileId,
-          }));
-        }} />
-      )}
-      {screen.screen === "messenger" && (
-        <section className="home game-chat-list" aria-label="Список переписок">
-          {availableChats.length === 0 && <p>Пока нет доступных переписок</p>}
-          {availableChats.map(entry => {
-            const { id, title } = entry;
-            const history = playback.getChatHistory(id);
-            const latest = history[history.length - 1];
-            const kind = latest?.media_id === undefined ? undefined :
-              game.media?.find(({ id }) => id === latest.media_id)?.kind;
-            const preview = [kind === "gif" ? "GIF" : kind === "image" ? "Изображение" : undefined, latest?.text]
-              .filter(Boolean).join(" · ");
-            return (
-              <button key={id} onClick={() => navigate({ screen: "chat", chatId: id })}>
-                <strong className="game-avatar-label"><Avatar image={chatAvatar(entry)} />{title}</strong>
-                {preview && <span className="game-chat-preview">{preview}</span>}
-                {route.status === "chat" && route.chat.id === id && <small>Продолжить историю</small>}
-              </button>
-            );
-          })}
-        </section>
-      )}
-      {screen.screen === "gallery" && (
-        <Gallery slots={playback.getGallery()} blur={blur} decodeError={decodeError}
-          open={(key) => openViewer(playback.getGalleryResource(key))} />
-      )}
-      {socialApp && socialScreen && (
-        <GameSocial key={socialApp.id} appId={socialApp.id} session={playback} resolveAvatar={media.resolveSocialAvatar}
-          destination={socialScreen.destination} openedPost={openedPost} contextToken={socialToken}
-          navigate={(destination) => navigate({ ...socialScreen, destination })}
-          renderAttachment={(postId, mediaId) => {
-            const resource = playback.getSocialAttachment(socialApp.id, postId, mediaId);
-            return resource && (
-              <button className="game-media-button" aria-label={`Открыть: ${mediaLabel(resource)}`}
-                onClick={() => openViewer(playback.getSocialAttachment(socialApp.id, postId, mediaId))}>
-                <MediaImage resource={resource} blur={blur} decodeError={decodeError} />
-              </button>
-            );
-          }} />
-      )}
-      {screen.screen === "settings" && (
-        <section className="home game-settings" aria-label="Настройки переписки">
-          <fieldset disabled={saveBusy}>
-            <legend>Скорость сообщений</legend>
-            {([0.5, 1, 2] as const).map((value) => (
-              <label key={value}>
-                <input type="radio" name="message-speed" checked={speed === value} onChange={() => playback.setSettings({ ...settings, speed: value })} />
-                {value}×
-              </label>
+            <button type="button" aria-label="Закрыть уведомление"
+              onClick={() => playback.dismissSocialNotification(socialNotification.key)}>×</button>
+          </aside>
+        )}
+        {error && <p className="error" role="alert">{error}</p>}
+        {autosave.status === "error" && (
+          <div className="error" role="alert">
+            <p>Есть несохранённые изменения. {String(autosave.error)}</p>
+            <button disabled={Boolean(close) || saveBusy}
+              onClick={() => { void playback.retryAutosave().catch(() => undefined); }}>Повторить запись</button>
+          </div>
+        )}
+        {screen.screen === "home" && (
+          <nav className="home game-home" aria-label="Приложения">
+            <AppTile icon="messenger" label="Сообщения" open={() => navigate({ screen: "messenger" })} />
+            <AppTile icon="gallery" label="Галерея" open={() => navigate({ screen: "gallery" })} />
+            <ContactsIcon configured={game.contacts !== undefined} open={() => navigate({ screen: "contacts" })} />
+            <AppTile icon="settings" label="Настройки" open={() => navigate({ screen: "settings" })} />
+            {socialApps.map(({ id, display_name }, index) => (
+              <AppTile key={id} icon={index === 0 ? "social" : "socialAlt"} label={display_name}
+                open={() => navigate({ screen: "social", appId: id })} />
             ))}
-          </fieldset>
-          <label>
-            <input type="checkbox" disabled={saveBusy} checked={autoReplies} onChange={(event) => playback.setSettings({ ...settings, autoReplies: event.target.checked })} />
-            Автоответ
-          </label>
-          <label>
-            <input type="checkbox" disabled={saveBusy} checked={blur} onChange={(event) => playback.setSettings({ ...settings, blur: event.target.checked })} />
-            Размытие взрослого содержимого
-          </label>
-          <label>
-            <input type="checkbox" disabled={saveBusy} checked={showChoiceConsequences}
-              onChange={(event) => playback.setSettings({ ...settings, showChoiceConsequences: event.target.checked })} />
-            Показывать последствия выбора
-          </label>
-          <GameSaves session={playback} busy={saveBusy} setBusy={setSaveBusy} goHome={() => navigate({ screen: "home" })} />
-        </section>
-      )}
-      {chat && (
-        <>
-          <button className="game-back" onClick={() => navigate({ screen: "messenger" })}>К списку переписок</button>
-          <section key={chat.id} ref={chatRegion} className="messages" aria-label="Переписка"
-            onPointerDown={beginGesture} onPointerMove={trackGesture} onPointerCancel={clearGesture}
-            onScroll={clearGesture} onWheel={clearGesture} onClick={accelerate}>
-            <ol>
-              {messages.map((message, index) => {
-                const result = results.get(message.message_id);
-                const sent = formatStoryMinutes(message.sentAtMinutes);
-                const previous = messages[index - 1];
-                const dayChanged = !previous || sent.day !== formatStoryMinutes(previous.sentAtMinutes).day;
-                const outgoing = message.sender_id === game.manifest.player_character_id;
-                const resource = message.media_id === undefined ? undefined :
-                  playback.getMessageAttachment(chat.id, message.message_id);
-                return (
-                  <Fragment key={message.message_id}>
-                    {dayChanged && <li className="game-day">День {sent.day}</li>}
-                    <li data-chat-message="" className={outgoing ? "message--outgoing" : undefined}>
-                      {(message.deleted || !outgoing || chat.member_ids.length > 2) && (
-                        <p className="message-sender game-avatar-label">
-                          <Avatar image={resolveCharacterAvatar(message.sender_id)} />
-                          {game.characters.find(({ id }) => id === message.sender_id)?.display_name}
-                        </p>
-                      )}
-                      {resource && (
-                        <button className="game-media-button" aria-label={`Открыть: ${mediaLabel(resource)}`}
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            openViewer(playback.getMessageAttachment(chat.id, message.message_id));
-                          }}>
-                          <MediaImage resource={resource} blur={blur} decodeError={decodeError} />
-                        </button>
-                      )}
-                      {result ? <PollResult result={result} /> : <MessageBody message={message} reveal={() => {
-                        gesture.current = null;
-                        const { chatContextToken } = playback.getView();
-                        if (chatContextToken) setMetaToken(playback.openMetaViewer({
-                          chatId: chat.id, messageId: message.message_id, contextToken: chatContextToken,
-                        }));
-                      }} />}
-                      <time className="message-time">{sent.hhmm}</time>
-                    </li>
-                  </Fragment>
-                );
-              })}
-            </ol>
-          </section>
-          {!error && requiredAction && (
-            <footer className="game-replies" aria-label="Обязательное действие">
-              <button onClick={() => {
-                const contextToken = playback.getView().actionWait?.contextToken;
-                if (!contextToken) return;
-                const target = playback.getActionWaitDestination({ cursor: requiredAction.cursor, contextToken });
-                if (target) navigate(openSocialTarget(target));
-              }}>
-                {requiredAction.action.type === "subscribe_social_profile"
-                  ? `Подписаться${subscriptionHandle ? ` на @${subscriptionHandle}` : ""}` : "Открыть публикацию"}
-              </button>
-            </footer>
-          )}
-          {!error && poll && poll.chat_id === activeChatId && (
-            <PollPrompt poll={poll} avatar={resolveCharacterAvatar(poll.sender_id)} hints={showChoiceConsequences} vote={playback.selectPollOption}
-              sender={game.characters.find(({ id }) => id === poll.sender_id)!.display_name} />
-          )}
-          {!error && choice && choice.chat_id === activeChatId && (
-            <footer className="game-replies" aria-label="Варианты ответа">
-              {choice.options.map((option) => (
-                <button key={option.id} onClick={() => playback.selectChoice(choice.cursor, option.id)}>
-                  {option.text}
-                  {showChoiceConsequences && option.consequence_hint && (
-                    <small className="game-reply-hint">{option.consequence_hint}</small>
-                  )}
+          </nav>
+        )}
+        {screen.screen === "contacts" && (
+          <ContactList contacts={playback.getContactView().contacts} open={(contactId, linkId) => {
+            if (!contactToken) return;
+            const target = playback.getContactDestination({ contactId, linkId, contextToken: contactToken });
+            if (target?.type === "chat") navigate({ screen: "chat", chatId: target.chatId });
+            if (target?.type === "social_profile") navigate(openSocialTarget({
+              kind: "profile", appId: target.appId, profileId: target.profileId,
+            }));
+          }} />
+        )}
+        {screen.screen === "messenger" && (
+          <section className="home game-chat-list" aria-label="Список переписок">
+            {availableChats.length === 0 && <p>Пока нет доступных переписок</p>}
+            {availableChats.map(entry => {
+              const { id, title } = entry;
+              const history = playback.getChatHistory(id);
+              const latest = history[history.length - 1];
+              const kind = latest?.media_id === undefined ? undefined :
+                game.media?.find(({ id }) => id === latest.media_id)?.kind;
+              const preview = [kind === "gif" ? "GIF" : kind === "image" ? "Изображение" : undefined, latest?.text]
+                .filter(Boolean).join(" · ");
+              return (
+                <button key={id} onClick={() => navigate({ screen: "chat", chatId: id })}>
+                  <strong className="game-avatar-label"><Avatar image={chatAvatar(entry)} />{title}</strong>
+                  {preview && <span className="game-chat-preview">{preview}</span>}
+                  {route.status === "chat" && route.chat.id === id && <small>Продолжить историю</small>}
                 </button>
+              );
+            })}
+          </section>
+        )}
+        {screen.screen === "gallery" && (
+          <Gallery slots={playback.getGallery()} blur={blur} decodeError={decodeError}
+            open={(key) => openViewer(playback.getGalleryResource(key))} />
+        )}
+        {socialApp && socialScreen && (
+          <GameSocial key={socialApp.id} appId={socialApp.id} session={playback} resolveAvatar={media.resolveSocialAvatar}
+            destination={socialScreen.destination} openedPost={openedPost} contextToken={socialToken}
+            navigate={(destination) => navigate({ ...socialScreen, destination })}
+            renderAttachment={(postId, mediaId) => {
+              const resource = playback.getSocialAttachment(socialApp.id, postId, mediaId);
+              return resource && (
+                <button className="game-media-button" aria-label={`Открыть: ${mediaLabel(resource)}`}
+                  onClick={() => openViewer(playback.getSocialAttachment(socialApp.id, postId, mediaId))}>
+                  <MediaImage resource={resource} blur={blur} decodeError={decodeError} />
+                </button>
+              );
+            }} />
+        )}
+        {screen.screen === "settings" && (
+          <section className="home game-settings" aria-label="Настройки переписки">
+            <fieldset disabled={saveBusy}>
+              <legend>Скорость сообщений</legend>
+              {([0.5, 1, 2] as const).map((value) => (
+                <label key={value}>
+                  <input type="radio" name="message-speed" checked={speed === value} onChange={() => playback.setSettings({ ...settings, speed: value })} />
+                  {value}×
+                </label>
               ))}
-            </footer>
-          )}
-          {!error && story.status === "ready" && next?.type === "message" && next.chat_id === activeChatId &&
-            next.sender_id === game.manifest.player_character_id && (
-            <footer className="game-replies">
-              <button onClick={() => playback.send(story.cursor)}>{next.text ?? "Отправить вложение"}</button>
-            </footer>
-          )}
-          {!error && route.status === "chat" && route.chat.id !== chat.id && (
-            <footer className="game-replies">
-              <button onClick={() => navigate({ screen: "chat", chatId: route.chat.id })}>
-                Продолжить в чате «{route.chat.title}»
-              </button>
-            </footer>
-          )}
-          {story.status === "story-completed" && (
-            <footer><p className="episode-end" role="status">История завершена</p></footer>
-          )}
-        </>
-      )}
+            </fieldset>
+            <label>
+              <input type="checkbox" disabled={saveBusy} checked={autoReplies} onChange={(event) => playback.setSettings({ ...settings, autoReplies: event.target.checked })} />
+              Автоответ
+            </label>
+            <label>
+              <input type="checkbox" disabled={saveBusy} checked={blur} onChange={(event) => playback.setSettings({ ...settings, blur: event.target.checked })} />
+              Размытие взрослого содержимого
+            </label>
+            <label>
+              <input type="checkbox" disabled={saveBusy} checked={showChoiceConsequences}
+                onChange={(event) => playback.setSettings({ ...settings, showChoiceConsequences: event.target.checked })} />
+              Показывать последствия выбора
+            </label>
+            <GameSaves session={playback} busy={saveBusy} setBusy={setSaveBusy} goHome={() => navigate({ screen: "home" })} />
+          </section>
+        )}
+        {chat && (
+          <>
+            <button className="game-back" onClick={() => navigate({ screen: "messenger" })}>К списку переписок</button>
+            <section key={chat.id} ref={chatRegion} className="messages" aria-label="Переписка"
+              onPointerDown={beginGesture} onPointerMove={trackGesture} onPointerCancel={clearGesture}
+              onScroll={clearGesture} onWheel={clearGesture} onClick={accelerate}>
+              <ol>
+                {messages.map((message, index) => {
+                  const result = results.get(message.message_id);
+                  const sent = formatStoryMinutes(message.sentAtMinutes);
+                  const previous = messages[index - 1];
+                  const dayChanged = !previous || sent.day !== formatStoryMinutes(previous.sentAtMinutes).day;
+                  const outgoing = message.sender_id === game.manifest.player_character_id;
+                  const resource = message.media_id === undefined ? undefined :
+                    playback.getMessageAttachment(chat.id, message.message_id);
+                  return (
+                    <Fragment key={message.message_id}>
+                      {dayChanged && <li className="game-day">День {sent.day}</li>}
+                      <li data-chat-message="" className={outgoing ? "message--outgoing" : undefined}>
+                        {(message.deleted || !outgoing || chat.member_ids.length > 2) && (
+                          <p className="message-sender game-avatar-label">
+                            <Avatar image={resolveCharacterAvatar(message.sender_id)} />
+                            {game.characters.find(({ id }) => id === message.sender_id)?.display_name}
+                          </p>
+                        )}
+                        {resource && (
+                          <button className="game-media-button" aria-label={`Открыть: ${mediaLabel(resource)}`}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              openViewer(playback.getMessageAttachment(chat.id, message.message_id));
+                            }}>
+                            <MediaImage resource={resource} blur={blur} decodeError={decodeError} />
+                          </button>
+                        )}
+                        {result ? <PollResult result={result} /> : <MessageBody message={message} reveal={() => {
+                          gesture.current = null;
+                          const { chatContextToken } = playback.getView();
+                          if (chatContextToken) setMetaToken(playback.openMetaViewer({
+                            chatId: chat.id, messageId: message.message_id, contextToken: chatContextToken,
+                          }));
+                        }} />}
+                        <time className="message-time">{sent.hhmm}</time>
+                      </li>
+                    </Fragment>
+                  );
+                })}
+              </ol>
+            </section>
+            {!error && requiredAction && (
+              <footer className="game-replies" aria-label="Обязательное действие">
+                <button onClick={() => {
+                  const contextToken = playback.getView().actionWait?.contextToken;
+                  if (!contextToken) return;
+                  const target = playback.getActionWaitDestination({ cursor: requiredAction.cursor, contextToken });
+                  if (target) navigate(openSocialTarget(target));
+                }}>
+                  {requiredAction.action.type === "subscribe_social_profile"
+                    ? `Подписаться${subscriptionHandle ? ` на @${subscriptionHandle}` : ""}` : "Открыть публикацию"}
+                </button>
+              </footer>
+            )}
+            {!error && poll && poll.chat_id === activeChatId && (
+              <PollPrompt poll={poll} avatar={resolveCharacterAvatar(poll.sender_id)} hints={showChoiceConsequences} vote={playback.selectPollOption}
+                sender={game.characters.find(({ id }) => id === poll.sender_id)!.display_name} />
+            )}
+            {!error && choice && choice.chat_id === activeChatId && (
+              <footer className="game-replies" aria-label="Варианты ответа">
+                {choice.options.map((option) => (
+                  <button key={option.id} onClick={() => playback.selectChoice(choice.cursor, option.id)}>
+                    {option.text}
+                    {showChoiceConsequences && option.consequence_hint && (
+                      <small className="game-reply-hint">{option.consequence_hint}</small>
+                    )}
+                  </button>
+                ))}
+              </footer>
+            )}
+            {!error && story.status === "ready" && next?.type === "message" && next.chat_id === activeChatId &&
+              next.sender_id === game.manifest.player_character_id && (
+              <footer className="game-replies">
+                <button onClick={() => playback.send(story.cursor)}>{next.text ?? "Отправить вложение"}</button>
+              </footer>
+            )}
+            {!error && route.status === "chat" && route.chat.id !== chat.id && (
+              <footer className="game-replies">
+                <button onClick={() => navigate({ screen: "chat", chatId: route.chat.id })}>
+                  Продолжить в чате «{route.chat.title}»
+                </button>
+              </footer>
+            )}
+            {story.status === "story-completed" && (
+              <footer><p className="episode-end" role="status">История завершена</p></footer>
+            )}
+          </>
+        )}
+      </div>
+      <div className="game-system-bar">
+        {screen.screen !== "home" && (
+          <button type="button" className="game-home-button" aria-label="Домой" disabled={saveBusy}
+            onClick={() => navigate({ screen: "home" })} />
+        )}
+      </div>
       {meta && metaToken && <MediaViewer meta={meta} blur={blur} decodeError={decodeError} close={() => {
         playback.closeMetaViewer(metaToken);
         setMetaToken(undefined);

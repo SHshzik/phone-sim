@@ -17,8 +17,46 @@ export function Avatar({ image }: { image?: LocalImageResource }) {
   </span>;
 }
 
+const appIcons = {
+  messenger: <path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm2 5h10M7 13h6" />,
+  gallery: <>
+    <rect x="3" y="4" width="18" height="16" rx="3" />
+    <circle cx="8" cy="9" r="1.5" />
+    <path d="m3.5 17 4-4 3 3 5-6 5 6" />
+  </>,
+  contacts: <>
+    <rect x="5" y="3" width="15" height="18" rx="3" />
+    <circle cx="12.5" cy="9" r="2" />
+    <path d="M9 16c0-3.5 7-3.5 7 0M3 8h2M3 16h2" />
+  </>,
+  settings: <>
+    <path d="M5 4v10m0 4v2M12 4v3m0 4v9M19 4v8m0 4v4" />
+    <circle cx="5" cy="16" r="2" /><circle cx="12" cy="9" r="2" /><circle cx="19" cy="14" r="2" />
+  </>,
+  social: <>
+    <rect x="3" y="5" width="18" height="14" rx="3" />
+    <circle cx="12" cy="12" r="3" />
+    <path d="M16.5 8.5h1" />
+  </>,
+  socialAlt: <>
+    <rect x="3" y="4" width="13" height="13" rx="2" />
+    <path d="M8 20h11a2 2 0 0 0 2-2V9m-15 4 2-2 2 2 3-4" />
+  </>,
+};
+
+export function AppTile({ icon, label, open }: { icon: keyof typeof appIcons; label: string; open: () => void }) {
+  return <button type="button" className="game-app-tile" onClick={open}>
+    <span className="game-app-icon" data-icon={icon} aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+        {appIcons[icon]}
+      </svg>
+    </span>
+    <span>{label}</span>
+  </button>;
+}
+
 export function ContactsIcon({ configured, open }: { configured: boolean; open: () => void }) {
-  return configured ? <button onClick={open}><span aria-hidden="true">☷</span> Контакты</button> : null;
+  return configured ? <AppTile icon="contacts" label="Контакты" open={open} /> : null;
 }
 
 export function ContactList({ contacts, open }: {

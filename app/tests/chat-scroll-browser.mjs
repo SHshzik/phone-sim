@@ -22,7 +22,8 @@ function check(condition, label) {
 }
 
 function button(label) {
-  const match = [...document.querySelectorAll("button")].find(node => node.textContent.trim() === label);
+  const match = [...document.querySelectorAll("button")].find(node =>
+    node.getAttribute("aria-label") === label || node.textContent.trim() === label);
   if (!match) throw new Error(`Кнопка «${label}» отсутствует`);
   return match;
 }
@@ -42,17 +43,24 @@ async function run() {
         { id: "hidden", character_id: "hidden", description: "Закрытый контакт", initially_available: false },
       ]);
       if (path === "social.json") return JSON.stringify({
-        apps: [{ id: "social", display_name: "Локальная лента" }],
+        apps: [
+          { id: "social", display_name: "Локальная лента" },
+          { id: "other", display_name: "Вторая лента" },
+        ],
         profiles: [
           { id: "alias", app_id: "social", handle: "alias", display_name: "Псевдоним", character_id: "mira", initially_available: true },
           { id: "author", app_id: "social", handle: "author", display_name: "Автор", avatar_path: "media/bench.webp", initially_available: true },
+          { id: "other_author", app_id: "other", handle: "other", display_name: "Другой автор", initially_available: true },
           { id: "hidden", app_id: "social", handle: "hidden", display_name: "Закрытый профиль", avatar_path: "media/bridge.JPG", initially_available: false },
         ],
-        posts: [{ id: "post", profile_id: "author", text: "Тестовый пост", initially_published: true, media_ids: [], comments: [
-          { id: "one", profile_id: "alias", text: "Первый комментарий" },
-          { id: "two", profile_id: "author", text: "Второй комментарий" },
-          { id: "three", profile_id: "hidden", text: "Закрытый комментарий" },
-        ] }],
+        posts: [
+          { id: "later", profile_id: "author", text: "Новый пост", initially_published: false, media_ids: [] },
+          { id: "post", profile_id: "author", text: "Тестовый пост", initially_published: true, media_ids: [], comments: [
+            { id: "one", profile_id: "alias", text: "Первый комментарий" },
+            { id: "two", profile_id: "author", text: "Второй комментарий" },
+            { id: "three", profile_id: "hidden", text: "Закрытый комментарий" },
+          ] },
+        ],
       });
       const file = await (await fetch(new URL(path, fixture))).json();
       if (path === "game.json") {
@@ -78,12 +86,16 @@ async function run() {
         ...["quick_a", "quick_b"].map(id => message(id)),
         message("photo", { media_id: "park_chat" }),
         { id: "reaction", type: "set_message_reaction", chat_id: chatId, target_message_id: "photo", sender_id: "guest", emoji: "👍" },
-        { id: "delete", type: "delete_message", chat_id: chatId, target_message_id: "photo", sender_id: "mira" },
+        { id: "delete", type: "delete_message", chat_id: chatId, target_message_id: "photo", sender_id: "mira", reveal_to_player: true },
         { id: "time", type: "advance_time", minutes: 1 },
         { id: "poll", type: "poll", chat_id: chatId, sender_id: "mira", message_id: "poll_result", question: "Где встречаемся?",
           options: [{ id: "park", text: "Парк" }, { id: "cafe", text: "Кафе" }], npc_votes: [], tie_break_order: ["park", "cafe"] },
         message("gif", { media_id: "fountain" }),
         message("last"),
+        { id: "publish", type: "publish_social_post", app_id: "social", post_id: "later" },
+        { id: "wait", type: "wait_for_action", chat_id: chatId,
+          action: { type: "subscribe_social_profile", app_id: "other", profile_id: "other_author" } },
+        message("resumed"),
       ];
       return JSON.stringify(file);
     },
@@ -96,13 +108,14 @@ async function run() {
   });
   let timer;
   let now = 0;
-  const open = async () => {
+  const open = async (packageData = game) => {
     const files = new Map();
-    const opened = await openPersistentSession(game, {
+    const key = ({ kind, slotId }) => slotId ?? kind;
+    const opened = await openPersistentSession(packageData, {
       media,
       repository: createSaveRepository({
-        read: async address => files.get(address.kind) ?? null,
-        write: async (address, json) => { files.set(address.kind, json); },
+        read: async address => files.get(key(address)) ?? null,
+        write: async (address, json) => { files.set(key(address), json); },
         listSlots: async () => [],
       }),
       savedAt: () => "2026-12-29T12:00:00Z",
@@ -116,7 +129,8 @@ async function run() {
     if (opened.status !== "ready") throw opened.error;
     return opened.session;
   };
-  const render = session => flushSync(() => root.render(createElement(GamePhone, { game, session, media })));
+  const render = (session, packageData = game) =>
+    flushSync(() => root.render(createElement(GamePhone, { game: packageData, session, media })));
   const deliver = (times = 1) => flushSync(() => {
     for (let index = 0; index < times; index++) {
       if (!timer) throw new Error("Нет запланированного шага");
@@ -132,12 +146,45 @@ async function run() {
   const fallback = node => node?.matches(".game-avatar") && !imagePath(node) && node.textContent === "";
   const start = session.getStory();
   const gallery = session.getGallery();
-  click(button("☷ Контакты"));
+  const homeTiles = () => [...document.querySelectorAll(".game-home button")].map(node => node.textContent.trim());
+  const clock = () => document.querySelector(".game-clock").textContent;
+  const systemBar = () => document.querySelector(".game-system-bar").getBoundingClientRect();
+  const homeLayout = () => {
+    const tile = button("Сообщения").getBoundingClientRect();
+    const next = button("Галерея").getBoundingClientRect();
+    return tile.top === next.top && tile.right <= next.left &&
+      getComputedStyle(document.querySelector(".game-phone")).backgroundColor === "rgb(232, 238, 241)";
+  };
+  check(homeTiles().join("|") === "Сообщения|Галерея|Контакты|Настройки|Локальная лента|Вторая лента" &&
+    homeLayout() && clock() === "09:00День 1" && !document.querySelector(".game-home-button"),
+    "Домой показывает сетку доступных приложений, одни сюжетные часы и пустую системную зону");
+  const galleryTile = button("Галерея");
+  galleryTile.focus();
+  check(document.activeElement === galleryTile && getComputedStyle(galleryTile).outlineWidth === "2px",
+    "Плитка доступна с клавиатуры и показывает фокус");
+  click(galleryTile);
+  const home = button("Домой");
+  const target = home.getBoundingClientRect();
+  check(document.querySelector(".game-gallery") && target.width >= 44 && target.height >= 44 &&
+    getComputedStyle(home).borderRadius === "50%" &&
+    Math.abs(target.left + target.right - systemBar().left - systemBar().right) < 1 &&
+    target.top >= systemBar().top, "В галерее одна центральная круглая кнопка Домой");
+  click(home);
+  click(button("Вторая лента"));
+  check(document.querySelector("header h1").textContent === "Вторая лента", "Вторая соцсеть открывается по авторскому имени");
+  click(button("Домой"));
+  click(button("Настройки"));
+  await frames();
+  click(button("Сохранить в слот 1"));
+  await frames();
+  check(!button("Загрузить слот 1").disabled && clock() === "09:00День 1", "В настройках доступен сохранённый слот");
+  click(button("Домой"));
+  click(button("Контакты"));
   check(uses(avatar(".game-contacts article:first-child .game-avatar"), "media/bench.webp") &&
     uses(avatar(".game-contacts article:nth-child(2) .game-avatar"), "media/bridge.JPG") &&
     document.querySelectorAll(".game-contacts article").length === 2, "Контакты учитывают приоритет и доступность");
   click(button("Домой"));
-  click(button("◇ Локальная лента"));
+  click(button("Локальная лента"));
   click(button("Профили"));
   const catalog = [...document.querySelectorAll(".game-social .game-social-card")];
   check(catalog.length === 2 && fallback(catalog[0].querySelector(".game-avatar")) &&
@@ -151,7 +198,7 @@ async function run() {
   check(comments.length === 2 && fallback(comments[0].querySelector(".game-avatar")) &&
     uses(comments[1], "media/bench.webp"), "Комментарии используют только аватары видимых профилей");
   click(button("Домой"));
-  click(button("✉ Сообщения"));
+  click(button("Сообщения"));
   check(fallback(avatar(".game-chat-list button:first-child .game-avatar")) &&
     uses(avatar(".game-chat-list button:nth-child(2) .game-avatar"), "media/bridge.JPG"), "Личный чат показывает собеседника, группа — серый круг");
   click(document.querySelector(".game-chat-list button:nth-child(2)"));
@@ -159,6 +206,14 @@ async function run() {
   click(button("К списку переписок"));
   click(document.querySelector(".game-chat-list button"));
   check(fallback(avatar("header .game-avatar")), "В заголовке группы серый круг");
+  const stale = timer;
+  click(button("Домой"));
+  flushSync(stale);
+  check(session.getView().context.screen === "home" && session.getChatHistory(chatId).length === 0 && !timer,
+    "Домой останавливает доставку в чат, включая старый callback");
+  click(button("Сообщения"));
+  click(document.querySelector(".game-chat-list button"));
+  const barBefore = systemBar();
   deliver(28);
   check(count() === 28 && bottom(), "Пакет доставок заканчивается внизу");
   check(uses(avatar("[data-chat-message] .game-avatar"),
@@ -212,6 +267,9 @@ async function run() {
   const attachment = photo.closest("button");
   region().scrollTop = 60;
   click(attachment);
+  const dialog = document.querySelector(".game-viewer");
+  check(dialog.matches(":modal") && dialog.getBoundingClientRect().bottom >= systemBar().bottom &&
+    session.getView().context.screen === "blocked", "Viewer занимает оболочку поверх системной зоны и ставит сюжет на паузу");
   click(button("Закрыть"));
   await frames();
   check(region().scrollTop === 60 && count() === 34, "Viewer возвращает к прежней позиции, без доставки");
@@ -219,10 +277,23 @@ async function run() {
   check(region().scrollTop === 60 && count() === 34 && region().querySelector(".game-reaction"), "Реакция сохраняет позицию");
   deliver();
   check(region().scrollTop === 60 && count() === 34 && region().textContent.includes("Сообщение удалено"), "Удаление сохраняет позицию");
+  click(button("Посмотреть удалённое сообщение"));
+  check(document.querySelector(".game-viewer:modal")?.textContent.includes("Только для игрока"),
+    "Мета-просмотр открывается поверх системной зоны");
+  click(button("Закрыть"));
   deliver();
   check(region().scrollTop === 60 && count() === 34 && document.querySelector(".game-clock time").textContent === "09:01",
     "Смена времени сохраняет позицию");
   check(uses(avatar(".game-poll .game-avatar"), "media/clouds.jpeg"), "Опрос показывает аватар организатора");
+  const replies = document.querySelector(".game-replies");
+  const replyArea = replies.getBoundingClientRect();
+  const park = button("Парк").getBoundingClientRect();
+  check(region().getBoundingClientRect().bottom <= replyArea.top &&
+    park.bottom <= replyArea.bottom && replyArea.bottom <= systemBar().top &&
+    barBefore.top === systemBar().top, "Часы и нижняя зона стабильны, видимый ответ расположен под историей");
+  replies.scrollTop = replies.scrollHeight;
+  check(button("Кафе").getBoundingClientRect().bottom <= replyArea.bottom, "Последний вариант доступен при прокрутке ответов");
+  replies.scrollTop = 0;
   click(button("Парк"));
   check(count() === 35 && bottom(), "Итоги опроса прокручивают историю как новая запись");
   region().scrollTop = 0;
@@ -234,8 +305,56 @@ async function run() {
   await gif.decode();
   await frames();
   check(count() === 0 && region().scrollTop === 0, "Загрузка GIF после смены чата не меняет чужую историю");
+  click(button("К списку переписок"));
+  click(document.querySelector(".game-chat-list button"));
+  deliver(2);
+  const notification = document.querySelector(".game-social-banner button");
+  check(notification?.textContent.includes("Новая публикация") && session.getView().actionWait?.status === "required",
+    "Публикация создаёт уведомление, пока обязательное действие ждёт в чате");
+  click(button("Домой"));
+  click(notification);
+  check(document.querySelector("header h1").textContent === "Локальная лента" &&
+    document.querySelector(".game-social").textContent.includes("Новый пост") &&
+    session.getView().actionWait?.status === "required", "Уведомление с Домой открывает нужный пост и сохраняет ожидание");
+  click(button("Назад"));
+  check(document.querySelector('.game-social[aria-label="Лента"]'), "Назад из поста возвращает в его ленту");
+  click(button("Домой"));
+  click(button("Сообщения"));
+  click(document.querySelector(".game-chat-list button"));
+  click(button("Подписаться на @other"));
+  check(document.querySelector("header h1").textContent === "Вторая лента" &&
+    document.querySelector(".game-social-identity").textContent.includes("Другой автор"),
+    "Обязательное действие ведёт к профилю во второй соцсети");
+  click(button("Подписаться"));
+  check(!timer, "Подписка не возобновляет доставку, пока открыт профиль");
+  click(button("Домой"));
+  click(button("Сообщения"));
+  click(document.querySelector(".game-chat-list button"));
+  deliver(2);
+  check(count() === 38 && bottom(), "Возврат в чат после обязательного действия продолжает историю");
+
+  click(button("Домой"));
+  click(button("Настройки"));
+  await frames();
+  click(button("Загрузить слот 1"));
+  click(button("Подтвердить"));
+  await frames();
+  check(homeTiles().length === 6 && clock() === "09:00День 1" && session.getChatHistory(chatId).length === 0,
+    "Загрузка слота возвращает на Домой и восстанавливает часы и историю");
+
+  click(button("Сообщения"));
+  click(document.querySelector(".game-chat-list button"));
   render(await open());
   check(count() === 0 && region().scrollTop === 0, "Замена сессии с открытым чатом");
+  click(button("Домой"));
+  const noContacts = { ...game, contacts: undefined };
+  render(await open(noContacts), noContacts);
+  check(!homeTiles().includes("Контакты"), "Домой скрывает Контакты без реестра");
+  const emptyContacts = { ...game, contacts: [] };
+  render(await open(emptyContacts), emptyContacts);
+  click(button("Контакты"));
+  check(document.querySelector(".game-contacts").textContent.includes("Пока нет доступных контактов"),
+    "Настроенные пустые Контакты доступны с Домой");
   result.dataset.status = "passed";
 }
 
