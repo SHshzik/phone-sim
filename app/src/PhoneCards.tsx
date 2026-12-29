@@ -63,20 +63,22 @@ export function ContactList({ contacts, open }: {
   contacts: Contacts["contacts"];
   open: (contactId: string, linkId: string) => void;
 }) {
-  return <section className="home game-contacts">
-    {!contacts.length && <p>Пока нет доступных контактов</p>}
+  return <section className="home game-contacts" aria-label="Список контактов">
+    {!contacts.length && <p className="game-contacts-empty">Пока нет доступных контактов</p>}
     {contacts.map(contact => (
       <article key={contact.id}>
-        <strong>
-          <Avatar image={contact.avatar} />
-          {contact.displayName}
-        </strong>
-        <p>{contact.description}</p>
-        {contact.links.map(link => (
-          <button key={link.id} onClick={() => open(contact.id, link.id)}>
-            {link.destination.type === "chat" ? "Чат" : "Профиль"} · {link.title}
-          </button>
-        ))}
+        <Avatar image={contact.avatar} />
+        <div className="game-contact-details">
+          <h2>{contact.displayName}</h2>
+          {contact.description && <p>{contact.description}</p>}
+          {contact.links.length > 0 && <div className="game-contact-actions">
+            {contact.links.map(link => (
+              <button type="button" key={link.id} onClick={() => open(contact.id, link.id)}>
+                {link.destination.type === "chat" ? "Чат" : "Профиль"} · {link.title}
+              </button>
+            ))}
+          </div>}
+        </div>
       </article>
     ))}
   </section>;

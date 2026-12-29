@@ -89,36 +89,41 @@ export function GameSaves({ session, goHome, busy, setBusy }: {
         const label = `Слот ${index + 1}`;
         const time = slot.status === "saved" ? formatStoryMinutes(slot.storyMinutes) : undefined;
         return (
-          <section className="game-save-slot" key={slot.slotId} aria-label={label}>
-            <h3>{label}</h3>
+          <section className="game-save-slot" key={slot.slotId} aria-label={label} data-state={slot.status}>
+            <div className="game-save-slot-heading">
+              <h3>{label}</h3>
+              {slot.status !== "error" && <span>{slot.status === "empty" ? "Пусто" : "Сохранено"}</span>}
+            </div>
             {slot.status === "error" ? <p role="alert">Слот недоступен. {String(slot.error)}</p> : (
               <>
-                {slot.status === "empty" ? <p>Пусто</p> : (
-                  <p>
-                    <time dateTime={slot.savedAt}>{new Date(slot.savedAt).toLocaleString("ru-RU")}</time><br />
-                    {slot.chapterId} / {slot.episodeId}<br />
-                    День {time?.day}, {time?.hhmm}
-                  </p>
-                )}
-                <button disabled={busy} aria-label={`Сохранить в слот ${index + 1}`} onClick={() => {
-                  if (slot.status === "saved") setConfirmation({ kind: "overwrite", slotId: slot.slotId });
-                  else void perform({ kind: "save", slotId: slot.slotId });
-                }}>Сохранить</button>
-                {" "}
-                <button disabled={busy || slot.status === "empty"} aria-label={`Загрузить слот ${index + 1}`}
-                  onClick={() => setConfirmation({ kind: "load", slotId: slot.slotId })}>Загрузить</button>
+                {slot.status === "saved" && <div className="game-save-slot-details">
+                  <p>День {time?.day} · {time?.hhmm}</p>
+                  <p>{slot.chapterId} / {slot.episodeId}</p>
+                  <time dateTime={slot.savedAt}>{new Date(slot.savedAt).toLocaleString("ru-RU")}</time>
+                </div>}
+                <div className="game-save-actions">
+                  <button type="button" disabled={busy} aria-label={`Сохранить в слот ${index + 1}`} onClick={() => {
+                    if (slot.status === "saved") setConfirmation({ kind: "overwrite", slotId: slot.slotId });
+                    else void perform({ kind: "save", slotId: slot.slotId });
+                  }}>Сохранить</button>
+                  <button type="button" disabled={busy || slot.status === "empty"} aria-label={`Загрузить слот ${index + 1}`}
+                    onClick={() => setConfirmation({ kind: "load", slotId: slot.slotId })}>Загрузить</button>
+                </div>
               </>
             )}
           </section>
         );
       })}
-      <button disabled={busy} onClick={() => setConfirmation({ kind: "new" })}>Новая игра</button>
+      <div className="game-save-new">
+        <button type="button" disabled={busy} onClick={() => setConfirmation({ kind: "new" })}>Новая игра</button>
+      </div>
       {confirmation && (
         <GameDialog title="Подтверждение" cancel={() => setConfirmation(undefined)}>
           <p>{prompt}</p>
-          <button autoFocus onClick={() => setConfirmation(undefined)}>Отмена</button>
-          {" "}
-          <button onClick={() => { void perform(confirmation); }}>Подтвердить</button>
+          <div className="game-save-actions">
+            <button type="button" autoFocus onClick={() => setConfirmation(undefined)}>Отмена</button>
+            <button type="button" onClick={() => { void perform(confirmation); }}>Подтвердить</button>
+          </div>
         </GameDialog>
       )}
     </section>

@@ -55,7 +55,7 @@ async function waitFor(predicate) {
 }
 
 // An external WebKitGTK runner can capture the current view and deliver native keys.
-async function viewerCheckpoint(stage) {
+async function checkpoint(stage) {
   if (!new URLSearchParams(location.search).has("viewer-checkpoints")) return;
   await frames();
   await new Promise(resolve => {
@@ -69,7 +69,11 @@ async function run() {
   const game = await loadValidatedGamePackage({
     async readText(path) {
       if (path === "contacts.json") return JSON.stringify([
-        { id: "mira", character_id: "mira", description: "Карточка Миры", initially_available: true, avatar_path: "media/bench.webp" },
+        { id: "mira", character_id: "mira", description: longText, initially_available: true, avatar_path: "media/bench.webp",
+          links: [
+            { id: "talk", type: "chat", chat_id: chatId, initially_revealed: true },
+            { id: "alias", type: "social_profile", app_id: "social", profile_id: "alias", initially_revealed: false },
+          ] },
         { id: "guest", character_id: "guest", description: "Карточка Льва", initially_available: true },
         { id: "hidden", character_id: "hidden", description: "Закрытый контакт", initially_available: false },
       ]);
@@ -123,7 +127,7 @@ async function run() {
       if (path === "characters.json") {
         file[1].avatar_path = "media/clouds.jpeg";
         file.push({ id: "guest", display_name: "Лев", avatar_path: "media/bridge.JPG" });
-        file.push({ id: "hidden", display_name: "Закрытый персонаж", avatar_path: "media/bench.webp" });
+        file.push({ id: "hidden", display_name: "Сосед" + "ДлинноеИмя".repeat(7) });
       }
       if (path === "chats.json") {
         file[0].title = "Поездка " + "ДлинноеНазвание".repeat(5);
@@ -158,6 +162,8 @@ async function run() {
         ] },
         message("private", { text: "Скрытый оригинал", media_id: "post_city" }),
         { id: "delete_private", type: "delete_message", chat_id: chatId, target_message_id: "private", sender_id: "mira" },
+        { id: "unlock_neighbor", type: "unlock_contact", contact_id: "hidden" },
+        { id: "known_alias", type: "reveal_contact_link", contact_id: "mira", link_id: "alias" },
       ];
       return JSON.stringify(file);
     },
@@ -171,14 +177,19 @@ async function run() {
   let timer;
   let now = 0;
   let writeCount = 0;
-  const open = async (packageData = game) => {
-    const files = new Map();
+  let failSlotWrite = false;
+  const persisted = new Map();
+  const open = async (packageData = game, files = new Map()) => {
     const key = ({ kind, slotId }) => slotId ?? kind;
     const opened = await openPersistentSession(packageData, {
       media,
       repository: createSaveRepository({
         read: async address => files.get(key(address)) ?? null,
-        write: async (address, json) => { writeCount++; files.set(key(address), json); },
+        write: async (address, json) => {
+          if (failSlotWrite && address.slotId === "slot-2") throw new Error("Тестовая ошибка записи");
+          writeCount++;
+          files.set(key(address), json);
+        },
         listSlots: async () => [],
       }),
       savedAt: () => "2026-12-29T12:00:00Z",
@@ -201,7 +212,7 @@ async function run() {
     }
   });
 
-  const session = await open();
+  let session = await open(game, persisted);
   render(session);
   const avatar = selector => document.querySelector(selector);
   const firstChat = () => document.querySelector(".game-chat-list button");
@@ -229,8 +240,8 @@ async function run() {
     `${label}: полноэкранный просмотр с размытием и паузой`);
     action.focus();
     check(document.activeElement === action, `${label}: действие получает фокус с клавиатуры`);
-  if (label === "Чат") await viewerCheckpoint("chat-key");
-  if (label === "Галерея") await viewerCheckpoint("gallery-blurred");
+    if (label === "Чат") await checkpoint("chat-key");
+    if (label === "Галерея") await checkpoint("gallery-blurred");
     if (revealButton()) click(action);
     await session.flush();
     check(!revealButton() && !viewer().querySelector(".game-media-blurred") &&
@@ -239,7 +250,7 @@ async function run() {
       JSON.stringify(session.getGallery()) === slots && writeCount === savedWrites &&
       document.activeElement === button("Закрыть"),
     `${label}: раскрытие действует внутри просмотра, сохраняет паузу, настройку, состояние и файлы`);
-    if (label === "Галерея") await viewerCheckpoint("gallery-revealed");
+    if (label === "Галерея") await checkpoint("gallery-revealed");
   }
   const socialArea = () => document.querySelector(".game-social");
   const commentsArea = () => document.querySelector(".game-social-comments");
@@ -248,7 +259,7 @@ async function run() {
   const imagePath = node => node?.querySelector("img")?.getAttribute("src");
   const uses = (node, path) => imagePath(node) === resourceUrl(path).href;
   const fallback = node => node?.matches(".game-avatar") && !imagePath(node) && node.textContent === "";
-  const start = session.getStory();
+  let start = session.getStory();
   const gallery = session.getGallery();
   const homeTiles = () => [...document.querySelectorAll(".game-home button")].map(node => node.textContent.trim());
   const clock = () => document.querySelector(".game-clock").textContent;
@@ -288,15 +299,94 @@ async function run() {
     button("Лента").getAttribute("aria-pressed") === "true" && socialLayout(), "Пустая лента остаётся читаемой");
   click(button("Домой"));
   click(button("Настройки"));
+  const settingsArea = () => document.querySelector(".game-settings");
+  const toggles = () => [...settingsArea().querySelectorAll('input[type="checkbox"]')];
+  const rates = () => [...settingsArea().querySelectorAll('input[type="radio"]')];
+  const slot = index => settingsArea().querySelector(`[aria-label="Слот ${index}"]`);
+  const alignInSettings = node => {
+    const area = settingsArea();
+    area.scrollTop += node.getBoundingClientRect().top - area.getBoundingClientRect().top;
+  };
+  const shownIn = (node, region) => {
+    const box = node.getBoundingClientRect();
+    const area = region.getBoundingClientRect();
+    return box.top >= area.top - 1 && box.bottom <= area.bottom + 1 && box.height >= 44;
+  };
+  const confirmation = () => document.querySelector(".game-saves dialog:modal");
+  const settingGroups = () => [...settingsArea().querySelectorAll(".game-settings-group > legend")];
+  check(settingGroups().map(node => node.textContent).join("|") === "Воспроизведение|Отображение" &&
+    rates().length === 3 && rates()[1].checked && toggles().map(node => node.checked).join() === "false,true,false",
+  "Настройки сгруппированы, показаны фактические начальные значения");
+  click(rates()[0]);
+  check(session.getSettings().speed === 0.5, "Выбор 0,5× меняет скорость");
+  click(rates()[2]);
+  toggles().forEach(click);
+  await session.flush();
+  check(session.getSettings().speed === 2 && session.getSettings().autoReplies &&
+    !session.getSettings().blur && session.getSettings().showChoiceConsequences && !timer &&
+    session.getStory() === start && persisted.has("profile"), "Все четыре параметра изменяются через UI и сохраняются в профиле");
+  click(button("Домой"));
+  session = await open(game, persisted);
+  start = session.getStory();
+  render(session);
+  click(button("Настройки"));
+  check(rates()[2].checked && toggles().map(node => node.checked).join() === "true,false,true",
+    "Новая сессия восстанавливает все четыре параметра из своего хранилища");
+  click(rates()[1]);
+  toggles().forEach(click);
+  await session.flush();
+  await checkpoint("settings-top");
   await waitFor(() => document.querySelector('[aria-label="Сохранить в слот 1"]'));
+  check([1, 2, 3].every(index => slot(index).dataset.state === "empty" && button(`Загрузить слот ${index}`).disabled),
+    "Настройки показывают три пустых слота с доступным сохранением");
   click(button("Сохранить в слот 1"));
   await waitFor(() => document.querySelector('[aria-label="Загрузить слот 1"]:enabled'));
-  check(!button("Загрузить слот 1").disabled && clock() === "09:00День 1", "В настройках доступен сохранённый слот");
+  check(slot(1).dataset.state === "saved" && slot(1).textContent.includes("День 1 · 09:00") &&
+    slot(1).textContent.includes("chapter / attachments") && slot(1).querySelector('time[datetime]') &&
+    !button("Загрузить слот 1").disabled && clock() === "09:00День 1", "Сохранённый слот показывает дату, главу, эпизод и сюжетное время");
+  alignInSettings(settingsArea().querySelector(".game-saves h2"));
+  await checkpoint("settings-slots");
+  const savedSlot = persisted.get("slot-1");
+  click(button("Сохранить в слот 1"));
+  check(confirmation()?.textContent.includes("заменит снимок") && document.activeElement === button("Отмена"),
+    "Перезапись требует подтверждения, исходный фокус на отмене");
+  click(button("Отмена"));
+  check(!confirmation() && persisted.get("slot-1") === savedSlot, "Отмена сохраняет прежний снимок");
+  const writesBeforeOverwrite = writeCount;
+  click(button("Сохранить в слот 1"));
+  click(button("Подтвердить"));
+  await waitFor(() => !button("Сохранить в слот 1").disabled);
+  check(writeCount === writesBeforeOverwrite + 1 && slot(1).dataset.state === "saved",
+    "Подтверждённая перезапись сохраняет снимок в тот же слот");
+  failSlotWrite = true;
+  click(button("Сохранить в слот 2"));
+  await waitFor(() => settingsArea().querySelector(".game-saves [role=alert]"));
+  failSlotWrite = false;
+  check(slot(2).dataset.state === "empty" && !persisted.has("slot-2") &&
+    settingsArea().querySelector(".game-saves [role=alert]").textContent.includes("Не удалось выполнить операцию"),
+  "Ошибка записи видна в настройках и не занимает слот");
+  settingsArea().scrollTop = settingsArea().scrollHeight;
+  await frames();
+  check(settingsArea().scrollTop > 0 && noHorizontalScroll(settingsArea()) && noHorizontalScroll(document.querySelector(".game-app")) &&
+    shownIn(button("Новая игра"), settingsArea()) && shownIn(button("Загрузить слот 3"), settingsArea()) &&
+    button("Домой").getBoundingClientRect().top >= systemBar().top &&
+    document.querySelector(".game-clock").getBoundingClientRect().top >= 0 && clock() === "09:00День 1" && !timer,
+  "Прокрутка настроек открывает последние действия, сохраняя часы, Домой и паузу");
+  click(button("Новая игра"));
+  check(confirmation()?.textContent.includes("автосохранение будет заменено"), "Новая игра требует подтверждения");
+  click(button("Отмена"));
   click(button("Домой"));
   click(button("Контакты"));
   check(uses(avatar(".game-contacts article:first-child .game-avatar"), "media/bench.webp") &&
     uses(avatar(".game-contacts article:nth-child(2) .game-avatar"), "media/bridge.JPG") &&
-    document.querySelectorAll(".game-contacts article").length === 2, "Контакты учитывают приоритет и доступность");
+    document.querySelectorAll(".game-contacts article").length === 2 &&
+    !document.querySelector(".game-contacts").textContent.includes(longProfile) &&
+    document.querySelectorAll(".game-contact-actions button").length === 1 &&
+    noHorizontalScroll(document.querySelector(".game-contacts")) && !timer,
+  "Контакты соблюдают авторский порядок, приоритет аватаров и скрывают недоступные связи");
+  click(document.querySelector(".game-contact-actions button"));
+  check(document.querySelector(".game-phone").dataset.screen === "chat" && timer,
+    "Доступная ссылка контакта открывает сюжетный чат");
   click(button("Домой"));
   click(button("Локальная лента"));
   click(button("Профили"));
@@ -561,7 +651,7 @@ async function run() {
     Math.abs(photoTile.height - lockedTile.height) < 1,
   "Галерея сохраняет авторскую группу, порядок, одинаковые размеры слотов и глобальный blur");
   await galleryGif.decode();
-  await viewerCheckpoint("gallery");
+  await checkpoint("gallery");
   click(galleryGif.closest("button"));
   check(document.querySelector('.game-viewer img[alt="GIF"]') &&
     !session.getStory().social.viewedPostIds.includes("other_post"), "Просмотр GIF из галереи не отмечает публикацию");
@@ -641,9 +731,27 @@ async function run() {
     session.getMessageAttachment(chatId, "private") === undefined && count() === 40,
     "Удалённый оригинал недоступен без разрешения автора");
 
+  deliver(2);
+  click(button("Домой"));
+  click(button("Контакты"));
+  const contacts = document.querySelector(".game-contacts");
+  const linkedProfile = contacts.querySelector(".game-contact-actions button:nth-child(2)");
+  check(contacts.querySelectorAll("article").length === 3 && linkedProfile?.textContent.includes(longProfile) &&
+    fallback(contacts.querySelector("article:last-child .game-avatar")) &&
+    noHorizontalScroll(contacts) && [...contacts.querySelectorAll("article")].every(noHorizontalScroll) && !timer,
+  "Сюжетное открытие добавляет контакт с серым аватаром и разрешённый профиль без переполнения");
+  await checkpoint("contacts");
+  click(linkedProfile);
+  check(socialArea().querySelector(".game-social-identity").textContent.includes(longProfile) && !timer,
+    "Раскрытая ссылка открывает правильный социальный профиль и сохраняет паузу");
+
   click(button("Домой"));
   click(button("Настройки"));
   await waitFor(() => document.querySelector('[aria-label="Загрузить слот 1"]:enabled'));
+  click(button("Загрузить слот 1"));
+  check(confirmation()?.textContent.includes("заменит текущее прохождение"), "Загрузка требует подтверждения");
+  click(button("Отмена"));
+  check(!confirmation() && clock() === "09:01День 1", "Отмена загрузки сохраняет текущее время");
   click(button("Загрузить слот 1"));
   click(button("Подтвердить"));
   await waitFor(() => document.querySelector(".game-home"));

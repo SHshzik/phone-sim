@@ -388,29 +388,44 @@ export function GamePhone({ game, session: playback, media, close }: {
             }} />
         )}
         {screen.screen === "settings" && (
-          <section className="home game-settings" aria-label="Настройки переписки">
-            <fieldset disabled={saveBusy}>
-              <legend>Скорость сообщений</legend>
-              {([0.5, 1, 2] as const).map((value) => (
-                <label key={value}>
-                  <input type="radio" name="message-speed" checked={speed === value} onChange={() => playback.setSettings({ ...settings, speed: value })} />
-                  {value}×
+          <section className="home game-settings" aria-label="Параметры игры">
+            <fieldset className="game-settings-group" disabled={saveBusy}>
+              <legend>Воспроизведение</legend>
+              <div className="game-settings-panel">
+                <fieldset className="game-settings-speed">
+                  <legend>Скорость сообщений</legend>
+                  <div className="game-settings-rates">
+                    {([0.5, 1, 2] as const).map((value) => (
+                      <label key={value}>
+                        <input type="radio" name="message-speed" checked={speed === value}
+                          onChange={() => playback.setSettings({ ...settings, speed: value })} />
+                        {value.toLocaleString("ru-RU")}×
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <label className="game-settings-row">
+                  Автоотправка единственного ответа
+                  <input type="checkbox" checked={autoReplies}
+                    onChange={(event) => playback.setSettings({ ...settings, autoReplies: event.target.checked })} />
                 </label>
-              ))}
+              </div>
             </fieldset>
-            <label>
-              <input type="checkbox" disabled={saveBusy} checked={autoReplies} onChange={(event) => playback.setSettings({ ...settings, autoReplies: event.target.checked })} />
-              Автоответ
-            </label>
-            <label>
-              <input type="checkbox" disabled={saveBusy} checked={blur} onChange={(event) => playback.setSettings({ ...settings, blur: event.target.checked })} />
-              Размытие взрослого содержимого
-            </label>
-            <label>
-              <input type="checkbox" disabled={saveBusy} checked={showChoiceConsequences}
-                onChange={(event) => playback.setSettings({ ...settings, showChoiceConsequences: event.target.checked })} />
-              Показывать последствия выбора
-            </label>
+            <fieldset className="game-settings-group" disabled={saveBusy}>
+              <legend>Отображение</legend>
+              <div className="game-settings-panel">
+                <label className="game-settings-row">
+                  Размытие взрослого содержимого
+                  <input type="checkbox" checked={blur}
+                    onChange={(event) => playback.setSettings({ ...settings, blur: event.target.checked })} />
+                </label>
+                <label className="game-settings-row">
+                  Показывать последствия выбора
+                  <input type="checkbox" checked={showChoiceConsequences}
+                    onChange={(event) => playback.setSettings({ ...settings, showChoiceConsequences: event.target.checked })} />
+                </label>
+              </div>
+            </fieldset>
             <GameSaves session={playback} busy={saveBusy} setBusy={setSaveBusy} goHome={() => navigate({ screen: "home" })} />
           </section>
         )}
