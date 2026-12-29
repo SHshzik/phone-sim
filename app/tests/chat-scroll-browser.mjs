@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { GamePhone } from "../src/GamePhone.tsx";
-import { loadValidatedGamePackage } from "../src/game-package-validation.ts";
+import { GamePackageValidationError, loadValidatedGamePackage } from "../src/game-package-validation.ts";
 import { prepareGameMedia } from "../src/game-media.ts";
 import { openPersistentSession } from "../src/persistent-session.ts";
 import { createSaveRepository } from "../src/platform/save-repository.ts";
@@ -15,6 +15,13 @@ const chatId = "park_chat";
 const longText = "https://example.invalid/" + "a".repeat(90);
 const longChoice = "Подтвердить" + "я".repeat(65);
 const choiceHint = "Продолжить разговор позже";
+const longProfile = "Псевдоним" + "ДлинноеИмя".repeat(7);
+const longComment = "Комментарий" + "а".repeat(95);
+const postPhotos = {
+  "media/post-city.png": new URL("../game-social-comments/media/02_city.png", document.baseURI),
+  "media/post-coffee.png": new URL("../game-social-comments/media/01_coffee.png", document.baseURI),
+};
+const resourceUrl = path => postPhotos[path] ?? new URL(path, fixture);
 const message = (id, fields = {}) => ({
   id, type: "message", message_id: id, chat_id: chatId, sender_id: "mira", text: id, ...fields,
 });
@@ -51,18 +58,33 @@ async function run() {
           { id: "other", display_name: "Вторая лента" },
         ],
         profiles: [
-          { id: "alias", app_id: "social", handle: "alias", display_name: "Псевдоним", character_id: "mira", initially_available: true },
-          { id: "author", app_id: "social", handle: "author", display_name: "Автор", avatar_path: "media/bench.webp", initially_available: true },
+          { id: "alias", app_id: "social", handle: "alias".repeat(9), display_name: longProfile, character_id: "mira", initially_available: true },
+          { id: "author", app_id: "social", handle: "author", display_name: "Автор", avatar_path: "media/bench.webp",
+            description: longText, initially_available: true },
           { id: "other_author", app_id: "other", handle: "other", display_name: "Другой автор", initially_available: true },
           { id: "hidden", app_id: "social", handle: "hidden", display_name: "Закрытый профиль", avatar_path: "media/bridge.JPG", initially_available: false },
         ],
         posts: [
           { id: "later", profile_id: "author", text: "Новый пост", initially_published: false, media_ids: [] },
-          { id: "post", profile_id: "author", text: "Тестовый пост", initially_published: true, media_ids: [], comments: [
-            { id: "one", profile_id: "alias", text: "Первый комментарий" },
-            { id: "two", profile_id: "author", text: "Второй комментарий" },
-            { id: "three", profile_id: "hidden", text: "Закрытый комментарий" },
-          ] },
+          { id: "post", profile_id: "author", text: "Тестовый пост", initially_published: true, media_ids: [],
+            comments: [
+              { id: "one", profile_id: "alias", text: "Первый комментарий" },
+              { id: "two", profile_id: "author", text: "Второй комментарий" },
+              { id: "three", profile_id: "hidden", text: "Закрытый комментарий" },
+            ],
+            comment_options: [{ id: "thanks", text: "Спасибо за запись" }],
+          },
+          { id: "photos", profile_id: "author", text: longText, initially_published: true, media_ids: ["post_city", "post_coffee"],
+            comment_options: [{ id: "ask", text: "Спросить о снимках", next_node_id: "answer" }],
+            comment_story: { nodes: [
+              { id: "answer", replies: [{ id: "reply", profile_id: "author", text: "Снимки сделаны утром" }], options: [
+                { id: "finish", text: longComment, next_node_id: "end" },
+                { id: "leave", text: "Поблагодарить" },
+              ] },
+              { id: "end", replies: [{ id: "reply", profile_id: "alias", text: "Увидимся завтра" }] },
+            ] },
+          },
+          { id: "other_post", profile_id: "other_author", text: "Запись второй сети", initially_published: true, media_ids: ["fountain"] },
         ],
       });
       const file = await (await fetch(new URL(path, fixture))).json();
@@ -70,9 +92,12 @@ async function run() {
         file.initial_chat_ids = [chatId, "another"];
         Object.assign(file.files, { contacts: "contacts.json", social: "social.json" });
       }
-      if (path === "media.json") return JSON.stringify(file
-        .filter(({ id }) => ["park_chat", "fountain"].includes(id))
-        .map(item => item.id === "park_chat" ? { ...item, nsfw: true } : item));
+      if (path === "media.json") return JSON.stringify([
+        ...file.filter(({ id }) => ["park_chat", "fountain"].includes(id))
+          .map(item => item.id === "park_chat" ? { ...item, nsfw: true } : item),
+        { id: "post_city", kind: "image", path: "media/post-city.png", nsfw: true },
+        { id: "post_coffee", kind: "image", path: "media/post-coffee.png" },
+      ]);
       if (path === "characters.json") {
         file[1].avatar_path = "media/clouds.jpeg";
         file.push({ id: "guest", display_name: "Лев", avatar_path: "media/bridge.JPG" });
@@ -102,6 +127,8 @@ async function run() {
         { id: "publish", type: "publish_social_post", app_id: "social", post_id: "later" },
         { id: "wait", type: "wait_for_action", chat_id: chatId,
           action: { type: "subscribe_social_profile", app_id: "other", profile_id: "other_author" } },
+        { id: "wait_view", type: "wait_for_action", chat_id: chatId,
+          action: { type: "view_social_post", app_id: "other", post_id: "other_post" } },
         message("resumed"),
         { id: "long_choice", type: "choice", chat_id: chatId, options: [
           { id: "long", message_id: "long_answer", text: longChoice, consequence_hint: choiceHint },
@@ -115,8 +142,8 @@ async function run() {
   });
   const media = await prepareGameMedia(game, {
     find: path => ({
-      url: new URL(path, fixture).href,
-      readBytes: async () => new Uint8Array(await (await fetch(new URL(path, fixture))).arrayBuffer()),
+      url: resourceUrl(path).href,
+      readBytes: async () => new Uint8Array(await (await fetch(resourceUrl(path))).arrayBuffer()),
     }),
   });
   let timer;
@@ -157,8 +184,12 @@ async function run() {
   const firstChat = () => document.querySelector(".game-chat-list button");
   const preview = () => firstChat()?.querySelector(".game-chat-preview");
   const noHorizontalScroll = element => element.scrollWidth <= element.clientWidth;
+  const socialArea = () => document.querySelector(".game-social");
+  const commentsArea = () => document.querySelector(".game-social-comments");
+  const socialLayout = () => noHorizontalScroll(socialArea()) &&
+    noHorizontalScroll(document.querySelector(".game-app")) && socialArea().getBoundingClientRect().bottom <= systemBar().top;
   const imagePath = node => node?.querySelector("img")?.getAttribute("src");
-  const uses = (node, path) => imagePath(node) === new URL(path, fixture).href;
+  const uses = (node, path) => imagePath(node) === resourceUrl(path).href;
   const fallback = node => node?.matches(".game-avatar") && !imagePath(node) && node.textContent === "";
   const start = session.getStory();
   const gallery = session.getGallery();
@@ -176,8 +207,9 @@ async function run() {
     "Домой показывает сетку доступных приложений, одни сюжетные часы и пустую системную зону");
   const galleryTile = button("Галерея");
   galleryTile.focus();
-  check(document.activeElement === galleryTile && getComputedStyle(galleryTile).outlineWidth === "2px",
-    "Плитка доступна с клавиатуры и показывает фокус");
+  check(document.activeElement === galleryTile &&
+    (!galleryTile.matches(":focus-visible") || getComputedStyle(galleryTile).outlineWidth === "2px"),
+  "Плитка получает фокус и показывает его в клавиатурном режиме");
   click(galleryTile);
   const home = button("Домой");
   const target = home.getBoundingClientRect();
@@ -188,6 +220,8 @@ async function run() {
   click(home);
   click(button("Вторая лента"));
   check(document.querySelector("header h1").textContent === "Вторая лента", "Вторая соцсеть открывается по авторскому имени");
+  check(socialArea().textContent === "В ленте пока нет публикаций." &&
+    button("Лента").getAttribute("aria-pressed") === "true" && socialLayout(), "Пустая лента остаётся читаемой");
   click(button("Домой"));
   click(button("Настройки"));
   await frames();
@@ -202,17 +236,73 @@ async function run() {
   click(button("Домой"));
   click(button("Локальная лента"));
   click(button("Профили"));
+  button("Профили").focus();
+  check(button("Профили").getAttribute("aria-pressed") === "true" && document.activeElement === button("Профили") &&
+    (!button("Профили").matches(":focus-visible") || getComputedStyle(button("Профили")).outlineWidth === "2px"),
+  "Выбранный раздел выделен и получает фокус");
   const catalog = [...document.querySelectorAll(".game-social .game-social-card")];
   check(catalog.length === 2 && fallback(catalog[0].querySelector(".game-avatar")) &&
     uses(catalog[1], "media/bench.webp"), "Псевдоним не раскрывает аватар персонажа, закрытый профиль скрыт");
+  check(catalog[0].textContent.includes(longProfile) && noHorizontalScroll(catalog[0]) && socialLayout(),
+    "Длинное имя помещается без горизонтальной прокрутки");
   check(session.getStory() === start && JSON.stringify(session.getGallery()) === JSON.stringify(gallery),
     "Показ аватаров не меняет историю и галерею");
   click(catalog[1]);
+  check(socialArea().textContent.includes(longText) && !socialArea().querySelector(".game-social-post") &&
+    socialLayout(), "Профиль до подписки показывает описание без публикаций");
   click(button("Подписаться"));
-  click(button("Открыть публикацию"));
+  const [textPost, photos] = socialArea().querySelectorAll(".game-social-post");
+  check(socialArea().querySelector("[role=status]").textContent === "Вы подписаны" &&
+    !textPost.querySelector(".game-social-media") && !socialArea().textContent.includes("Новый пост") &&
+    photos.querySelector("time").dateTime === "09:00", "Подписка открывает опубликованные записи, текст без рамки медиа");
+  const photoButtons = [...photos.querySelectorAll(".game-social-media button")];
+  await Promise.all(photoButtons.map(node => node.querySelector("img").decode()));
+  check(photoButtons.length === 2 && uses(photoButtons[0], "media/post-city.png") && uses(photoButtons[1], "media/post-coffee.png") &&
+    photoButtons[0].querySelector(".game-media-blurred") && !photoButtons[1].querySelector(".game-media-blurred") &&
+    getComputedStyle(photoButtons[0].querySelector("img")).objectFit === "contain" &&
+    photoButtons[0].clientWidth > photos.clientWidth * 0.8 && socialLayout(),
+  "Несколько вложений занимают ширину поста, идут по порядку и сохраняют пропорции и blur");
+  const collection = JSON.stringify(session.getGallery());
+  const cursor = session.getStory().cursor;
+  const like = photos.querySelector(".game-social-like");
+  click(like);
+  check(like.getAttribute("aria-pressed") === "true" && like.textContent.includes("♥") &&
+    !session.getStory().social.viewedPostIds.length, "Лайк в списке заметен и не подтверждает просмотр");
+  click(photoButtons[0]);
+  check(document.querySelector(".game-viewer .game-media-blurred") && !session.getStory().social.viewedPostIds.length &&
+    session.getView().context.screen === "blocked", "Открытие фото сохраняет blur, паузу и отсутствие просмотра поста");
+  click(button("Закрыть"));
+  click(photoButtons[1]);
+  check(uses(document.querySelector(".game-viewer"), "media/post-coffee.png"), "Второе вложение открывается отдельно");
+  click(button("Закрыть"));
+  click(button("Открыть публикацию: Тестовый пост"));
   const comments = [...document.querySelectorAll(".game-social-comments li")];
   check(comments.length === 2 && fallback(comments[0].querySelector(".game-avatar")) &&
-    uses(comments[1], "media/bench.webp"), "Комментарии используют только аватары видимых профилей");
+    uses(comments[1], "media/bench.webp") && socialLayout() &&
+    session.getStory().social.viewedPostIds.join(",") === "post", "Экран поста учитывает просмотр и только видимых авторов");
+  click(button("Спасибо за запись"));
+  check(commentsArea().querySelector(".game-social-comment-player").textContent.includes("Спасибо за запись") &&
+    !commentsArea().querySelector("button"), "Одиночный комментарий выделяется, варианты после отправки скрыты");
+  click(button("Назад"));
+  check(socialArea().querySelector(".game-social-profile"), "Назад из записи возвращает в профиль");
+  click(button(`Открыть публикацию: ${longText}`));
+  check(socialArea().querySelector(".game-social-like").getAttribute("aria-pressed") === "true",
+    "Лайк одинаково виден в отдельной записи");
+  click(button("Спросить о снимках"));
+  check(commentsArea().textContent.includes("Снимки сделаны утром") && !commentsArea().textContent.includes("Увидимся завтра") &&
+    commentsArea().querySelectorAll("button").length === 2, "История показывает только текущие ответы и варианты");
+  click(button("Домой"));
+  click(button("Локальная лента"));
+  click(button(`Открыть публикацию: ${longText}`));
+  const choice = button(longComment);
+  choice.scrollIntoView({ block: "nearest" });
+  await frames();
+  check(noHorizontalScroll(choice) && socialLayout() && choice.getBoundingClientRect().bottom <= systemBar().top &&
+    !timer && clock() === "09:00День 1", "Длинный вариант доступен после возврата, часы и основная история на паузе");
+  click(choice);
+  check(commentsArea().textContent.includes("Увидимся завтра") && !commentsArea().querySelector("button") &&
+    session.getStory().cursor === cursor && JSON.stringify(session.getGallery()) === collection,
+  "Локальный диалог завершается без новых открытий галереи и продвижения сюжетного курсора");
   click(button("Домой"));
   click(button("Сообщения"));
   const title = firstChat().querySelector(".game-chat-title");
@@ -380,8 +470,38 @@ async function run() {
   click(button("Подписаться"));
   check(!timer, "Подписка не возобновляет доставку, пока открыт профиль");
   click(button("Домой"));
+  click(button("Галерея"));
+  const galleryGif = document.querySelector('.game-gallery img[alt="GIF"]');
+  click(galleryGif.closest("button"));
+  check(document.querySelector('.game-viewer img[alt="GIF"]') &&
+    !session.getStory().social.viewedPostIds.includes("other_post"), "Просмотр GIF из галереи не отмечает публикацию");
+  click(button("Закрыть"));
+  click(button("Домой"));
   click(button("Сообщения"));
-  click(document.querySelector(".game-chat-list button"));
+  click(firstChat());
+  deliver();
+  check(session.getView().actionWait?.status === "required" && !timer,
+    "Ожидание обязательного поста сохраняется после подписки и открытия GIF в галерее");
+  click(button("Домой"));
+  click(button("Вторая лента"));
+  check(socialArea().querySelectorAll(".game-social-post").length === 1 &&
+    socialArea().querySelector(".game-social-like").getAttribute("aria-pressed") === "false" &&
+    socialArea().textContent.includes("Запись второй сети") && !socialArea().textContent.includes("Тестовый пост") && socialLayout(),
+  "Вторая сеть использует те же карточки с независимыми подписками и лайками");
+  click(socialArea().querySelector(".game-social-media button"));
+  check(document.querySelector('.game-viewer img[alt="GIF"]')?.getAttribute("src").endsWith("fountain.gif") &&
+    !session.getStory().social.viewedPostIds.includes("other_post"), "Лента открывает исходный GIF без подтверждения просмотра");
+  click(button("Закрыть"));
+  click(button("Домой"));
+  click(button("Сообщения"));
+  click(firstChat());
+  click(button("Открыть публикацию"));
+  check(socialArea().textContent.includes("Запись второй сети") &&
+    session.getStory().social.viewedPostIds.includes("other_post") &&
+    session.getView().actionWait?.status === "satisfied" && !timer, "Только открытие обязательной записи удовлетворяет ожидание");
+  click(button("Домой"));
+  click(button("Сообщения"));
+  click(firstChat());
   deliver(2);
   check(count() === 38 && bottom(), "Возврат в чат после обязательного действия продолжает историю");
   const choices = document.querySelector('[aria-label="Варианты ответа"]');
@@ -441,4 +561,7 @@ async function run() {
 run().catch(error => {
   result.dataset.status = "failed";
   result.textContent += `\n✗ ${error}\n${error.stack ?? ""}`;
+  if (error instanceof GamePackageValidationError) {
+    result.textContent += "\n" + error.errors.map(({ message }) => message).join("\n");
+  }
 });

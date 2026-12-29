@@ -96,7 +96,7 @@ input { accent-color: var(--color-accent); }
 .home { padding: var(--space-4); }
 .messages { flex: 1; overflow-y: auto; padding: var(--space-4); }
 .messages > ol { list-style: none; padding: 0; margin: 0; }
-.messages li, .result, .game-social-comments li {
+.messages li, .result {
   width: fit-content;
   max-width: 90%;
   box-sizing: border-box;
@@ -406,17 +406,32 @@ input { accent-color: var(--color-accent); }
 @media (max-width: 260px) {
   .game-home { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-.game-social-tabs { display: flex; gap: var(--space-2); padding: var(--space-2) var(--space-4); }
-.game-social-tabs button { flex: 1; }
+.game-phone[data-screen="social"] .game-app > header { padding-block: var(--space-2); }
+.game-social-tabs {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+.game-social-tabs button[aria-pressed] { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.game-social-tabs [aria-pressed="true"] { font-weight: 650; color: var(--color-text); }
+.game-social-back { color: var(--color-accent); }
+.game-social-back span { font-size: 1.25em; line-height: 1; }
 .game-social {
+  flex: 1;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--space-3);
+  padding: var(--space-3);
   overflow: auto;
   overflow-wrap: anywhere;
+  background: var(--color-canvas);
+  line-height: 1.45;
 }
 .game-social-card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   min-width: 0;
   padding: var(--space-3);
@@ -425,11 +440,67 @@ input { accent-color: var(--color-accent); }
   background: var(--color-surface);
   text-align: left;
 }
-button.game-social-card { border-color: var(--color-control-border); }
 .game-social p { margin: 0; white-space: pre-wrap; }
+.game-social > p { padding: var(--space-2); color: var(--color-muted); }
 .game-social small, .game-social time { color: var(--color-muted); font-size: var(--text-small); }
 .game-social-identity { display: flex; align-items: center; gap: var(--space-2); }
-.game-social-identity small { display: block; }
+.game-social-name {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.game-social-post-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+}
+.game-social-post-heading .game-social-identity { min-width: 0; flex: 1 1 9rem; }
+.game-social time { font-variant-numeric: tabular-nums; }
+.game-social-media {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+.game-social-media .game-media-frame { display: block; aspect-ratio: auto; }
+.game-social-media .game-media-frame img {
+  display: block;
+  height: auto;
+  max-height: min(60vh, 24rem);
+}
+.game-social-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.game-social-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  font-size: var(--text-small);
+}
+.game-social-actions svg { width: var(--space-4); height: var(--space-4); }
+.game-social-like span { font-size: 1.25em; line-height: 1; }
+.game-social-like[aria-pressed="true"] { color: var(--color-positive); }
+.game-social-profile-row { border-color: var(--color-control-border); }
+.game-social-profile-description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--text-small);
+}
+.game-social-profile > button { justify-self: start; color: var(--color-accent); }
+.game-social-subscription[data-subscribed="true"] {
+  justify-self: start;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--color-positive);
+  background: var(--color-bubble-outgoing);
+}
 .game-avatar-label { display: flex; align-items: center; gap: var(--space-2); }
 .game-avatar {
   display: inline-block;
@@ -461,8 +532,12 @@ button.game-social-card { border-color: var(--color-control-border); }
 
 .game-social-comments {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
-  overflow-wrap: anywhere;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
 }
 
 .game-social-comments h2 {
@@ -489,7 +564,14 @@ button.game-social-card { border-color: var(--color-control-border); }
 }
 
 .game-social-comments li p {
-  margin: var(--space-1) 0 0;
+  margin: var(--space-1) 0 0 calc(var(--size-avatar) + var(--space-2));
+}
+.game-social-comment-options { display: grid; gap: var(--space-2); }
+.game-social-comment-options button {
+  min-width: 0;
+  text-align: left;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .game-contacts { overflow: auto; overflow-wrap: anywhere; }
