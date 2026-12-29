@@ -1,0 +1,868 @@
+{
+  "id": "club_night",
+  "commands": [
+    {
+      "id": "line_001",
+      "type": "message",
+      "message_id": "line_001",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "КАТЬ"
+    },
+    {
+      "id": "line_002",
+      "type": "message",
+      "message_id": "line_002",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "КАТЮХААА"
+    },
+    {
+      "id": "line_003",
+      "type": "message",
+      "message_id": "line_003",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Ты живая там?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_004",
+      "type": "message",
+      "message_id": "line_004",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Курсач пишу.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_005",
+      "type": "message",
+      "message_id": "line_005",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "А МЫ УЖЕ В КЛУБЕ"
+    },
+    {
+      "id": "line_006",
+      "type": "message",
+      "message_id": "line_006",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Тут охуенно"
+    },
+    {
+      "id": "line_007",
+      "type": "message",
+      "message_id": "line_007",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "advance_minutes": 1,
+      "media_id": "purple"
+    },
+    {
+      "id": "line_008",
+      "type": "message",
+      "message_id": "line_008",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Очень информативно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_009",
+      "type": "message",
+      "message_id": "line_009",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Это танцпол."
+    },
+    {
+      "id": "line_010",
+      "type": "message",
+      "message_id": "line_010",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Я догадалась.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_011",
+      "type": "message",
+      "message_id": "line_011",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Зря ты не пошла."
+    },
+    {
+      "id": "line_012",
+      "type": "message",
+      "message_id": "line_012",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Я завтра сдаю работу.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_013",
+      "type": "message",
+      "message_id": "line_013",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "А мы заказали коктейльчики.",
+      "advance_minutes": 6
+    },
+    {
+      "id": "line_014",
+      "type": "message",
+      "message_id": "line_014",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "У моего сверху какая-то трава."
+    },
+    {
+      "id": "line_015",
+      "type": "message",
+      "message_id": "line_015",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Мята?",
+      "advance_minutes": 2
+    },
+    {
+      "id": "line_016",
+      "type": "message",
+      "message_id": "line_016",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Я не ботаник."
+    },
+    {
+      "id": "line_017",
+      "type": "message",
+      "message_id": "line_017",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "О вкусно кстати",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_018",
+      "type": "message",
+      "message_id": "line_018",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Слушай, тут парнишка симпатичный.",
+      "advance_minutes": 11
+    },
+    {
+      "id": "line_019",
+      "type": "message",
+      "message_id": "line_019",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Ща сфоткаю незаметно."
+    },
+    {
+      "id": "line_020",
+      "type": "message",
+      "message_id": "line_020",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "advance_minutes": 1,
+      "media_id": "ear"
+    },
+    {
+      "id": "line_021",
+      "type": "message",
+      "message_id": "line_021",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Ухо приличное.",
+      "advance_minutes": 2
+    },
+    {
+      "id": "line_022",
+      "type": "message",
+      "message_id": "line_022",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "ДА БЛИН"
+    },
+    {
+      "id": "line_023",
+      "type": "message",
+      "message_id": "line_023",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Он повернулся."
+    },
+    {
+      "id": "line_024",
+      "type": "message",
+      "message_id": "line_024",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Ему лет двадцать пять на вид.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_025",
+      "type": "message",
+      "message_id": "line_025",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Поздравляю.",
+      "advance_minutes": 2
+    },
+    {
+      "id": "line_026",
+      "type": "message",
+      "message_id": "line_026",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "А у тебя как?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_027",
+      "type": "message",
+      "message_id": "line_027",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Пишу про методы оценки экономической эффективности предприятия.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_028",
+      "type": "message",
+      "message_id": "line_028",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Фу."
+    },
+    {
+      "id": "line_029",
+      "type": "message",
+      "message_id": "line_029",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "У моего коктейля экономическая эффективность очень высокая.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_030",
+      "type": "message",
+      "message_id": "line_030",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Рада за него.",
+      "advance_minutes": 2
+    },
+    {
+      "id": "line_031",
+      "type": "message",
+      "message_id": "line_031",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "ОНИ ПОСТАВИЛИ НАШУ ПЕСНЮ",
+      "advance_minutes": 7
+    },
+    {
+      "id": "line_032",
+      "type": "message",
+      "message_id": "line_032",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "🎤 [Голосовое сообщение, 0:27]",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_033",
+      "type": "message",
+      "message_id": "line_033",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Я не буду это слушать.",
+      "advance_minutes": 2
+    },
+    {
+      "id": "line_034",
+      "type": "message",
+      "message_id": "line_034",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Там я пою."
+    },
+    {
+      "id": "line_035",
+      "type": "message",
+      "message_id": "line_035",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Тем более.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_036",
+      "type": "message",
+      "message_id": "line_036",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Сука ты конечно"
+    },
+    {
+      "id": "line_037",
+      "type": "message",
+      "message_id": "line_037",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Люблю тебя",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_038",
+      "type": "message",
+      "message_id": "line_038",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Взаимно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_039",
+      "type": "message",
+      "message_id": "line_039",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Мне купили коктейль.",
+      "advance_minutes": 11
+    },
+    {
+      "id": "line_040",
+      "type": "message",
+      "message_id": "line_040",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Кто?",
+      "advance_minutes": 2
+    },
+    {
+      "id": "line_041",
+      "type": "message",
+      "message_id": "line_041",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Ухо."
+    },
+    {
+      "id": "line_042",
+      "type": "message",
+      "message_id": "line_042",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "А.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_043",
+      "type": "message",
+      "message_id": "line_043",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Его Дима зовут."
+    },
+    {
+      "id": "line_044",
+      "type": "message",
+      "message_id": "line_044",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Он программист.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_045",
+      "type": "message",
+      "message_id": "line_045",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Может он тебе курсач напишет?"
+    },
+    {
+      "id": "line_046",
+      "type": "message",
+      "message_id": "line_046",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Я не на программиста учусь.",
+      "advance_minutes": 2
+    },
+    {
+      "id": "line_047",
+      "type": "message",
+      "message_id": "line_047",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Ну он же умный наверное."
+    },
+    {
+      "id": "line_048",
+      "type": "message",
+      "message_id": "line_048",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Подожди",
+      "advance_minutes": 12
+    },
+    {
+      "id": "line_049",
+      "type": "message",
+      "message_id": "line_049",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Тут еще один"
+    },
+    {
+      "id": "line_050",
+      "type": "message",
+      "message_id": "line_050",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "advance_minutes": 1,
+      "media_id": "white_shirt"
+    },
+    {
+      "id": "line_051",
+      "type": "message",
+      "message_id": "line_051",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Тебе какой больше нравится?"
+    },
+    {
+      "id": "line_052",
+      "type": "message",
+      "message_id": "line_052",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Этот хотя бы целиком в кадре.",
+      "advance_minutes": 4
+    },
+    {
+      "id": "line_053",
+      "type": "message",
+      "message_id": "line_053",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Это Артем.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_054",
+      "type": "message",
+      "message_id": "line_054",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "У него красивые руки."
+    },
+    {
+      "id": "line_055",
+      "type": "message",
+      "message_id": "line_055",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Насть, я пытаюсь написать вторую главу.",
+      "advance_minutes": 2
+    },
+    {
+      "id": "line_056",
+      "type": "message",
+      "message_id": "line_056",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "А у меня тут любовный треугольник намечается."
+    },
+    {
+      "id": "line_057",
+      "type": "message",
+      "message_id": "line_057",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Соболезную обоим.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_058",
+      "type": "message",
+      "message_id": "line_058",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "АХАХАХАХАХА"
+    },
+    {
+      "id": "line_059",
+      "type": "message",
+      "message_id": "line_059",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Я Диме показала",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_060",
+      "type": "message",
+      "message_id": "line_060",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Он тоже смеется"
+    },
+    {
+      "id": "line_061",
+      "type": "message",
+      "message_id": "line_061",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Ты можешь не показывать посторонним нашу переписку?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_062",
+      "type": "message",
+      "message_id": "line_062",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Могу"
+    },
+    {
+      "id": "line_063",
+      "type": "message",
+      "message_id": "line_063",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Катюнь",
+      "advance_minutes": 14
+    },
+    {
+      "id": "line_064",
+      "type": "message",
+      "message_id": "line_064",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "А ты знала что у людей очень красивые ключицы?"
+    },
+    {
+      "id": "line_065",
+      "type": "message",
+      "message_id": "line_065",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Настя, сколько ты выпила?",
+      "advance_minutes": 3
+    },
+    {
+      "id": "line_066",
+      "type": "message",
+      "message_id": "line_066",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Два"
+    },
+    {
+      "id": "line_067",
+      "type": "message",
+      "message_id": "line_067",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "И один",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_068",
+      "type": "message",
+      "message_id": "line_068",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Но тот маленький"
+    },
+    {
+      "id": "line_069",
+      "type": "message",
+      "message_id": "line_069",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Попей воды.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_070",
+      "type": "message",
+      "message_id": "line_070",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Я танцую",
+      "advance_minutes": 9
+    },
+    {
+      "id": "line_071",
+      "type": "message",
+      "message_id": "line_071",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "advance_minutes": 1,
+      "media_id": "shoe"
+    },
+    {
+      "id": "line_072",
+      "type": "message",
+      "message_id": "line_072",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Ой это моя нога"
+    },
+    {
+      "id": "line_073",
+      "type": "message",
+      "message_id": "line_073",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Узнала.",
+      "advance_minutes": 3
+    },
+    {
+      "id": "line_074",
+      "type": "message",
+      "message_id": "line_074",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Кать а ты меня любиш?",
+      "advance_minutes": 14
+    },
+    {
+      "id": "line_075",
+      "type": "message",
+      "message_id": "line_075",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Да.",
+      "advance_minutes": 2
+    },
+    {
+      "id": "line_076",
+      "type": "message",
+      "message_id": "line_076",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "А если бы я была червяком"
+    },
+    {
+      "id": "line_077",
+      "type": "message",
+      "message_id": "line_077",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Настя.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_078",
+      "type": "message",
+      "message_id": "line_078",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Ну маленьким таким"
+    },
+    {
+      "id": "line_079",
+      "type": "message",
+      "message_id": "line_079",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "С глазами"
+    },
+    {
+      "id": "line_080",
+      "type": "message",
+      "message_id": "line_080",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Посадила бы в горшок с фикусом.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_081",
+      "type": "message",
+      "message_id": "line_081",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "БЛЯ Я ПЛАЧУ"
+    },
+    {
+      "id": "line_082",
+      "type": "message",
+      "message_id": "line_082",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Дима спрошивает что случилось",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_083",
+      "type": "message",
+      "message_id": "line_083",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Я сказала што ты меня в фикус посадиш"
+    },
+    {
+      "id": "line_084",
+      "type": "message",
+      "message_id": "line_084",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Господи.",
+      "advance_minutes": 2
+    },
+    {
+      "id": "line_085",
+      "type": "message",
+      "message_id": "line_085",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Артем женат оказца",
+      "advance_minutes": 15
+    },
+    {
+      "id": "line_086",
+      "type": "message",
+      "message_id": "line_086",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Какая трагедия.",
+      "advance_minutes": 3
+    },
+    {
+      "id": "line_087",
+      "type": "message",
+      "message_id": "line_087",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "У НЕГО КОЛЬЦО"
+    },
+    {
+      "id": "line_088",
+      "type": "message",
+      "message_id": "line_088",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "А руки ведь красивые",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_089",
+      "type": "message",
+      "message_id": "line_089",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Мир несправедлив"
+    },
+    {
+      "id": "line_090",
+      "type": "message",
+      "message_id": "line_090",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Мир переживёт.",
+      "advance_minutes": 2
+    },
+    {
+      "id": "line_091",
+      "type": "message",
+      "message_id": "line_091",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Кать я заказала картошку",
+      "advance_minutes": 16
+    },
+    {
+      "id": "line_092",
+      "type": "message",
+      "message_id": "line_092",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "advance_minutes": 6,
+      "media_id": "fries"
+    },
+    {
+      "id": "line_093",
+      "type": "message",
+      "message_id": "line_093",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Первая нормальная фотография за весь вечер.",
+      "advance_minutes": 3
+    },
+    {
+      "id": "line_094",
+      "type": "message",
+      "message_id": "line_094",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Я домой хочу",
+      "advance_minutes": 20
+    },
+    {
+      "id": "line_095",
+      "type": "message",
+      "message_id": "line_095",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Вызывай такси. Скинь номер машины.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_096",
+      "type": "message",
+      "message_id": "line_096",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Уже вызвала",
+      "advance_minutes": 2
+    },
+    {
+      "id": "line_097",
+      "type": "message",
+      "message_id": "line_097",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Завтра придешь ко мне?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_098",
+      "type": "message",
+      "message_id": "line_098",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Если сдам курсач.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "line_099",
+      "type": "message",
+      "message_id": "line_099",
+      "chat_id": "nastya",
+      "sender_id": "nastya",
+      "text": "Ты сдашь. Ты у меня такая умная. Самая умная моя картошечка."
+    },
+    {
+      "id": "line_100",
+      "type": "message",
+      "message_id": "line_100",
+      "chat_id": "nastya",
+      "sender_id": "katya",
+      "text": "Спокойной ночи, алкоголичка ❤️",
+      "advance_minutes": 1
+    }
+  ]
+}

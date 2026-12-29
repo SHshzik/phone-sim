@@ -1,0 +1,32 @@
+[
+  {
+    "id": "purple",
+    "kind": "image",
+    "path": "media/purple.jpg",
+    "collectible": false
+  },
+  {
+    "id": "ear",
+    "kind": "image",
+    "path": "media/ear.jpg",
+    "collectible": false
+  },
+  {
+    "id": "white_shirt",
+    "kind": "image",
+    "path": "media/white_shirt.jpg",
+    "collectible": false
+  },
+  {
+    "id": "shoe",
+    "kind": "image",
+    "path": "media/shoe.jpg",
+    "collectible": false
+  },
+  {
+    "id": "fries",
+    "kind": "image",
+    "path": "media/fries.jpg",
+    "collectible": false
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "format_version": 1,
+  "id": "coursework_photos",
+  "title": "Курсач",
+  "player_character_id": "katya",
+  "start_episode_id": "club_night",
+  "start_time": "21:03",
+  "initial_chat_ids": [
+    "nastya"
+  ],
+  "files": {
+    "characters": "characters.json",
+    "chats": "chats.json",
+    "media": "media.json"
+  },
+  "chapters": [
+    {
+      "id": "night",
+      "episodes": [
+        {
+          "id": "club_night",
+          "file": "club_night.json"
+        }
+      ]
+    }
+  ]
+}
