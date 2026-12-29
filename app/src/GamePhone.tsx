@@ -275,7 +275,16 @@ export function GamePhone({ game, session: playback, media, close }: {
   }
 
   return (
-    <main className="phone game-phone" data-screen={screen.screen}>
+    <main className="phone game-phone" data-screen={screen.screen}
+      onPointerDownCapture={(event) => {
+        // WebKit can carry :focus-visible through the dialog's focus transfers after a pointer click.
+        event.currentTarget.dataset.pointerFocus = "";
+      }}
+      onKeyDownCapture={(event) => {
+        if (["Tab", "Enter", " ", "Escape", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+          delete event.currentTarget.dataset.pointerFocus;
+        }
+      }}>
       <div className="game-clock"><time>{time.hhmm}</time><span>День {time.day}</span></div>
       <div className="game-app">
         {screen.screen !== "home" && (

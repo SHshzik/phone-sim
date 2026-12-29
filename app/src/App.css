@@ -72,6 +72,10 @@ button:focus-visible, input:focus-visible {
 }
 input { accent-color: var(--color-accent); }
 
+.game-phone[data-pointer-focus] :is(button, input[type="radio"], input[type="checkbox"]):focus {
+  outline-style: none;
+}
+
 .phone {
   box-sizing: border-box;
   width: min(100%, 400px, max(280px, 63vh));
