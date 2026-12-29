@@ -1,9 +1,11 @@
+import type { BoundaryIndex, CommentPositions, StoryBoundary } from "./local-impact.ts";
 import type { SocialAppV1, SocialCommandV1, SocialCommentOptionV1, SocialProfileV1, SocialRegistryV1, WaitForActionCommandV1 } from "./game-package.ts";
 import { resolveCommentStory, type CommentStoryChoice, type CommentStoryProgress } from "./social-comment-story.ts";
 
 export type SocialPublicationV1 = Readonly<{ postId: string; publishedAtMinutes: number }>;
 type SubmittedSocialComment = Readonly<{ postId: string; commentOptionId: string }>;
 type SocialFacts = Readonly<{
+  commentPositions?: CommentPositions;
   subscribedProfileIds: readonly string[];
   viewedPostIds: readonly string[];
   likedPostIds: readonly string[];
@@ -61,7 +63,34 @@ export const emptySocialFacts: SocialFacts = Object.freeze({
   commentStories: Object.freeze([]),
 });
 
-export function readSocialFacts(actual: unknown, allowLegacy: boolean): SocialFacts | undefined {
+function readPositions(value: unknown): CommentPositions | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const rows = [];
+  const seen = new Set<string>();
+  for (const row of value as unknown[]) {
+    if (!isRecord(row) || !hasFields(row, "postId", "positions") || typeof row.postId !== "string" ||
+        seen.has(row.postId) || !Array.isArray(row.positions)) return undefined;
+    seen.add(row.postId);
+    const positions = [];
+    let exact = false;
+    for (const stamp of row.positions as unknown[]) {
+      if (!isRecord(stamp)) return undefined;
+      const { episodeId, commandId, status, upperBound } = stamp;
+      if (!hasFields(stamp, "episodeId", "commandId", "status", ...(upperBound === true ? ["upperBound"] : [])) ||
+          typeof episodeId !== "string" || (status !== "ready" && status !== "episode-completed" && status !== "story-completed") ||
+          (typeof commandId !== "string" && commandId !== null) ||
+          (status === "ready") !== (commandId !== null)) return undefined;
+      if (exact && upperBound === true) return undefined;
+      exact = upperBound !== true;
+      positions.push(Object.freeze({ episodeId, commandId, status,
+        ...(upperBound === true ? { upperBound: true as const } : {}) }));
+    }
+    rows.push(Object.freeze({ postId: row.postId, positions: Object.freeze(positions) }));
+  }
+  return Object.freeze(rows);
+}
+
+export function readSocialFacts(actual: unknown, allowLegacy: boolean, boundary?: StoryBoundary): SocialFacts | undefined {
   if (!isRecord(actual)) return undefined;
   const record = actual;
   const fields = ["availableProfileIds", "publications"];
@@ -73,8 +102,10 @@ export function readSocialFacts(actual: unknown, allowLegacy: boolean): SocialFa
     !Object.prototype.hasOwnProperty.call(record, "submittedComments");
   if (legacyInteractions) {
     if (!hasFields(record, ...fields)) return undefined;
-    return { ...emptySocialFacts, subscribedProfileIds: subscriptions, viewedPostIds: views };
+    return { ...emptySocialFacts, ...(boundary ? { commentPositions: Object.freeze([]) } : {}), subscribedProfileIds: subscriptions, viewedPostIds: views };
   }
+  const stamped = Object.prototype.hasOwnProperty.call(record, "commentPositions");
+  if (stamped && boundary) fields.push("commentPositions");
   const likes = readIds("likedPostIds");
   const commentStories = readCommentStories(record, allowLegacy);
   if (Object.prototype.hasOwnProperty.call(record, "commentStories")) fields.push("commentStories");
@@ -89,7 +120,15 @@ export function readSocialFacts(actual: unknown, allowLegacy: boolean): SocialFa
     commentedPostIds.add(entry.postId);
     submittedComments.push({ postId: entry.postId, commentOptionId: entry.commentOptionId });
   }
-  return { subscribedProfileIds: subscriptions, viewedPostIds: views, likedPostIds: likes, submittedComments, commentStories };
+  const facts = { subscribedProfileIds: subscriptions, viewedPostIds: views, likedPostIds: likes, submittedComments, commentStories };
+  if (!boundary) return facts;
+  if (!stamped && !allowLegacy) return undefined;
+  const commentPositions = stamped ? readPositions(record.commentPositions) : submittedComments.map(({ postId }) => {
+    const choices = commentStories.find(story => story.postId === postId)?.choices ?? [];
+    const limit = Object.freeze({ ...boundary, upperBound: true as const });
+    return Object.freeze({ postId, positions: Object.freeze([limit, ...choices.map(() => limit)]) });
+  });
+  return commentPositions && { ...facts, commentPositions: Object.freeze(commentPositions) };
 
   function readIds(field: "subscribedProfileIds" | "viewedPostIds" | "likedPostIds"): readonly string[] | undefined {
     if (!Object.prototype.hasOwnProperty.call(record, field)) return allowLegacy && field !== "likedPostIds" ? [] : undefined;
@@ -126,7 +165,7 @@ function readCommentStories(record: Record<string, unknown>, allowLegacy: boolea
 }
 
 // The executor and save verification use the same private draft. Only a snapshot leaves the draft.
-export function createSocialDraft(registry: SocialRegistryV1 | undefined, startMinutes: number) {
+export function createSocialDraft(registry: SocialRegistryV1 | undefined, startMinutes: number, boundaries?: BoundaryIndex) {
   const availableProfileIds = new Set(registry?.profiles.filter(({ initially_available }) => initially_available)
     .map(({ id }) => id));
   const publications = new Map(registry?.posts.filter(({ initially_published }) => initially_published)
@@ -142,11 +181,13 @@ export function createSocialDraft(registry: SocialRegistryV1 | undefined, startM
         if (profiles.get(command.profile_id)?.app_id !== command.app_id) return "invalid";
         if (availableProfileIds.has(command.profile_id)) return "unchanged";
         availableProfileIds.add(command.profile_id);
+        boundaries?.unlock(command.profile_id);
       } else {
         const post = posts.get(command.post_id);
         if (!post || profiles.get(post.profile_id)?.app_id !== command.app_id) return "invalid";
         if (publications.has(post.id)) return "unchanged";
         publications.set(post.id, minutes);
+        boundaries?.publish(post.id);
       }
       return "applied";
     },
@@ -176,17 +217,38 @@ export function createSocialDraft(registry: SocialRegistryV1 | undefined, startM
         return post !== undefined && publications.has(postId) && subscriptions.has(post.profile_id);
       }
       const routes = new Map(facts.commentStories.map(({ postId, choices }) => [postId, choices]));
+      const marks = new Map(facts.commentPositions?.map(row => [row.postId, row.positions]));
+      if (boundaries && marks.size !== facts.submittedComments.length) return false;
+      let legacyLimit: number | undefined;
       const commentsMatch = facts.submittedComments.every(({ postId, commentOptionId }) => {
         const post = posts.get(postId);
         const entry = post?.comment_options?.find(({ id }) => id === commentOptionId);
         if (!post || !entry || !isAccessible(postId)) return false;
         const choices = routes.get(postId);
+        const ranks: number[] = [];
+        if (boundaries) {
+          const positions = marks.get(postId);
+          if (!positions || positions.length !== 1 + (choices?.length ?? 0)) return false;
+          let earliest = Math.max(boundaries.postStart(postId), boundaries.profileStart(post.profile_id));
+          for (const stamp of positions) {
+            const rank = boundaries.rank(stamp);
+            if (rank === undefined || rank < earliest) return false;
+            if (stamp.upperBound) {
+              legacyLimit ??= rank;
+              if (rank !== legacyLimit) return false;
+            }
+            ranks.push(rank);
+            earliest = rank;
+          }
+        }
         if (entry.next_node_id === undefined) return choices === undefined;
         if (!choices) return false;
         routes.delete(postId);
         const appId = profiles.get(post.profile_id)?.app_id;
-        return resolveCommentStory(post, entry, choices,
-          (profileId) => availableProfileIds.has(profileId) && profiles.get(profileId)?.app_id === appId) !== undefined;
+        const route = resolveCommentStory(post, entry, choices,
+          (profileId) => availableProfileIds.has(profileId) && profiles.get(profileId)?.app_id === appId);
+        return !!route && (!boundaries || route.turns.every(({ node }, i) =>
+          node.replies.every(reply => boundaries.profileStart(reply.profile_id) <= ranks[i])));
       });
       return facts.subscribedProfileIds.every((id) => availableProfileIds.has(id) && apps.has(profiles.get(id)?.app_id ?? "")) &&
         facts.viewedPostIds.every(isAccessible) && facts.likedPostIds.every(isAccessible) &&
@@ -194,6 +256,7 @@ export function createSocialDraft(registry: SocialRegistryV1 | undefined, startM
     },
     snapshot(facts: SocialFacts = emptySocialFacts): StorySocialStateV1 {
       return Object.freeze({
+        ...(boundaries ? { commentPositions: facts.commentPositions ?? Object.freeze([]) } : {}),
         subscribedProfileIds: Object.freeze([...facts.subscribedProfileIds]),
         viewedPostIds: Object.freeze([...facts.viewedPostIds]),
         likedPostIds: Object.freeze([...facts.likedPostIds]),

@@ -1,10 +1,14 @@
+import {
+  appendCommentPosition, createBoundaryIndex, selectedBy, storyBoundary, tracksLocalChoices,
+  type BoundaryIndex, type StoryBoundary,
+} from "./local-impact.ts";
 import { createMessageEventDraft, deletedPlaceholder, type EventRejection, type MessageEventsV1 } from "./story-message-events.ts";
 import { isValidPoll, pollView, resolvePoll, type PollResultV1 } from "./story-polls.ts";
 import { createContactDraft, type StoryContactsV1 } from "./story-contacts.ts";
 import {
   isMessageEvent, isSocialCommand, isStoryTransfer,
   type AdvanceTimeCommandV1, type ChatV1, type ChoiceCommandV1, type ChoiceOptionV1,
-  type EpisodeV1, type MessageCommandV1, type PollCommandV1, type StoryCommandV1, type StoryTransferCommandV1,
+  type EpisodeV1, type LocalStoryConditionV1, type MessageCommandV1, type PollCommandV1, type StoryCommandV1, type StoryTransferCommandV1,
   type VariableConditionV1, type VariableEffectV1, type VariableV1, type WaitForActionCommandV1,
 } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
@@ -75,6 +79,7 @@ type VerifiedPosition = StoryLocation & {
   endingCommandId?: string;
   messageEvents: ReturnType<typeof createMessageEventDraft>;
   contacts: ReturnType<typeof createContactDraft>;
+  boundaries?: BoundaryIndex;
   social: ReturnType<typeof createSocialDraft>;
   socialFacts: NonNullable<ReturnType<typeof readSocialFacts>>;
   controlChatId?: string;
@@ -248,11 +253,12 @@ function locatePosition(
   const legacyEvents = allowLegacy && !Object.prototype.hasOwnProperty.call(state, "messageEvents");
   const contacts = createContactDraft(game.contacts);
   const legacyContacts = allowLegacy && !Object.prototype.hasOwnProperty.call(state, "contacts");
-  const social = createSocialDraft(game.social, storyMinutes);
+  const boundaries = tracksLocalChoices(game) ? createBoundaryIndex() : undefined;
+  const social = createSocialDraft(game.social, storyMinutes, boundaries);
   const hasSocial = Object.prototype.hasOwnProperty.call(state, "social");
   const legacySocial = allowLegacy && !hasSocial;
   const socialFacts = legacySocial ? emptySocialFacts
-    : hasSocial ? readSocialFacts(state.social, allowLegacy) : undefined;
+    : hasSocial ? readSocialFacts(state.social, allowLegacy, boundaries && storyBoundary(state)) : undefined;
   if (!socialFacts) return "INVALID_SOCIAL_STATE";
   let messageOffset = 0;
   let controlChatId: string | undefined;
@@ -270,6 +276,7 @@ function locatePosition(
 
     for (let offset = 0; offset < executedCount; offset++) {
       const command = commands[offset];
+      boundaries?.visit({ episodeId: visited.id, commandId: command.id, status: "ready" });
       if (isMessageEvent(command)) {
         if (legacyEvents || !availableChatIds.has(command.chat_id) || messageEvents.apply(command)) return "INVALID_CURSOR";
         storyMinutes += command.advance_minutes ?? 0;
@@ -352,7 +359,12 @@ function locatePosition(
       if (Object.keys(message).length !== expectedFields) return "INVALID_CURSOR";
       messageEvents.deliver(message);
     }
+    // A transfer skips the ordinary end-of-episode pause, including for end_story.
+    if (executedCount === commands.length && !isStoryTransfer(commands[commands.length - 1])) {
+      boundaries?.visit({ episodeId: visited.id, commandId: null, status: "episode-completed" });
+    }
   }
+  if (state.status !== "episode-completed") boundaries?.visit(storyBoundary(state));
   const positionStatus = positionAt(episode, commandIndex).status;
   const completedLinearly = positionStatus === "episode-completed" && !nextEpisode && state.status === "story-completed";
   const expectedStatus = endingCommandId !== undefined || completedLinearly ? "story-completed" : positionStatus;
@@ -371,8 +383,17 @@ function locatePosition(
   if (!legacySocial && !social.matches(state.social, socialFacts)) return "INVALID_SOCIAL_STATE";
   return {
     ...current, commandIndex, nextEpisode, episodesById, variables, visitedEpisodeIds, endingCommandId,
-    messageEvents, contacts, social, socialFacts, controlChatId,
+    messageEvents, contacts, social, socialFacts, controlChatId, boundaries,
   };
+}
+
+/** Inclusive on the actual route. No branch execution or mutation. */
+export function hasLocalFactAt(
+  game: ValidatedGamePackageV1, state: StoryStateV1, condition: LocalStoryConditionV1, boundary: StoryBoundary,
+): boolean {
+  const position = locatePosition(game, state);
+  return typeof position !== "string" && !!position.boundaries &&
+    selectedBy(game.social, state, position.boundaries, condition, boundary);
 }
 
 export function isValidStoryState(game: ValidatedGamePackageV1, state: unknown): state is StoryStateV1 {
@@ -458,7 +479,7 @@ export function createInitialStoryState(game: ValidatedGamePackageV1): StoryStat
     gameId: game.manifest.id,
     storyMinutes,
     contacts: createContactDraft(game.contacts).snapshot(),
-    social: createSocialDraft(game.social, storyMinutes).snapshot(),
+    social: createSocialDraft(game.social, storyMinutes, tracksLocalChoices(game) ? createBoundaryIndex() : undefined).snapshot(),
     availableChatIds: [...getInitialChatIds(game)],
     messages: [],
     messageEvents: createMessageEventDraft(game).snapshot(),
@@ -664,7 +685,8 @@ export function submitSocialComment(
     commentStories = Object.freeze([...commentStories, Object.freeze({ postId, choices: Object.freeze([]) })]);
   }
   const submittedComments = Object.freeze([...comments, Object.freeze({ postId, commentOptionId: optionId })]);
-  return { status: "applied", state: { ...state, social: Object.freeze({ ...state.social, submittedComments, commentStories }) } };
+  const social = Object.freeze({ ...state.social, ...appendCommentPosition(state, postId), submittedComments, commentStories });
+  return { status: "applied", state: { ...state, social } };
 }
 
 export function continueSocialCommentStory(
@@ -693,7 +715,8 @@ export function continueSocialCommentStory(
   }
   const commentStories = Object.freeze(state.social.commentStories.map((story) =>
     story === progress ? Object.freeze({ postId, choices }) : story));
-  return { status: "applied", state: { ...state, social: Object.freeze({ ...state.social, commentStories }) } };
+  const social = Object.freeze({ ...state.social, ...appendCommentPosition(state, postId), commentStories });
+  return { status: "applied", state: { ...state, social } };
 }
 
 export function stepStory(

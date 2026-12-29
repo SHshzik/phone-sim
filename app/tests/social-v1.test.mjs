@@ -9,7 +9,8 @@ import { openPersistentSession } from "../src/persistent-session.ts";
 import { createSaveRepository } from "../src/platform/save-repository.ts";
 import { getAccessibleSocialPost, getSocialApps, getAvailableSocialProfiles, getPublishedSocialPosts, getSocialPublicationTime } from "../src/story-social.ts";
 import { createCurrentSave, createProfileSave, createSlotSave, parseSave } from "../src/save-data.ts";
-import { createInitialStoryState, isValidStoryState, selectChoice, stepStory, subscribeToSocialProfile } from "../src/story-execution.ts";
+import { storyBoundary } from "../src/local-impact.ts";
+import { advanceEpisode, continueSocialCommentStory, hasLocalFactAt, submitSocialComment, createInitialStoryState, isValidStoryState, selectChoice, stepStory, subscribeToSocialProfile } from "../src/story-execution.ts";
 
 const fixture = new URL("./fixtures/game-v1-social/", import.meta.url);
 const assets = new URL("./fixtures/game-v1-media/", import.meta.url);
@@ -2189,4 +2190,202 @@ test("unsupported local branches stop playback and save replay at the exact boun
       }
     }
   }
+});
+
+// A skipped local branch enables tracking while the original variable branch remains executable.
+function trackedGame(edit = () => {}) {
+  return load(files => {
+    files.impact.id = "skipped";
+    files.game.chapters[0].episodes.splice(1, 0, { id: "skipped", file: "impact.json" });
+    edit(files);
+  });
+}
+
+function appliedState(result) {
+  assert.equal(result.status, "applied", result.reason);
+  return result.state;
+}
+
+const parkChoice = node_id => ({ ...entry, node_id, option_id: "park" });
+const helloChoice = { ...entry, app_id: "courtyard", post_id: "hello", option_id: "greeting" };
+
+test("facts include actions exactly at a blocked boundary without unblocking it", async () => {
+  const game = await loadImpact(entry, (_, __, social) => { social.profiles[1].initially_available = true; });
+  let state = createInitialStoryState(game);
+  const at = storyBoundary(state);
+  state = appliedState(subscribeToSocialProfile(game, state, "lantern", "lantern_editor"));
+  state = appliedState(submitSocialComment(game, state, "lantern", "notice", "see_you"));
+  assert.equal(hasLocalFactAt(game, state, entry, at), true);
+  assert.equal(hasLocalFactAt(game, state, completed, at), false);
+  state = appliedState(continueSocialCommentStory(game, state, "lantern", "notice", "meeting", "later"));
+  assert.equal(hasLocalFactAt(game, state, completed, at), true);
+  assert.equal(stepStory(game, state, state.cursor).reason, "UNSUPPORTED_LOCAL_STORY_CONDITION");
+});
+
+test("positions distinguish empty episode pauses and linear completion with identical clocks", async () => {
+  const game = await trackedGame(({ episode, quiet }) => {
+    episode.commands = [{ id: "jump", type: "goto_episode", target_episode_id: "quiet" }];
+    quiet.commands = [];
+  });
+  let state = createInitialStoryState(game);
+  const start = storyBoundary(state);
+  state = appliedState(subscribeToSocialProfile(game, state, "courtyard", "mira_courtyard"));
+  state = appliedState(stepStory(game, state, state.cursor));
+  const pause = storyBoundary(state);
+  state = appliedState(submitSocialComment(game, state, "courtyard", "park_view", "ask_route"));
+  state = appliedState(advanceEpisode(game, state, "quiet"));
+  state = appliedState(continueSocialCommentStory(game, state, "courtyard", "park_view", "route", "thanks"));
+  const finish = storyBoundary(state);
+  const parkEntry = { ...helloChoice, post_id: "park_view", option_id: "ask_route" };
+  const parkDone = { ...completed, app_id: "courtyard", post_id: "park_view" };
+  assert.deepEqual([start, pause, finish].map(at => hasLocalFactAt(game, state, parkEntry, at)), [false, true, true]);
+  assert.deepEqual([start, pause, finish].map(at => hasLocalFactAt(game, state, parkDone, at)), [false, false, true]);
+  assert.deepEqual(createCurrentSave(game, state, savedAt).story, state);
+});
+
+test("comment chronology validates actual route, publication, reply authors and per-post order in both codecs", async () => {
+  const game = await trackedGame(({ social }) => {
+    social.posts[1].comment_story.nodes[0].replies.pop();
+    social.posts[1].comment_story.nodes[1].replies[0].profile_id = "night_lantern";
+  });
+  let state = createInitialStoryState(game);
+  const start = storyBoundary(state);
+  state = appliedState(subscribeToSocialProfile(game, state, "lantern", "lantern_editor"));
+  state = appliedState(submitSocialComment(game, state, "lantern", "notice", "see_you"));
+  const step = () => { state = appliedState(stepStory(game, state, state.cursor)); };
+  for (let i = 0; i < 6; i++) step();
+  state = appliedState(selectChoice(game, state, state.cursor, "share"));
+  const branch = storyBoundary(state);
+  state = appliedState(continueSocialCommentStory(game, state, "lantern", "notice", "meeting", "park"));
+  step();
+  const after = storyBoundary(state);
+  state = appliedState(continueSocialCommentStory(game, state, "lantern", "notice", "park_route", "park"));
+  state = appliedState(subscribeToSocialProfile(game, state, "lantern", "night_lantern"));
+  step();
+  state = appliedState(submitSocialComment(game, state, "lantern", "walk", "greeting"));
+  state = appliedState(subscribeToSocialProfile(game, state, "courtyard", "mira_courtyard"));
+  state = appliedState(submitSocialComment(game, state, "courtyard", "hello", "greeting"));
+  const now = storyBoundary(state);
+  const before = structuredClone(state);
+  const fact = (target, at) => hasLocalFactAt(game, state, target, at);
+  assert.equal(fact(entry, start), true);
+  assert.equal(fact(parkChoice("meeting"), branch), true);
+  assert.equal(fact(parkChoice("park_route"), branch), false);
+  assert.equal(fact(parkChoice("park_route"), after), true);
+  assert.equal(fact(completed, branch), false);
+  assert.equal(fact(completed, after), true);
+  assert.equal(fact(helloChoice, branch), false);
+  assert.equal(fact(helloChoice, now), true);
+  assert.equal(fact({ ...helloChoice, app_id: "lantern" }, now), false);
+  assert.equal(fact({ ...completed, app_id: "courtyard", post_id: "hello" }, now), false);
+  assert.equal(fact(entry, { ...now, commandId: "finish_shared" }), false);
+  assert.deepEqual(state, before);
+  for (const save of [createCurrentSave(game, state, savedAt), createSlotSave(game, "slot-x", state, savedAt)]) {
+    const read = record => parseSave(game, save.kind, JSON.stringify(record)).story;
+    assert.deepEqual(read(save), state);
+    for (const change of [
+      rows => rows.pop(),
+      rows => rows.push(rows[0]),
+      rows => { rows[0].postId = "unknown"; },
+      rows => rows[0].positions.pop(),
+      rows => rows[0].positions.push(now),
+      rows => { rows[0].positions[1] = { ...start, commandId: "unlock" }; },
+      rows => { rows[0].positions[2] = branch; rows[0].positions[1] = after; },
+      rows => { rows[1].positions[0] = after; },
+      rows => { rows[2].positions[0] = { ...branch, episodeId: "skipped" }; },
+      rows => { rows[2].positions[0] = { ...branch, commandId: "missing" }; },
+      rows => { rows[2].positions[0] = { ...now, commandId: "finish_shared" }; },
+      rows => { rows[2].positions[0] = { ...branch, status: "episode-completed", commandId: null }; },
+      rows => { rows[0].positions[0].unexpected = true; },
+      rows => { rows[0].positions[1].upperBound = true; },
+      rows => { rows[0].positions[0].upperBound = true; rows[1].positions[0].upperBound = true; },
+    ]) {
+      const bad = structuredClone(save);
+      change(bad.story.social.commentPositions);
+      assert.throws(() => read(bad), { code: "INCOMPATIBLE_STORY" });
+    }
+    const legacy = structuredClone(save);
+    delete legacy.story.social.commentPositions;
+    const restored = read(legacy);
+    assert.deepEqual(restored.social.commentPositions[0].positions[0], { ...now, upperBound: true });
+    assert.equal(hasLocalFactAt(game, restored, entry, branch), false);
+    assert.equal(hasLocalFactAt(game, restored, completed, now), true);
+  }
+});
+
+test("stamped autosaves remain atomic across failure, restart, legacy restore and alternate slot routes", async () => {
+  const game = await trackedGame();
+  const run = await socialSession(game);
+  let session = await run.open();
+  const screen = { ...lantern, postId: "notice" };
+  const action = (nodeId, optionId) => ({ ...postView(session, "notice"), nodeId, optionId });
+  const choose = (nodeId, optionId) => session.continueSocialCommentStory(action(nodeId, optionId));
+  const marks = () => session.getStory().social.commentPositions[0].positions;
+  session.setSettings({ ...session.getSettings(), autoReplies: false, speed: 2 });
+  session.activate(courtyard);
+  session.subscribeToSocialProfile(subscription(session));
+  session.activate(lantern);
+  session.subscribeToSocialProfile(subscription(session, "lantern", "lantern_editor"));
+  reachSocialBranch(session, run);
+  session.activate(screen);
+  await session.saveSlot("slot-before");
+  const at = storyBoundary(session.getStory());
+  assert.equal(session.submitSocialComment(action(undefined, "see_you")).status, "applied");
+  await session.saveSlot("slot-entry");
+  const stale = action("meeting", "park");
+  assert.equal(session.continueSocialCommentStory(stale).status, "applied");
+  assert.equal(session.continueSocialCommentStory(stale).reason, "STALE_COMMENT_STORY_NODE");
+  assert.deepEqual(marks(), [at, at]);
+  assert.equal(run.callbacks.size, 0);
+  session.activate(chat("park_chat"));
+  for (let i = 0; i < 4; i++) run.tick();
+  const end = storyBoundary(session.getStory());
+  assert.equal(end.status, "story-completed");
+  await session.flush();
+  const persisted = run.files.get("current");
+  session = await run.open();
+  session.activate(screen);
+  run.failNextCurrent();
+  assert.equal(choose("park_route", "park").status, "applied");
+  await assert.rejects(session.flush(), /current write failed/);
+  assert.equal(run.files.get("current"), persisted);
+  await session.retryAutosave();
+  session = await run.open();
+  assert.deepEqual(marks(), [at, at, end]);
+  assert.equal(hasLocalFactAt(game, session.getStory(), completed, at), false);
+  assert.equal(hasLocalFactAt(game, session.getStory(), completed, end), true);
+  await session.loadSlot("slot-entry");
+  session.activate(screen);
+  assert.equal(session.continueSocialCommentStory(stale).reason, "INVALID_SOCIAL_CONTEXT");
+  assert.deepEqual(marks(), [at]);
+  assert.equal(choose("meeting", "bridge").status, "applied");
+  assert.equal(choose("bridge_route", "agree").status, "applied");
+  assert.equal(hasLocalFactAt(game, session.getStory(), completed, at), true);
+  assert.equal(hasLocalFactAt(game, session.getStory(), parkChoice("meeting"), at), false);
+  await session.flush();
+
+  const old = JSON.parse(run.files.get("slot-entry"));
+  delete old.story.social.commentPositions;
+  old.kind = "current";
+  delete old.slot_id;
+  run.files.set("current", JSON.stringify(old));
+  const writes = run.writes.length;
+  session = await run.open();
+  assert.equal(run.writes.length, writes);
+  assert.equal(run.files.get("current"), JSON.stringify(old));
+  session.activate(screen);
+  assert.equal(choose("meeting", "later").status, "applied");
+  await session.flush();
+  assert.deepEqual(marks(), [{ ...at, upperBound: true }, at]);
+  await session.loadSlot("slot-before");
+  assert.deepEqual(session.getStory().social.commentPositions, []);
+  await session.loadSlot("slot-entry");
+  const media = session.getCollection();
+  const settings = session.getSettings();
+  const slot = run.files.get("slot-entry");
+  await session.startNewStory();
+  assert.deepEqual(session.getStory(), createInitialStoryState(game));
+  assert.deepEqual(session.getCollection(), media);
+  assert.deepEqual(session.getSettings(), settings);
+  assert.equal(run.files.get("slot-entry"), slot);
 });
