@@ -17,7 +17,7 @@
       "type": "object",
       "required": ["type"],
       "properties": {
-        "type": { "enum": ["message", "choice", "advance_time", "unlock_chat", "unlock_contact", "reveal_contact_link", "update_variables", "branch", "goto_episode", "end_story", "unlock_social_profile", "publish_social_post", "wait_for_action"] }
+        "type": { "enum": ["message", "choice", "poll", "advance_time", "unlock_chat", "unlock_contact", "reveal_contact_link", "update_variables", "branch", "goto_episode", "end_story", "unlock_social_profile", "publish_social_post", "wait_for_action"] }
       },
       "allOf": [
         {
@@ -35,6 +35,10 @@
         {
           "if": { "properties": { "type": { "const": "choice" } } },
           "then": { "$ref": "#/$defs/choice" }
+        },
+        {
+          "if": { "properties": { "type": { "const": "poll" } } },
+          "then": { "$ref": "#/$defs/poll" }
         },
         {
           "if": { "properties": { "type": { "const": "advance_time" } } },
@@ -152,6 +156,53 @@
         "media_id": { "$ref": "#/$defs/id" },
         "delay_ms": { "type": "integer", "minimum": 0 },
         "advance_minutes": { "$ref": "#/$defs/advance_minutes" }
+      }
+    },
+    "poll": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "message_id", "chat_id", "sender_id", "question", "options", "npc_votes", "tie_break_order"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "const": "poll" },
+        "message_id": { "$ref": "#/$defs/id" },
+        "chat_id": { "$ref": "#/$defs/id" },
+        "sender_id": { "$ref": "#/$defs/id" },
+        "question": { "type": "string", "pattern": "\\S" },
+        "advance_minutes": { "$ref": "#/$defs/advance_minutes" },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "text"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "text": { "type": "string", "pattern": "\\S" },
+              "consequence_hint": { "type": "string", "pattern": "\\S" },
+              "vote_effects": { "$ref": "#/$defs/effects" },
+              "winner_effects": { "$ref": "#/$defs/effects" }
+            }
+          }
+        },
+        "npc_votes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["character_id", "option_id"],
+            "properties": {
+              "character_id": { "$ref": "#/$defs/id" },
+              "option_id": { "$ref": "#/$defs/id" }
+            }
+          }
+        },
+        "tie_break_order": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/id" }
+        }
       }
     },
     "choice": {

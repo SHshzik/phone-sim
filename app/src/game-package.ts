@@ -113,6 +113,27 @@ export type ChoiceOptionV1 = {
   consequence_hint?: string;
 };
 
+export type PollOptionV1 = {
+  id: string;
+  text: string;
+  consequence_hint?: string;
+  vote_effects?: readonly Readonly<VariableEffectV1>[];
+  winner_effects?: readonly Readonly<VariableEffectV1>[];
+};
+
+export type PollCommandV1 = {
+  id: string;
+  type: "poll";
+  message_id: string;
+  chat_id: string;
+  sender_id: string;
+  question: string;
+  advance_minutes?: number;
+  options: PollOptionV1[];
+  npc_votes: { character_id: string; option_id: string }[];
+  tie_break_order: string[];
+};
+
 export type ChoiceCommandV1 = {
   id: string;
   type: "choice";
@@ -185,7 +206,7 @@ export type WaitForActionCommandV1 = {
 };
 
 export type StoryCommandV1 =
-  | MessageCommandV1 | ChoiceCommandV1 | AdvanceTimeCommandV1 | UnlockChatCommandV1 | UpdateVariablesCommandV1
+  | MessageCommandV1 | ChoiceCommandV1 | PollCommandV1 | AdvanceTimeCommandV1 | UnlockChatCommandV1 | UpdateVariablesCommandV1
   | StoryTransferCommandV1 | ContactCommandV1 | SocialCommandV1 | WaitForActionCommandV1;
 
 export function isStoryTransfer(command: Readonly<StoryCommandV1> | undefined): command is Readonly<StoryTransferCommandV1> {
@@ -246,6 +267,10 @@ export type GamePackageErrorCode =
   | "MEDIA_UNREADABLE"
   | "INVALID_MEDIA_CONTENT"
   | "MEDIA_DECODE_FAILED"
+  | "INVALID_POLL_CHAT"
+  | "INVALID_POLL_VOTER"
+  | "UNKNOWN_POLL_OPTION"
+  | "INVALID_TIE_BREAK_ORDER"
   | "SENDER_NOT_CHAT_MEMBER";
 
 export class GamePackageError extends Error {

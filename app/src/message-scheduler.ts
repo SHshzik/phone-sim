@@ -80,6 +80,10 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
   function refresh() {
     const state = readStory();
     const command = getNextStoryCommand(game, state);
+    if (command?.type === "poll") {
+      replaceWait();
+      return;
+    }
     if ((command?.type === "message" || command?.type === "choice") &&
         !state.availableChatIds.includes(command.chat_id)) {
       replaceWait();

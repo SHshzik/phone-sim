@@ -1,0 +1,58 @@
+{
+  "id": "plan",
+  "commands": [
+    {
+      "id": "place",
+      "type": "poll",
+      "message_id": "place_vote",
+      "chat_id": "group",
+      "sender_id": "mira",
+      "question": "Куда пойдём?",
+      "advance_minutes": 2,
+      "options": [
+        {
+          "id": "park",
+          "text": "В парк",
+          "consequence_hint": "Мира запомнит, что тебе нравится парк.",
+          "vote_effects": [{ "op": "set", "variable_id": "my_park", "value": true }],
+          "winner_effects": [{ "op": "set", "variable_id": "park_won", "value": true }]
+        },
+        { "id": "pier", "text": "На причал" }
+      ],
+      "npc_votes": [
+        { "character_id": "mira", "option_id": "park" },
+        { "character_id": "lev", "option_id": "pier" }
+      ],
+      "tie_break_order": ["pier", "park"]
+    },
+    {
+      "id": "drink", "type": "poll", "message_id": "drink_vote",
+      "chat_id": "group", "sender_id": "lev", "question": "Что берём в термосе?",
+      "options": [
+        { "id": "tea", "text": "Чай", "winner_effects": [{ "op": "add", "variable_id": "score", "value": 1 }] },
+        { "id": "coffee", "text": "Кофе", "vote_effects": [{ "op": "set", "variable_id": "score", "value": 10 }] }
+      ],
+      "npc_votes": [
+        { "character_id": "mira", "option_id": "tea" },
+        { "character_id": "lev", "option_id": "tea" }
+      ],
+      "tie_break_order": ["coffee", "tea"]
+    },
+    {
+      "id": "travel", "type": "poll", "message_id": "travel_vote",
+      "chat_id": "group", "sender_id": "mira", "question": "Как доберёмся?",
+      "options": [
+        { "id": "walk", "text": "Пешком", "vote_effects": [{ "op": "add", "variable_id": "score", "value": 2 }] },
+        { "id": "bus", "text": "Автобусом", "winner_effects": [{ "op": "add", "variable_id": "score", "value": 5 }] },
+        { "id": "bike", "text": "На велосипедах" }
+      ],
+      "npc_votes": [{ "character_id": "lev", "option_id": "bus" }],
+      "tie_break_order": ["bike", "bus", "walk"]
+    },
+    {
+      "id": "route", "type": "branch",
+      "condition": { "variable_id": "park_won", "op": "eq", "value": true },
+      "then_episode_id": "park", "else_episode_id": "pier"
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import {
   type GamePackageErrorCode,
   type GamePackageSource,
   type GamePackageV1,
+  type PollCommandV1,
   type SocialCommentOptionV1,
   type SocialCommentV1,
   type SocialPostV1,
@@ -264,6 +265,39 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
     });
   }
 
+  function checkPoll(command: PollCommandV1, file: string, path: string) {
+    const members = membersByChat.get(command.chat_id);
+    if (members && (members.size < 3 || !members.has(playerId))) {
+      errors.push(new GamePackageError("INVALID_POLL_CHAT", file,
+        "Для голосования нужна группа из трёх или более участников, включая игрока.", `${path}/chat_id`));
+    }
+    const optionIds = new Map<string, string>();
+    command.options.forEach((option, index) => {
+      const optionPath = `${path}/options/${index}`;
+      recordId(optionIds, option.id, "ID варианта", file, `${optionPath}/id`);
+      if (option.vote_effects) checkEffects(option.vote_effects, file, `${optionPath}/vote_effects`);
+      if (option.winner_effects) checkEffects(option.winner_effects, file, `${optionPath}/winner_effects`);
+    });
+    const voters = new Map<string, string>();
+    command.npc_votes.forEach(({ character_id, option_id }, index) => {
+      const votePath = `${path}/npc_votes/${index}`;
+      const voterPath = `${votePath}/character_id`;
+      recordId(voters, character_id, "ID голосующего", file, voterPath);
+      if (checkReference(characterIds, character_id, "Персонаж", "UNKNOWN_CHARACTER", file, voterPath) &&
+          (character_id === playerId || members?.has(character_id) === false)) {
+        errors.push(new GamePackageError("INVALID_POLL_VOTER", file,
+          "Голосовать заранее может только участник чата, кроме игрока.", voterPath));
+      }
+      checkReference(optionIds, option_id, "Вариант", "UNKNOWN_POLL_OPTION", file, `${votePath}/option_id`);
+    });
+    const order = new Set(command.tie_break_order);
+    if (order.size !== command.tie_break_order.length || order.size !== optionIds.size ||
+        command.tie_break_order.some(id => !optionIds.has(id))) {
+      errors.push(new GamePackageError("INVALID_TIE_BREAK_ORDER", file,
+        "Укажите каждый ID варианта ровно один раз.", `${path}/tie_break_order`));
+    }
+  }
+
   function checkCondition({ variable_id, op, value }: VariableConditionV1, file: string, path: string) {
     const type = variableTypes.get(variable_id);
     if (type === undefined) {
@@ -408,6 +442,10 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
             }
             break;
           }
+          case "poll":
+            checkPoll(command, file, path);
+            recordId(messageIds, command.message_id, "ID сообщения", file, `${path}/message_id`);
+            break;
           case "message":
             recordId(messageIds, command.message_id, "ID сообщения", file, `${path}/message_id`);
             if (command.media_id !== undefined && !mediaIds.has(command.media_id)) {
@@ -431,7 +469,7 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
         if (members === undefined) {
           errors.push(new GamePackageError("UNKNOWN_CHAT", file, `Чат «${chatId}» не объявлен.`, `${path}/chat_id`));
         }
-        if (command.type === "message") {
+        if (command.type === "message" || command.type === "poll") {
           const senderId = command.sender_id;
           if (!characterIds.has(senderId)) {
             errors.push(new GamePackageError("UNKNOWN_CHARACTER", file, `Отправитель «${senderId}» не объявлен как персонаж.`, `${path}/sender_id`));

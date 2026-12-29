@@ -51,7 +51,7 @@ type AvailableChat = ReturnType<typeof getAvailableChats>[number];
 type StoryRoute =
   | { readonly status: "idle" }
   | { readonly status: "chat"; readonly chat: AvailableChat; readonly waitingForChat: boolean }
-  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" | "ACTION_WAIT_TARGET_UNAVAILABLE" };
+  | { readonly status: "blocked"; readonly reason: "POLL_UNSUPPORTED" | "CHAT_LOCKED" | "ACTION_WAIT_TARGET_UNAVAILABLE" };
 
 export type GallerySlot = { readonly key: string; readonly group?: string } & (
   | { readonly status: "locked" }
@@ -178,6 +178,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
 
   function getRoute(state: StoryStateV1, availableChats: readonly AvailableChat[],
     command: ReturnType<typeof getNextStoryCommand>, wait: ReturnType<typeof inspectActionWait> | undefined): StoryRoute {
+    if (command?.type === "poll") return { status: "blocked", reason: "POLL_UNSUPPORTED" };
     if (wait?.status === "blocked") return wait;
     if (command?.type === "message" || command?.type === "choice" || command?.type === "wait_for_action") {
       const chat = availableChats.find(({ id }) => id === command.chat_id);

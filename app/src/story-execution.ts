@@ -49,7 +49,7 @@ export type StoryStateV1 = StoryPositionV1 & {
 type PositionRejection = "INVALID_CONTACT_STATE" | "WRONG_GAME" | "INVALID_CURSOR" | "INVALID_SOCIAL_STATE";
 type ReadyRejection = PositionRejection | "EPISODE_COMPLETED" | "STORY_COMPLETED" | "STALE_CURSOR";
 type EffectRejection = "INVALID_VARIABLE_EFFECT" | "VARIABLE_OVERFLOW";
-type CommandRejection = ReadyRejection | "TIME_OVERFLOW" | "CHAT_LOCKED" | EffectRejection;
+type CommandRejection = ReadyRejection | "POLL_UNSUPPORTED" | "TIME_OVERFLOW" | "CHAT_LOCKED" | EffectRejection;
 type TransferRejection = "INVALID_VARIABLE_CONDITION" | "INVALID_STORY_TRANSFER";
 type StepRejection = CommandRejection | "INVALID_CONTACT_COMMAND" | "CHOICE_REQUIRED" | "INVALID_SOCIAL_COMMAND" | "ACTION_WAIT_TARGET_UNAVAILABLE" | TransferRejection;
 type ChoiceRejection = CommandRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION";
@@ -257,6 +257,7 @@ function locatePosition(
 
     for (let offset = 0; offset < executedCount; offset++) {
       const command = commands[offset];
+      if (command.type === "poll") return "INVALID_CURSOR";
       if (command.type === "wait_for_action") {
         if (!availableChatIds.has(command.chat_id) || !social.actionSatisfied(command.action, socialFacts)) {
           return "INVALID_CURSOR";
@@ -605,6 +606,8 @@ export function stepStory(
   const { episode, commandIndex } = position;
   const command = episode.commands[commandIndex];
   switch (command.type) {
+    case "poll":
+      return { status: "rejected", reason: "POLL_UNSUPPORTED", state };
     case "unlock_contact":
     case "reveal_contact_link":
       if (!position.contacts.apply(command)) return { status: "rejected", reason: "INVALID_CONTACT_COMMAND", state };
@@ -678,6 +681,7 @@ export function selectChoice(
   if (typeof position === "string") return { status: "rejected", reason: position, state };
 
   const command = position.episode.commands[position.commandIndex];
+  if (command.type === "poll") return { status: "rejected", reason: "POLL_UNSUPPORTED", state };
   if (command.type !== "choice") return { status: "rejected", reason: "NO_PENDING_CHOICE", state };
   if (!state.availableChatIds.includes(command.chat_id)) return { status: "rejected", reason: "CHAT_LOCKED", state };
   const option = command.options.find(({ id }) => id === optionId);

@@ -1,0 +1,9 @@
+{
+  "id": "pier",
+  "commands": [
+    { "id": "meet", "type": "choice", "chat_id": "group", "options": [
+      { "id": "here", "message_id": "boat", "text": "Я у лодки." }
+    ] },
+    { "id": "finish", "type": "end_story" }
+  ]
+}

@@ -1,0 +1,5 @@
+[
+  { "id": "my_park", "type": "boolean", "initial_value": false },
+  { "id": "park_won", "type": "boolean", "initial_value": false },
+  { "id": "score", "type": "number", "initial_value": 0 }
+]
