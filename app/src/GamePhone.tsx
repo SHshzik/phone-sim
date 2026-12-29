@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type PointerEvent, type UIEvent } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type PointerEvent } from "react";
 import { isMessageEvent } from "./game-package.ts";
 import type { GameMediaResolver, GameMediaResource } from "./game-media.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
@@ -10,6 +10,7 @@ import type { GallerySlot } from "./phone-playback.ts";
 import { formatStoryMinutes, getNextStoryCommand, getPendingChoice, getStoryTime, type StoryCursorV1 } from "./story-execution.ts";
 import { openSocialTarget, type SocialScreen } from "./social-navigation.ts";
 import { getSocialApps } from "./story-social.ts";
+import { useChatScroll } from "./useChatScroll.ts";
 import "./App.css";
 
 type Screen = { screen: "home" | "messenger" | "settings" | "gallery" | "contacts" }
@@ -132,8 +133,6 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
   const [viewer, setViewer] = useState<GameMediaResource>();
   const [metaToken, setMetaToken] = useState<symbol>();
   const meta = metaToken && playback.readMetaViewer(metaToken);
-  const stickToEnd = useRef(true);
-  const end = useRef<HTMLDivElement>(null);
   const gesture = useRef<ChatGesture | null>(null);
   const { availableChats, route, actionWait, socialNotification, poll } = playback.getView();
   const socialApps = getSocialApps(game.social);
@@ -156,7 +155,7 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
   // messageIndex refers to the full story, before filtering by chat.
   const results = new Map(chat ? playback.getPollResults(chat.id).map(result =>
     [story.messages[result.messageIndex].message_id, result] as const) : []);
-  const lastMessage = messages[messages.length - 1];
+  const chatRegion = useChatScroll(playback, chat?.id, messages, Boolean(viewer || meta));
   const time = getStoryTime(story);
   const reason = route.status === "blocked" ? route.reason : rejection;
   const error = reason === "CHAT_LOCKED" ? "Сюжет остановлен. Нужная переписка ещё недоступна."
@@ -204,25 +203,14 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
     return () => window.clearTimeout(timeout);
   }, [notificationKey, playback]);
 
-  useLayoutEffect(() => {
-    if (stickToEnd.current) end.current?.scrollIntoView({ block: "end" });
-  }, [activeChatId, lastMessage, notificationKey, poll?.contextToken]);
-
   function navigate(target: Screen) {
     gesture.current = null;
-    stickToEnd.current = true;
     setScreen(target);
   }
 
   function openViewer(resource: GameMediaResource | undefined) {
     gesture.current = null;
     if (resource) setViewer(resource);
-  }
-
-  function trackScroll(event: UIEvent<HTMLElement>) {
-    clearGesture();
-    const region = event.currentTarget;
-    stickToEnd.current = region.scrollHeight - region.scrollTop - region.clientHeight <= 8;
   }
 
   function beginGesture(event: PointerEvent<HTMLElement>) {
@@ -376,9 +364,9 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
       {chat && (
         <>
           <button className="game-back" onClick={() => navigate({ screen: "messenger" })}>К списку переписок</button>
-          <section key={chat.id} className="messages" aria-label="Переписка"
+          <section key={chat.id} ref={chatRegion} className="messages" aria-label="Переписка"
             onPointerDown={beginGesture} onPointerMove={trackGesture} onPointerCancel={clearGesture}
-            onScroll={trackScroll} onWheel={clearGesture} onClick={accelerate}>
+            onScroll={clearGesture} onWheel={clearGesture} onClick={accelerate}>
             <ol>
               {messages.map((message, index) => {
                 const result = results.get(message.message_id);
@@ -391,7 +379,7 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
                 return (
                   <Fragment key={message.message_id}>
                     {dayChanged && <li className="game-day">День {sent.day}</li>}
-                    <li className={outgoing ? "message--outgoing" : undefined}>
+                    <li data-chat-message="" className={outgoing ? "message--outgoing" : undefined}>
                       {(message.deleted || ((result || !outgoing) && chat.member_ids.length > 2)) && (
                         <p className="message-sender">
                           {game.characters.find(({ id }) => id === message.sender_id)?.display_name}
@@ -419,7 +407,6 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
                 );
               })}
             </ol>
-            <div ref={end} />
           </section>
           {!error && requiredAction && (
             <footer className="game-replies" aria-label="Обязательное действие">
