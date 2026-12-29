@@ -29,7 +29,7 @@ type ImageProps = {
   decodeError: GameMediaResolver["decodeError"];
 };
 
-function mediaLabel(resource: ImageProps["resource"]) {
+function mediaLabel(resource: Pick<ImageProps["resource"], "kind">) {
   return resource.kind === "gif" ? "GIF" : "Изображение";
 }
 
@@ -254,10 +254,19 @@ export function GamePhone({ game, session: playback, media, close }: {
       <div className="game-clock"><time>{time.hhmm}</time><span>День {time.day}</span></div>
       <div className="game-app">
         {screen.screen !== "home" && (
-          <header>
+          <header className={chat ? "game-chat-header" : undefined}>
+            {chat && (
+              <button type="button" className="game-chat-back" aria-label="К списку переписок"
+                onClick={() => navigate({ screen: "messenger" })}>
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m14 6-6 6 6 6" />
+                </svg>
+              </button>
+            )}
             <h1 className={chat ? "game-avatar-label" : undefined}>
               {chat && <Avatar image={chatAvatar(chat)} />}
-              {chat?.title ?? socialApp?.display_name ?? (screen.screen === "settings" ? "Настройки"
+              {chat ? <span className="game-chat-title">{chat.title}</span> : socialApp?.display_name ?? (screen.screen === "settings" ? "Настройки"
                 : screen.screen === "messenger" ? "Сообщения"
                 : screen.screen === "contacts" ? "Контакты"
                 : screen.screen === "gallery" ? "Галерея" : undefined)}
@@ -316,13 +325,20 @@ export function GamePhone({ game, session: playback, media, close }: {
               const latest = history[history.length - 1];
               const kind = latest?.media_id === undefined ? undefined :
                 game.media?.find(({ id }) => id === latest.media_id)?.kind;
-              const preview = [kind === "gif" ? "GIF" : kind === "image" ? "Изображение" : undefined, latest?.text]
-                .filter(Boolean).join(" · ");
+              const label = latest?.pollOptionId !== undefined ? "Голосование" : kind === undefined ? undefined : mediaLabel({ kind });
+              const preview = [label, latest?.text].filter(Boolean).join(" · ");
+              const sent = latest && formatStoryMinutes(latest.sentAtMinutes);
               return (
-                <button key={id} onClick={() => navigate({ screen: "chat", chatId: id })}>
-                  <strong className="game-avatar-label"><Avatar image={chatAvatar(entry)} />{title}</strong>
-                  {preview && <span className="game-chat-preview">{preview}</span>}
-                  {route.status === "chat" && route.chat.id === id && <small>Продолжить историю</small>}
+                <button type="button" key={id} onClick={() => navigate({ screen: "chat", chatId: id })}>
+                  <Avatar image={chatAvatar(entry)} />
+                  <span className="game-chat-summary">
+                    <span className="game-chat-heading">
+                      <strong className="game-chat-title">{title}</strong>
+                      {sent && <time dateTime={sent.hhmm}>{sent.hhmm}</time>}
+                    </span>
+                    {preview && <span className="game-chat-preview">{preview}</span>}
+                    {route.status === "chat" && route.chat.id === id && <small>Продолжить историю</small>}
+                  </span>
                 </button>
               );
             })}
@@ -375,8 +391,7 @@ export function GamePhone({ game, session: playback, media, close }: {
         )}
         {chat && (
           <>
-            <button className="game-back" onClick={() => navigate({ screen: "messenger" })}>К списку переписок</button>
-            <section key={chat.id} ref={chatRegion} className="messages" aria-label="Переписка"
+            <section key={chat.id} ref={chatRegion} className="messages game-chat-history" aria-label="Переписка"
               onPointerDown={beginGesture} onPointerMove={trackGesture} onPointerCancel={clearGesture}
               onScroll={clearGesture} onWheel={clearGesture} onClick={accelerate}>
               <ol>
@@ -414,7 +429,7 @@ export function GamePhone({ game, session: playback, media, close }: {
                             chatId: chat.id, messageId: message.message_id, contextToken: chatContextToken,
                           }));
                         }} />}
-                        <time className="message-time">{sent.hhmm}</time>
+                        <time className="message-time" dateTime={sent.hhmm}>{sent.hhmm}</time>
                       </li>
                     </Fragment>
                   );

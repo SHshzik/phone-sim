@@ -79,7 +79,7 @@ for (const option of ["first", "second"]) {
     assert.deepEqual(results.map(r => r.winnerId), [option, "first"]);
     const history = results.map(result => render(PollResult, { result })).join("");
     assert.equal(history.match(/Победитель/g).length, 2);
-    assert.match(history, /В парах — 2.*Победитель.*Соло — 1.*Ваш голос/);
+    assert.match(history, /В парах<\/span><strong>2<\/strong>.*Победитель.*Соло<\/span><strong>1<\/strong>.*Ваш голос/);
     assert.doesNotMatch(history, /<button|Предложишь/);
   });
 }

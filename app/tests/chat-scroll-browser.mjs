@@ -12,6 +12,9 @@ const result = document.querySelector("#result");
 const root = createRoot(document.querySelector("#root"));
 const pendingMedia = new URL("media/park.png", fixture);
 const chatId = "park_chat";
+const longText = "https://example.invalid/" + "a".repeat(90);
+const longChoice = "Подтвердить" + "я".repeat(65);
+const choiceHint = "Продолжить разговор позже";
 const message = (id, fields = {}) => ({
   id, type: "message", message_id: id, chat_id: chatId, sender_id: "mira", text: id, ...fields,
 });
@@ -67,13 +70,16 @@ async function run() {
         file.initial_chat_ids = [chatId, "another"];
         Object.assign(file.files, { contacts: "contacts.json", social: "social.json" });
       }
-      if (path === "media.json") return JSON.stringify(file.filter(({ id }) => ["park_chat", "fountain"].includes(id)));
+      if (path === "media.json") return JSON.stringify(file
+        .filter(({ id }) => ["park_chat", "fountain"].includes(id))
+        .map(item => item.id === "park_chat" ? { ...item, nsfw: true } : item));
       if (path === "characters.json") {
         file[1].avatar_path = "media/clouds.jpeg";
         file.push({ id: "guest", display_name: "Лев", avatar_path: "media/bridge.JPG" });
         file.push({ id: "hidden", display_name: "Закрытый персонаж", avatar_path: "media/bench.webp" });
       }
       if (path === "chats.json") {
+        file[0].title = "Поездка " + "ДлинноеНазвание".repeat(5);
         file[0].member_ids.push("guest");
         file.push({ id: "another", title: "Второй чат", member_ids: ["player", "guest"] });
       }
@@ -83,19 +89,26 @@ async function run() {
         message("incoming"),
         message("manual", { sender_id: "player" }),
         { id: "auto", type: "choice", chat_id: chatId, options: [{ id: "yes", message_id: "yes", text: "Да" }] },
-        ...["quick_a", "quick_b"].map(id => message(id)),
-        message("photo", { media_id: "park_chat" }),
+        message("quick_a"),
+        message("quick_b", { text: longText }),
+        message("photo", { media_id: "park_chat", text: "Подпись к фото" }),
         { id: "reaction", type: "set_message_reaction", chat_id: chatId, target_message_id: "photo", sender_id: "guest", emoji: "👍" },
         { id: "delete", type: "delete_message", chat_id: chatId, target_message_id: "photo", sender_id: "mira", reveal_to_player: true },
         { id: "time", type: "advance_time", minutes: 1 },
         { id: "poll", type: "poll", chat_id: chatId, sender_id: "mira", message_id: "poll_result", question: "Где встречаемся?",
           options: [{ id: "park", text: "Парк" }, { id: "cafe", text: "Кафе" }], npc_votes: [], tie_break_order: ["park", "cafe"] },
-        message("gif", { media_id: "fountain" }),
+        message("gif", { media_id: "fountain", text: undefined }),
         message("last"),
         { id: "publish", type: "publish_social_post", app_id: "social", post_id: "later" },
         { id: "wait", type: "wait_for_action", chat_id: chatId,
           action: { type: "subscribe_social_profile", app_id: "other", profile_id: "other_author" } },
         message("resumed"),
+        { id: "long_choice", type: "choice", chat_id: chatId, options: [
+          { id: "long", message_id: "long_answer", text: longChoice, consequence_hint: choiceHint },
+          { id: "short", message_id: "short_answer", text: "Короткий ответ" },
+        ] },
+        message("private", { text: "Скрытый оригинал" }),
+        { id: "delete_private", type: "delete_message", chat_id: chatId, target_message_id: "private", sender_id: "mira" },
       ];
       return JSON.stringify(file);
     },
@@ -141,6 +154,9 @@ async function run() {
   const session = await open();
   render(session);
   const avatar = selector => document.querySelector(selector);
+  const firstChat = () => document.querySelector(".game-chat-list button");
+  const preview = () => firstChat()?.querySelector(".game-chat-preview");
+  const noHorizontalScroll = element => element.scrollWidth <= element.clientWidth;
   const imagePath = node => node?.querySelector("img")?.getAttribute("src");
   const uses = (node, path) => imagePath(node) === new URL(path, fixture).href;
   const fallback = node => node?.matches(".game-avatar") && !imagePath(node) && node.textContent === "";
@@ -199,6 +215,10 @@ async function run() {
     uses(comments[1], "media/bench.webp"), "Комментарии используют только аватары видимых профилей");
   click(button("Домой"));
   click(button("Сообщения"));
+  const title = firstChat().querySelector(".game-chat-title");
+  check(!preview() && !firstChat().querySelector("time") && title.scrollWidth > title.clientWidth &&
+    title.textContent === game.chats[0].title && noHorizontalScroll(document.querySelector(".game-chat-list")),
+  "Список сохраняет полное имя, визуально сокращает его и скрывает будущие реплики и время");
   check(fallback(avatar(".game-chat-list button:first-child .game-avatar")) &&
     uses(avatar(".game-chat-list button:nth-child(2) .game-avatar"), "media/bridge.JPG"), "Личный чат показывает собеседника, группа — серый круг");
   click(document.querySelector(".game-chat-list button:nth-child(2)"));
@@ -255,6 +275,12 @@ async function run() {
   region().scrollTop = 0;
   deliver(2);
   check(count() === 33 && bottom(), "Быстрая доставка двух сообщений");
+  const longBubble = region().querySelector("[data-chat-message]:last-child");
+  const outgoingBubble = region().querySelector(".message--outgoing");
+  check(longBubble.textContent.includes(longText) && noHorizontalScroll(region()) && noHorizontalScroll(longBubble) &&
+    longBubble.getBoundingClientRect().left < outgoingBubble.getBoundingClientRect().left &&
+    getComputedStyle(longBubble).backgroundColor !== getComputedStyle(outgoingBubble).backgroundColor,
+  "Длинный URL переносится, входящие и исходящие различаются положением и цветом");
   region().scrollTop = 0;
   deliver();
   const photo = region().querySelector(`img[src="${pendingMedia.href}"]`);
@@ -265,26 +291,43 @@ async function run() {
   await frames();
   check(bottom(), "После увеличения высоты загруженного фото виден нижний край");
   const attachment = photo.closest("button");
+  const photoBubble = attachment.closest("[data-chat-message]");
+  check(photo.classList.contains("game-media-blurred") && getComputedStyle(photo).objectFit === "contain" &&
+    photoBubble.textContent.includes("Подпись к фото") && photoBubble.querySelector("time").dateTime === "09:00",
+  "Фото сохраняет пропорции, подпись, HH:mm и глобальное размытие");
   region().scrollTop = 60;
   click(attachment);
   const dialog = document.querySelector(".game-viewer");
   check(dialog.matches(":modal") && dialog.getBoundingClientRect().bottom >= systemBar().bottom &&
-    session.getView().context.screen === "blocked", "Viewer занимает оболочку поверх системной зоны и ставит сюжет на паузу");
+    session.getView().context.screen === "blocked" && dialog.querySelector(".game-media-blurred"),
+  "Viewer закрывает системную зону, применяет размытие и ставит сюжет на паузу");
   click(button("Закрыть"));
   await frames();
   check(region().scrollTop === 60 && count() === 34, "Viewer возвращает к прежней позиции, без доставки");
   deliver();
-  check(region().scrollTop === 60 && count() === 34 && region().querySelector(".game-reaction"), "Реакция сохраняет позицию");
+  check(region().scrollTop === 60 && count() === 34 &&
+    photoBubble.querySelectorAll(".game-reaction").length === 1 &&
+    photoBubble.querySelector(".game-reaction").textContent === "👍 Лев", "Одна реакция показана у исходной реплики без сдвига");
+  click(button("К списку переписок"));
+  check(preview()?.textContent === "Изображение · Подпись к фото" &&
+    firstChat().querySelector("time").dateTime === "09:00", "Превью использует доставленные фото, подпись и время");
+  click(firstChat());
+  region().scrollTop = 60;
   deliver();
   check(region().scrollTop === 60 && count() === 34 && region().textContent.includes("Сообщение удалено"), "Удаление сохраняет позицию");
   click(button("Посмотреть удалённое сообщение"));
-  check(document.querySelector(".game-viewer:modal")?.textContent.includes("Только для игрока"),
+  check(document.querySelector(".game-viewer:modal")?.textContent.includes("Только для игрока") &&
+    document.querySelector(".game-viewer .game-media-blurred"),
     "Мета-просмотр открывается поверх системной зоны");
   click(button("Закрыть"));
   deliver();
   check(region().scrollTop === 60 && count() === 34 && document.querySelector(".game-clock time").textContent === "09:01",
     "Смена времени сохраняет позицию");
   check(uses(avatar(".game-poll .game-avatar"), "media/clouds.jpeg"), "Опрос показывает аватар организатора");
+  click(button("К списку переписок"));
+  check(preview()?.textContent === "Сообщение удалено" && firstChat().querySelector("time").dateTime === "09:00" &&
+    !firstChat().textContent.includes("Где встречаемся"), "Список скрывает оригинал и будущий опрос, оставляет прежнее время");
+  click(firstChat());
   const replies = document.querySelector(".game-replies");
   const replyArea = replies.getBoundingClientRect();
   const park = button("Парк").getBoundingClientRect();
@@ -296,11 +339,20 @@ async function run() {
   replies.scrollTop = 0;
   click(button("Парк"));
   check(count() === 35 && bottom(), "Итоги опроса прокручивают историю как новая запись");
+  const pollResults = [...region().querySelectorAll(".game-poll-result")];
+  check(pollResults[0].textContent.includes("Ваш голос") && pollResults[0].textContent.includes("Победитель") &&
+    pollResults.map(node => node.querySelector(".game-poll-tally strong").textContent).join(",") === "1,0",
+  "Итоги различают голос игрока, победителя и вариант с нулём голосов");
+  click(button("К списку переписок"));
+  check(preview()?.textContent === "Голосование" && firstChat().querySelector("time").dateTime === "09:01",
+    "Доставленный итог опроса имеет нейтральное превью и сюжетное время");
+  click(firstChat());
   region().scrollTop = 0;
   deliver();
   const gif = region().querySelector('img[alt="GIF"]');
   check(count() === 36 && bottom() && gif, "Доставка GIF прокручивает чат");
   click(button("К списку переписок"));
+  check(preview()?.textContent === "GIF", "Список показывает нейтральное превью GIF");
   click([...document.querySelectorAll(".game-chat-list button")].find(node => node.textContent.includes("Второй чат")));
   await gif.decode();
   await frames();
@@ -332,6 +384,34 @@ async function run() {
   click(document.querySelector(".game-chat-list button"));
   deliver(2);
   check(count() === 38 && bottom(), "Возврат в чат после обязательного действия продолжает историю");
+  const choices = document.querySelector('[aria-label="Варианты ответа"]');
+  check(choices && !choices.querySelector(".game-reply-hint") && !timer,
+    "Несколько вариантов ждут ручного выбора, подсказки выключены");
+  flushSync(() => session.setSettings({ ...session.getSettings(), showChoiceConsequences: true }));
+  const longButton = choices.querySelector("button");
+  check(longButton.textContent.trim() === longChoice + choiceHint && noHorizontalScroll(longButton) &&
+    noHorizontalScroll(choices) && choices.getBoundingClientRect().bottom <= systemBar().top,
+  "Длинный вариант и подсказка переносятся над системной кнопкой");
+  click(longButton);
+  const answer = region().querySelector("[data-chat-message]:last-child");
+  check(count() === 39 && answer.textContent.includes(longChoice) && !answer.textContent.includes(choiceHint),
+    "Подсказка не становится частью отправленной реплики");
+  const rect = region().getBoundingClientRect();
+  const point = { clientX: rect.left + 4, clientY: rect.top + 4, bubbles: true };
+  const tapHistory = ({ wheel = false } = {}) => flushSync(() => {
+    region().dispatchEvent(new PointerEvent("pointerdown", { ...point, isPrimary: true }));
+    if (wheel) region().dispatchEvent(new WheelEvent("wheel", { bubbles: true }));
+    region().dispatchEvent(new MouseEvent("click", point));
+  });
+  tapHistory({ wheel: true });
+  check(count() === 39, "Прокрутка между нажатием и кликом не ускоряет доставку");
+  tapHistory();
+  check(count() === 40 && bottom(), "Тап по свободной области ускоряет ровно одну реплику");
+  deliver();
+  const deleted = region().querySelector("[data-chat-message]:last-child");
+  check(deleted.querySelector(".game-deleted-message")?.textContent === "Сообщение удалено" &&
+    !deleted.textContent.includes("Скрытый оригинал") && !deleted.querySelector(".game-reveal") && count() === 40,
+    "Удалённый оригинал недоступен без разрешения автора");
 
   click(button("Домой"));
   click(button("Настройки"));

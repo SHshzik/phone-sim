@@ -86,7 +86,7 @@ export function PollPrompt({ poll, sender, avatar, hints, vote }: {
   poll: Poll; sender: string; avatar?: LocalImageResource; hints: boolean; vote: PersistentSession["selectPollOption"];
 }) {
   return <footer className="game-replies game-poll" aria-label="Голосование">
-    <small className="game-avatar-label"><Avatar image={avatar} />Голосование · {sender}</small>
+    <small className="game-avatar-label game-poll-author"><Avatar image={avatar} />Голосование · {sender}</small>
     <strong>{poll.question}</strong>
     {poll.options.map(option => (
       <button key={option.id} onClick={() => vote({
@@ -104,8 +104,11 @@ export function PollResult({ result }: { result: PollResultV1 }) {
   return <div className="game-poll">
     <strong>{result.question}</strong>
     {result.options.map(option => (
-      <div key={option.id}>
-        {option.text} — {result.counts[option.id]}
+      <div className="game-poll-result" key={option.id}>
+        <div className="game-poll-tally">
+          <span>{option.text}</span>
+          <strong>{result.counts[option.id]}</strong>
+        </div>
         {option.id === result.pollOptionId && <small>Ваш голос</small>}
         {option.id === result.winnerId && <b>Победитель</b>}
       </div>
@@ -117,12 +120,16 @@ type ChatMessage = ReturnType<PersistentSession["getChatHistory"]>[number];
 
 export function MessageBody({ message, reveal }: { message: ChatMessage; reveal: () => void }) {
   return <>
-    {message.text !== undefined && <p>{message.text}</p>}
+    {message.text !== undefined && <p className={message.deleted ? "game-deleted-message" : undefined}>{message.text}</p>}
     {message.deleted && message.canReveal && (
       <button className="game-reveal" onClick={reveal}>Посмотреть удалённое сообщение</button>
     )}
-    {message.reactions?.map(({ actorId, displayName, emoji }) =>
-      <span className="game-reaction" key={actorId}>{emoji} {displayName}</span>
+    {!!message.reactions?.length && (
+      <div className="game-reactions">
+        {message.reactions.map(({ actorId, displayName, emoji }) =>
+          <span className="game-reaction" key={actorId}>{emoji} {displayName}</span>
+        )}
+      </div>
     )}
   </>;
 }
