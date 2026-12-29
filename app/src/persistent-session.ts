@@ -236,6 +236,9 @@ function createSession(
       if (target) publish();
       return target;
     },
+    getContactView: () => playback.getContactView(),
+    getContactDestination: (...args: Parameters<typeof playback.getContactDestination>) =>
+      transitioning ? undefined : playback.getContactDestination(...args),
     getSocialView: (appId: string) => playback.getSocialView(appId),
     getSocialPost: (...args: Parameters<typeof playback.getSocialPost>) => playback.getSocialPost(...args),
     getActionWaitDestination: (...args: Parameters<typeof playback.getActionWaitDestination>) =>

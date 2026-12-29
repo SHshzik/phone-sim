@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PhoneSim contacts v1",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "character_id", "description", "initially_available"],
+    "properties": {
+      "id": { "$ref": "#/$defs/id" },
+      "character_id": { "$ref": "#/$defs/id" },
+      "description": { "type": "string", "pattern": "\\S" },
+      "avatar_path": { "type": "string", "pattern": "^[^/:\\\\?#%\\u0000-\\u001f\\u007f]+(?:/[^/:\\\\?#%\\u0000-\\u001f\\u007f]+)*$(?![\\s\\S])" },
+      "initially_available": { "type": "boolean" },
+      "links": { "type": "array", "items": { "$ref": "#/$defs/link" } }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+    "link": {
+      "type": "object",
+      "required": ["id", "type", "initially_revealed"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "enum": ["chat", "social_profile"] },
+        "initially_revealed": { "type": "boolean" }
+      },
+      "if": { "properties": { "type": { "const": "chat" } } },
+      "then": {
+        "required": ["chat_id"],
+        "properties": { "chat_id": { "$ref": "#/$defs/id" } }
+      },
+      "else": {
+        "required": ["app_id", "profile_id"],
+        "properties": {
+          "app_id": { "$ref": "#/$defs/id" },
+          "profile_id": { "$ref": "#/$defs/id" }
+        }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

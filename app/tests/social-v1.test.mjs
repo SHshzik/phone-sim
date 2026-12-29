@@ -1954,3 +1954,141 @@ for (const early of [false, true]) {
     assert.equal(session.getCollection().openedMediaIds.length, 4);
   });
 }
+
+test("На полях restores two independent local stories and replays a different branch from a slot", async () => {
+  const root = new URL("../game-social-comments/", import.meta.url);
+  const game = await loadValidatedGamePackage({ readText: (path) => readFile(new URL(path, root), "utf8") });
+  assert.equal(game.chapters.length, 2);
+  assert.equal(game.media.length, 4);
+  for (const { path, collectible } of game.media) {
+    assert.equal(collectible, true);
+    assert.deepEqual(await readFile(new URL(path, root)),
+      await readFile(new URL("../game-social-actions/" + path, import.meta.url)));
+  }
+  const run = await socialSession(game, {
+    find: (path) => ({ url: new URL(path, root).href, readBytes: () => readFile(new URL(path, root)) }),
+  });
+  let session = await run.open();
+  const margins = { screen: "social", appId: "margins" };
+  const amber = { screen: "social", appId: "amber" };
+  const token = () => session.getView().socialContextToken;
+  const subscribe = ({ appId }, profileId) => session.subscribeToSocialProfile({ appId, profileId, contextToken: token() });
+  const post = ({ appId }, postId) => session.getSocialPost(appId, postId);
+  const action = ({ appId }, postId) => ({ appId, postId, contextToken: token() });
+  const open = (screen, postId) => {
+    const target = openSocialTarget({ kind: "post", appId: screen.appId, postId }, screen);
+    assert.deepEqual(target.destination.back, { page: "feed" });
+    assert.ok(post(screen, target.destination.id));
+    assert.equal(session.activate({ ...screen, postId: target.destination.id }), true);
+  };
+  const start = (screen, postId, optionId) =>
+    session.submitSocialComment({ ...action(screen, postId), optionId });
+  const next = (screen, postId, nodeId, optionId) =>
+    session.continueSocialCommentStory({ ...action(screen, postId), nodeId, optionId });
+  const visible = (screen, postId) => post(screen, postId).comments.map(({ text }) => text);
+  const applied = { status: "applied" };
+
+  function reach(target) {
+    assert.equal(session.activate(chat("sonya")), true);
+    for (let steps = 0; steps < 70; steps++) {
+      const current = session.getStory();
+      if (current.cursor.commandId === target || current.status === "story-completed") return;
+      const { choice } = session.getView();
+      if (choice) assert.equal(session.selectChoice(choice.cursor, choice.options[0].id), true);
+      else {
+        const [delay] = run.callbacks.values();
+        assert.notEqual(delay, undefined, current.cursor.commandId);
+        run.tick(delay);
+      }
+    }
+    assert.fail("Story route did not reach " + target);
+  }
+
+  session.activate(margins);
+  assert.equal(subscribe(margins, "sonya_margins"), true);
+  const likeInFeed = { ...action(margins, "city_post"), liked: true };
+  assert.equal(session.setSocialPostLiked(likeInFeed), true);
+  assert.deepEqual(session.getStory().social.viewedPostIds, []);
+  open(margins, "city_post");
+  assert.equal(session.setSocialPostLiked(likeInFeed), false);
+  assert.equal(post(margins, "city_post").liked, true);
+  assert.equal(session.setSocialPostLiked({ ...action(margins, "city_post"), liked: false }), true);
+  assert.deepEqual(post(margins, "city_post").commentOptions, []);
+  assert.equal(visible(margins, "city_post").length, 1);
+  assert.doesNotMatch(JSON.stringify(post(margins, "city_post")), /Лида|lida|Ветрова/);
+  open(margins, "coffee_post");
+  assert.deepEqual(start(margins, "coffee_post", "save_cup"), applied);
+  assert.equal(start(margins, "coffee_post", "save_cup").status, "rejected");
+  assert.equal(visible(margins, "coffee_post").length, 1);
+  assert.deepEqual(post(margins, "coffee_post").commentOptions, []);
+
+  reach("new_post");
+  const notification = session.getView().socialNotification;
+  assert.equal(notification.postId, "evening_post");
+  assert.deepEqual(session.activateSocialNotification(notification.key), { appId: "margins", postId: "evening_post" });
+  const before = session.getStory();
+  open(margins, "evening_post");
+  assert.equal(run.callbacks.size, 0);
+  assert.equal(session.setSocialPostLiked({ ...action(margins, "evening_post"), liked: true }), true);
+  assert.deepEqual(start(margins, "evening_post", "ask"), applied);
+  const stale = { ...action(margins, "evening_post"), nodeId: "question", optionId: "joke" };
+  for (const field of ["cursor", "messages", "variables", "storyMinutes"]) {
+    assert.deepEqual(session.getStory()[field], before[field]);
+  }
+  reach("reaction_portrait");
+  assert.equal(visible(margins, "city_post").length, 2);
+  session.activate(amber);
+  assert.equal(subscribe(amber, "sonya_amber"), true);
+  open(amber, "portrait_post");
+  assert.deepEqual(start(amber, "portrait_post", "color"), applied);
+  open(margins, "evening_post");
+  assert.equal(session.continueSocialCommentStory(stale).reason, "INVALID_SOCIAL_CONTEXT");
+  assert.deepEqual(post(margins, "evening_post").commentOptions.map(({ id }) => id), ["joke", "honest"]);
+  assert.deepEqual(post(amber, "portrait_post").commentOptions.map(({ id }) => id), ["keep"]);
+  session.activate({ screen: "settings" });
+  await session.saveSlot("slot-1");
+
+  reach("view_portrait");
+  session.activate(amber);
+  assert.equal(session.setSocialPostLiked({ ...action(amber, "portrait_post"), liked: true }), true);
+  assert.equal(session.getStory().social.viewedPostIds.includes("portrait_post"), false);
+  open(amber, "portrait_post");
+  assert.equal(session.confirmSocialPostView(action(amber, "portrait_post")), true);
+  reach(null);
+  assert.equal(session.getStory().status, "story-completed");
+  open(margins, "evening_post");
+  assert.deepEqual(next(margins, "evening_post", "question", "joke"), applied);
+  assert.deepEqual(next(margins, "evening_post", "playful", "together"), applied);
+  const pathA = visible(margins, "evening_post");
+  assert.match(pathA.join(" "), /выставить счёт/);
+  await session.flush();
+  const done = session.getStory();
+  session = await run.open();
+  assert.equal(session.getView().context.screen, "home");
+  assert.deepEqual(session.getStory(), done);
+  assert.deepEqual(visible(margins, "evening_post"), pathA);
+  assert.equal(post(margins, "evening_post").liked, true);
+  assert.equal(visible(margins, "coffee_post").length, 1);
+  assert.deepEqual(post(amber, "portrait_post").commentOptions.map(({ id }) => id), ["keep"]);
+  open(amber, "portrait_post");
+  assert.deepEqual(next(amber, "portrait_post", "color_choice", "keep"), applied);
+  assert.deepEqual(post(amber, "portrait_post").commentOptions, []);
+  session.activate({ screen: "settings" });
+  await session.saveSlot("slot-2");
+  await session.loadSlot("slot-1");
+  open(margins, "evening_post");
+  assert.deepEqual(next(margins, "evening_post", "question", "honest"), applied);
+  assert.deepEqual(next(margins, "evening_post", "sincere", "together"), applied);
+  const pathB = visible(margins, "evening_post");
+  assert.match(pathB.join(" "), /Спасибо, что сказал/);
+  assert.doesNotMatch(pathB.join(" "), /выставить счёт/);
+  assert.equal(pathB.at(-1), pathA.at(-1));
+  assert.deepEqual(post(margins, "evening_post").commentOptions, []);
+
+  await session.startNewStory();
+  assert.deepEqual(session.getStory().social.likedPostIds, []);
+  assert.deepEqual(session.getStory().social.submittedComments, []);
+  assert.deepEqual(session.getStory().social.commentStories, []);
+  assert.equal(session.getCollection().openedMediaIds.length, 4);
+  for (const id of ["slot-1", "slot-2"]) assert.equal((await session.inspectSlot(id)).status, "saved");
+});

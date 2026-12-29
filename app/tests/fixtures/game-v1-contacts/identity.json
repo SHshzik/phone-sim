@@ -1,0 +1,7 @@
+{
+  "id": "identity",
+  "commands": [
+    { "id": "recognize", "type": "reveal_contact_link", "contact_id": "neighbor", "link_id": "alias" },
+    { "id": "join", "type": "goto_episode", "target_episode_id": "finish" }
+  ]
+}

@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import type { PersistentSession } from "./persistent-session.ts";
 import { formatStoryMinutes } from "./story-execution.ts";
 
@@ -19,10 +19,11 @@ function ProfileName({ profile }: { profile: Profile }) {
   );
 }
 
-function PostCard({ post, author, open, renderAttachment }: {
+function PostCard({ post, author, open, like, renderAttachment }: {
   post: ReturnType<PersistentSession["getSocialView"]>["feed"][number];
   author: Profile | undefined;
   open?: () => void;
+  like: () => void;
   renderAttachment: (postId: string, mediaId: string) => ReactNode;
 }) {
   const time = formatStoryMinutes(post.publishedAtMinutes);
@@ -32,6 +33,10 @@ function PostCard({ post, author, open, renderAttachment }: {
       <time>День {time.day} · {time.hhmm}</time>
       {post.text !== undefined && <p>{post.text}</p>}
       {post.mediaIds.map((id) => <Fragment key={id}>{renderAttachment(post.postId, id)}</Fragment>)}
+      <button className="game-social-like" aria-pressed={post.liked}
+        onClick={(event) => { if (event.detail <= 1) like(); }}>
+        {post.liked ? "♥" : "♡"} Нравится
+      </button>
       {open && <button onClick={open} aria-label={post.text ? `Открыть публикацию: ${post.text}` : "Открыть публикацию"}>
         Открыть публикацию
       </button>}
@@ -39,11 +44,40 @@ function PostCard({ post, author, open, renderAttachment }: {
   );
 }
 
-export function GameSocial({ appId, destination = { page: "feed" }, navigate, openedPost, session, renderAttachment }: {
+function PostComments({ post, submit }: { post: Post; submit: (optionId: string) => boolean }) {
+  const [rejected, setRejected] = useState(false);
+  if (!post.comments.length && !post.commentOptions.length) return null;
+
+  return (
+    <section className="game-social-comments" aria-label="Комментарии">
+      <h2>Комментарии</h2>
+      {post.comments.length > 0 && (
+        <ol>
+          {post.comments.map((comment) => (
+            <li key={comment.key} className={comment.kind === "player" ? "game-social-comment-player" : undefined}>
+              <strong>{comment.kind === "player" ? "Вы" : comment.author.display_name}</strong>
+              {comment.kind === "author" && <small> @{comment.author.handle}</small>}
+              <p>{comment.text}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+      {post.commentOptions.map(({ id, text }) => (
+        <button key={id} onClick={(event) => {
+          if (event.detail <= 1) setRejected(!submit(id));
+        }}>{text}</button>
+      ))}
+      {rejected && <p role="status">Не удалось отправить комментарий. Попробуйте позже.</p>}
+    </section>
+  );
+}
+
+export function GameSocial({ appId, destination = { page: "feed" }, navigate, openedPost, contextToken, session, renderAttachment }: {
   appId: string;
   destination?: SocialDestination;
   navigate: (destination: SocialDestination) => void;
   openedPost?: Post;
+  contextToken?: symbol;
   session: PersistentSession;
   renderAttachment: (postId: string, mediaId: string) => ReactNode;
 }) {
@@ -56,12 +90,31 @@ export function GameSocial({ appId, destination = { page: "feed" }, navigate, op
     if (socialContextToken) session.subscribeToSocialProfile({ appId, profileId, contextToken: socialContextToken });
   }
 
+  function like(post: Pick<Post, "postId" | "liked">) {
+    if (contextToken) session.setSocialPostLiked({ appId, postId: post.postId, liked: !post.liked, contextToken });
+  }
+
+  function submit(post: Post, optionId: string): boolean {
+    if (!contextToken) return false;
+    const action = { appId, postId: post.postId, optionId, contextToken };
+    const result = post.commentStory?.status === "waiting"
+      ? session.continueSocialCommentStory({ ...action, nodeId: post.commentStory.nodeId })
+      : session.submitSocialComment(action);
+    return result.status === "applied";
+  }
+
   if (destination.page === "post") {
     return (
       <section key={destination.id} className="home game-social" aria-label="Публикация">
         <button onClick={() => navigate(destination.back)}>Назад</button>
-        {openedPost ? <PostCard post={openedPost} author={catalog.find(({ id }) => id === openedPost.profileId)}
-          renderAttachment={renderAttachment} /> : <p>Публикация пока недоступна.</p>}
+        {openedPost ? (
+          <>
+            <PostCard post={openedPost} author={catalog.find(({ id }) => id === openedPost.profileId)}
+              like={() => like(openedPost)} renderAttachment={renderAttachment} />
+            <PostComments post={openedPost} submit={(optionId) => submit(openedPost, optionId)}
+              key={openedPost.commentStory?.status === "waiting" ? openedPost.commentStory.nodeId : openedPost.comments.find(({ kind }) => kind === "player")?.key ?? ""} />
+          </>
+        ) : <p>Публикация пока недоступна.</p>}
       </section>
     );
   }
@@ -105,7 +158,7 @@ export function GameSocial({ appId, destination = { page: "feed" }, navigate, op
         {posts.length === 0 && profile?.subscribed && <p>Здесь пока нет публикаций.</p>}
         {posts.map((post) => (
           <PostCard key={post.postId} post={post} author={catalog.find(({ id }) => id === post.profileId)}
-            renderAttachment={renderAttachment}
+            like={() => like(post)} renderAttachment={renderAttachment}
             open={() => {
               if (session.getSocialPost(appId, post.postId)) navigate({ page: "post", id: post.postId, back: destination });
             }} />

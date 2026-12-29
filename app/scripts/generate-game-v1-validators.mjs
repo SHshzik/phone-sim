@@ -15,6 +15,7 @@ const schemaKeys = {
   validateMedia: "media",
   validateVariables: "variables",
   validateEpisode: "episode",
+  validateContacts: "contacts",
   validateSocial: "social",
 };
 

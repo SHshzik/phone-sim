@@ -1,3 +1,4 @@
+import { getContactDestination, getContactView } from "./contact-view.ts";
 import type { GameMediaResolver, GameMediaResource } from "./game-media.ts";
 import { isSocialCommand, isStoryTransfer } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
@@ -14,12 +15,12 @@ import {
 
 type PlaybackOptions = Omit<Parameters<typeof createMessageScheduler>[1], "commitStory"> & {
   readonly commitStory: (state: StoryStateV1, collectionChanged: boolean) => void;
-  readonly media?: Pick<GameMediaResolver, "resolve">;
+  readonly media?: Pick<GameMediaResolver, "resolve" | "resolveContactAvatars">;
   readonly initialCollection?: unknown;
 };
 
 export type PhoneContext =
-  | { readonly screen: "home" | "messenger" | "settings" | "gallery" | "blocked" }
+  | { readonly screen: "home" | "messenger" | "settings" | "gallery" | "contacts" | "blocked" }
   | { readonly screen: "chat"; readonly chatId: string }
   | { readonly screen: "social"; readonly appId: string; readonly postId?: string };
 
@@ -32,6 +33,7 @@ export type SocialCommentSubmission = Readonly<
   | { status: "applied" }
   | { status: "rejected"; reason: SocialCommentRejection | "INVALID_SOCIAL_CONTEXT" }
 >;
+export type ContactNavigation = Readonly<{ contactId: string; linkId: string; contextToken: symbol }>;
 export type ActionWaitNavigation = Readonly<{ cursor: StoryCursorV1; contextToken: symbol }>;
 
 export type SocialPublicationNotification = Readonly<{
@@ -66,6 +68,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   collect(initialStory);
 
   let context: PhoneContext = { screen: "home" };
+  let contactContextToken: symbol | undefined;
   let socialContextToken: symbol | undefined;
   let actionWaitAccess: ActionWaitNavigation | undefined;
   let socialNotification: SocialPublicationNotification | undefined;
@@ -129,6 +132,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       return;
     }
     if (state.status === "episode-completed" || command?.type === "advance_time" || command?.type === "unlock_chat" ||
+        command?.type === "unlock_contact" || command?.type === "reveal_contact_link" ||
         command?.type === "update_variables" || isStoryTransfer(command) || isSocialCommand(command)) {
       const lastChatId = getStoryControlChatId(game, state);
       if (lastChatId === undefined ? context.screen === "messenger" : openChatId() === lastChatId) return state.cursor;
@@ -201,6 +205,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
 
   function reset() {
     context = { screen: "home" };
+    contactContextToken = undefined;
     socialContextToken = undefined;
     actionWaitAccess = undefined;
     socialNotification = undefined;
@@ -210,6 +215,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
 
   return {
     update(next: PhoneContext, messageSpeed: number, enableAutoReplies: boolean): boolean {
+      if (next.screen === "contacts" && !game.contacts) return false;
       if (next.screen === "chat" && !getAvailableChats(game, options.readStory()).some(({ id }) => id === next.chatId)) {
         return false;
       }
@@ -220,6 +226,8 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       if (!Number.isFinite(messageSpeed) || messageSpeed <= 0) {
         throw new RangeError("Скорость сообщений должна быть конечной и положительной.");
       }
+      if (next.screen !== "contacts") contactContextToken = undefined;
+      else if (context.screen !== "contacts") contactContextToken = Symbol();
       if (next.screen !== "social") socialContextToken = undefined;
       else if (context.screen !== "social" || context.appId !== next.appId || context.postId !== next.postId) {
         socialContextToken = Symbol();
@@ -239,6 +247,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       const route = getRoute(state, availableChats, command, wait);
       return {
         context: { ...context },
+        ...(contactContextToken === undefined ? {} : { contactContextToken }),
         ...(socialContextToken === undefined ? {} : { socialContextToken }),
         availableChats,
         route,
@@ -252,6 +261,11 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
         } as const : undefined,
         choice: route.status === "chat" && !route.waitingForChat ? getPendingChoice(game, state) : undefined,
       } as const;
+    },
+    getContactView: () => getContactView(game, options.readStory(), options.media),
+    getContactDestination({ contactId, linkId, contextToken }: ContactNavigation) {
+      if (context.screen !== "contacts" || !contactContextToken || contextToken !== contactContextToken) return;
+      return getContactDestination(game, options.readStory(), contactId, linkId);
     },
     getActionWaitDestination({ cursor, contextToken }: ActionWaitNavigation) {
       if (!actionWaitAccess || contextToken !== actionWaitAccess.contextToken ||

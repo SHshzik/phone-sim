@@ -110,6 +110,7 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
   const { speed, autoReplies, blur, showChoiceConsequences } = settings;
   const autosave = playback.getAutosaveStatus();
   const [screen, setScreen] = useState<Screen>({ screen: "home" });
+  const [socialToken, setSocialToken] = useState<symbol>();
   const [saveBusy, setSaveBusy] = useState(false);
   const [viewer, setViewer] = useState<GameMediaResource>();
   const stickToEnd = useRef(true);
@@ -153,9 +154,10 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
       const blocked = document.hidden || rejection || viewer || close;
       const applied = playback.activate(blocked ? { screen: "blocked" }
         : socialScreen ? { screen: "social", appId: socialScreen.appId, postId: displayedPostId } : screen);
+      const { socialContextToken } = playback.getView();
+      setSocialToken(socialContextToken);
       if (applied && !blocked && socialScreen && displayedPostId &&
           !playback.getStory().social.viewedPostIds.includes(displayedPostId)) {
-        const { socialContextToken } = playback.getView();
         if (socialContextToken) playback.confirmSocialPostView({
           appId: socialScreen.appId, postId: displayedPostId, contextToken: socialContextToken,
         });
@@ -288,7 +290,7 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
       )}
       {socialApp && socialScreen && (
         <GameSocial key={socialApp.id} appId={socialApp.id} session={playback}
-          destination={socialScreen.destination} openedPost={openedPost}
+          destination={socialScreen.destination} openedPost={openedPost} contextToken={socialToken}
           navigate={(destination) => navigate({ ...socialScreen, destination })}
           renderAttachment={(postId, mediaId) => {
             const resource = playback.getSocialAttachment(socialApp.id, postId, mediaId);

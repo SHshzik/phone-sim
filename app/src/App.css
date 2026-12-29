@@ -236,3 +236,41 @@ li p { margin: 0; }
   font-size: 0.85rem;
   overflow-wrap: anywhere;
 }
+
+.game-social-like[aria-pressed="true"] {
+  color: #962548;
+  background: #fce5ed;
+}
+
+.game-social-comments {
+  display: grid;
+  gap: 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+.game-social-comments h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.game-social-comments ol {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-social-comments li {
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.6rem;
+  background: #253641;
+}
+
+.game-social-comments .game-social-comment-player {
+  background: #24496a;
+}
+
+.game-social-comments li p {
+  margin: 0.2rem 0 0;
+}

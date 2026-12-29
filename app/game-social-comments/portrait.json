@@ -1,0 +1,154 @@
+{
+  "id": "portrait",
+  "commands": [
+    {
+      "id": "portrait_start",
+      "type": "message",
+      "message_id": "portrait_start",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "Я думала снять только руки в чернилах, а в итоге получился портрет. Давно не смотрела прямо в объектив так спокойно.",
+      "delay_ms": 12500
+    },
+    {
+      "id": "amber_invite",
+      "type": "message",
+      "message_id": "amber_invite",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "Есть у меня страница «Тёплое зерно» в «Янтаре». Хочу, чтобы ты увидел этот снимок там.",
+      "delay_ms": 12500
+    },
+    {
+      "id": "unlock_amber",
+      "type": "unlock_social_profile",
+      "app_id": "amber",
+      "profile_id": "sonya_amber"
+    },
+    {
+      "id": "amber_open",
+      "type": "message",
+      "message_id": "amber_open",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "Открыла страницу. Можешь сам найти @warm_grain. Там можно ответить про цвет, если захочешь.",
+      "delay_ms": 12500
+    },
+    {
+      "id": "reaction_portrait",
+      "type": "choice",
+      "chat_id": "sonya",
+      "options": [
+        {
+          "id": "reaction_portrait_1",
+          "message_id": "reaction_portrait_1",
+          "text": "Загляну. Ты так об этом пишешь, что мне хочется увидеть свет."
+        },
+        {
+          "id": "reaction_portrait_2",
+          "message_id": "reaction_portrait_2",
+          "text": "Мне нравится уже то, как ты решилась посмотреть в объектив."
+        }
+      ]
+    },
+    {
+      "id": "view_portrait",
+      "type": "wait_for_action",
+      "chat_id": "sonya",
+      "action": {
+        "type": "view_social_post",
+        "app_id": "amber",
+        "post_id": "portrait_post"
+      }
+    },
+    {
+      "id": "time_window",
+      "type": "advance_time",
+      "minutes": 24
+    },
+    {
+      "id": "picture",
+      "type": "message",
+      "message_id": "picture",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "На экране у меня получился один оттенок, на пробной бумаге другой. Я, кажется, впервые рада обоим.",
+      "delay_ms": 12500
+    },
+    {
+      "id": "doubt",
+      "type": "message",
+      "message_id": "doubt",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "Я на минуту задумалась, нравится ли мне кадр сам по себе или просто потому, что сегодня мне сделали комплимент.",
+      "delay_ms": 12500
+    },
+    {
+      "id": "answer",
+      "type": "message",
+      "message_id": "answer",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "Постояла у окна и поняла, что мне не хочется выбирать одно объяснение. Вечер был хорош целиком.",
+      "delay_ms": 12500
+    },
+    {
+      "id": "honesty",
+      "type": "message",
+      "message_id": "honesty",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "Если тебе всё-таки что-то царапнуло, скажи при встрече. Я умею слышать тебя, даже когда улыбаюсь.",
+      "delay_ms": 12500
+    },
+    {
+      "id": "dry",
+      "type": "message",
+      "message_id": "dry",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "Лида машет снизу. Оттиск сухой, можно забирать. Она завернула его между двумя листами картона.",
+      "delay_ms": 12500
+    },
+    {
+      "id": "bus",
+      "type": "message",
+      "message_id": "bus",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "На остановке пахнет хлебом из пекарни. Удивительно, как быстро от одного запаха хочется домой.",
+      "delay_ms": 12500
+    },
+    {
+      "id": "home",
+      "type": "choice",
+      "chat_id": "sonya",
+      "options": [
+        {
+          "id": "home_1",
+          "message_id": "home_1",
+          "text": "Встречу тебя у витрины. Отпечаток будем разворачивать вместе."
+        },
+        {
+          "id": "home_2",
+          "message_id": "home_2",
+          "text": "Возьму хлеб и подойду к витрине. Расскажешь, что оставила на полях?"
+        }
+      ]
+    },
+    {
+      "id": "final",
+      "type": "message",
+      "message_id": "final",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "Подходи. Я уже вижу отражение витрины в стекле автобуса. Дома поставим оттиск на полку, рядом с твоими лимонами.",
+      "delay_ms": 12500
+    },
+    {
+      "id": "finish",
+      "type": "end_story"
+    }
+  ]
+}

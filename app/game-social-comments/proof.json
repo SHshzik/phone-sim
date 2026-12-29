@@ -1,0 +1,147 @@
+{
+  "id": "proof",
+  "commands": [
+    {
+      "id": "proof_ready",
+      "type": "message",
+      "message_id": "proof_ready",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "Илья, первый оттиск готов. Помнишь, ты рисовал эту обложку на обороте нашего списка покупок?",
+      "delay_ms": 2000
+    },
+    {
+      "id": "ink",
+      "type": "message",
+      "message_id": "ink",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "Там, где в списке было «лимоны», теперь жёлтый прямоугольник. Смешно, что он пережил три правки.",
+      "delay_ms": 12500
+    },
+    {
+      "id": "feed",
+      "type": "message",
+      "message_id": "feed",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "Кадры по дороге и кофе после первой вычитки выложила в «Поля». Я там @sonya_print. Можешь подписаться прямо сейчас.",
+      "delay_ms": 12500
+    },
+    {
+      "id": "work",
+      "type": "message",
+      "message_id": "work",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "У Антона осталась старая ручная машинка. Чтобы получить один лист, приходится двоим держать бумагу за углы.",
+      "delay_ms": 12500
+    },
+    {
+      "id": "second_cup",
+      "type": "message",
+      "message_id": "second_cup",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "Пока мы возились, он принёс вторую чашку. Я уже ждала, что скажет про шрифт, а он сказал, что мне идёт эта улыбка.",
+      "delay_ms": 12500
+    },
+    {
+      "id": "time_press",
+      "type": "advance_time",
+      "minutes": 18
+    },
+    {
+      "id": "publish_evening",
+      "type": "publish_social_post",
+      "app_id": "margins",
+      "post_id": "evening_post"
+    },
+    {
+      "id": "new_post",
+      "type": "message",
+      "message_id": "new_post",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "Только что выложила обе чашки. Если захочешь, загляни и ответь там. А можем просто поговорить здесь.",
+      "delay_ms": 12500
+    },
+    {
+      "id": "reaction",
+      "type": "choice",
+      "chat_id": "sonya",
+      "options": [
+        {
+          "id": "reaction_1",
+          "message_id": "reaction_1",
+          "text": "Чуть кольнуло. Потом представил, как ты улыбаешься, и самому стало тепло."
+        },
+        {
+          "id": "reaction_2",
+          "message_id": "reaction_2",
+          "text": "Тебе правда идёт. Как он умудрился заметить это посреди вычитки?"
+        }
+      ]
+    },
+    {
+      "id": "feeling",
+      "type": "message",
+      "message_id": "feeling",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "Мне приятно, что он заметил. И ещё приятнее, что мне не приходится решать, можно ли рассказать об этом тебе.",
+      "delay_ms": 12500
+    },
+    {
+      "id": "limits",
+      "type": "message",
+      "message_id": "limits",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "Я спросила, можно ли упомянуть Антона в посте. Сказал, что можно, но пусть разговор о шрифте останется между нами и типографской машинкой.",
+      "delay_ms": 12500
+    },
+    {
+      "id": "lida",
+      "type": "message",
+      "message_id": "lida",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "Зашла Лида с новой пачкой бумаги. Говорит, что всё это время читала «Поля» с закрытого профиля. Открыла его и теперь смеётся, что мы увидим её заметки.",
+      "delay_ms": 12500
+    },
+    {
+      "id": "unlock_lida",
+      "type": "unlock_social_profile",
+      "app_id": "margins",
+      "profile_id": "lida_margins"
+    },
+    {
+      "id": "proof_finished",
+      "type": "message",
+      "message_id": "proof_finished",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "Подпись проверили. В первой строке всё равно оставили маленькую неровность: Лида сказала, что у неё характер.",
+      "delay_ms": 12500
+    },
+    {
+      "id": "break",
+      "type": "message",
+      "message_id": "break",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "Заберу первый экземпляр к вечеру. Пока у меня полчаса до высыхания краски, поднимусь на второй этаж.",
+      "delay_ms": 12500
+    },
+    {
+      "id": "studio",
+      "type": "message",
+      "message_id": "studio",
+      "chat_id": "sonya",
+      "sender_id": "sonya",
+      "text": "На втором этаже одна лампа и окно во двор. Хозяйка разрешила мне там поснимать.",
+      "delay_ms": 12500
+    }
+  ]
+}

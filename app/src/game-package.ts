@@ -5,6 +5,7 @@ import {
   validateEpisode,
   validateManifest,
   validateMedia,
+  validateContacts,
   validateSocial,
   validateVariables,
 } from "./game-v1-validators.js";
@@ -20,7 +21,7 @@ export type GameManifestV1 = {
   start_episode_id: string;
   start_time?: string;
   initial_chat_ids?: string[];
-  files: { characters: string; chats: string; media?: string; variables?: string; social?: string };
+  files: { characters: string; chats: string; media?: string; variables?: string; social?: string; contacts?: string };
   chapters: { id: string; episodes: { id: string; file: string }[] }[];
 };
 
@@ -34,6 +35,19 @@ export type MediaV1 = {
   gallery_group?: string;
   nsfw?: boolean;
 };
+
+export type ContactLinkV1 = Readonly<{ id: string; initially_revealed: boolean } & (
+  | { type: "chat"; chat_id: string }
+  | { type: "social_profile"; app_id: string; profile_id: string }
+)>;
+export type ContactV1 = Readonly<{
+  id: string;
+  character_id: string;
+  description: string;
+  avatar_path?: string;
+  initially_available: boolean;
+  links?: readonly ContactLinkV1[];
+}>;
 
 export type SocialAppV1 = Readonly<{ id: string; display_name: string }>;
 export type SocialProfileV1 = Readonly<{
@@ -146,6 +160,11 @@ export type GotoEpisodeCommandV1 = {
 
 export type EndStoryCommandV1 = { id: string; type: "end_story" };
 export type StoryTransferCommandV1 = BranchCommandV1 | GotoEpisodeCommandV1 | EndStoryCommandV1;
+export type ContactCommandV1 = { id: string; contact_id: string } & (
+  | { type: "unlock_contact" }
+  | { type: "reveal_contact_link"; link_id: string }
+);
+
 export type SocialCommandV1 = { id: string; app_id: string } & (
   | { type: "unlock_social_profile"; profile_id: string }
   | { type: "publish_social_post"; post_id: string }
@@ -167,7 +186,7 @@ export type WaitForActionCommandV1 = {
 
 export type StoryCommandV1 =
   | MessageCommandV1 | ChoiceCommandV1 | AdvanceTimeCommandV1 | UnlockChatCommandV1 | UpdateVariablesCommandV1
-  | StoryTransferCommandV1 | SocialCommandV1 | WaitForActionCommandV1;
+  | StoryTransferCommandV1 | ContactCommandV1 | SocialCommandV1 | WaitForActionCommandV1;
 
 export function isStoryTransfer(command: Readonly<StoryCommandV1> | undefined): command is Readonly<StoryTransferCommandV1> {
   return command?.type === "branch" || command?.type === "goto_episode" || command?.type === "end_story";
@@ -180,6 +199,7 @@ export type GamePackageV1 = {
   characters: CharacterV1[];
   chats: ChatV1[];
   variables: VariableV1[];
+  readonly contacts?: readonly ContactV1[];
   readonly social?: SocialRegistryV1;
   media?: (MediaV1 & { collectible: boolean; nsfw: boolean })[];
   chapters: { id: string; episodes: EpisodeV1[] }[];
@@ -207,6 +227,10 @@ export type GamePackageErrorCode =
   | "UNKNOWN_VARIABLE"
   | "INVALID_VARIABLE_EFFECT"
   | "INVALID_VARIABLE_CONDITION"
+  | "UNKNOWN_CONTACT"
+  | "UNKNOWN_CONTACT_LINK"
+  | "CONTACT_CHARACTER_MISMATCH"
+  | "CONTACT_AVATAR_IS_STORY_MEDIA"
   | "UNKNOWN_SOCIAL_APP"
   | "UNKNOWN_SOCIAL_PROFILE"
   | "UNKNOWN_SOCIAL_POST"
@@ -279,6 +303,7 @@ function checkStructure<T>(data: unknown, file: string, validate: ValidateFuncti
   if (error && (error.schemaPath === "#/$defs/package_path/pattern" ||
       error.schemaPath === "#/$defs/local_registry_path/pattern" ||
       (validate === validateMedia && error.schemaPath === "#/items/properties/path/pattern") ||
+      (validate === validateContacts && error.schemaPath === "#/items/properties/avatar_path/pattern") ||
       (validate === validateSocial && error.schemaPath === "#/properties/avatar_path/pattern"))) {
     throw invalidPath(file, error.instancePath);
   }
@@ -309,6 +334,8 @@ export async function loadGamePackage(source: GamePackageSource): Promise<GamePa
   checkPathSegments(chatsFile, "/files/chats");
   if (mediaFile !== undefined) checkPathSegments(mediaFile, "/files/media");
   if (variablesFile !== undefined) checkPathSegments(variablesFile, "/files/variables");
+  const contactsFile = manifest.files.contacts;
+  if (contactsFile !== undefined) checkPathSegments(contactsFile, "/files/contacts");
   if (socialFile !== undefined) checkPathSegments(socialFile, "/files/social");
   manifest.chapters.forEach((chapter, chapterIndex) => {
     chapter.episodes.forEach(({ file }, episodeIndex) => {
@@ -325,6 +352,11 @@ export async function loadGamePackage(source: GamePackageSource): Promise<GamePa
     });
   const variables = variablesFile === undefined ? []
     : checkStructure(await readJson(source, variablesFile), variablesFile, validateVariables);
+  const contacts = contactsFile === undefined ? undefined
+    : checkStructure(await readJson(source, contactsFile), contactsFile, validateContacts);
+  contacts?.forEach(({ avatar_path }, index) => {
+    if (avatar_path !== undefined) checkPathSegments(avatar_path, `/${index}/avatar_path`, contactsFile);
+  });
   const social = socialFile === undefined ? undefined
     : checkStructure(await readJson(source, socialFile), socialFile, validateSocial);
   social?.profiles.forEach(({ avatar_path }, index) => {
@@ -342,6 +374,7 @@ export async function loadGamePackage(source: GamePackageSource): Promise<GamePa
   return {
     manifest, characters, chats, variables, chapters,
     ...(media === undefined ? {} : { media }),
+    ...(contacts === undefined ? {} : { contacts }),
     ...(social === undefined ? {} : { social }),
   };
 }

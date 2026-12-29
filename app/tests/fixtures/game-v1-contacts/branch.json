@@ -1,0 +1,21 @@
+{
+  "id": "social",
+  "commands": [
+    { "id": "meet", "type": "unlock_contact", "contact_id": "guide" },
+    {
+      "id": "ask", "type": "choice", "chat_id": "park_chat",
+      "options": [
+        {
+          "id": "yes", "message_id": "ask_about_name", "text": "А кто такая Сова?",
+          "effects": [{ "variable_id": "share_walk", "op": "set", "value": true }]
+        },
+        { "id": "no", "message_id": "ask_about_walk", "text": "Встретимся в парке?" }
+      ]
+    },
+    {
+      "id": "route", "type": "branch",
+      "condition": { "variable_id": "share_walk", "op": "eq", "value": true },
+      "then_episode_id": "identity", "else_episode_id": "finish"
+    }
+  ]
+}

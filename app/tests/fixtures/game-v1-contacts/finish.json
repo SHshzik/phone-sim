@@ -1,0 +1,4 @@
+{
+  "id": "finish",
+  "commands": [{ "id": "end", "type": "end_story" }]
+}

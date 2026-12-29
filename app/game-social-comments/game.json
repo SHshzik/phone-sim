@@ -1,0 +1,37 @@
+{
+  "format_version": 1,
+  "id": "social_comments",
+  "title": "На полях",
+  "player_character_id": "ilya",
+  "start_episode_id": "proof",
+  "start_time": "17:30",
+  "initial_chat_ids": [
+    "sonya"
+  ],
+  "files": {
+    "characters": "characters.json",
+    "chats": "chats.json",
+    "media": "media.json",
+    "social": "social.json"
+  },
+  "chapters": [
+    {
+      "id": "daylight",
+      "episodes": [
+        {
+          "id": "proof",
+          "file": "proof.json"
+        }
+      ]
+    },
+    {
+      "id": "after_hours",
+      "episodes": [
+        {
+          "id": "portrait",
+          "file": "portrait.json"
+        }
+      ]
+    }
+  ]
+}

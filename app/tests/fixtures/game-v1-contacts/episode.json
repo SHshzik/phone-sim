@@ -1,0 +1,8 @@
+{
+  "id": "social",
+  "commands": [
+    { "id": "meet", "type": "unlock_contact", "contact_id": "guide" },
+    { "id": "recognize", "type": "reveal_contact_link", "contact_id": "neighbor", "link_id": "alias" },
+    { "id": "later", "type": "advance_time", "minutes": 5 }
+  ]
+}

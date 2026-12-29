@@ -160,8 +160,21 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
     }
   }
 
+  const mediaPaths = new Set(game.media?.map(({ path }) => path));
+  function checkAvatar(avatar: string | undefined, file: string, path: string, label: string,
+    conflict: "SOCIAL_AVATAR_IS_STORY_MEDIA" | "CONTACT_AVATAR_IS_STORY_MEDIA") {
+    if (avatar === undefined) return;
+    if (!/\.(png|jpe?g|webp)$/i.test(avatar)) {
+      errors.push(new GamePackageError("INVALID_MEDIA_EXTENSION", file,
+        `Аватар ${label} (${avatar}) должен быть статическим изображением PNG, JPEG или WebP.`, `${path}/avatar_path`));
+    } else if (mediaPaths.has(avatar)) {
+      errors.push(new GamePackageError(conflict, file,
+        `Аватар ${label} (${avatar}) уже объявлен как сюжетное медиа.`, `${path}/avatar_path`));
+    }
+  }
+
+  const characterByProfile = new Map<string, string>();
   if (game.social) {
-    const mediaPaths = new Set(game.media?.map(({ path }) => path));
     game.social.apps.forEach(({ id }, index) => {
       recordId(socialAppIds, id, "ID соцсети", socialFile, `/apps/${index}/id`);
     });
@@ -169,20 +182,13 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
       const path = `/profiles/${index}`;
       if (recordId(socialProfileIds, id, "ID профиля", socialFile, `${path}/id`)) {
         appByProfile.set(id, app_id);
+        if (character_id !== undefined) characterByProfile.set(id, character_id);
       }
       checkReference(socialAppIds, app_id, "Соцсеть", "UNKNOWN_SOCIAL_APP", socialFile, `${path}/app_id`);
       if (character_id !== undefined) {
         checkReference(characterIds, character_id, "Персонаж", "UNKNOWN_CHARACTER", socialFile, `${path}/character_id`);
       }
-      if (avatar_path !== undefined) {
-        if (!/\.(png|jpe?g|webp)$/i.test(avatar_path)) {
-          errors.push(new GamePackageError("INVALID_MEDIA_EXTENSION", socialFile,
-            `Аватар профиля «${id}» (${avatar_path}) должен быть статическим изображением PNG, JPEG или WebP.`, `${path}/avatar_path`));
-        } else if (mediaPaths.has(avatar_path)) {
-          errors.push(new GamePackageError("SOCIAL_AVATAR_IS_STORY_MEDIA", socialFile,
-            `Аватар профиля «${id}» (${avatar_path}) уже объявлен как сюжетное медиа.`, `${path}/avatar_path`));
-        }
-      }
+      checkAvatar(avatar_path, socialFile, path, `профиля «${id}»`, "SOCIAL_AVATAR_IS_STORY_MEDIA");
     });
     game.social.posts.forEach((post, index) => {
       const { id, profile_id, media_ids, comments } = post;
@@ -294,9 +300,49 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
     const targetApp = (profile ? appByProfile : appByPost).get(targetId);
     if (appExists && targetExists && targetApp !== undefined && targetApp !== appId) {
       errors.push(new GamePackageError("SOCIAL_APP_MISMATCH", file,
-        `Цель «${targetId}» относится к соцсети «${targetApp}», в команде указана «${appId}».`, targetPath));
+        `Цель «${targetId}» относится к соцсети «${targetApp}», указана «${appId}».`, targetPath));
     }
   }
+
+  const contactsFile = manifest.files.contacts ?? MANIFEST_FILE;
+  const contactIds = new Map<string, string>();
+  const contactCharacters = new Map<string, string>();
+  const linksByContact = new Map<string, Map<string, string>>();
+  game.contacts?.forEach(({ id, character_id, avatar_path, links }, index) => {
+    const path = `/${index}`;
+    const linkIds = new Map<string, string>();
+    if (recordId(contactIds, id, "ID контакта", contactsFile, `${path}/id`)) {
+      linksByContact.set(id, linkIds);
+    }
+    recordId(contactCharacters, character_id, "персонажа контакта", contactsFile, `${path}/character_id`);
+    checkReference(characterIds, character_id, "Персонаж", "UNKNOWN_CHARACTER", contactsFile, `${path}/character_id`);
+    checkAvatar(avatar_path, contactsFile, path, `контакта «${id}»`, "CONTACT_AVATAR_IS_STORY_MEDIA");
+
+    const chatTargets = new Map<string, string>();
+    const profileTargets = new Map<string, string>();
+    links?.forEach((link, i) => {
+      const field = `${path}/links/${i}`;
+      recordId(linkIds, link.id, "ID связи", contactsFile, `${field}/id`);
+      if (link.type === "chat") {
+        const target = `${field}/chat_id`;
+        recordId(chatTargets, link.chat_id, "чата контакта", contactsFile, target);
+        checkReference(chatIds, link.chat_id, "Чат", "UNKNOWN_CHAT", contactsFile, target);
+        if (membersByChat.get(link.chat_id)?.has(character_id) === false) {
+          errors.push(new GamePackageError("CONTACT_CHARACTER_MISMATCH", contactsFile,
+            `Персонаж «${character_id}» не входит в чат «${link.chat_id}».`, target));
+        }
+      } else {
+        const target = `${field}/profile_id`;
+        recordId(profileTargets, link.profile_id, "профиля контакта", contactsFile, target);
+        checkSocialTarget(link.app_id, "profile_id", link.profile_id, contactsFile, field);
+        const owner = characterByProfile.get(link.profile_id);
+        if (owner !== undefined && owner !== character_id) {
+          errors.push(new GamePackageError("CONTACT_CHARACTER_MISMATCH", contactsFile,
+            `Профиль «${link.profile_id}» принадлежит другому персонажу «${owner}».`, target));
+        }
+      }
+    });
+  });
 
   const chapterIds = new Map<string, string>();
   const episodeIds = new Map<string, string>();
@@ -333,6 +379,14 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
         if (command.type === "advance_time") return;
         if (command.type === "update_variables") {
           checkEffects(command.effects, file, `${path}/effects`);
+          return;
+        }
+        if (command.type === "unlock_contact" || command.type === "reveal_contact_link") {
+          checkReference(contactIds, command.contact_id, "Контакт", "UNKNOWN_CONTACT", file, `${path}/contact_id`);
+          const links = linksByContact.get(command.contact_id);
+          if (links && command.type === "reveal_contact_link") {
+            checkReference(links, command.link_id, "Связь контакта", "UNKNOWN_CONTACT_LINK", file, `${path}/link_id`);
+          }
           return;
         }
         if (isSocialCommand(command)) {

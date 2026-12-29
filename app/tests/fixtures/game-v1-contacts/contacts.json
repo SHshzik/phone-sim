@@ -1,0 +1,23 @@
+[
+  {
+    "id": "neighbor",
+    "character_id": "mira",
+    "description": "Соседка, ведёт фотокружок.",
+    "avatar_path": "media/clouds.jpeg",
+    "initially_available": true,
+    "links": [
+      { "id": "talk", "type": "chat", "chat_id": "park_chat", "initially_revealed": true },
+      { "id": "public", "type": "social_profile", "app_id": "courtyard", "profile_id": "mira_courtyard", "initially_revealed": true },
+      { "id": "alias", "type": "social_profile", "app_id": "lantern", "profile_id": "night_lantern", "initially_revealed": false }
+    ]
+  },
+  {
+    "id": "guide",
+    "character_id": "lev",
+    "description": "Экскурсовод городского парка.",
+    "initially_available": false,
+    "links": [
+      { "id": "talk", "type": "chat", "chat_id": "other_chat", "initially_revealed": true }
+    ]
+  }
+]

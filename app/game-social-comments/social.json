@@ -1,0 +1,239 @@
+{
+  "apps": [
+    {
+      "id": "margins",
+      "display_name": "Поля"
+    },
+    {
+      "id": "amber",
+      "display_name": "Янтарь"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "sonya_margins",
+      "app_id": "margins",
+      "handle": "sonya_print",
+      "display_name": "Соня Рябова",
+      "character_id": "sonya",
+      "initially_available": true
+    },
+    {
+      "id": "anton_margins",
+      "app_id": "margins",
+      "handle": "anton_type",
+      "display_name": "Антон Мельник",
+      "character_id": "anton",
+      "initially_available": true
+    },
+    {
+      "id": "lida_margins",
+      "app_id": "margins",
+      "handle": "lida_proof",
+      "display_name": "Лида Ветрова",
+      "character_id": "lida",
+      "initially_available": false
+    },
+    {
+      "id": "sonya_amber",
+      "app_id": "amber",
+      "handle": "warm_grain",
+      "display_name": "Тёплое зерно",
+      "character_id": "sonya",
+      "initially_available": false
+    },
+    {
+      "id": "anton_amber",
+      "app_id": "amber",
+      "handle": "half_frame",
+      "display_name": "Полкадра",
+      "character_id": "anton",
+      "initially_available": true
+    }
+  ],
+  "posts": [
+    {
+      "id": "city_post",
+      "profile_id": "sonya_margins",
+      "text": "До типографии шла длинной дорогой. У этого угла город разговаривает тише.",
+      "media_ids": [
+        "city"
+      ],
+      "initially_published": true,
+      "comments": [
+        {
+          "id": "street",
+          "profile_id": "anton_margins",
+          "text": "По утрам там ещё слышно, как открывают ставни."
+        },
+        {
+          "id": "corner",
+          "profile_id": "lida_margins",
+          "text": "У знакомого угла всегда есть сторона, которую замечаешь последней."
+        }
+      ]
+    },
+    {
+      "id": "coffee_post",
+      "profile_id": "sonya_margins",
+      "text": "Первая вычитка закончилась. Кофе уже остыл, а я всё ещё сижу над титульным листом.",
+      "media_ids": [
+        "coffee"
+      ],
+      "initially_published": true,
+      "comment_options": [
+        {
+          "id": "save_cup",
+          "text": "Оставь мне чашку. Я привезу свежий кофе."
+        }
+      ]
+    },
+    {
+      "id": "evening_post",
+      "profile_id": "sonya_margins",
+      "text": "Две чашки на краю стола. Антон сказал, что я улыбаюсь даже там, где в макете стоит точка.",
+      "media_ids": [
+        "evening"
+      ],
+      "initially_published": false,
+      "comments": [
+        {
+          "id": "copy",
+          "profile_id": "anton_margins",
+          "text": "Улыбка была. За точку отвечаю только как наборщик."
+        }
+      ],
+      "comment_options": [
+        {
+          "id": "ask",
+          "text": "А как выглядела эта улыбка?",
+          "next_node_id": "question"
+        }
+      ],
+      "comment_story": {
+        "nodes": [
+          {
+            "id": "question",
+            "replies": [
+              {
+                "id": "answer",
+                "profile_id": "sonya_margins",
+                "text": "Та самая, которую ты замечаешь ещё до того, как я подниму глаза."
+              }
+            ],
+            "options": [
+              {
+                "id": "joke",
+                "text": "Антон, у такой улыбки есть авторские права?",
+                "next_node_id": "playful"
+              },
+              {
+                "id": "honest",
+                "text": "На секунду приревновал. А потом захотел увидеть её сам.",
+                "next_node_id": "sincere"
+              }
+            ]
+          },
+          {
+            "id": "playful",
+            "replies": [
+              {
+                "id": "answer",
+                "profile_id": "anton_margins",
+                "text": "На улыбку прав нет. За точку могу выставить счёт."
+              }
+            ],
+            "options": [
+              {
+                "id": "together",
+                "text": "Тогда встретимся у витрины.",
+                "next_node_id": "meeting"
+              }
+            ]
+          },
+          {
+            "id": "sincere",
+            "replies": [
+              {
+                "id": "answer",
+                "profile_id": "sonya_margins",
+                "text": "Спасибо, что сказал. У витрины у нас будет время поговорить вдвоём."
+              }
+            ],
+            "options": [
+              {
+                "id": "together",
+                "text": "Тогда встретимся у витрины.",
+                "next_node_id": "meeting"
+              }
+            ]
+          },
+          {
+            "id": "meeting",
+            "replies": [
+              {
+                "id": "answer",
+                "profile_id": "sonya_margins",
+                "text": "Договорились. Возьму первый экземпляр для нас."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "portrait_post",
+      "profile_id": "sonya_amber",
+      "text": "Тёплый свет и немного дерзости. Этот портрет я оставила в цвете.",
+      "media_ids": [
+        "glamour"
+      ],
+      "initially_published": true,
+      "comments": [
+        {
+          "id": "light",
+          "profile_id": "anton_amber",
+          "text": "Тёплый свет здесь похож на свет из окна напротив."
+        }
+      ],
+      "comment_options": [
+        {
+          "id": "color",
+          "text": "Что решило дело в пользу цвета?",
+          "next_node_id": "color_choice"
+        }
+      ],
+      "comment_story": {
+        "nodes": [
+          {
+            "id": "color_choice",
+            "replies": [
+              {
+                "id": "answer",
+                "profile_id": "sonya_amber",
+                "text": "Я всё время приглушала оттенки, а потом поняла, что мне хочется оставить их такими, как есть."
+              }
+            ],
+            "options": [
+              {
+                "id": "keep",
+                "text": "Оставь цвет и для бумажного отпечатка.",
+                "next_node_id": "print"
+              }
+            ]
+          },
+          {
+            "id": "print",
+            "replies": [
+              {
+                "id": "answer",
+                "profile_id": "sonya_amber",
+                "text": "Оставлю. Первый отпечаток покажу тебе, когда высохнет."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

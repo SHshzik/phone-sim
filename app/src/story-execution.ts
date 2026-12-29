@@ -1,3 +1,4 @@
+import { createContactDraft, type StoryContactsV1 } from "./story-contacts.ts";
 import {
   isSocialCommand, isStoryTransfer,
   type AdvanceTimeCommandV1, type ChatV1, type ChoiceCommandV1, type ChoiceOptionV1,
@@ -41,15 +42,16 @@ export type StoryStateV1 = StoryPositionV1 & {
   readonly messages: readonly StoryMessageV1[];
   readonly variables: Readonly<VariableValues>;
   readonly visitedEpisodeIds: readonly string[];
+  readonly contacts: StoryContactsV1;
   readonly social: StorySocialStateV1;
 };
 
-type PositionRejection = "WRONG_GAME" | "INVALID_CURSOR" | "INVALID_SOCIAL_STATE";
+type PositionRejection = "INVALID_CONTACT_STATE" | "WRONG_GAME" | "INVALID_CURSOR" | "INVALID_SOCIAL_STATE";
 type ReadyRejection = PositionRejection | "EPISODE_COMPLETED" | "STORY_COMPLETED" | "STALE_CURSOR";
 type EffectRejection = "INVALID_VARIABLE_EFFECT" | "VARIABLE_OVERFLOW";
 type CommandRejection = ReadyRejection | "TIME_OVERFLOW" | "CHAT_LOCKED" | EffectRejection;
 type TransferRejection = "INVALID_VARIABLE_CONDITION" | "INVALID_STORY_TRANSFER";
-type StepRejection = CommandRejection | "CHOICE_REQUIRED" | "INVALID_SOCIAL_COMMAND" | "ACTION_WAIT_TARGET_UNAVAILABLE" | TransferRejection;
+type StepRejection = CommandRejection | "INVALID_CONTACT_COMMAND" | "CHOICE_REQUIRED" | "INVALID_SOCIAL_COMMAND" | "ACTION_WAIT_TARGET_UNAVAILABLE" | TransferRejection;
 type ChoiceRejection = CommandRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION";
 type AdvanceRejection = PositionRejection | "EPISODE_NOT_COMPLETED" | "STORY_COMPLETED" | "STALE_EPISODE";
 
@@ -63,6 +65,7 @@ type VerifiedPosition = StoryLocation & {
   variables: VariableValues;
   visitedEpisodeIds: readonly string[];
   endingCommandId?: string;
+  contacts: ReturnType<typeof createContactDraft>;
   social: ReturnType<typeof createSocialDraft>;
   socialFacts: NonNullable<ReturnType<typeof readSocialFacts>>;
   controlChatId?: string;
@@ -230,6 +233,8 @@ function locatePosition(
   const variables = initialVariables(game);
   const legacy = allowLegacy && !Object.prototype.hasOwnProperty.call(state, "variables");
   let storyMinutes = getStartMinutes(game);
+  const contacts = createContactDraft(game.contacts);
+  const legacyContacts = allowLegacy && !Object.prototype.hasOwnProperty.call(state, "contacts");
   const social = createSocialDraft(game.social, storyMinutes);
   const hasSocial = Object.prototype.hasOwnProperty.call(state, "social");
   const legacySocial = allowLegacy && !hasSocial;
@@ -281,6 +286,10 @@ function locatePosition(
         continue;
       }
 
+      if (command.type === "unlock_contact" || command.type === "reveal_contact_link") {
+        if (legacyContacts || !contacts.apply(command)) return "INVALID_CONTACT_STATE";
+        continue;
+      }
       if (isSocialCommand(command)) {
         if (legacySocial || social.apply(command, storyMinutes) === "invalid") return "INVALID_SOCIAL_STATE";
         continue;
@@ -323,10 +332,11 @@ function locatePosition(
   if (!legacy && (!Object.prototype.hasOwnProperty.call(state, "variables") || !matchesVariables(state.variables, variables))) {
     return "INVALID_CURSOR";
   }
+  if (!legacyContacts && !contacts.matches(state.contacts)) return "INVALID_CONTACT_STATE";
   if (!legacySocial && !social.matches(state.social, socialFacts)) return "INVALID_SOCIAL_STATE";
   return {
     ...current, commandIndex, nextEpisode, episodesById, variables, visitedEpisodeIds, endingCommandId,
-    social, socialFacts, controlChatId,
+    contacts, social, socialFacts, controlChatId,
   };
 }
 
@@ -345,6 +355,7 @@ export function restoreStoryState(game: ValidatedGamePackageV1, snapshot: unknow
       ...state,
       variables: Object.freeze(position.variables),
       visitedEpisodeIds: Object.freeze([...position.visitedEpisodeIds]),
+      contacts: position.contacts.snapshot(),
       social: position.social.snapshot(position.socialFacts),
     };
   }
@@ -409,6 +420,7 @@ export function createInitialStoryState(game: ValidatedGamePackageV1): StoryStat
   return {
     gameId: game.manifest.id,
     storyMinutes,
+    contacts: createContactDraft(game.contacts).snapshot(),
     social: createSocialDraft(game.social, storyMinutes).snapshot(),
     availableChatIds: [...getInitialChatIds(game)],
     messages: [],
@@ -593,6 +605,13 @@ export function stepStory(
   const { episode, commandIndex } = position;
   const command = episode.commands[commandIndex];
   switch (command.type) {
+    case "unlock_contact":
+    case "reveal_contact_link":
+      if (!position.contacts.apply(command)) return { status: "rejected", reason: "INVALID_CONTACT_COMMAND", state };
+      return {
+        status: "applied",
+        state: { ...state, contacts: position.contacts.snapshot(), ...positionAt(episode, commandIndex + 1) },
+      };
     case "wait_for_action": {
       const wait = inspectActionWait(game, state, command);
       if (wait.status === "blocked") return { status: "rejected", reason: wait.reason, state };

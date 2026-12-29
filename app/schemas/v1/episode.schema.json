@@ -17,7 +17,7 @@
       "type": "object",
       "required": ["type"],
       "properties": {
-        "type": { "enum": ["message", "choice", "advance_time", "unlock_chat", "update_variables", "branch", "goto_episode", "end_story", "unlock_social_profile", "publish_social_post", "wait_for_action"] }
+        "type": { "enum": ["message", "choice", "advance_time", "unlock_chat", "unlock_contact", "reveal_contact_link", "update_variables", "branch", "goto_episode", "end_story", "unlock_social_profile", "publish_social_post", "wait_for_action"] }
       },
       "allOf": [
         {
@@ -43,6 +43,14 @@
         {
           "if": { "properties": { "type": { "const": "unlock_chat" } } },
           "then": { "$ref": "#/$defs/unlock_chat" }
+        },
+        {
+          "if": { "properties": { "type": { "const": "unlock_contact" } } },
+          "then": { "$ref": "#/$defs/unlock_contact" }
+        },
+        {
+          "if": { "properties": { "type": { "const": "reveal_contact_link" } } },
+          "then": { "$ref": "#/$defs/reveal_contact_link" }
         },
         {
           "if": { "properties": { "type": { "const": "update_variables" } } },
@@ -181,6 +189,27 @@
         "id": { "$ref": "#/$defs/id" },
         "type": { "const": "unlock_chat" },
         "chat_id": { "$ref": "#/$defs/id" }
+      }
+    },
+    "unlock_contact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "contact_id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "const": "unlock_contact" },
+        "contact_id": { "$ref": "#/$defs/id" }
+      }
+    },
+    "reveal_contact_link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "contact_id", "link_id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "const": "reveal_contact_link" },
+        "link_id": { "$ref": "#/$defs/id" },
+        "contact_id": { "$ref": "#/$defs/id" }
       }
     },
     "update_variables": {

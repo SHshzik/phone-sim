@@ -1,3 +1,4 @@
+import { isValidStoryState, type StoryStateV1 } from "./story-execution.ts";
 import { GamePackageError, MANIFEST_FILE, type GamePackageV1 } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import { detectMediaMimeType, type MediaMimeType } from "./media-content.ts";
@@ -11,9 +12,10 @@ type MediaEntry = NonNullable<GamePackageV1["media"]>[number];
 
 export type GameMediaResource = Readonly<MediaEntry & { url: string; mimeType: MediaMimeType }>;
 
-type LocalImageResource = Readonly<{ url: string; mimeType: MediaMimeType }>;
+export type LocalImageResource = Readonly<{ url: string; mimeType: MediaMimeType }>;
 
 export interface GameMediaResolver {
+  resolveContactAvatars(state: StoryStateV1): ReadonlyMap<string, LocalImageResource>;
   resolveSocialAvatar(profileId: string): LocalImageResource | undefined;
   resolve(id: string): GameMediaResource;
   /** Call after a validated resource fails to decode in the viewer. */
@@ -23,6 +25,7 @@ export interface GameMediaResolver {
 export async function prepareGameMedia(game: ValidatedGamePackageV1, source: GameMediaSource): Promise<GameMediaResolver> {
   const registry = game.manifest.files.media ?? MANIFEST_FILE;
   const resources = new Map<string, { resource: GameMediaResource; fieldPath: string }>();
+  const contactAvatars = new Map<string, LocalImageResource>();
   const avatars = new Map<string, LocalImageResource>();
   const checkedPaths = new Map<string, LocalImageResource>();
 
@@ -62,6 +65,13 @@ export async function prepareGameMedia(game: ValidatedGamePackageV1, source: Gam
     avatars.set(id, avatar);
   }
 
+  for (const [index, { id, avatar_path }] of (game.contacts ?? []).entries()) {
+    if (avatar_path === undefined) continue;
+    const avatar = await checkImage(avatar_path, game.manifest.files.contacts ?? MANIFEST_FILE,
+      `/${index}/avatar_path`, `Аватар контакта «${id}» (${avatar_path})`);
+    contactAvatars.set(id, avatar);
+  }
+
   function lookup(id: string) {
     const result = resources.get(id);
     if (!result) throw new GamePackageError("UNKNOWN_MEDIA", registry, `Медиа «${id}» не объявлено.`);
@@ -69,6 +79,16 @@ export async function prepareGameMedia(game: ValidatedGamePackageV1, source: Gam
   }
 
   return Object.freeze({
+    resolveContactAvatars(state: StoryStateV1) {
+      const visible = new Map<string, LocalImageResource>();
+      if (contactAvatars.size && isValidStoryState(game, state)) {
+        for (const id of state.contacts.availableContactIds) {
+          const avatar = contactAvatars.get(id);
+          if (avatar) visible.set(id, avatar);
+        }
+      }
+      return visible;
+    },
     resolveSocialAvatar: (profileId: string) => avatars.get(profileId),
     resolve(id: string) {
       return lookup(id).resource;
