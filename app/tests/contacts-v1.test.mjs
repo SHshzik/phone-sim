@@ -443,3 +443,46 @@ test("contact links cannot satisfy a gate, its chat controls the following revea
   assert.deepEqual(session.getStory().social, social);
   assert.deepEqual(session.getSocialPost("courtyard", "park_view").commentStory, { status: "waiting", nodeId: "route" });
 });
+
+test("character avatars share local validation while preserving contact and profile identities", async () => {
+  const avatarPath = "portraits/mira.jpg";
+  const old = await load();
+  const game = await load(files => { files.characters[1].avatar_path = avatarPath; });
+  const portrait = { ...find("media/clouds.jpeg"), url: "/" + avatarPath };
+  const lookup = path => path === avatarPath ? portrait : find(path);
+  const media = await prepareGameMedia(game, { find: lookup });
+  const state = createInitialStoryState(game);
+  assert.deepEqual(state, createInitialStoryState(old));
+  assert.equal(media.resolveCharacterAvatar("mira").url, portrait.url);
+  assert.equal(media.resolveCharacterAvatar("player"), undefined);
+  assert.equal(getContactView(game, state, media).contacts[0].avatar.url, "/media/clouds.jpeg");
+  assert.notEqual(media.resolveSocialAvatar("night_lantern")?.url, portrait.url);
+  assert.throws(() => media.resolve(avatarPath), { code: "UNKNOWN_MEDIA" });
+
+  const withFallback = await load(files => {
+    files.characters[1].avatar_path = avatarPath;
+    delete files.contacts[0].avatar_path;
+    delete files.social.profiles[1].avatar_path;
+  });
+  const fallbackMedia = await prepareGameMedia(withFallback, { find: lookup });
+  assert.equal(getContactView(withFallback, createInitialStoryState(withFallback), fallbackMedia).contacts[0].avatar.url, portrait.url);
+  assert.equal(fallbackMedia.resolveSocialAvatar("night_lantern"), undefined);
+
+  for (const [path, code] of [
+    ["https://example.org/a.png", "INVALID_PATH"],
+    ["portraits/../a.png", "INVALID_PATH"],
+    ["portrait.gif", "INVALID_MEDIA_EXTENSION"],
+    ["media/park.png", "CHARACTER_AVATAR_IS_STORY_MEDIA"],
+    [false, "INVALID_STRUCTURE"],
+  ]) {
+    await assert.rejects(load(files => { files.characters[1].avatar_path = path; }), error => {
+      assert.ok((error.errors ?? [error]).some(item =>
+        item.code === code && item.file === "characters.json" && item.fieldPath === "/1/avatar_path"));
+      return true;
+    });
+  }
+  await assert.rejects(prepareGameMedia(game, { find: path => path === avatarPath ? undefined : find(path) }),
+    { code: "MEDIA_UNREADABLE", file: "characters.json", fieldPath: "/1/avatar_path" });
+  await assert.rejects(prepareGameMedia(game, { find: path => path === avatarPath ? find("media/park.png") : find(path) }),
+    { code: "INVALID_MEDIA_CONTENT", file: "characters.json", fieldPath: "/1/avatar_path" });
+});

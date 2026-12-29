@@ -212,14 +212,18 @@ li p { margin: 0; }
 .game-social small, .game-social time { color: #c1d9df; font-size: 0.8rem; }
 .game-social-identity { display: flex; align-items: center; gap: 0.6rem; }
 .game-social-identity small { display: block; }
-.game-social-avatar {
-  display: grid;
-  place-items: center;
-  flex: 0 0 2.25rem;
-  height: 2.25rem;
+.game-avatar-label { display: flex; align-items: center; gap: 0.5rem; }
+.game-avatar {
+  display: inline-block;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  overflow: hidden;
   border-radius: 50%;
-  background: #305344;
+  background: #93999b;
 }
+.game-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.message-sender .game-avatar { width: 1.5rem; height: 1.5rem; }
 
 .game-social-banner {
   display: flex;
@@ -279,10 +283,6 @@ li p { margin: 0; }
 .game-contacts article { display: grid; gap: .55rem; padding: 1rem 0; border-bottom: 1px solid #49585f; }
 .game-contacts p { margin: 0; }
 .game-contacts strong { display: flex; align-items: center; gap: .65rem; }
-.game-contacts strong > * {
-  flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; object-fit: cover;
-  display: grid; place-items: center; background: #305344;
-}
 .game-poll { overflow-wrap: anywhere; }
 .game-poll button { min-height: 44px; }
 .game-poll div { margin-top: .55rem; padding-top: .45rem; border-top: 1px solid #ffffff36; }

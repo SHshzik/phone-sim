@@ -3,7 +3,7 @@ import { isMessageEvent } from "./game-package.ts";
 import type { GameMediaResolver, GameMediaResource } from "./game-media.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import { GameDialog, GameSaves } from "./GameSaves.tsx";
-import { ContactList, ContactsIcon, MessageBody, PollPrompt, PollResult } from "./PhoneCards.tsx";
+import { Avatar, ContactList, ContactsIcon, MessageBody, PollPrompt, PollResult } from "./PhoneCards.tsx";
 import { GameSocial } from "./GameSocial.tsx";
 import type { PersistentSession } from "./persistent-session.ts";
 import type { GallerySlot } from "./phone-playback.ts";
@@ -113,12 +113,13 @@ function Gallery({ slots, open, blur, decodeError }: {
   );
 }
 
-export function GamePhone({ game, session: playback, decodeError, close }: {
+export function GamePhone({ game, session: playback, media, close }: {
   game: ValidatedGamePackageV1;
   session: PersistentSession;
-  decodeError: GameMediaResolver["decodeError"];
+  media: GameMediaResolver;
   close?: CloseState;
 }) {
+  const { decodeError, resolveCharacterAvatar } = media;
   useSyncExternalStore(playback.subscribe, playback.getRevision);
   const story = playback.getStory();
   const rejection = playback.getRejection();
@@ -149,6 +150,12 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
     : undefined;
   const notificationKey = socialNotification?.key;
   const chat = availableChats.find(({ id }) => id === activeChatId);
+  function chatAvatar(chat: { member_ids: readonly string[] }) {
+    const playerId = game.manifest.player_character_id;
+    if (chat.member_ids.length !== 2 || !chat.member_ids.includes(playerId)) return;
+    return resolveCharacterAvatar(chat.member_ids.find(id => id !== playerId)!);
+  }
+
   const next = getNextStoryCommand(game, story);
   const choice = getPendingChoice(game, story);
   const messages = chat ? playback.getChatHistory(chat.id) : [];
@@ -217,7 +224,7 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
     gesture.current = null;
     const region = event.currentTarget;
     const contentRight = region.getBoundingClientRect().left + region.clientWidth;
-    if ((event.target instanceof Element && event.target.closest("button")) || !event.isPrimary || event.button !== 0 || event.clientX >= contentRight ||
+    if ((event.target instanceof Element && event.target.closest("button, .game-avatar")) || !event.isPrimary || event.button !== 0 || event.clientX >= contentRight ||
         error || story.status !== "ready" || (!isMessageEvent(next) && next?.type !== "message") ||
         next.chat_id !== activeChatId || next.sender_id === game.manifest.player_character_id) return;
     const token = playback.getView().chatContextToken;
@@ -246,7 +253,9 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
     <main className="phone game-phone">
       <div className="game-clock"><time>{time.hhmm}</time><span>День {time.day}</span></div>
       <header>
-        <h1>{chat?.title ?? socialApp?.display_name ?? (screen.screen === "settings" ? "Настройки"
+        <h1 className={chat ? "game-avatar-label" : undefined}>
+          {chat && <Avatar image={chatAvatar(chat)} />}
+          {chat?.title ?? socialApp?.display_name ?? (screen.screen === "settings" ? "Настройки"
           : screen.screen === "messenger" ? "Сообщения"
           : screen.screen === "contacts" ? "Контакты"
           : screen.screen === "gallery" ? "Галерея" : "Домой")}</h1>
@@ -299,7 +308,8 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
       {screen.screen === "messenger" && (
         <section className="home game-chat-list" aria-label="Список переписок">
           {availableChats.length === 0 && <p>Пока нет доступных переписок</p>}
-          {availableChats.map(({ id, title }) => {
+          {availableChats.map(entry => {
+            const { id, title } = entry;
             const history = playback.getChatHistory(id);
             const latest = history[history.length - 1];
             const kind = latest?.media_id === undefined ? undefined :
@@ -308,7 +318,7 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
               .filter(Boolean).join(" · ");
             return (
               <button key={id} onClick={() => navigate({ screen: "chat", chatId: id })}>
-                <strong>{title}</strong>
+                <strong className="game-avatar-label"><Avatar image={chatAvatar(entry)} />{title}</strong>
                 {preview && <span className="game-chat-preview">{preview}</span>}
                 {route.status === "chat" && route.chat.id === id && <small>Продолжить историю</small>}
               </button>
@@ -321,7 +331,7 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
           open={(key) => openViewer(playback.getGalleryResource(key))} />
       )}
       {socialApp && socialScreen && (
-        <GameSocial key={socialApp.id} appId={socialApp.id} session={playback}
+        <GameSocial key={socialApp.id} appId={socialApp.id} session={playback} resolveAvatar={media.resolveSocialAvatar}
           destination={socialScreen.destination} openedPost={openedPost} contextToken={socialToken}
           navigate={(destination) => navigate({ ...socialScreen, destination })}
           renderAttachment={(postId, mediaId) => {
@@ -380,8 +390,9 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
                   <Fragment key={message.message_id}>
                     {dayChanged && <li className="game-day">День {sent.day}</li>}
                     <li data-chat-message="" className={outgoing ? "message--outgoing" : undefined}>
-                      {(message.deleted || ((result || !outgoing) && chat.member_ids.length > 2)) && (
-                        <p className="message-sender">
+                      {(message.deleted || !outgoing || chat.member_ids.length > 2) && (
+                        <p className="message-sender game-avatar-label">
+                          <Avatar image={resolveCharacterAvatar(message.sender_id)} />
                           {game.characters.find(({ id }) => id === message.sender_id)?.display_name}
                         </p>
                       )}
@@ -422,7 +433,7 @@ export function GamePhone({ game, session: playback, decodeError, close }: {
             </footer>
           )}
           {!error && poll && poll.chat_id === activeChatId && (
-            <PollPrompt poll={poll} hints={showChoiceConsequences} vote={playback.selectPollOption}
+            <PollPrompt poll={poll} avatar={resolveCharacterAvatar(poll.sender_id)} hints={showChoiceConsequences} vote={playback.selectPollOption}
               sender={game.characters.find(({ id }) => id === poll.sender_id)!.display_name} />
           )}
           {!error && choice && choice.chat_id === activeChatId && (

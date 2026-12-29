@@ -15,7 +15,7 @@ let startupError: unknown;
 
 function render() {
   if (bundled && session) {
-    root.render(<GamePhone game={bundled.game} decodeError={bundled.media.decodeError} session={session} close={close} />);
+    root.render(<GamePhone game={bundled.game} media={bundled.media} session={session} close={close} />);
     return;
   }
   const details = startupError instanceof GamePackageValidationError

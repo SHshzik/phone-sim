@@ -1,8 +1,21 @@
+import { useState } from "react";
+import type { LocalImageResource } from "./game-media.ts";
 import type { PersistentSession } from "./persistent-session.ts";
 import type { PollResultV1 } from "./story-polls.ts";
 
 type Contacts = ReturnType<PersistentSession["getContactView"]>;
 type Poll = NonNullable<ReturnType<PersistentSession["getView"]>["poll"]>;
+
+function AvatarImage({ url }: { url: string }) {
+  const [failed, setFailed] = useState(false);
+  return failed ? null : <img src={url} alt="" draggable={false} onError={() => setFailed(true)} />;
+}
+
+export function Avatar({ image }: { image?: LocalImageResource }) {
+  return <span className="game-avatar" aria-hidden="true">
+    {image && <AvatarImage key={image.url} url={image.url} />}
+  </span>;
+}
 
 export function ContactsIcon({ configured, open }: { configured: boolean; open: () => void }) {
   return configured ? <button onClick={open}><span aria-hidden="true">☷</span> Контакты</button> : null;
@@ -17,8 +30,7 @@ export function ContactList({ contacts, open }: {
     {contacts.map(contact => (
       <article key={contact.id}>
         <strong>
-          {contact.avatar ? <img src={contact.avatar.url} alt="" /> :
-            <span aria-hidden="true">{contact.displayName.trim().split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join("")}</span>}
+          <Avatar image={contact.avatar} />
           {contact.displayName}
         </strong>
         <p>{contact.description}</p>
@@ -32,11 +44,11 @@ export function ContactList({ contacts, open }: {
   </section>;
 }
 
-export function PollPrompt({ poll, sender, hints, vote }: {
-  poll: Poll; sender: string; hints: boolean; vote: PersistentSession["selectPollOption"];
+export function PollPrompt({ poll, sender, avatar, hints, vote }: {
+  poll: Poll; sender: string; avatar?: LocalImageResource; hints: boolean; vote: PersistentSession["selectPollOption"];
 }) {
   return <footer className="game-replies game-poll" aria-label="Голосование">
-    <small>Голосование · {sender}</small>
+    <small className="game-avatar-label"><Avatar image={avatar} />Голосование · {sender}</small>
     <strong>{poll.question}</strong>
     {poll.options.map(option => (
       <button key={option.id} onClick={() => vote({

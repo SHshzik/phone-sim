@@ -171,7 +171,7 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
 
   const mediaPaths = new Set(game.media?.map(({ path }) => path));
   function checkAvatar(avatar: string | undefined, file: string, path: string, label: string,
-    conflict: "SOCIAL_AVATAR_IS_STORY_MEDIA" | "CONTACT_AVATAR_IS_STORY_MEDIA") {
+    conflict: "CHARACTER_AVATAR_IS_STORY_MEDIA" | "SOCIAL_AVATAR_IS_STORY_MEDIA" | "CONTACT_AVATAR_IS_STORY_MEDIA") {
     if (avatar === undefined) return;
     if (!/\.(png|jpe?g|webp)$/i.test(avatar)) {
       errors.push(new GamePackageError("INVALID_MEDIA_EXTENSION", file,
@@ -181,6 +181,10 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
         `Аватар ${label} (${avatar}) уже объявлен как сюжетное медиа.`, `${path}/avatar_path`));
     }
   }
+
+  game.characters.forEach(({ id, avatar_path }, index) => {
+    checkAvatar(avatar_path, charactersFile, `/${index}`, `персонажа «${id}»`, "CHARACTER_AVATAR_IS_STORY_MEDIA");
+  });
 
   const characterByProfile = new Map<string, string>();
   if (game.social) {

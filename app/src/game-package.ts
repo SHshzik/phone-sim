@@ -25,7 +25,7 @@ export type GameManifestV1 = {
   chapters: { id: string; episodes: { id: string; file: string }[] }[];
 };
 
-export type CharacterV1 = { id: string; display_name: string };
+export type CharacterV1 = { id: string; display_name: string; avatar_path?: string };
 export type ChatV1 = { id: string; title: string; member_ids: string[] };
 export type MediaV1 = {
   id: string;
@@ -276,6 +276,7 @@ export type GamePackageErrorCode =
   | "UNKNOWN_CONTACT_LINK"
   | "CONTACT_CHARACTER_MISMATCH"
   | "CONTACT_AVATAR_IS_STORY_MEDIA"
+  | "CHARACTER_AVATAR_IS_STORY_MEDIA"
   | "UNKNOWN_SOCIAL_APP"
   | "UNKNOWN_SOCIAL_PROFILE"
   | "UNKNOWN_SOCIAL_POST"
@@ -357,7 +358,7 @@ function checkStructure<T>(data: unknown, file: string, validate: ValidateFuncti
   if (error && (error.schemaPath === "#/$defs/package_path/pattern" ||
       error.schemaPath === "#/$defs/local_registry_path/pattern" ||
       (validate === validateMedia && error.schemaPath === "#/items/properties/path/pattern") ||
-      (validate === validateContacts && error.schemaPath === "#/items/properties/avatar_path/pattern") ||
+      ((validate === validateCharacters || validate === validateContacts) && error.schemaPath === "#/items/properties/avatar_path/pattern") ||
       (validate === validateSocial && error.schemaPath === "#/properties/avatar_path/pattern"))) {
     throw invalidPath(file, error.instancePath);
   }
@@ -398,6 +399,9 @@ export async function loadGamePackage(source: GamePackageSource): Promise<GamePa
   });
 
   const characters = checkStructure(await readJson(source, charactersFile), charactersFile, validateCharacters);
+  characters.forEach(({ avatar_path }, index) => {
+    if (avatar_path !== undefined) checkPathSegments(avatar_path, `/${index}/avatar_path`, charactersFile);
+  });
   const chats = checkStructure(await readJson(source, chatsFile), chatsFile, validateChats);
   const media = mediaFile === undefined ? undefined
     : checkStructure(await readJson(source, mediaFile), mediaFile, validateMedia).map((entry, index) => {

@@ -24,6 +24,14 @@ const load = folder => loadValidatedGamePackage({
   readText: path => readFile(new URL(`../${folder}/${path}`, import.meta.url), "utf8"),
 });
 
+test("avatar markup has a decorative fallback and a local image", async () => {
+  const { Avatar } = await import(pathToFileURL(outDir + "/cards.mjs"));
+  assert.equal(render(Avatar, {}), '<span class="game-avatar" aria-hidden="true"></span>');
+  const markup = render(Avatar, { image: { url: "/portrait.png", mimeType: "image/png" } });
+  assert.match(markup, /<img src="\/portrait.png" alt="" draggable="false"\/>/);
+  assert.doesNotMatch(markup, /<button/);
+});
+
 test("contacts icon follows the registry, including an empty registry", async () => {
   const old = await load("game");
   assert.equal(render(ContactsIcon, getContactView(old, createInitialStoryState(old))), "");

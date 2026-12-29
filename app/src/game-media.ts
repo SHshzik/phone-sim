@@ -15,6 +15,7 @@ export type GameMediaResource = Readonly<MediaEntry & { url: string; mimeType: M
 export type LocalImageResource = Readonly<{ url: string; mimeType: MediaMimeType }>;
 
 export interface GameMediaResolver {
+  resolveCharacterAvatar(characterId: string): LocalImageResource | undefined;
   resolveContactAvatars(state: StoryStateV1): ReadonlyMap<string, LocalImageResource>;
   resolveSocialAvatar(profileId: string): LocalImageResource | undefined;
   resolve(id: string): GameMediaResource;
@@ -25,6 +26,7 @@ export interface GameMediaResolver {
 export async function prepareGameMedia(game: ValidatedGamePackageV1, source: GameMediaSource): Promise<GameMediaResolver> {
   const registry = game.manifest.files.media ?? MANIFEST_FILE;
   const resources = new Map<string, { resource: GameMediaResource; fieldPath: string }>();
+  const characterAvatars = new Map<string, LocalImageResource>();
   const contactAvatars = new Map<string, LocalImageResource>();
   const avatars = new Map<string, LocalImageResource>();
   const checkedPaths = new Map<string, LocalImageResource>();
@@ -58,6 +60,13 @@ export async function prepareGameMedia(game: ValidatedGamePackageV1, source: Gam
     resources.set(entry.id, { resource: Object.freeze({ ...entry, ...checked }), fieldPath });
   }
 
+  for (const [index, { id, avatar_path }] of game.characters.entries()) {
+    if (avatar_path === undefined) continue;
+    const avatar = await checkImage(avatar_path, game.manifest.files.characters,
+      `/${index}/avatar_path`, `Аватар персонажа «${id}» (${avatar_path})`);
+    characterAvatars.set(id, avatar);
+  }
+
   for (const [index, { id, avatar_path }] of (game.social?.profiles ?? []).entries()) {
     if (avatar_path === undefined) continue;
     const avatar = await checkImage(avatar_path, game.manifest.files.social ?? MANIFEST_FILE,
@@ -79,11 +88,13 @@ export async function prepareGameMedia(game: ValidatedGamePackageV1, source: Gam
   }
 
   return Object.freeze({
+    resolveCharacterAvatar: (characterId: string) => characterAvatars.get(characterId),
     resolveContactAvatars(state: StoryStateV1) {
       const visible = new Map<string, LocalImageResource>();
-      if (contactAvatars.size && isValidStoryState(game, state)) {
-        for (const id of state.contacts.availableContactIds) {
-          const avatar = contactAvatars.get(id);
+      if ((contactAvatars.size || characterAvatars.size) && game.contacts && isValidStoryState(game, state)) {
+        for (const { id, character_id } of game.contacts) {
+          if (!state.contacts.availableContactIds.includes(id)) continue;
+          const avatar = contactAvatars.get(id) ?? characterAvatars.get(character_id);
           if (avatar) visible.set(id, avatar);
         }
       }

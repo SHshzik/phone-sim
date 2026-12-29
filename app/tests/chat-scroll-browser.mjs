@@ -36,15 +36,42 @@ const count = () => region().querySelectorAll("[data-chat-message]").length;
 async function run() {
   const game = await loadValidatedGamePackage({
     async readText(path) {
+      if (path === "contacts.json") return JSON.stringify([
+        { id: "mira", character_id: "mira", description: "Карточка Миры", initially_available: true, avatar_path: "media/bench.webp" },
+        { id: "guest", character_id: "guest", description: "Карточка Льва", initially_available: true },
+        { id: "hidden", character_id: "hidden", description: "Закрытый контакт", initially_available: false },
+      ]);
+      if (path === "social.json") return JSON.stringify({
+        apps: [{ id: "social", display_name: "Локальная лента" }],
+        profiles: [
+          { id: "alias", app_id: "social", handle: "alias", display_name: "Псевдоним", character_id: "mira", initially_available: true },
+          { id: "author", app_id: "social", handle: "author", display_name: "Автор", avatar_path: "media/bench.webp", initially_available: true },
+          { id: "hidden", app_id: "social", handle: "hidden", display_name: "Закрытый профиль", avatar_path: "media/bridge.JPG", initially_available: false },
+        ],
+        posts: [{ id: "post", profile_id: "author", text: "Тестовый пост", initially_published: true, media_ids: [], comments: [
+          { id: "one", profile_id: "alias", text: "Первый комментарий" },
+          { id: "two", profile_id: "author", text: "Второй комментарий" },
+          { id: "three", profile_id: "hidden", text: "Закрытый комментарий" },
+        ] }],
+      });
       const file = await (await fetch(new URL(path, fixture))).json();
-      if (path === "game.json") file.initial_chat_ids = [chatId, "another"];
-      if (path === "characters.json") file.push({ id: "guest", display_name: "Лев" });
+      if (path === "game.json") {
+        file.initial_chat_ids = [chatId, "another"];
+        Object.assign(file.files, { contacts: "contacts.json", social: "social.json" });
+      }
+      if (path === "media.json") return JSON.stringify(file.filter(({ id }) => ["park_chat", "fountain"].includes(id)));
+      if (path === "characters.json") {
+        file[1].avatar_path = "media/clouds.jpeg";
+        file.push({ id: "guest", display_name: "Лев", avatar_path: "media/bridge.JPG" });
+        file.push({ id: "hidden", display_name: "Закрытый персонаж", avatar_path: "media/bench.webp" });
+      }
       if (path === "chats.json") {
         file[0].member_ids.push("guest");
         file.push({ id: "another", title: "Второй чат", member_ids: ["player", "guest"] });
       }
       if (path === "attachments.json") file.commands = [
-        ...Array.from({ length: 28 }, (_, index) => message(`history_${index}`)),
+        message("history_0", { sender_id: "guest" }),
+        ...Array.from({ length: 27 }, (_, index) => message(`history_${index + 1}`)),
         message("incoming"),
         message("manual", { sender_id: "player" }),
         { id: "auto", type: "choice", chat_id: chatId, options: [{ id: "yes", message_id: "yes", text: "Да" }] },
@@ -89,7 +116,7 @@ async function run() {
     if (opened.status !== "ready") throw opened.error;
     return opened.session;
   };
-  const render = session => flushSync(() => root.render(createElement(GamePhone, { game, session, decodeError: media.decodeError })));
+  const render = session => flushSync(() => root.render(createElement(GamePhone, { game, session, media })));
   const deliver = (times = 1) => flushSync(() => {
     for (let index = 0; index < times; index++) {
       if (!timer) throw new Error("Нет запланированного шага");
@@ -99,16 +126,72 @@ async function run() {
 
   const session = await open();
   render(session);
+  const avatar = selector => document.querySelector(selector);
+  const imagePath = node => node?.querySelector("img")?.getAttribute("src");
+  const uses = (node, path) => imagePath(node) === new URL(path, fixture).href;
+  const fallback = node => node?.matches(".game-avatar") && !imagePath(node) && node.textContent === "";
+  const start = session.getStory();
+  const gallery = session.getGallery();
+  click(button("☷ Контакты"));
+  check(uses(avatar(".game-contacts article:first-child .game-avatar"), "media/bench.webp") &&
+    uses(avatar(".game-contacts article:nth-child(2) .game-avatar"), "media/bridge.JPG") &&
+    document.querySelectorAll(".game-contacts article").length === 2, "Контакты учитывают приоритет и доступность");
+  click(button("Домой"));
+  click(button("◇ Локальная лента"));
+  click(button("Профили"));
+  const catalog = [...document.querySelectorAll(".game-social .game-social-card")];
+  check(catalog.length === 2 && fallback(catalog[0].querySelector(".game-avatar")) &&
+    uses(catalog[1], "media/bench.webp"), "Псевдоним не раскрывает аватар персонажа, закрытый профиль скрыт");
+  check(session.getStory() === start && JSON.stringify(session.getGallery()) === JSON.stringify(gallery),
+    "Показ аватаров не меняет историю и галерею");
+  click(catalog[1]);
+  click(button("Подписаться"));
+  click(button("Открыть публикацию"));
+  const comments = [...document.querySelectorAll(".game-social-comments li")];
+  check(comments.length === 2 && fallback(comments[0].querySelector(".game-avatar")) &&
+    uses(comments[1], "media/bench.webp"), "Комментарии используют только аватары видимых профилей");
+  click(button("Домой"));
   click(button("✉ Сообщения"));
+  check(fallback(avatar(".game-chat-list button:first-child .game-avatar")) &&
+    uses(avatar(".game-chat-list button:nth-child(2) .game-avatar"), "media/bridge.JPG"), "Личный чат показывает собеседника, группа — серый круг");
+  click(document.querySelector(".game-chat-list button:nth-child(2)"));
+  check(uses(avatar("header .game-avatar"), "media/bridge.JPG"), "В заголовке личного чата аватар собеседника");
+  click(button("К списку переписок"));
   click(document.querySelector(".game-chat-list button"));
+  check(fallback(avatar("header .game-avatar")), "В заголовке группы серый круг");
   deliver(28);
   check(count() === 28 && bottom(), "Пакет доставок заканчивается внизу");
+  check(uses(avatar("[data-chat-message] .game-avatar"),
+    "media/bridge.JPG"), "В истории группы показаны аватары разных отправителей");
+  const incomingAvatar = avatar("[data-chat-message]:last-child .game-avatar");
+  const size = incomingAvatar.getBoundingClientRect();
+  check(uses(incomingAvatar, "media/clouds.jpeg") && size.width === size.height &&
+    getComputedStyle(incomingAvatar).borderRadius === "50%" &&
+    getComputedStyle(incomingAvatar.querySelector("img")).objectFit === "cover", "Аватар отправителя круглый и обрезается в квадрате");
+  const x = size.left + size.width / 2;
+  const y = size.top + size.height / 2;
+  flushSync(() => {
+    incomingAvatar.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, isPrimary: true, clientX: x, clientY: y }));
+    incomingAvatar.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: x, clientY: y }));
+  });
+  check(count() === 28, "Нажатие на аватар не ускоряет доставку");
+  region().scrollTop = 60;
+  const broken = incomingAvatar.querySelector("img");
+  broken.src = "data:image/png;base64,AAAA";
+  await broken.decode().catch(() => undefined);
+  await frames();
+  check(fallback(incomingAvatar) && incomingAvatar.getBoundingClientRect().height === size.height &&
+    region().scrollTop === 60, "Ошибка декодирования показывает круг прежнего размера и сохраняет позицию");
+  region().scrollTop = region().scrollHeight;
   region().scrollTop -= 12;
   deliver();
   check(count() === 29 && bottom(), "Входящее сообщение при прокрутке немного вверх");
   region().scrollTop = 0;
   click(button("manual"));
   check(count() === 30 && bottom(), "Ручной ответ при прокрутке далеко вверх");
+  check(fallback(avatar(".message--outgoing:last-child .game-avatar")) &&
+    region().querySelector(".message--outgoing:last-child .message-sender").textContent.includes("Саша"),
+    "Исходящая реплика группы показывает автора без инициалов в круге");
   region().scrollTop = 0;
   flushSync(() => session.setSettings({ ...session.getSettings(), autoReplies: true }));
   check(region().scrollTop === 0 && count() === 30, "Настройки не меняют позицию");
@@ -139,6 +222,7 @@ async function run() {
   deliver();
   check(region().scrollTop === 60 && count() === 34 && document.querySelector(".game-clock time").textContent === "09:01",
     "Смена времени сохраняет позицию");
+  check(uses(avatar(".game-poll .game-avatar"), "media/clouds.jpeg"), "Опрос показывает аватар организатора");
   click(button("Парк"));
   check(count() === 35 && bottom(), "Итоги опроса прокручивают историю как новая запись");
   region().scrollTop = 0;
