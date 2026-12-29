@@ -138,7 +138,18 @@ def keyboard_viewer():
     focus(".game-viewer-header button", True, lambda:
         snapshot("viewer-keyboard", lambda: key(0x20, lambda:
             focus(".game-chat-history .game-media-button", True, lambda:
-                snapshot("returned-keyboard", tap_viewer)))))
+                snapshot("returned-keyboard", enter_and_escape)))))
+
+def enter_and_escape():
+    opener = ".game-chat-history .game-media-button"
+    close = ".game-viewer-header button"
+
+    def reopen():
+        key(0xff0d, lambda: focus(close, True, lambda:
+            key(0xff1b, lambda: focus(opener, True, tap_viewer))))
+
+    key(0xff0d, lambda: focus(close, True, lambda:
+        key(0xff0d, lambda: focus(opener, True, reopen))))
 
 def keyboard_navigation():
     focus(".game-chat-history .game-media-button", False, lambda:

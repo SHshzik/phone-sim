@@ -373,7 +373,15 @@ input { accent-color: var(--color-accent); }
 }
 .game-viewer button { color: var(--color-text); }
 .game-viewer-header { display: flex; justify-content: flex-end; }
-.game-viewer-header button:focus-visible { outline-color: var(--color-surface); }
+.game-viewer-close {
+  display: grid;
+  place-items: center;
+  inline-size: var(--size-target);
+  block-size: var(--size-target);
+  padding: 0;
+}
+.game-viewer-close svg { inline-size: var(--space-6); block-size: var(--space-6); }
+.game-viewer-close:focus-visible { outline-color: var(--color-surface); }
 .game-viewer-reveal {
   position: absolute;
   inset: 0;

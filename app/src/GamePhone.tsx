@@ -77,7 +77,12 @@ export function MediaViewer({ close, resource, blur, decodeError, meta, caption 
         close();
       }}>
       <div className="game-viewer-header">
-        <button type="button" ref={closeButton} onClick={close}>Закрыть</button>
+        <button type="button" className="game-viewer-close" aria-label="Закрыть" ref={closeButton} onClick={close}>
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="2" strokeLinecap="round">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
       </div>
       {image && <MediaImage resource={image} blur={blurred} decodeError={decodeError}
         reveal={blurred ? () => {

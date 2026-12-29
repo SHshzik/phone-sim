@@ -229,6 +229,17 @@ async function run() {
       rect.width > 0 && rect.height > 0 && rect.top >= box.top && rect.bottom <= box.bottom &&
       noHorizontalScroll(viewer());
   }
+  function closeFits() {
+    const close = button("Закрыть");
+    const header = viewer().querySelector(".game-viewer-header");
+    const target = close.getBoundingClientRect();
+    const media = viewer().querySelector(".game-media-frame").getBoundingClientRect();
+    return header.children.length === 1 && header.firstElementChild === close &&
+      close.getAttribute("aria-label") === "Закрыть" && close.textContent.trim() === "" &&
+      close.querySelector('svg[aria-hidden="true"][focusable="false"] path') &&
+      target.width === 44 && target.height === 44 && target.bottom <= media.top &&
+      target.right === header.getBoundingClientRect().right;
+  }
   async function checkReveal(preview, label) {
     await session.flush();
     const savedWrites = writeCount;
@@ -238,10 +249,13 @@ async function run() {
     check(action?.textContent.trim() === "Снять размытие" && viewerFits() &&
       viewer().querySelector(".game-media-blurred") && session.getSettings().blur && !timer,
     `${label}: полноэкранный просмотр с размытием и паузой`);
+    check(closeFits() && document.activeElement === button("Закрыть"),
+      `${label}: крестик 44 × 44 с доступным именем и начальным фокусом расположен над медиа`);
     action.focus();
     check(document.activeElement === action, `${label}: действие получает фокус с клавиатуры`);
     if (label === "Чат") await checkpoint("chat-key");
     if (label === "Галерея") await checkpoint("gallery-blurred");
+    if (label === "Мета-вложение") await checkpoint("meta-viewer");
     if (revealButton()) click(action);
     await session.flush();
     check(!revealButton() && !viewer().querySelector(".game-media-blurred") &&
@@ -562,12 +576,19 @@ async function run() {
   "Viewer закрывает системную зону, применяет размытие и ставит сюжет на паузу");
   check(dialog.textContent.includes("Подпись к фото"), "Подпись видна и в полноэкранном просмотре");
   await checkReveal(photo, "Чат");
+  const storyBeforeClose = session.getStory();
+  const collectionBeforeClose = JSON.stringify(session.getGallery());
+  const writesBeforeClose = writeCount;
   click(button("Закрыть"));
   click(attachment);
   check(revealButton() && viewer().querySelector(".game-media-blurred"), "Повторное открытие фото восстанавливает blur");
   click(button("Закрыть"));
   await frames();
   check(region().scrollTop === 60 && count() === 34, "Viewer возвращает к прежней позиции, без доставки");
+  await session.flush();
+  check(!viewer() && session.getStory() === storyBeforeClose && writeCount === writesBeforeClose &&
+    JSON.stringify(session.getGallery()) === collectionBeforeClose,
+  "Закрытие просмотрщика сохраняет историю, коллекцию и файлы прохождения");
   deliver();
   check(region().scrollTop === 60 && count() === 34 &&
     photoBubble.querySelectorAll(".game-reaction").length === 1 &&
