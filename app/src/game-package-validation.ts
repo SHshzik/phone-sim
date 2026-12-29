@@ -20,7 +20,7 @@ import {
 
 // Unicode's RGI set includes flags, keycaps, skin tones and joined sequences.
 // Also accept a single emoji without its optional presentation selector.
-function isReaction(value: string): boolean {
+export function isReaction(value: string): boolean {
   return new RegExp(String.raw`^(?:\p{RGI_Emoji}|[\p{Emoji}&&\p{Extended_Pictographic}])$`, "v").test(value);
 }
 

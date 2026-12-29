@@ -1,3 +1,4 @@
+import { deletedPlaceholder } from "./story-message-events.ts";
 import { getContactDestination, getContactView } from "./contact-view.ts";
 import type { GameMediaResolver, GameMediaResource } from "./game-media.ts";
 import { isMessageEvent, isSocialCommand, isStoryTransfer } from "./game-package.ts";
@@ -206,7 +207,9 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   function getChatHistory(chatId: string): readonly StoryMessageV1[] {
     const state = options.readStory();
     if (!getAvailableChats(game, state).some(({ id }) => id === chatId)) return [];
-    return state.messages.filter(({ chat_id }) => chat_id === chatId);
+    const deleted = new Set(state.messageEvents.deletions.map(item => item.messageId));
+    return state.messages.filter(({ chat_id }) => chat_id === chatId)
+      .map(message => deleted.has(message.message_id) ? deletedPlaceholder(message) : message);
   }
 
   function getGalleryResource(key: string): GameMediaResource | undefined {

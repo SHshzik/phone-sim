@@ -3,6 +3,8 @@
   "commands": [
     { "id": "like", "type": "set_message_reaction", "chat_id": "group", "target_message_id": "going", "sender_id": "mira", "emoji": "❤️" },
     { "id": "cheer", "type": "set_message_reaction", "chat_id": "group", "target_message_id": "going", "sender_id": "lev", "emoji": "🙌" },
+    { "id": "again", "type": "set_message_reaction", "chat_id": "group", "target_message_id": "going", "sender_id": "mira", "emoji": "❤️", "advance_minutes": 3 },
+    { "id": "change", "type": "set_message_reaction", "chat_id": "group", "target_message_id": "going", "sender_id": "mira", "emoji": "👩🏽‍💻" },
     { "id": "photo", "type": "message", "message_id": "view", "chat_id": "group", "sender_id": "lev", "media_id": "park_view" }
   ]
 }

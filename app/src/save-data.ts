@@ -61,6 +61,7 @@ function collectibleIds(game: ValidatedGamePackageV1): ReadonlySet<string> {
 function readStory(game: ValidatedGamePackageV1, story: unknown): StoryStateV1 {
   const fields = ["gameId", "status", "cursor", "storyMinutes", "availableChatIds", "messages"];
   if (isRecord(story)) {
+    if (Object.prototype.hasOwnProperty.call(story, "messageEvents")) fields.push("messageEvents");
     if (Object.prototype.hasOwnProperty.call(story, "contacts")) fields.push("contacts");
     if (Object.prototype.hasOwnProperty.call(story, "social")) fields.push("social");
     if (Object.prototype.hasOwnProperty.call(story, "variables")) fields.push("variables");

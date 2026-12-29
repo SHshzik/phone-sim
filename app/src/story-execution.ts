@@ -1,3 +1,4 @@
+import { createMessageEventDraft, deletedPlaceholder, type EventRejection, type MessageEventsV1 } from "./story-message-events.ts";
 import { isValidPoll, pollView, resolvePoll, type PollResultV1 } from "./story-polls.ts";
 import { createContactDraft, type StoryContactsV1 } from "./story-contacts.ts";
 import {
@@ -44,6 +45,7 @@ export type StoryStateV1 = StoryPositionV1 & {
   readonly gameId: string;
   readonly storyMinutes: number;
   readonly availableChatIds: readonly string[];
+  readonly messageEvents: MessageEventsV1;
   readonly messages: readonly StoryMessageV1[];
   readonly variables: Readonly<VariableValues>;
   readonly visitedEpisodeIds: readonly string[];
@@ -56,7 +58,7 @@ type ReadyRejection = PositionRejection | "EPISODE_COMPLETED" | "STORY_COMPLETED
 type EffectRejection = "INVALID_VARIABLE_EFFECT" | "VARIABLE_OVERFLOW";
 type CommandRejection = ReadyRejection | "TIME_OVERFLOW" | "CHAT_LOCKED" | EffectRejection;
 type TransferRejection = "INVALID_VARIABLE_CONDITION" | "INVALID_STORY_TRANSFER";
-type StepRejection = "UNSUPPORTED_MESSAGE_EVENT" | CommandRejection | "POLL_REQUIRED" | "INVALID_CONTACT_COMMAND" | "CHOICE_REQUIRED" | "INVALID_SOCIAL_COMMAND" | "ACTION_WAIT_TARGET_UNAVAILABLE" | TransferRejection;
+type StepRejection = EventRejection | CommandRejection | "POLL_REQUIRED" | "INVALID_CONTACT_COMMAND" | "CHOICE_REQUIRED" | "INVALID_SOCIAL_COMMAND" | "ACTION_WAIT_TARGET_UNAVAILABLE" | TransferRejection;
 type PollRejection = CommandRejection | "NO_PENDING_POLL" | "INVALID_POLL" | "UNKNOWN_OPTION";
 type ChoiceRejection = CommandRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION";
 type AdvanceRejection = PositionRejection | "EPISODE_NOT_COMPLETED" | "STORY_COMPLETED" | "STALE_EPISODE";
@@ -71,6 +73,7 @@ type VerifiedPosition = StoryLocation & {
   variables: VariableValues;
   visitedEpisodeIds: readonly string[];
   endingCommandId?: string;
+  messageEvents: ReturnType<typeof createMessageEventDraft>;
   contacts: ReturnType<typeof createContactDraft>;
   social: ReturnType<typeof createSocialDraft>;
   socialFacts: NonNullable<ReturnType<typeof readSocialFacts>>;
@@ -240,6 +243,8 @@ function locatePosition(
   const variables = initialVariables(game);
   const legacy = allowLegacy && !Object.prototype.hasOwnProperty.call(state, "variables");
   let storyMinutes = getStartMinutes(game);
+  const messageEvents = createMessageEventDraft(game);
+  const legacyEvents = allowLegacy && !Object.prototype.hasOwnProperty.call(state, "messageEvents");
   const contacts = createContactDraft(game.contacts);
   const legacyContacts = allowLegacy && !Object.prototype.hasOwnProperty.call(state, "contacts");
   const social = createSocialDraft(game.social, storyMinutes);
@@ -264,7 +269,13 @@ function locatePosition(
 
     for (let offset = 0; offset < executedCount; offset++) {
       const command = commands[offset];
-      if (isMessageEvent(command)) return "INVALID_CURSOR";
+      if (isMessageEvent(command)) {
+        if (legacyEvents || !availableChatIds.has(command.chat_id) || messageEvents.apply(command)) return "INVALID_CURSOR";
+        storyMinutes += command.advance_minutes ?? 0;
+        if (!Number.isSafeInteger(storyMinutes)) return "INVALID_CURSOR";
+        controlChatId = command.chat_id;
+        continue;
+      }
       if (command.type === "wait_for_action") {
         if (!availableChatIds.has(command.chat_id) || !social.actionSatisfied(command.action, socialFacts)) {
           return "INVALID_CURSOR";
@@ -337,6 +348,7 @@ function locatePosition(
       // The four fixed fields are the message ID, chat, sender and timestamp.
       const expectedFields = 4 + Number(message.text !== undefined) + Number(mediaId !== undefined);
       if (Object.keys(message).length !== expectedFields) return "INVALID_CURSOR";
+      messageEvents.deliver(message);
     }
   }
   const positionStatus = positionAt(episode, commandIndex).status;
@@ -352,11 +364,12 @@ function locatePosition(
   if (!legacy && (!Object.prototype.hasOwnProperty.call(state, "variables") || !matchesVariables(state.variables, variables))) {
     return "INVALID_CURSOR";
   }
+  if (!legacyEvents && !messageEvents.matches(state.messageEvents)) return "INVALID_CURSOR";
   if (!legacyContacts && !contacts.matches(state.contacts)) return "INVALID_CONTACT_STATE";
   if (!legacySocial && !social.matches(state.social, socialFacts)) return "INVALID_SOCIAL_STATE";
   return {
     ...current, commandIndex, nextEpisode, episodesById, variables, visitedEpisodeIds, endingCommandId,
-    contacts, social, socialFacts, controlChatId,
+    messageEvents, contacts, social, socialFacts, controlChatId,
   };
 }
 
@@ -375,6 +388,7 @@ export function restoreStoryState(game: ValidatedGamePackageV1, snapshot: unknow
       ...state,
       variables: Object.freeze(position.variables),
       visitedEpisodeIds: Object.freeze([...position.visitedEpisodeIds]),
+      messageEvents: position.messageEvents.snapshot(),
       contacts: position.contacts.snapshot(),
       social: position.social.snapshot(position.socialFacts),
     };
@@ -444,6 +458,7 @@ export function createInitialStoryState(game: ValidatedGamePackageV1): StoryStat
     social: createSocialDraft(game.social, storyMinutes).snapshot(),
     availableChatIds: [...getInitialChatIds(game)],
     messages: [],
+    messageEvents: createMessageEventDraft(game).snapshot(),
     variables: Object.freeze(initialVariables(game)),
     visitedEpisodeIds: Object.freeze([episode.id]),
     ...positionAt(episode, 0),
@@ -484,6 +499,30 @@ export function getPendingPoll(game: ValidatedGamePackageV1, state: StoryStateV1
   if (command?.type === "poll" && state.availableChatIds.includes(command.chat_id)) {
     return Object.freeze({ ...command, cursor: Object.freeze({ ...state.cursor }) });
   }
+}
+
+export function getMessageView(game: ValidatedGamePackageV1, state: StoryStateV1, messageId: string) {
+  if (!isValidStoryState(game, state)) return;
+  const message = state.messages.find(item => item.message_id === messageId);
+  if (!message) return;
+  const deletion = state.messageEvents.deletions.find(item => item.messageId === messageId);
+  if (deletion) {
+    return Object.freeze({ ...deletedPlaceholder(message), deleted: true, canReveal: deletion.revealToPlayer });
+  }
+  const reactions = state.messageEvents.reactions.filter(item => item.messageId === messageId)
+    .map(({ actorId, emoji }) => Object.freeze({
+      actorId, displayName: game.characters.find(character => character.id === actorId)!.display_name, emoji,
+    }));
+  return Object.freeze({ ...message, deleted: false, canReveal: false, reactions: Object.freeze(reactions) });
+}
+
+export function getDeletedMessageOriginal(
+  game: ValidatedGamePackageV1, state: StoryStateV1, messageId: string,
+): StoryMessageV1 | undefined {
+  if (!isValidStoryState(game, state) ||
+      !state.messageEvents.deletions.some(item => item.messageId === messageId && item.revealToPlayer)) return;
+  const original = state.messages.find(item => item.message_id === messageId);
+  if (original) return Object.freeze({ ...original });
 }
 
 export function getPollResults(game: ValidatedGamePackageV1, state: StoryStateV1): readonly PollResultV1[] {
@@ -642,8 +681,14 @@ export function stepStory(
   const command = episode.commands[commandIndex];
   switch (command.type) {
     case "delete_message":
-    case "set_message_reaction":
-      return { status: "rejected", reason: "UNSUPPORTED_MESSAGE_EVENT", state };
+    case "set_message_reaction": {
+      if (!state.availableChatIds.includes(command.chat_id)) return { status: "rejected", reason: "CHAT_LOCKED", state };
+      const reason = position.messageEvents.apply(command);
+      if (reason) return { status: "rejected", reason, state };
+      const result = applyCommand(state, position, command.advance_minutes ?? 0);
+      if (result.status === "rejected") return result;
+      return { status: "applied", state: { ...result.state, messageEvents: position.messageEvents.snapshot() } };
+    }
     case "poll":
       if (!state.availableChatIds.includes(command.chat_id)) return { status: "rejected", reason: "CHAT_LOCKED", state };
       return { status: "rejected", reason: "POLL_REQUIRED", state };
