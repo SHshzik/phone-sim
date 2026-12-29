@@ -273,12 +273,23 @@ async function run() {
   check(homeTiles().join("|") === "Сообщения|Галерея|Контакты|Настройки|Локальная лента|Вторая лента" &&
     homeLayout() && clock() === "09:00День 1" && !document.querySelector(".game-home-button"),
     "Домой показывает сетку доступных приложений, одни сюжетные часы и пустую системную зону");
+  const phone = document.querySelector(".game-phone");
+  const homeStyle = getComputedStyle(phone);
+  const wallpaper = new Image();
+  const wallpaperUrl = /^url\("(.*)"\)$/.exec(homeStyle.backgroundImage)?.[1];
+  check(wallpaperUrl && new URL(wallpaperUrl).origin === location.origin &&
+    homeStyle.backgroundSize === "cover" && homeStyle.backgroundPosition === "50% 50%" &&
+    phone.scrollWidth === phone.clientWidth, "Домой использует локальные обои с центральным кадрированием без горизонтальной прокрутки");
+  wallpaper.src = wallpaperUrl;
+  await wallpaper.decode();
+  check(wallpaper.naturalHeight > wallpaper.naturalWidth, "Штатные обои декодируются как портретное изображение");
   const galleryTile = button("Галерея");
   galleryTile.focus();
   check(document.activeElement === galleryTile &&
     (!galleryTile.matches(":focus-visible") || getComputedStyle(galleryTile).outlineWidth === "2px"),
   "Плитка получает фокус и показывает его в клавиатурном режиме");
   click(galleryTile);
+  check(getComputedStyle(phone).backgroundImage === "none", "Обои скрыты в приложении и появляются только на Домой");
   const home = button("Домой");
   const target = home.getBoundingClientRect();
   check(document.querySelector(".game-gallery") && target.width >= 44 && target.height >= 44 &&

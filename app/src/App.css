@@ -144,7 +144,9 @@ input { accent-color: var(--color-accent); }
 @media (max-width: 399px) {
   .game-phone, .game-viewer { border-radius: 0; }
 }
-.game-phone[data-screen="home"] { background: var(--color-home); }
+.game-phone[data-screen="home"] {
+  background: var(--color-home) url("./assets/home-wallpaper.webp") center / cover no-repeat;
+}
 .game-app {
   flex: 1;
   min-height: 0;
