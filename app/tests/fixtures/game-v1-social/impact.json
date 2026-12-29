@@ -2,6 +2,14 @@
   "id": "social",
   "commands": [
     {
+      "id": "invite",
+      "type": "message",
+      "message_id": "impact_invite",
+      "chat_id": "park_chat",
+      "sender_id": "mira",
+      "text": "Я предложила прогулку под постом. Ты уже видел?"
+    },
+    {
       "id": "route",
       "type": "branch",
       "condition": {

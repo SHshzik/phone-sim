@@ -2097,6 +2097,8 @@ test("На полях restores two independent local stories and replays a diffe
 function loadImpact(condition, edit = () => {}) {
   return load(({ game, impact, social }) => {
     game.chapters[0].episodes[0].file = "impact.json";
+    // Bootstrap variant with the branch as the very first command.
+    impact.commands = [impact.commands.at(-1)];
     const [branch] = impact.commands;
     if (condition) branch.condition = condition;
     edit(branch, impact, social);
@@ -2157,38 +2159,30 @@ test("local conditions have closed shapes and require both targets", async () =>
   }
 });
 
-test("unsupported local branches stop playback and save replay at the exact boundary", async () => {
-  const reason = "UNSUPPORTED_LOCAL_STORY_CONDITION";
+test("bootstrap takes else once without waiting for a comment or sending the target command", async () => {
   for (const condition of [undefined, entry, completed]) {
-    const game = await loadImpact(condition);
-    const state = createInitialStoryState(game);
-    const before = structuredClone(state);
-    const result = stepStory(game, state, state.cursor);
-    assert.deepEqual(result, { status: "rejected", reason, state });
-    assert.equal(result.state, state);
-    const errors = [];
-    const playback = createPhonePlayback(game, {
-      media: await prepareGameMedia(game, mediaSource),
-      now: () => 0, readStory: () => state,
-      schedule: () => assert.fail("Unexpected timer"),
-      commitStory: () => assert.fail("Unexpected commit"),
-      reportRejection: error => errors.push(error),
-    });
-    for (const context of [messenger, messenger, { screen: "chat", chatId: "park_chat" }]) {
-      playback.update(context, 1, true);
-      assert.deepEqual(playback.getView().route, { status: "blocked", reason });
-    }
-    assert.deepEqual(errors, [reason]);
-    assert.deepEqual(state, before);
-    for (const save of [createCurrentSave(game, state, savedAt), createSlotSave(game, "early", state, savedAt)]) {
-      assert.deepEqual(parseSave(game, save.kind, JSON.stringify(save)).story, before);
-      for (const episode of game.chapters[0].episodes.slice(1)) {
-        const story = { ...before, visitedEpisodeIds: ["social", episode.id],
-          cursor: { episodeId: episode.id, commandId: episode.commands[0].id } };
-        assert.equal(isValidStoryState(game, story), false);
-        assert.throws(() => parseSave(game, save.kind, JSON.stringify({ ...save, story })), { code: reason });
-      }
-    }
+    const game = await loadImpact(condition, (_, __, social) => { social.posts[1].initially_published = false; });
+    const run = await socialSession(game);
+    const session = await run.open();
+    const before = session.getStory();
+    session.activate(messenger);
+    const [stale] = run.callbacks.keys();
+    session.activate(lantern);
+    stale();
+    assert.equal(run.callbacks.size, 0);
+    assert.equal(session.getStory(), before);
+    session.activate(messenger);
+    const [tick] = run.callbacks.keys();
+    run.tick();
+    tick();
+    stale();
+    assert.deepEqual(session.getStory(), { ...before, visitedEpisodeIds: ["social", "quiet"],
+      cursor: { episodeId: "quiet", commandId: "finish_quiet" } });
+    assert.equal(run.callbacks.size, 1);
+    assert.equal(session.getView().socialNotification, undefined);
+    assert.equal(session.getRejection(), undefined);
+    await session.flush();
+    assert.deepEqual((await run.open()).getStory(), session.getStory());
   }
 });
 
@@ -2209,7 +2203,7 @@ function appliedState(result) {
 const parkChoice = node_id => ({ ...entry, node_id, option_id: "park" });
 const helloChoice = { ...entry, app_id: "courtyard", post_id: "hello", option_id: "greeting" };
 
-test("facts include actions exactly at a blocked boundary without unblocking it", async () => {
+test("facts include actions exactly at the branch boundary", async () => {
   const game = await loadImpact(entry, (_, __, social) => { social.profiles[1].initially_available = true; });
   let state = createInitialStoryState(game);
   const at = storyBoundary(state);
@@ -2219,7 +2213,10 @@ test("facts include actions exactly at a blocked boundary without unblocking it"
   assert.equal(hasLocalFactAt(game, state, completed, at), false);
   state = appliedState(continueSocialCommentStory(game, state, "lantern", "notice", "meeting", "later"));
   assert.equal(hasLocalFactAt(game, state, completed, at), true);
-  assert.equal(stepStory(game, state, state.cursor).reason, "UNSUPPORTED_LOCAL_STORY_CONDITION");
+  const next = appliedState(stepStory(game, state, state.cursor));
+  assert.deepEqual(next, { ...state, visitedEpisodeIds: ["social", "with_publication"],
+    cursor: { episodeId: "with_publication", commandId: "publish_walk" } });
+  assert.equal(stepStory(game, next, state.cursor).reason, "STALE_CURSOR");
 });
 
 test("positions distinguish empty episode pauses and linear completion with identical clocks", async () => {
@@ -2388,4 +2385,248 @@ test("stamped autosaves remain atomic across failure, restart, legacy restore an
   assert.deepEqual(session.getCollection(), media);
   assert.deepEqual(session.getSettings(), settings);
   assert.equal(run.files.get("slot-entry"), slot);
+});
+
+test("live branch counts only the requested post, initial option, node choice or terminal path", async () => {
+  const ordinary = { ...entry, option_id: "greeting" };
+  for (const [condition, initial, choices, expected] of [
+    [ordinary, "greeting", [], true],
+    [ordinary, "see_you", [], false],
+    [ordinary, "other_network", [], false],
+    [entry, "greeting", [], false],
+    [entry, "see_you", [], true],
+    [parkChoice("meeting"), "see_you", [["meeting", "park"]], true],
+    [parkChoice("park_route"), "see_you", [["meeting", "park"]], false],
+    [parkChoice("park_route"), "see_you", [["meeting", "park"], ["park_route", "park"]], true],
+    [completed, "greeting", [], false],
+    [completed, "see_you", [], false],
+    [completed, "see_you", [["meeting", "later"]], true],
+    [completed, "see_you", [["meeting", "bridge"], ["bridge_route", "agree"]], true],
+  ]) {
+    const game = await loadImpact(condition, (_, __, social) => { social.profiles[1].initially_available = true; });
+    let state = createInitialStoryState(game);
+    if (initial === "other_network") {
+      state = appliedState(subscribeToSocialProfile(game, state, "courtyard", "mira_courtyard"));
+      state = appliedState(submitSocialComment(game, state, "courtyard", "hello", "greeting"));
+    } else {
+      state = appliedState(subscribeToSocialProfile(game, state, "lantern", "lantern_editor"));
+      state = appliedState(submitSocialComment(game, state, "lantern", "notice", initial));
+    }
+    for (const [node, option] of choices) {
+      state = appliedState(continueSocialCommentStory(game, state, "lantern", "notice", node, option));
+    }
+    const next = appliedState(stepStory(game, state, state.cursor));
+    assert.equal(next.cursor.episodeId, expected ? "with_publication" : "quiet");
+    assert.equal(isValidStoryState(game, next), true);
+  }
+});
+
+function impactFork() {
+  return load(files => {
+    const { game, social, impact } = files;
+    social.profiles[1].initially_available = true;
+    game.chapters[0].episodes[0].file = "impact.json";
+    const first = impact.commands.at(-1);
+    first.condition = completed;
+    first.then_episode_id = "thanks";
+    first.else_episode_id = "question";
+    const fork = ["thanks", "question"].map(id => {
+      files[id] = { id, commands: [
+        ...(id === "thanks" ? [{ id: "share", type: "update_variables",
+          effects: [{ variable_id: "share_walk", op: "set", value: true }] }] : []),
+        { id: "reply", type: "message", chat_id: "park_chat", sender_id: "mira", message_id: id,
+          text: id === "thanks" ? "Спасибо, что договорились!" : "Как насчёт прогулки?" },
+        { id: "join", type: "goto_episode", target_episode_id: "again" },
+      ] };
+      return { id, file: id + ".json" };
+    });
+    files.again = { id: "again", commands: [{ ...first, then_episode_id: "with_publication", else_episode_id: "quiet" }] };
+    game.chapters[0].episodes.splice(1, 0, ...fork, { id: "again", file: "again.json" });
+  });
+}
+
+test("replay evaluates each fork at its own boundary and preserves normalized legacy bounds", async () => {
+  const game = await impactFork();
+  let state = createInitialStoryState(game);
+  const step = () => { state = appliedState(stepStory(game, state, state.cursor)); };
+  step();
+  const first = storyBoundary(state);
+  state = appliedState(subscribeToSocialProfile(game, state, "lantern", "lantern_editor"));
+  state = appliedState(submitSocialComment(game, state, "lantern", "notice", "see_you"));
+  const early = state;
+  step();
+  assert.equal(state.cursor.episodeId, "question");
+  step();
+  step();
+  const second = storyBoundary(state);
+  state = appliedState(continueSocialCommentStory(game, state, "lantern", "notice", "meeting", "later"));
+  step();
+  assert.deepEqual(state.visitedEpisodeIds, ["social", "question", "again", "with_publication"]);
+  assert.equal(state.storyMinutes, early.storyMinutes);
+  assert.equal(state.variables.share_walk, false);
+  assert.deepEqual(state.messages.map(m => m.message_id), ["impact_invite", "question"]);
+  const late = state;
+
+  for (const kind of ["current", "slot"]) {
+    const save = story => kind === "current" ? createCurrentSave(game, story, savedAt)
+      : createSlotSave(game, "slot-impact", story, savedAt);
+    const read = record => parseSave(game, kind, JSON.stringify(record)).story;
+    const unstamped = story => {
+      const record = structuredClone(save(story));
+      delete record.story.social.commentPositions;
+      return record;
+    };
+    assert.deepEqual(read(save(late)), late);
+    assert.throws(() => read(unstamped(late)), { code: "INCOMPATIBLE_STORY" });
+    for (const edit of [
+      s => { s.social.commentPositions[0].positions[1] = first; },
+      s => { s.social.commentPositions[0].positions[1] = storyBoundary(late); },
+      s => { s.social.commentPositions[0].positions[1] = { ...second, episodeId: "thanks", commandId: "reply" }; },
+      s => { s.visitedEpisodeIds[3] = "quiet"; s.cursor = { episodeId: "quiet", commandId: "finish_quiet" }; },
+      s => { s.variables.share_walk = true; },
+      s => { s.messages[1].text = "Подмена"; },
+      s => { s.social.commentPositions[0].positions = [0, 1].map(() => ({ ...second, upperBound: true })); },
+    ]) {
+      const bad = structuredClone(save(late));
+      edit(bad.story);
+      assert.throws(() => read(bad), { code: "INCOMPATIBLE_STORY" });
+    }
+    state = read(unstamped(early));
+    const bound = { ...first, upperBound: true };
+    assert.deepEqual(state.social.commentPositions[0].positions, [bound]);
+    state = appliedState(continueSocialCommentStory(game, state, "lantern", "notice", "meeting", "later"));
+    step();
+    assert.equal(state.cursor.episodeId, "thanks");
+    step();
+    step();
+    assert.equal(state.variables.share_walk, true);
+    assert.equal(state.messages.at(-1).message_id, "thanks");
+    assert.deepEqual(read(save(state)).social.commentPositions[0].positions, [bound, first]);
+    assert.throws(() => read(unstamped(state)), { code: "INCOMPATIBLE_STORY" });
+    state = createInitialStoryState(game);
+    step();
+    step();
+    assert.deepEqual(read(unstamped(state)), state);
+    const wrong = unstamped(state);
+    wrong.story.visitedEpisodeIds[1] = "thanks";
+    wrong.story.cursor = { episodeId: "thanks", commandId: "share" };
+    assert.throws(() => read(wrong), { code: "INCOMPATIBLE_STORY" });
+  }
+});
+
+test("returning to the story chat commits one branch, survives retry and keeps later comments local", async () => {
+  const game = await impactFork();
+  const run = await socialSession(game);
+  let session = await run.open();
+  const active = chat("park_chat");
+  const post = { ...lantern, postId: "notice" };
+  const submit = () => session.submitSocialComment({ ...postView(session, "notice"), optionId: "see_you" });
+  const finish = () => session.continueSocialCommentStory({
+    ...postView(session, "notice"), nodeId: "meeting", optionId: "later",
+  });
+  const route = () => session.getStory().visitedEpisodeIds;
+  session.setSettings({ ...session.getSettings(), speed: 2, autoReplies: true });
+  session.activate(courtyard);
+  session.subscribeToSocialProfile(subscription(session));
+  session.activate(lantern);
+  session.subscribeToSocialProfile(subscription(session, "lantern", "lantern_editor"));
+  session.activate(active);
+  const [delivery] = run.callbacks.keys();
+  assert.equal(session.accelerate(session.getStory().cursor), true);
+  const [stale] = run.callbacks.keys();
+  const before = session.getStory();
+  await session.saveSlot("slot-early");
+  await session.flush();
+  const writes = run.writes.length;
+  for (const context of [post, chat("other_chat"), { screen: "home" }, { screen: "gallery" },
+    { screen: "settings" }, { screen: "blocked" }, messenger]) {
+    assert.equal(session.activate(context), true);
+    delivery();
+    stale();
+    assert.equal(run.callbacks.size, 0);
+    assert.equal(session.getStory(), before);
+  }
+  await session.flush();
+  assert.equal(run.writes.length, writes);
+  session.activate(active);
+  assert.equal(session.accelerate(before.cursor), false);
+  const [branch] = run.callbacks.keys();
+  run.failNextCurrent();
+  run.tick();
+  branch();
+  assert.deepEqual(route(), ["social", "question"]);
+  assert.equal(session.getStory().messages.length, 1);
+  assert.equal(run.callbacks.size, 1);
+  await assert.rejects(session.flush(), /current write failed/);
+  assert.deepEqual(JSON.parse(run.files.get("current")).story, before);
+  await session.retryAutosave();
+  await session.saveSlot("slot-late");
+  const [oldMessage] = run.callbacks.keys();
+  session.activate(post);
+  assert.equal(submit().status, "applied");
+  const oldAction = { ...postView(session, "notice"), nodeId: "meeting", optionId: "later" };
+  assert.equal(run.callbacks.size, 0);
+  session.activate(active);
+  oldMessage();
+  assert.equal(session.accelerate(session.getStory().cursor), true);
+  run.tick(); // join
+  run.tick(); // incomplete at the second condition
+  run.tick(); // end_story
+  assert.deepEqual(route(), ["social", "question", "again", "quiet"]);
+  session.activate(post);
+  assert.equal(finish().status, "applied");
+  assert.equal(session.getStory().status, "story-completed");
+  assert.equal(run.callbacks.size, 0);
+  await session.flush();
+  const completedState = session.getStory();
+  const writeCount = run.writes.length;
+  session = await run.open();
+  assert.deepEqual(session.getStory(), completedState);
+  assert.equal(run.writes.length, writeCount);
+
+  await session.loadSlot("slot-early");
+  session.activate(active);
+  const [cancelled] = run.callbacks.keys();
+  session.activate(post);
+  assert.equal(submit().status, "applied");
+  assert.equal(session.continueSocialCommentStory(oldAction).reason, "INVALID_SOCIAL_CONTEXT");
+  assert.equal(finish().status, "applied");
+  cancelled();
+  assert.equal(run.callbacks.size, 0);
+  assert.deepEqual(route(), ["social"]);
+  assert.equal(session.getStory().variables.share_walk, false);
+  session.activate(active);
+  run.tick();
+  assert.deepEqual(route(), ["social", "thanks"]);
+  assert.equal(session.getStory().variables.share_walk, false);
+  run.tick();
+  assert.equal(session.getStory().variables.share_walk, true);
+  const [previousGeneration] = run.callbacks.keys();
+  await session.loadSlot("slot-late");
+  previousGeneration();
+  assert.deepEqual(route(), ["social", "question"]);
+  assert.deepEqual(session.getStory().social.commentPositions, []);
+  const media = session.getCollection();
+  const settings = session.getSettings();
+  const slot = run.files.get("slot-late");
+  await session.startNewStory();
+  assert.deepEqual(session.getStory(), createInitialStoryState(game));
+  assert.deepEqual(session.getSettings(), settings);
+  assert.deepEqual(session.getCollection(), media);
+  assert.equal(run.files.get("slot-late"), slot);
+});
+
+test("bad live local reference rejects once without a branch commit or retry loop", async () => {
+  const game = await loadImpact(entry);
+  const run = await socialSession(game);
+  const session = await run.open();
+  const before = session.getStory();
+  game.chapters[0].episodes[0].commands[0].condition.option_id = "missing";
+  session.activate(messenger);
+  run.tick();
+  assert.equal(session.getRejection(), "INVALID_LOCAL_STORY_CONDITION");
+  assert.equal(run.callbacks.size, 0);
+  assert.equal(session.getStory(), before);
+  await session.flush();
+  assert.equal(run.writes.length, 0);
 });

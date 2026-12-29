@@ -1,7 +1,7 @@
 import { isMessageEvent } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import {
-  getNextStoryCommand, getPendingChoice, getPendingPoll, hasUnsupportedLocalCondition, selectChoice, selectPollOption, stepStory,
+  getNextStoryCommand, getPendingChoice, getPendingPoll, selectChoice, selectPollOption, stepStory,
   type StoryCursorV1, type StoryStateV1,
 } from "./story-execution.ts";
 
@@ -85,12 +85,6 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
     if (failedCursor && (state.status !== "ready" || !sameCursor(failedCursor, state.cursor))) failedCursor = undefined;
     if (command?.type === "poll" || failedCursor) {
       replaceWait();
-      return;
-    }
-    if (state.status === "ready" && hasUnsupportedLocalCondition(command)) {
-      replaceWait();
-      failedCursor = state.cursor;
-      options.reportRejection?.("UNSUPPORTED_LOCAL_STORY_CONDITION");
       return;
     }
     if ((command?.type === "message" || command?.type === "choice" || isMessageEvent(command)) &&

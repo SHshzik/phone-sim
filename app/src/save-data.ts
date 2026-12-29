@@ -28,7 +28,7 @@ type SaveKind = keyof SaveRecords;
 export type SaveRecord = SaveRecords[SaveKind];
 
 type SaveErrorCode = "INVALID_JSON" | "INVALID_FIELD" | "UNSUPPORTED_VERSION" | "WRONG_GAME" |
-  "WRONG_KIND" | "INCOMPATIBLE_STORY" | "UNSUPPORTED_LOCAL_STORY_CONDITION";
+  "WRONG_KIND" | "INCOMPATIBLE_STORY";
 
 export class SaveDataError extends Error {
   readonly code: SaveErrorCode;
@@ -76,11 +76,8 @@ function readStory(game: ValidatedGamePackageV1, story: unknown): StoryStateV1 {
     throw new SaveDataError("WRONG_GAME", "story.gameId", "Снимок прохождения принадлежит другой игре.");
   }
   const restored = restoreStoryState(game, story);
-  if (restored === "UNSUPPORTED_LOCAL_STORY_CONDITION") {
-    throw new SaveDataError(restored, "story.visitedEpisodeIds", "Нельзя проверить пройденный переход по локальной истории.");
-  }
   if (!restored) {
-    throw new SaveDataError("INCOMPATIBLE_STORY", "story", "Маршрут, курсор, переменные, состояние контактов, соцсетей или исполненная история не соответствуют текущему пакету.");
+    throw new SaveDataError("INCOMPATIBLE_STORY", "story", "Маршрут, курсор, переменные, состояние контактов, соцсетей, позиции комментариев или исполненная история не соответствуют текущему пакету.");
   }
   return restored;
 }

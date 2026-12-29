@@ -57,11 +57,11 @@ export type StoryStateV1 = StoryPositionV1 & {
   readonly social: StorySocialStateV1;
 };
 
-type PositionRejection = "UNSUPPORTED_LOCAL_STORY_CONDITION" | "INVALID_CONTACT_STATE" | "WRONG_GAME" | "INVALID_CURSOR" | "INVALID_SOCIAL_STATE";
+type PositionRejection = "INVALID_CONTACT_STATE" | "WRONG_GAME" | "INVALID_CURSOR" | "INVALID_SOCIAL_STATE";
 type ReadyRejection = PositionRejection | "EPISODE_COMPLETED" | "STORY_COMPLETED" | "STALE_CURSOR";
 type EffectRejection = "INVALID_VARIABLE_EFFECT" | "VARIABLE_OVERFLOW";
 type CommandRejection = ReadyRejection | "TIME_OVERFLOW" | "CHAT_LOCKED" | EffectRejection;
-type TransferRejection = "UNSUPPORTED_LOCAL_STORY_CONDITION" | "INVALID_VARIABLE_CONDITION" | "INVALID_STORY_TRANSFER";
+type TransferRejection = "INVALID_LOCAL_STORY_CONDITION" | "INVALID_VARIABLE_CONDITION" | "INVALID_STORY_TRANSFER";
 type StepRejection = EventRejection | CommandRejection | "POLL_REQUIRED" | "INVALID_CONTACT_COMMAND" | "CHOICE_REQUIRED" | "INVALID_SOCIAL_COMMAND" | "ACTION_WAIT_TARGET_UNAVAILABLE" | TransferRejection;
 type PollRejection = CommandRejection | "NO_PENDING_POLL" | "INVALID_POLL" | "UNKNOWN_OPTION";
 type ChoiceRejection = CommandRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION";
@@ -149,18 +149,33 @@ function evaluateCondition(
 }
 
 function resolveTransfer(
-  position: Pick<StoryLocation, "episode" | "index" | "commandIndex" | "episodesById">,
+  game: ValidatedGamePackageV1,
+  position: Pick<VerifiedPosition, "episode" | "index" | "commandIndex" | "episodesById" | "variables" | "boundaries" | "socialFacts">,
   command: Readonly<StoryTransferCommandV1>,
-  state: Pick<StoryStateV1, "variables">,
 ): EpisodeEntry | "end" | TransferRejection {
   if (position.commandIndex !== position.episode.commands.length - 1) return "INVALID_STORY_TRANSFER";
   if (command.type === "end_story") return "end";
 
   let targetId: string;
   if (command.type === "branch") {
-    if (command.condition && "type" in command.condition) return "UNSUPPORTED_LOCAL_STORY_CONDITION";
-    const matches = evaluateCondition(state, command.condition);
-    if (matches === undefined) return "INVALID_VARIABLE_CONDITION";
+    const { condition } = command;
+    if (!condition || typeof condition !== "object") return "INVALID_VARIABLE_CONDITION";
+    let matches: boolean | undefined;
+    if ("type" in condition) {
+      const { boundaries, socialFacts } = position;
+      // A legacy bound must be reached by the first executed local branch.
+      // During replay the index only contains the prefix through this command.
+      if (!boundaries || socialFacts.commentPositions?.some(row =>
+        row.positions.some(stamp => stamp.upperBound && boundaries.rank(stamp) === undefined))) {
+        return "INVALID_LOCAL_STORY_CONDITION";
+      }
+      matches = selectedBy(game.social, socialFacts, boundaries, condition,
+        { episodeId: position.episode.id, commandId: command.id, status: "ready" });
+      if (matches === undefined) return "INVALID_LOCAL_STORY_CONDITION";
+    } else {
+      matches = evaluateCondition(position, condition);
+      if (matches === undefined) return "INVALID_VARIABLE_CONDITION";
+    }
     targetId = matches ? command.then_episode_id : command.else_episode_id;
   } else {
     targetId = command.target_episode_id;
@@ -292,9 +307,10 @@ function locatePosition(
         continue;
       }
       if (isStoryTransfer(command)) {
-        const transfer = resolveTransfer({ episode: visited, index, commandIndex: offset, episodesById }, command, { variables });
-        if (transfer === "UNSUPPORTED_LOCAL_STORY_CONDITION") return transfer;
         if (legacyRoute) return "INVALID_CURSOR";
+        const transfer = resolveTransfer(game, {
+          episode: visited, index, commandIndex: offset, episodesById, variables, boundaries, socialFacts,
+        }, command);
         if (transfer === "end") {
           endingCommandId = command.id;
           expectedIndex = undefined;
@@ -393,7 +409,7 @@ export function hasLocalFactAt(
 ): boolean {
   const position = locatePosition(game, state);
   return typeof position !== "string" && !!position.boundaries &&
-    selectedBy(game.social, state, position.boundaries, condition, boundary);
+    selectedBy(game.social, position.socialFacts, position.boundaries, condition, boundary) === true;
 }
 
 export function isValidStoryState(game: ValidatedGamePackageV1, state: unknown): state is StoryStateV1 {
@@ -402,11 +418,10 @@ export function isValidStoryState(game: ValidatedGamePackageV1, state: unknown):
 }
 
 /** Validates a save and fills in fields missing from compatible older snapshots. */
-export function restoreStoryState(game: ValidatedGamePackageV1, snapshot: unknown): StoryStateV1 | "UNSUPPORTED_LOCAL_STORY_CONDITION" | undefined {
+export function restoreStoryState(game: ValidatedGamePackageV1, snapshot: unknown): StoryStateV1 | undefined {
   if (typeof snapshot !== "object" || snapshot === null) return undefined;
   const state = snapshot as StoryStateV1;
   const position = locatePosition(game, state, true);
-  if (position === "UNSUPPORTED_LOCAL_STORY_CONDITION") return position;
   if (typeof position !== "string") {
     return {
       ...state,
@@ -504,10 +519,6 @@ export function getAvailableChats(game: ValidatedGamePackageV1, state: StoryStat
 
   const chatsById = new Map(game.chats.map((chat) => [chat.id, chat]));
   return state.availableChatIds.map((id) => chatsById.get(id)!);
-}
-
-export function hasUnsupportedLocalCondition(command: ReturnType<typeof getNextStoryCommand>): boolean {
-  return command?.type === "branch" && "type" in command.condition;
 }
 
 export function getNextStoryCommand(
@@ -771,7 +782,7 @@ export function stepStory(
     case "branch":
     case "goto_episode":
     case "end_story": {
-      const transfer = resolveTransfer(position, command, state);
+      const transfer = resolveTransfer(game, position, command);
       if (transfer === "end") {
         return { status: "applied", state: { ...state, status: "story-completed", cursor: { episodeId: episode.id, commandId: null } } };
       }
