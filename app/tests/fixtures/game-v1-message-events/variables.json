@@ -1,0 +1,3 @@
+[
+  { "id": "visit", "type": "boolean", "initial_value": false }
+]

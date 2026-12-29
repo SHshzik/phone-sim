@@ -7,6 +7,8 @@ import {
   type GamePackageErrorCode,
   type GamePackageSource,
   type GamePackageV1,
+  type MessageEventCommandV1,
+  type StoryCommandV1,
   type PollCommandV1,
   type SocialCommentOptionV1,
   type SocialCommentV1,
@@ -15,6 +17,12 @@ import {
   type VariableEffectV1,
   type VariableV1,
 } from "./game-package.ts";
+
+// Unicode's RGI set includes flags, keycaps, skin tones and joined sequences.
+// Also accept a single emoji without its optional presentation selector.
+function isReaction(value: string): boolean {
+  return new RegExp(String.raw`^(?:\p{RGI_Emoji}|[\p{Emoji}&&\p{Extended_Pictographic}])$`, "v").test(value);
+}
 
 declare const validatedPackage: unique symbol;
 
@@ -380,7 +388,12 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
 
   const chapterIds = new Map<string, string>();
   const episodeIds = new Map<string, string>();
-  const messageIds = new Map<string, string>();
+  type MessageSource = Extract<StoryCommandV1, { type: "message" | "choice" | "poll" }>;
+  const messageIds = new Map<string, {
+    command: MessageSource; file: string; field: string; index: number;
+  }>();
+  const events: { command: MessageEventCommandV1; file: string; index: number }[] = [];
+
   manifest.chapters.forEach((chapter, chapterIndex) => {
     const chapterPath = `/chapters/${chapterIndex}`;
     recordId(chapterIds, chapter.id, "ID главы", MANIFEST_FILE, `${chapterPath}/id`);
@@ -395,6 +408,16 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
       const commandIds = new Map<string, string>();
       episode.commands.forEach((command, commandIndex) => {
         const path = `/commands/${commandIndex}`;
+        function recordMessage(source: MessageSource, messageId: string, field: string) {
+          const first = messageIds.get(messageId);
+          if (first) {
+            errors.push(new GamePackageError("DUPLICATE_ID", file,
+              `Повтор ID сообщения «${messageId}». Первое объявление: ${first.file}#${first.field}.`, field));
+          } else {
+            messageIds.set(messageId, { command: source, file, field, index: commandIndex });
+          }
+        }
+
         recordId(commandIds, command.id, "ID команды", file, `${path}/id`);
         if (isStoryTransfer(command)) {
           if (commandIndex !== episode.commands.length - 1) {
@@ -442,12 +465,24 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
             }
             break;
           }
+          case "delete_message":
+          case "set_message_reaction":
+            events.push({ command, file, index: commandIndex });
+            if (command.sender_id === playerId) {
+              errors.push(new GamePackageError("INVALID_MESSAGE_SENDER", file,
+                "Удалять сообщения и ставить реакции могут только NPC.", `${path}/sender_id`));
+            }
+            if (command.type === "set_message_reaction" && !isReaction(command.emoji)) {
+              errors.push(new GamePackageError("INVALID_REACTION", file,
+                "Ожидается один эмодзи реакции.", `${path}/emoji`));
+            }
+            break;
           case "poll":
             checkPoll(command, file, path);
-            recordId(messageIds, command.message_id, "ID сообщения", file, `${path}/message_id`);
+            recordMessage(command, command.message_id, `${path}/message_id`);
             break;
           case "message":
-            recordId(messageIds, command.message_id, "ID сообщения", file, `${path}/message_id`);
+            recordMessage(command, command.message_id, `${path}/message_id`);
             if (command.media_id !== undefined && !mediaIds.has(command.media_id)) {
               errors.push(new GamePackageError("UNKNOWN_MEDIA", file,
                 `Медиа «${command.media_id}» не объявлено.`, `${path}/media_id`));
@@ -458,7 +493,7 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
             command.options.forEach((option, index) => {
               const optionPath = `${path}/options/${index}`;
               recordId(optionIds, option.id, "ID варианта", file, `${optionPath}/id`);
-              recordId(messageIds, option.message_id, "ID сообщения", file, `${optionPath}/message_id`);
+              recordMessage(command, option.message_id, `${optionPath}/message_id`);
               if (option.effects) checkEffects(option.effects, file, `${optionPath}/effects`);
             });
             break;
@@ -469,7 +504,7 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
         if (members === undefined) {
           errors.push(new GamePackageError("UNKNOWN_CHAT", file, `Чат «${chatId}» не объявлен.`, `${path}/chat_id`));
         }
-        if (command.type === "message" || command.type === "poll") {
+        if ("sender_id" in command) {
           const senderId = command.sender_id;
           if (!characterIds.has(senderId)) {
             errors.push(new GamePackageError("UNKNOWN_CHARACTER", file, `Отправитель «${senderId}» не объявлен как персонаж.`, `${path}/sender_id`));
@@ -482,6 +517,27 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
       });
     });
   });
+  // Check references after indexing all episodes, independently of the played route.
+  for (const { command, file, index } of events) {
+    const id = command.target_message_id;
+    const target = messageIds.get(id);
+    const field = `/commands/${index}/target_message_id`;
+    if (!target) {
+      errors.push(new GamePackageError("UNKNOWN_MESSAGE", file, `Сообщение «${id}» не объявлено.`, field));
+    } else if (target.command.chat_id !== command.chat_id) {
+      errors.push(new GamePackageError("INVALID_MESSAGE_TARGET", file, `Сообщение «${id}» из другого чата.`, field));
+    } else if (target.command.type === "poll" ||
+        (command.type === "delete_message" && target.command.type === "choice")) {
+      errors.push(new GamePackageError("INVALID_MESSAGE_TARGET", file, `Недопустимый тип цели «${id}».`, field));
+    } else if (file === target.file && target.index >= index) {
+      errors.push(new GamePackageError("INVALID_MESSAGE_TARGET", file, `Сообщение «${id}» идёт позже команды.`, field));
+    } else if (command.type === "delete_message" && target.command.type === "message" &&
+        command.sender_id !== target.command.sender_id) {
+      errors.push(new GamePackageError("INVALID_MESSAGE_SENDER", file,
+        `Удалить сообщение «${id}» может только автор.`, `/commands/${index}/sender_id`));
+    }
+  }
+
   const startId = manifest.start_episode_id;
   if (!episodeIds.has(startId)) {
     errors.push(new GamePackageError("UNKNOWN_EPISODE", MANIFEST_FILE, `Стартовый эпизод «${startId}» не объявлен.`, "/start_episode_id"));

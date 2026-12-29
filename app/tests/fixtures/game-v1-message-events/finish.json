@@ -1,0 +1,6 @@
+{
+  "id": "finish",
+  "commands": [
+    { "id": "hide", "type": "delete_message", "chat_id": "group", "target_message_id": "view", "sender_id": "lev", "reveal_to_player": true, "delay_ms": 1200, "advance_minutes": 2 }
+  ]
+}

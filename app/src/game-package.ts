@@ -205,7 +205,26 @@ export type WaitForActionCommandV1 = {
   );
 };
 
+export type MessageEventCommandV1 = {
+  id: string;
+  chat_id: string;
+  target_message_id: string;
+  sender_id: string;
+  delay_ms?: number;
+  advance_minutes?: number;
+} & (
+  | { type: "delete_message"; reveal_to_player?: boolean }
+  | { type: "set_message_reaction"; emoji: string }
+);
+
+export function isMessageEvent(
+  command: Readonly<StoryCommandV1> | { readonly type: "poll" } | undefined,
+): command is Readonly<MessageEventCommandV1> {
+  return command?.type === "delete_message" || command?.type === "set_message_reaction";
+}
+
 export type StoryCommandV1 =
+  | MessageEventCommandV1
   | MessageCommandV1 | ChoiceCommandV1 | PollCommandV1 | AdvanceTimeCommandV1 | UnlockChatCommandV1 | UpdateVariablesCommandV1
   | StoryTransferCommandV1 | ContactCommandV1 | SocialCommandV1 | WaitForActionCommandV1;
 
@@ -267,6 +286,10 @@ export type GamePackageErrorCode =
   | "MEDIA_UNREADABLE"
   | "INVALID_MEDIA_CONTENT"
   | "MEDIA_DECODE_FAILED"
+  | "UNKNOWN_MESSAGE"
+  | "INVALID_MESSAGE_TARGET"
+  | "INVALID_MESSAGE_SENDER"
+  | "INVALID_REACTION"
   | "INVALID_POLL_CHAT"
   | "INVALID_POLL_VOTER"
   | "UNKNOWN_POLL_OPTION"

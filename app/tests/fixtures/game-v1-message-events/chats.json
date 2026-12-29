@@ -1,0 +1,4 @@
+[
+  { "id": "group", "title": "Вечер", "member_ids": ["player", "mira", "lev"] },
+  { "id": "private", "title": "Лев", "member_ids": ["player", "lev"] }
+]

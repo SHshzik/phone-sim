@@ -17,7 +17,7 @@
       "type": "object",
       "required": ["type"],
       "properties": {
-        "type": { "enum": ["message", "choice", "poll", "advance_time", "unlock_chat", "unlock_contact", "reveal_contact_link", "update_variables", "branch", "goto_episode", "end_story", "unlock_social_profile", "publish_social_post", "wait_for_action"] }
+        "type": { "enum": ["message", "delete_message", "set_message_reaction", "choice", "poll", "advance_time", "unlock_chat", "unlock_contact", "reveal_contact_link", "update_variables", "branch", "goto_episode", "end_story", "unlock_social_profile", "publish_social_post", "wait_for_action"] }
       },
       "allOf": [
         {
@@ -31,6 +31,14 @@
               }
             ]
           }
+        },
+        {
+          "if": { "properties": { "type": { "const": "delete_message" } } },
+          "then": { "$ref": "#/$defs/delete_message" }
+        },
+        {
+          "if": { "properties": { "type": { "const": "set_message_reaction" } } },
+          "then": { "$ref": "#/$defs/set_message_reaction" }
         },
         {
           "if": { "properties": { "type": { "const": "choice" } } },
@@ -154,6 +162,36 @@
         "sender_id": { "$ref": "#/$defs/id" },
         "text": { "type": "string", "pattern": "\\S" },
         "media_id": { "$ref": "#/$defs/id" },
+        "delay_ms": { "type": "integer", "minimum": 0 },
+        "advance_minutes": { "$ref": "#/$defs/advance_minutes" }
+      }
+    },
+    "delete_message": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "chat_id", "target_message_id", "sender_id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "const": "delete_message" },
+        "chat_id": { "$ref": "#/$defs/id" },
+        "target_message_id": { "$ref": "#/$defs/id" },
+        "sender_id": { "$ref": "#/$defs/id" },
+        "reveal_to_player": { "type": "boolean" },
+        "delay_ms": { "type": "integer", "minimum": 0 },
+        "advance_minutes": { "$ref": "#/$defs/advance_minutes" }
+      }
+    },
+    "set_message_reaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "chat_id", "target_message_id", "sender_id", "emoji"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "type": { "const": "set_message_reaction" },
+        "chat_id": { "$ref": "#/$defs/id" },
+        "target_message_id": { "$ref": "#/$defs/id" },
+        "sender_id": { "$ref": "#/$defs/id" },
+        "emoji": { "type": "string", "pattern": "^(?:[0-9#*]\\uFE0F?\\u20E3|\\p{Regional_Indicator}{2}|\\p{Extended_Pictographic}(?:\\uFE0F|\\p{Emoji_Modifier})?(?:\\u200D\\p{Extended_Pictographic}(?:\\uFE0F|\\p{Emoji_Modifier})?)*|🏴[\\u{E0020}-\\u{E007E}]+\\u{E007F})$" },
         "delay_ms": { "type": "integer", "minimum": 0 },
         "advance_minutes": { "$ref": "#/$defs/advance_minutes" }
       }

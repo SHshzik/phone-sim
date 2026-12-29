@@ -1,7 +1,7 @@
 import { isValidPoll, pollView, resolvePoll, type PollResultV1 } from "./story-polls.ts";
 import { createContactDraft, type StoryContactsV1 } from "./story-contacts.ts";
 import {
-  isSocialCommand, isStoryTransfer,
+  isMessageEvent, isSocialCommand, isStoryTransfer,
   type AdvanceTimeCommandV1, type ChatV1, type ChoiceCommandV1, type ChoiceOptionV1,
   type EpisodeV1, type MessageCommandV1, type PollCommandV1, type StoryCommandV1, type StoryTransferCommandV1,
   type VariableConditionV1, type VariableEffectV1, type VariableV1, type WaitForActionCommandV1,
@@ -56,7 +56,7 @@ type ReadyRejection = PositionRejection | "EPISODE_COMPLETED" | "STORY_COMPLETED
 type EffectRejection = "INVALID_VARIABLE_EFFECT" | "VARIABLE_OVERFLOW";
 type CommandRejection = ReadyRejection | "TIME_OVERFLOW" | "CHAT_LOCKED" | EffectRejection;
 type TransferRejection = "INVALID_VARIABLE_CONDITION" | "INVALID_STORY_TRANSFER";
-type StepRejection = CommandRejection | "POLL_REQUIRED" | "INVALID_CONTACT_COMMAND" | "CHOICE_REQUIRED" | "INVALID_SOCIAL_COMMAND" | "ACTION_WAIT_TARGET_UNAVAILABLE" | TransferRejection;
+type StepRejection = "UNSUPPORTED_MESSAGE_EVENT" | CommandRejection | "POLL_REQUIRED" | "INVALID_CONTACT_COMMAND" | "CHOICE_REQUIRED" | "INVALID_SOCIAL_COMMAND" | "ACTION_WAIT_TARGET_UNAVAILABLE" | TransferRejection;
 type PollRejection = CommandRejection | "NO_PENDING_POLL" | "INVALID_POLL" | "UNKNOWN_OPTION";
 type ChoiceRejection = CommandRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION";
 type AdvanceRejection = PositionRejection | "EPISODE_NOT_COMPLETED" | "STORY_COMPLETED" | "STALE_EPISODE";
@@ -264,6 +264,7 @@ function locatePosition(
 
     for (let offset = 0; offset < executedCount; offset++) {
       const command = commands[offset];
+      if (isMessageEvent(command)) return "INVALID_CURSOR";
       if (command.type === "wait_for_action") {
         if (!availableChatIds.has(command.chat_id) || !social.actionSatisfied(command.action, socialFacts)) {
           return "INVALID_CURSOR";
@@ -640,6 +641,9 @@ export function stepStory(
   const { episode, commandIndex } = position;
   const command = episode.commands[commandIndex];
   switch (command.type) {
+    case "delete_message":
+    case "set_message_reaction":
+      return { status: "rejected", reason: "UNSUPPORTED_MESSAGE_EVENT", state };
     case "poll":
       if (!state.availableChatIds.includes(command.chat_id)) return { status: "rejected", reason: "CHAT_LOCKED", state };
       return { status: "rejected", reason: "POLL_REQUIRED", state };

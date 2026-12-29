@@ -1,0 +1,13 @@
+{
+  "id": "plan",
+  "commands": [
+    { "id": "ask", "type": "message", "message_id": "question", "chat_id": "group", "sender_id": "mira", "text": "В парк?" },
+    { "id": "agree", "type": "set_message_reaction", "chat_id": "group", "target_message_id": "question", "sender_id": "lev", "emoji": "👍🏽", "delay_ms": 200, "advance_minutes": 1 },
+    { "id": "remove", "type": "delete_message", "chat_id": "group", "target_message_id": "question", "sender_id": "mira" },
+    { "id": "reply", "type": "choice", "chat_id": "group", "options": [
+      { "id": "yes", "message_id": "going", "text": "Иду!", "effects": [{ "op": "set", "variable_id": "visit", "value": true }] },
+      { "id": "no", "message_id": "busy", "text": "Сегодня занят." }
+    ] },
+    { "id": "route", "type": "branch", "condition": { "variable_id": "visit", "op": "eq", "value": true }, "then_episode_id": "park", "else_episode_id": "finish" }
+  ]
+}

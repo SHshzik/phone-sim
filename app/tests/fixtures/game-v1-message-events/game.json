@@ -1,0 +1,23 @@
+{
+  "format_version": 1,
+  "id": "message_events_fixture",
+  "title": "События переписки",
+  "player_character_id": "player",
+  "start_episode_id": "plan",
+  "files": {
+    "characters": "characters.json",
+    "chats": "chats.json",
+    "variables": "variables.json",
+    "media": "media.json"
+  },
+  "chapters": [
+    {
+      "id": "evening",
+      "episodes": [
+        { "id": "plan", "file": "plan.json" },
+        { "id": "park", "file": "park.json" },
+        { "id": "finish", "file": "finish.json" }
+      ]
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import { isMessageEvent } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import {
   getNextStoryCommand, getPendingChoice, getPendingPoll, selectChoice, selectPollOption, stepStory,
@@ -80,7 +81,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
   function refresh() {
     const state = readStory();
     const command = getNextStoryCommand(game, state);
-    if (command?.type === "poll") {
+    if (command?.type === "poll" || isMessageEvent(command)) {
       replaceWait();
       return;
     }

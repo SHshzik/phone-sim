@@ -1,6 +1,6 @@
 import { getContactDestination, getContactView } from "./contact-view.ts";
 import type { GameMediaResolver, GameMediaResource } from "./game-media.ts";
-import { isSocialCommand, isStoryTransfer } from "./game-package.ts";
+import { isMessageEvent, isSocialCommand, isStoryTransfer } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import { mergeStoryMediaReceipts, restoreMediaCollection } from "./media-collection.ts";
 import { createMessageScheduler } from "./message-scheduler.ts";
@@ -53,7 +53,7 @@ type AvailableChat = ReturnType<typeof getAvailableChats>[number];
 type StoryRoute =
   | { readonly status: "idle" }
   | { readonly status: "chat"; readonly chat: AvailableChat; readonly waitingForChat: boolean }
-  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" | "ACTION_WAIT_TARGET_UNAVAILABLE" };
+  | { readonly status: "blocked"; readonly reason: "UNSUPPORTED_MESSAGE_EVENT" | "CHAT_LOCKED" | "ACTION_WAIT_TARGET_UNAVAILABLE" };
 
 export type GallerySlot = { readonly key: string; readonly group?: string } & (
   | { readonly status: "locked" }
@@ -135,7 +135,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
 
   function controlStep(state: StoryStateV1): ControlStep | undefined {
     const command = getNextStoryCommand(game, state);
-    if (command?.type === "poll") return;
+    if (command?.type === "poll" || isMessageEvent(command)) return;
     if (command?.type === "wait_for_action") {
       if (openChatId() === command.chat_id && inspectActionWait(game, state, command).status === "satisfied") return state.cursor;
       return;
@@ -187,6 +187,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
 
   function getRoute(state: StoryStateV1, availableChats: readonly AvailableChat[],
     command: ReturnType<typeof getNextStoryCommand>, wait: ReturnType<typeof inspectActionWait> | undefined): StoryRoute {
+    if (isMessageEvent(command)) return { status: "blocked", reason: "UNSUPPORTED_MESSAGE_EVENT" };
     if (wait?.status === "blocked") return wait;
     if (command?.type === "message" || command?.type === "choice" || command?.type === "poll" || command?.type === "wait_for_action") {
       const chat = availableChats.find(({ id }) => id === command.chat_id);
