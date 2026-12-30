@@ -8,6 +8,7 @@
     "lera"
   ],
   "start_time": "19:00",
+  "start_date": "2021-12-31",
   "files": {
     "characters": "characters.json",
     "chats": "chats.json",

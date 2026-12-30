@@ -5,8 +5,9 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { GamePackageError, loadGamePackage } from "../src/game-package.ts";
 import { loadValidatedGamePackage } from "../src/game-package-validation.ts";
+import { formatStoryDay } from "../src/story-calendar.ts";
 import { createPhonePlayback } from "../src/phone-playback.ts";
-import { advanceEpisode, createInitialStoryState, getNextStoryCommand, getStoryTime, selectChoice, stepStory } from "../src/story-execution.ts";
+import { advanceEpisode, createInitialStoryState, formatStoryMinutes, getNextStoryCommand, getStoryTime, selectChoice, stepStory } from "../src/story-execution.ts";
 
 const fixtureRoot = fileURLToPath(new URL("./fixtures/game-v1/", import.meta.url));
 const episodeFile = "chapters/chapter_01/introduction.json";
@@ -188,6 +189,9 @@ test("runs time jumps on separate active ticks and preserves the following messa
   now += 300;
   tick();
   assert.equal(state.messages[2].sentAtMinutes, 4324);
+  assert.deepEqual(roundTrip(state).messages.map(({ sentAtMinutes }) =>
+    formatStoryDay(game.manifest.start_date, formatStoryMinutes(sentAtMinutes).day)),
+  ["28.02.2024", "29.02.2024", "02.03.2024"]);
   assert.deepEqual(state.messages.slice(0, 2), beforeJump.messages);
   assert.equal(state.status, "episode-completed");
   tick();
@@ -271,6 +275,33 @@ test("reports the exact manifest field for invalid start times", async () => {
     change("game.json", (manifest) => { manifest.start_time = value; });
     await expectDiagnostic(source, "INVALID_STRUCTURE", "game.json", "/start_time");
   }
+});
+
+test("validates the optional Gregorian start date before loading registries", async () => {
+  const { source, change } = await memoryPackage();
+  for (const value of ["0000-01-01", "1900-02-29", "2026-02-29", "2026-04-31", "2026-13-01",
+    "2026-01-00", "2026-1-01", "2026-01-01\n", "2026-01-01T00:00:00Z", 20260101, null]) {
+    change("game.json", (manifest) => { manifest.start_date = value; });
+    await expectDiagnostic(source, "INVALID_STRUCTURE", "game.json", "/start_date");
+  }
+  for (const value of ["0001-01-01", "2000-02-29", "2026-12-31", "9999-12-31"]) {
+    change("game.json", (manifest) => { manifest.start_date = value; });
+    assert.equal((await loadGamePackage(source)).manifest.start_date, value);
+  }
+  change("game.json", (manifest) => { delete manifest.start_date; });
+  assert.equal((await loadGamePackage(source)).manifest.start_date, undefined);
+});
+
+test("formats the calendar day relative to the author's date and accepts a locale", () => {
+  assert.equal(formatStoryDay(undefined, 2), "День 2");
+  assert.equal(formatStoryDay("0001-01-01", 1), "01.01.0001");
+  assert.equal(formatStoryDay("2026-12-29", 2), "30.12.2026");
+  assert.equal(formatStoryDay("2026-12-29", 5), "02.01.2027");
+  assert.equal(formatStoryDay("2026-12-29", 5, "en-US"), "01/02/2027");
+  assert.equal(formatStoryDay("2000-02-29", 146_098), "29.02.2400");
+  assert.equal(formatStoryDay("9999-12-31", 2), "01.01.10000");
+  assert.match(formatStoryDay("2024-02-28", formatStoryMinutes(Number.MAX_SAFE_INTEGER).day),
+    /^\d{2}\.\d{2}\.\d{11}$/);
 });
 
 test("reports the exact command field for invalid minute counts", async () => {

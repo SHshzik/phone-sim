@@ -7,7 +7,8 @@ import { loadValidatedGamePackage } from "../src/game-package-validation.ts";
 import { openPersistentSession } from "../src/persistent-session.ts";
 import { createSaveRepository } from "../src/platform/save-repository.ts";
 import { createCurrentSave, createProfileSave, parseSave } from "../src/save-data.ts";
-import { createInitialStoryState } from "../src/story-execution.ts";
+import { formatStoryDay } from "../src/story-calendar.ts";
+import { createInitialStoryState, formatStoryMinutes, getStoryTime } from "../src/story-execution.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const savedAt = "2026-12-27T18:00:00Z";
@@ -97,6 +98,10 @@ test("the bundled text story plays both routes and restores them in a separate s
     assert.equal(session.selectChoice(choice.cursor, id), true);
     assert.equal(session.getStory().messages.at(-1).text, option.text);
   }
+  function chatDates(chatId) {
+    return [...new Set(session.getChatHistory(chatId).map(({ sentAtMinutes }) =>
+      formatStoryDay(game.manifest.start_date, formatStoryMinutes(sentAtMinutes).day)))];
+  }
 
   await reopen();
   assert.equal(session.getSettings().showChoiceConsequences, false);
@@ -158,16 +163,21 @@ test("the bundled text story plays both routes and restores them in a separate s
     assert.equal(new Set(finished.messages.map(({ message_id }) => message_id)).size, finished.messages.length);
     await reopen();
     assert.deepEqual(session.getStory(), finished);
+    assert.deepEqual(chatDates("lera"), ["31.12.2021", "01.01.2022"]);
+    assert.deepEqual(chatDates("saturday_chat"), ["01.01.2022"]);
     assert.deepEqual(session.getGallery(), []);
     assert.deepEqual(session.getView().availableChats.map(({ id }) => id), ["lera", "saturday_chat"]);
     session.setSettings({ ...session.getSettings(), showChoiceConsequences: decision === "two" });
     await session.loadSlot("slot-1");
     assert.deepEqual(session.getStory(), before);
+    assert.deepEqual(chatDates("lera"), ["31.12.2021"]);
     assert.equal(session.getSettings().showChoiceConsequences, decision === "two");
   }
 
   await session.startNewStory();
   assert.deepEqual(session.getStory(), createInitialStoryState(game));
+  assert.deepEqual(getStoryTime(session.getStory()), { day: 1, hhmm: "19:00" });
+  assert.deepEqual(chatDates("lera"), []);
   assert.equal(session.getSettings().showChoiceConsequences, true);
   assert.equal((await session.inspectSlot("slot-1")).status, "saved");
   assert.deepEqual([...files].slice(0, oldRecords.length), oldRecords);

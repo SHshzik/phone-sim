@@ -8,6 +8,7 @@ import { GameSocial } from "./GameSocial.tsx";
 import type { PersistentSession } from "./persistent-session.ts";
 import type { GallerySlot } from "./phone-playback.ts";
 import { formatStoryMinutes, getNextStoryCommand, getPendingChoice, getStoryTime, type StoryCursorV1 } from "./story-execution.ts";
+import { formatStoryDay } from "./story-calendar.ts";
 import { openSocialTarget, type SocialScreen } from "./social-navigation.ts";
 import { getSocialApps } from "./story-social.ts";
 import { useChatScroll } from "./useChatScroll.ts";
@@ -459,7 +460,7 @@ export function GamePhone({ game, session: playback, media, close }: {
                     playback.getMessageAttachment(chat.id, message.message_id);
                   return (
                     <Fragment key={message.message_id}>
-                      {dayChanged && <li className="game-day">День {sent.day}</li>}
+                      {dayChanged && <li className="game-day">{formatStoryDay(game.manifest.start_date, sent.day)}</li>}
                       <li data-chat-message="" className={outgoing ? "message--outgoing" : undefined}>
                         {(message.deleted || !outgoing || chat.member_ids.length > 2) && (
                           <p className="message-sender game-avatar-label">

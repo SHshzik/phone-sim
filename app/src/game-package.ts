@@ -9,6 +9,7 @@ import {
   validateSocial,
   validateVariables,
 } from "./game-v1-validators.js";
+import { isStoryStartDate } from "./story-calendar.ts";
 
 export const MANIFEST_FILE = "game.json";
 const FORMAT_VERSION = 1;
@@ -20,6 +21,7 @@ export type GameManifestV1 = {
   player_character_id: string;
   start_episode_id: string;
   start_time?: string;
+  start_date?: string;
   initial_chat_ids?: string[];
   files: { characters: string; chats: string; media?: string; variables?: string; social?: string; contacts?: string };
   chapters: { id: string; episodes: { id: string; file: string }[] }[];
@@ -384,6 +386,9 @@ export async function loadGamePackage(source: GamePackageSource): Promise<GamePa
   }
 
   const manifest = checkStructure(data, MANIFEST_FILE, validateManifest);
+  if (manifest.start_date !== undefined && !isStoryStartDate(manifest.start_date)) {
+    throw new GamePackageError("INVALID_STRUCTURE", MANIFEST_FILE, "Ожидалась существующая календарная дата.", "/start_date");
+  }
   const { characters: charactersFile, chats: chatsFile, media: mediaFile, variables: variablesFile, social: socialFile } = manifest.files;
   checkPathSegments(charactersFile, "/files/characters");
   checkPathSegments(chatsFile, "/files/chats");

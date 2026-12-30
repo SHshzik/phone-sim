@@ -4,6 +4,7 @@
   "title": "План на вечер",
   "player_character_id": "player",
   "start_episode_id": "plan",
+  "start_date": "2024-02-28",
   "initial_chat_ids": ["group", "private"],
   "files": {
     "characters": "characters.json",

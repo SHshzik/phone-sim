@@ -4,6 +4,7 @@
   "title": "Проверка переменных",
   "player_character_id": "player",
   "start_episode_id": "variables",
+  "start_date": "2024-02-28",
   "files": { "characters": "characters.json", "chats": "chats.json", "variables": "variables.json" },
   "chapters": [
     { "id": "chapter", "episodes": [{ "id": "variables", "file": "episode.json" }] }
