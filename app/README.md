@@ -38,6 +38,26 @@ npm run tauri build -- --bundles appimage -- --locked
 
 В офлайн-среде `linuxdeploy` можно запустить с `APPIMAGE_EXTRACT_AND_RUN=1`. Если упаковщик запрашивает скачивание runtime, передайте путь к локальному AppImage runtime для x86_64 через `LDAI_RUNTIME_FILE`. Для PHO-38 использован runtime архивной сборки PHO-32. Смещение, которое возвращает `--appimage-offset`, задаёт размер runtime в начале файла.
 
+## Тестовый APK Android ARM64
+
+Для сборки нужны JDK, Android SDK Platform 37 для приложения, Platform 36 для модуля Tauri, Build-Tools, Platform-Tools, Command-line Tools и NDK. Задайте `JAVA_HOME`, `ANDROID_HOME` и `NDK_HOME` для своей установки и добавьте `$JAVA_HOME/bin` и `$ANDROID_HOME/platform-tools` в `PATH`. Установите Rust target командой `rustup target add aarch64-linux-android`. Gradle Wrapper загружает свою версию Gradle и зависимости при первой сборке. [Системные зависимости Tauri](https://v2.tauri.app/start/prerequisites/#android)
+
+Android-проект уже лежит в `src-tauri/gen/android/`. Если его нужно сгенерировать в копии, где каталога ещё нет, из `app/` выполните `npm run tauri android init -- --ci --skip-targets-install`. Для обычной сборки из `app/` достаточно выполнить:
+
+```bash
+PHONESIM_PACKAGE=game-coursework npm run tauri android build -- --apk --debug --target aarch64 --ci
+```
+
+Проверенная конфигурация на Fedora 44 — Node.js 22.23.4, npm 10.9.9, Rust/Cargo 1.98.1, Tauri CLI 2.13.1, JBR 25.0.4.1, Gradle 9.9.2, Android Gradle Plugin 9.5.2, Build-Tools 36.0.0 для проверки APK, Platform-Tools 37.0.3, Command-line Tools 24.0 и NDK 30.0.16248370. [Сборка APK в Tauri](https://v2.tauri.app/distribute/google-play/#build-apks)
+
+Сборка создаёт `src-tauri/gen/android/app/build/outputs/apk/universal/debug/app-universal-debug.apk` внутри `app/`. Архив PHO-88 находится в корневом `histories/PhoneSim_0.1.0-pho-88-game-coursework-arm64-debug.apk`. APK использует отладочную подпись и содержит «Курсач» вместе с локальными изображениями. Application ID — `dev.phonesim.desktop`, минимальная версия — Android 7.0 (API 24), ABI — `arm64-v8a`. Сохранения v1 размещаются в приватном каталоге приложения, который возвращает Tauri.
+
+Для установки перенесите APK на телефон и откройте его в файловом менеджере. Если Android запросит разрешение на установку приложений из этого источника, разрешите её файловому менеджеру. При уже настроенном ADB из корня репозитория можно выполнить:
+
+```bash
+adb install histories/PhoneSim_0.1.0-pho-88-game-coursework-arm64-debug.apk
+```
+
 ## Репозиторий сохранений
 
 Нативный адаптер хранит записи v1 в `$XDG_DATA_HOME/dev.phonesim.desktop/saves/v1/<game_id>/`, по умолчанию в `~/.local/share/dev.phonesim.desktop/saves/v1/<game_id>/`. Текущий проход и профиль читаются и записываются отдельно от ручных слотов. Адаптер также перечисляет ID слотов. Каждая запись заменяется атомарно. Координатор ставит в очередь изменения сюжета и профиля. При штатном закрытии приложение приостанавливает сценарий и ждёт завершения записей. Если запись завершилась ошибкой, можно повторить закрытие или остаться в игре. Ошибка чтения профиля или текущего прохождения останавливает запуск и позволяет повторить чтение. [Формат, диагностика и гарантии записи](../docs/10_save_format_v1.md#локальное-хранилище-на-fedora)

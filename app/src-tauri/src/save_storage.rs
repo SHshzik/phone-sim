@@ -136,8 +136,8 @@ fn fd_path(file: &File) -> PathBuf {
 }
 
 // Open each component relative to a pinned directory, and reject links at every level.
-fn open_directory(path: &Path, create: bool) -> io::Result<File> {
-    if !path.is_absolute() {
+fn open_directory(app_data: &Path, path: &Path, create: bool) -> io::Result<File> {
+    if !app_data.is_absolute() {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
             "Требуется абсолютный каталог данных.",
@@ -149,6 +149,14 @@ fn open_directory(path: &Path, create: bool) -> io::Result<File> {
             .custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW)
             .open(path)
     };
+    // Android permits direct access to the private directory returned by Tauri,
+    // but its parent directories may be symlinks or inaccessible for listing.
+    #[cfg(target_os = "android")]
+    let (mut directory, path) = (
+        open(app_data)?,
+        path.strip_prefix(app_data).map_err(io::Error::other)?,
+    );
+    #[cfg(target_os = "linux")]
     let mut directory = open(Path::new("/"))?;
     for component in path.components() {
         match component {
@@ -225,7 +233,7 @@ impl SaveStorage {
         let name = address.filename()?;
         let path = self.directory(&address.game_id, matches!(address.kind, Kind::Slot));
         let read = || -> io::Result<Option<Vec<u8>>> {
-            let Some(directory) = absent(open_directory(&path, false))? else {
+            let Some(directory) = absent(open_directory(&self.app_data, &path, false))? else {
                 return Ok(None);
             };
             let Some(file) = regular_file(&fd_path(&directory).join(name))? else {
@@ -251,7 +259,7 @@ impl SaveStorage {
         let name = address.filename()?;
         address.check_json(json)?;
         let path = self.directory(&address.game_id, matches!(address.kind, Kind::Slot));
-        open_directory(&path, true)
+        open_directory(&self.app_data, &path, true)
             .and_then(|directory| {
                 replace_record(&directory, &name, |file| file.write_all(json.as_bytes()))
             })
@@ -261,7 +269,11 @@ impl SaveStorage {
     pub(crate) fn list_slots(&self, game_id: &str) -> Result<Vec<String>, StorageError> {
         check_game(game_id)?;
         let list = || -> io::Result<Vec<String>> {
-            let Some(directory) = absent(open_directory(&self.directory(game_id, true), false))?
+            let Some(directory) = absent(open_directory(
+                &self.app_data,
+                &self.directory(game_id, true),
+                false,
+            ))?
             else {
                 return Ok(Vec::new());
             };

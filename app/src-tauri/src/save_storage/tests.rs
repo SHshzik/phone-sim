@@ -113,7 +113,7 @@ fn persists_independent_records_on_disk_and_lists_even_damaged_slots() {
 #[test]
 fn atomic_replace_keeps_previous_file_on_partial_write_and_returns_whole_records() {
     let temp = TestDirectory::new();
-    let directory = open_directory(&temp.0, false).unwrap();
+    let directory = open_directory(&temp.0, &temp.0, false).unwrap();
     let target = temp.0.join("current.json");
     fs::write(&target, b"old").unwrap();
     let pinned_old = File::open(&target).unwrap();
@@ -256,7 +256,7 @@ fn rejects_bad_addresses_envelopes_and_filesystem_links() {
 #[test]
 fn concurrent_replacements_use_distinct_temporary_files() {
     let temp = TestDirectory::new();
-    let directory = open_directory(&temp.0, false).unwrap();
+    let directory = open_directory(&temp.0, &temp.0, false).unwrap();
     let target = temp.0.join("current.json");
     fs::write(&target, b"old").unwrap();
     let both_writing = std::sync::Barrier::new(2);
