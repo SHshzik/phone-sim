@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
+    "build:identity": "node scripts/resolve-build-identity.mjs",
+    "android:build": "flock --nonblock . node scripts/build-android.mjs",
+    "appimage:build": "flock --nonblock . node scripts/build-appimage.mjs",
     "preview": "vite preview",
     "tauri": "tauri",
     "typecheck": "tsc --noEmit",

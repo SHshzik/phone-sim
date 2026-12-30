@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name={{long_description}}
+Exec={{exec}}{{exec_arg}}
+Icon={{icon}}
+Terminal=false
+Categories=Game;

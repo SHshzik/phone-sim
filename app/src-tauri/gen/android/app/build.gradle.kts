@@ -1,4 +1,5 @@
 import java.util.Properties
+import javax.imageio.ImageIO
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -14,17 +15,43 @@ val tauriProperties = Properties().apply {
     }
 }
 
+val gameApplicationId = providers.environmentVariable("PHONESIM_ANDROID_APPLICATION_ID").orNull
+val gameResDir = providers.environmentVariable("PHONESIM_ANDROID_RES_DIR").orNull?.let(::file)
+check((gameApplicationId == null) == (gameResDir == null)) {
+    "Собирайте отдельную игру через npm run android:build."
+}
+val gameIcon = gameResDir?.resolve("drawable-nodpi/phonesim_game_icon.png")?.takeIf { it.isFile }
+if (gameIcon != null) {
+    val packageFolder = providers.environmentVariable("PHONESIM_PACKAGE").get()
+    try {
+        val reader = ImageIO.getImageReadersByFormatName("png").next()
+        try {
+            ImageIO.createImageInputStream(gameIcon).use { input ->
+                reader.input = input
+                check(reader.getWidth(0) == reader.getHeight(0)) { "Изображение должно быть квадратным." }
+                reader.read(0)
+            }
+        } finally {
+            reader.dispose()
+        }
+    } catch (error: Exception) {
+        throw GradleException("$packageFolder/app-icon.png: ожидается корректный квадратный PNG. ${error.message}", error)
+    }
+}
+
 android {
     compileSdk = 37
     namespace = "dev.phonesim.desktop"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
-        applicationId = "dev.phonesim.desktop"
+        applicationId = gameApplicationId ?: "dev.phonesim.desktop"
+        manifestPlaceholders["launcherIcon"] = if (gameIcon == null) "@mipmap/ic_launcher" else "@drawable/phonesim_game_icon"
         minSdk = 24
         targetSdk = 37
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
     }
+    sourceSets.getByName("main").res.srcDir(gameResDir ?: "src/defaultBranding/res")
     buildTypes {
         getByName("debug") {
             manifestPlaceholders["usesCleartextTraffic"] = "true"

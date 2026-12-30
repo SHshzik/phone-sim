@@ -1,5 +1,6 @@
 import { lstat, readdir } from "node:fs/promises";
 import { join } from "node:path";
+import { selectGamePackageFolder } from "./game-package-selection.mjs";
 
 const mediaId = "virtual:phonesim-media";
 const filesId = "virtual:phonesim-files";
@@ -17,10 +18,8 @@ async function* packagePaths(directory, extension, prefix = "") {
   }
 }
 
-export function bundledMediaPlugin(gameFolder = "game") {
-  if (!/^[a-z][a-z0-9_-]*$/.test(gameFolder)) {
-    throw new Error("PHONESIM_PACKAGE должен содержать имя каталога пакета в app/.");
-  }
+export function bundledMediaPlugin(packageSelection) {
+  const gameFolder = selectGamePackageFolder(packageSelection);
   let gameDir;
   return {
     name: "phonesim-bundled-media",
