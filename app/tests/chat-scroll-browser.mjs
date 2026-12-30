@@ -6,6 +6,8 @@ import { GamePackageValidationError, loadValidatedGamePackage } from "../src/gam
 import { prepareGameMedia } from "../src/game-media.ts";
 import { openPersistentSession } from "../src/persistent-session.ts";
 import { createSaveRepository } from "../src/platform/save-repository.ts";
+import { createCurrentSave, serializeSave } from "../src/save-data.ts";
+import { createInitialStoryState, getNextStoryCommand, selectChoice, stepStory } from "../src/story-execution.ts";
 
 const fixture = new URL("./fixtures/game-v1-media/", document.baseURI);
 const result = document.querySelector("#result");
@@ -846,7 +848,188 @@ async function run() {
   result.dataset.status = "passed";
 }
 
-run().catch(error => {
+async function runChatPauses() {
+  const base = new URL("./fixtures/game-v1/", document.baseURI);
+  const initialChats = [chatId, "second"];
+  const laterChat = "third";
+  const inChat = (id, chat, minutes = 0) => message(id, { chat_id: chat, advance_minutes: minutes });
+  const game = await loadValidatedGamePackage({
+    async readText(path) {
+      const response = await fetch(new URL(path, base));
+      const file = await response.json();
+      if (path === "game.json") {
+        Object.assign(file, { start_date: "2021-12-31", start_time: "23:40", initial_chat_ids: initialChats });
+      } else if (path === "chats.json") {
+        const [first] = file;
+        file.push({ ...first, id: "second", title: "Второй чат" }, { ...first, id: laterChat, title: "Новый чат" });
+      } else if (path === "chapters/chapter_01/introduction.json") {
+        file.commands = [
+          inChat("first", chatId),
+          inChat("second", "second"),
+          inChat("short_a", chatId, 14),
+          inChat("short_b", "second"),
+          { id: "unlock", type: "unlock_chat", chat_id: laterChat },
+          { id: "midnight", type: "advance_time", minutes: 10 },
+          inChat("third", laterChat),
+          inChat("next_day_a", chatId),
+          inChat("next_day_b", "second", 6),
+          { id: "answer", type: "choice", chat_id: chatId, advance_minutes: 9,
+            options: [{ id: "yes", message_id: "accepted", text: "Да" }, { id: "no", message_id: "declined", text: "Нет" }] },
+          { id: "ten_hours", type: "advance_time", minutes: 591 },
+          inChat("ten_hours_later", "second"),
+          { id: "delete", type: "delete_message", chat_id: "second", target_message_id: "ten_hours_later", sender_id: "mira" },
+          inChat("days_later", chatId, 2880),
+        ];
+      }
+      return JSON.stringify(file);
+    },
+  });
+  let state = createInitialStoryState(game);
+  while (state.status === "ready") {
+    const command = getNextStoryCommand(game, state);
+    const stepped = command.type === "choice" ? selectChoice(game, state, state.cursor, "yes") : stepStory(game, state, state.cursor);
+    if (stepped.status !== "applied") throw new Error(`Не выполнен сценарный шаг ${command.id}`);
+    state = stepped.state;
+  }
+  const savedAt = "2026-12-29T12:00:00Z";
+  const files = new Map([["current", serializeSave(game, createCurrentSave(game, state, savedAt))]]);
+  const repository = createSaveRepository({
+    async read(address) { return files.get(address.slotId ?? address.kind) ?? null; },
+    async write(address, contents) { files.set(address.slotId ?? address.kind, contents); },
+    async listSlots() { return [...files.keys()].filter(key => key.startsWith("slot-")); },
+  });
+  const media = await prepareGameMedia(game, { find: () => undefined });
+  const opened = await openPersistentSession(game, {
+    media, repository, savedAt: () => savedAt, now: () => 0, schedule: () => () => {},
+  });
+  if (opened.status !== "ready") throw opened.error;
+  flushSync(() => root.render(createElement(GamePhone, { game, session: opened.session, media })));
+  const selectChat = (index) => click(document.querySelectorAll(".game-chat-list button")[index]);
+  const timeline = () => [...region().querySelectorAll(".game-day, .game-pause, [data-chat-message]")]
+    .map(node => node.querySelector("time")?.textContent ?? node.textContent);
+
+  click(button("Сообщения"));
+  selectChat(0);
+  check(timeline().join("|") === "31.12.2021|23:40|23:54|01.01.2022|00:04|Прошло 15 минут|00:19|03.01.2022|Прошло 2 дня 9 часов 51 минута|10:10",
+    "Первый чат пропускает 14 и 10 минут, показывает 15 минут и многодневную паузу после даты");
+  click(button("К списку переписок"));
+  selectChat(1);
+  check(timeline().join("|") === "31.12.2021|23:40|23:54|01.01.2022|Прошло 16 минут|00:10|Прошло 10 часов|10:10" &&
+    region().textContent.includes("Сообщение удалено"),
+  "Второй чат показывает дату и 16 минут по своим timestamps и сохраняет паузу перед удалённой репликой");
+  click(button("К списку переписок"));
+  selectChat(2);
+  check(timeline().join("|") === "01.01.2022|00:04", "Новый чат начинается с даты без паузы из другой переписки");
+  click(button("К списку переписок"));
+  selectChat(0);
+  check(region().querySelectorAll(".game-pause").length === 2, "Повторный вход не добавляет разделители");
+  await opened.session.saveSlot("slot-1");
+  await opened.session.startNewStory();
+  click(button("Домой"));
+  click(button("Сообщения"));
+  selectChat(0);
+  check(timeline().length === 0, "После новой игры история не содержит старых дат и пауз");
+  await opened.session.loadSlot("slot-1");
+  await waitFor(() => region().querySelectorAll(".game-pause").length === 2);
+  check(JSON.stringify(opened.session.getStory()) === JSON.stringify(state), "Загрузка возвращает прежние реплики, порядок и timestamps");
+  result.dataset.status = "passed";
+}
+
+async function runChoiceSeries() {
+  const option = (id, fields = {}) => ({ id, message_id: id, text: id, ...fields });
+  const reply = (id, minutes, options = [option(id)]) =>
+    ({ id, type: "choice", chat_id: chatId, advance_minutes: minutes, options });
+  const game = await loadValidatedGamePackage({
+    async readText(path) {
+      const file = await (await fetch(new URL(path, fixture))).json();
+      if (path === "game.json") {
+        Object.assign(file, { start_date: "2021-12-31", start_time: "23:58" });
+      } else if (path === "attachments.json") {
+        file.commands = [
+          message("photo", { media_id: "park_chat", text: "Фото" }),
+          reply("first", 0, [option("first", { text: "Первый" })]),
+          reply("second", 1),
+          reply("midnight", 1),
+          reply("fourth", 0),
+          reply("after_pause", 15),
+          reply("choose", 0, [option("yes", { consequence_hint: choiceHint }), option("no")]),
+        ];
+      }
+      return JSON.stringify(file);
+    },
+  });
+  const files = new Map();
+  const timers = new Set();
+  const repository = createSaveRepository({
+    async read(address) { return files.get(address.slotId ?? address.kind) ?? null; },
+    async write(address, contents) { files.set(address.slotId ?? address.kind, contents); },
+    async listSlots() { return []; },
+  });
+  const media = await prepareGameMedia(game, {
+    find: path => ({
+      url: resourceUrl(path).href,
+      readBytes: async () => new Uint8Array(await (await fetch(resourceUrl(path))).arrayBuffer()),
+    }),
+  });
+  const opened = await openPersistentSession(game, {
+    media, repository, savedAt: () => "2026-12-30T00:00:00Z", now: () => 0, defaultDelayMs: 0,
+    schedule(_, callback) {
+      const tick = () => { timers.delete(tick); flushSync(callback); };
+      timers.add(tick);
+      return () => timers.delete(tick);
+    },
+  });
+  if (opened.status !== "ready") throw opened.error;
+  const { session } = opened;
+  flushSync(() => root.render(createElement(GamePhone, { game, session, media })));
+  const openChat = () => {
+    click(button("Сообщения"));
+    click(document.querySelector(".game-chat-list button"));
+  };
+  const panel = () => document.querySelector(".game-replies");
+  openChat();
+  [...timers][0]();
+  const replies = () => count() - 1;
+  check(replies() === 0 && timers.size === 0, "При выключенном автоответе серия ждёт первый тап");
+  click(button("Первый"));
+  check(replies() === 1 && !panel() && timers.size === 1, "Первый тап показывает одну реплику и убирает кнопку продолжения");
+
+  const [viewerCancelled] = timers;
+  click(region().querySelector(".game-media-button"));
+  viewerCancelled();
+  check(viewer() && replies() === 1 && timers.size === 0, "Просмотрщик медиа отменяет ожидающую реплику");
+  click(button("Закрыть"));
+  check(!viewer() && !panel() && timers.size === 1, "Закрытие просмотрщика возобновляет серию");
+  const [cancelled] = timers;
+  click(button("Домой"));
+  cancelled();
+  check(session.getStory().messages.length === 2 && timers.size === 0, "Выход из чата отменяет продолжение");
+  await session.saveSlot("slot-1");
+  await session.loadSlot("slot-1");
+  openChat();
+  check(!panel() && timers.size === 1, "Загрузка внутри серии возобновляет продолжение при входе в чат");
+  [...timers][0]();
+  check(replies() === 2 && timers.size === 0 && button("midnight"), "На полуночи снова требуется ручной выбор");
+  click(button("midnight"));
+  check(replies() === 3 && !panel() && timers.size === 1, "После полуночи начинается следующий фрагмент");
+  [...timers][0]();
+  check(replies() === 4 && timers.size === 0 && button("after_pause"), "Пауза 15 минут требует отдельного ответа");
+  click(button("after_pause"));
+  check(replies() === 5 && [...region().querySelectorAll(".game-day, .game-pause")].map(node => node.textContent).join("|") ===
+    "31.12.2021|01.01.2022|Прошло 15 минут", "Отдельные пузыри сохраняют обе даты и разделитель паузы");
+  flushSync(() => session.setSettings({ ...session.getSettings(), autoReplies: true, showChoiceConsequences: true }));
+  click(region());
+  check(replies() === 5 && timers.size === 0 && panel().querySelectorAll("button").length === 2 &&
+    panel().querySelector(".game-reply-hint")?.textContent === choiceHint,
+    "Несколько вариантов и подсказка видны при включённом автоответе и клике по истории");
+  click(button("no"));
+  check(replies() === 6, "Многовариантный выбор отправляется только по своей кнопке");
+  result.dataset.status = "passed";
+}
+
+const params = new URLSearchParams(location.search);
+const runTest = params.has("choice-series") ? runChoiceSeries : params.has("chat-pauses") ? runChatPauses : run;
+runTest().catch(error => {
   result.dataset.status = "failed";
   result.textContent += `\n✗ ${error}\n${error.stack ?? ""}`;
   if (error instanceof GamePackageValidationError) {

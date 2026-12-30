@@ -319,6 +319,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
         } as const : undefined,
         choice: command?.type === "choice" && route.status === "chat" && !route.waitingForChat
           ? getPendingChoice(game, state) : undefined,
+        choiceSeriesContinuation: scheduler.isChoiceSeriesContinuation(state),
         poll: command?.type === "poll" && route.status === "chat" && !route.waitingForChat && state.status === "ready"
           ? Object.freeze({ ...command, cursor: Object.freeze({ ...state.cursor }), contextToken: getChatToken(state.cursor) })
           : undefined,
@@ -434,7 +435,10 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     },
     accelerate: scheduler.accelerate,
     send: scheduler.send,
-    selectChoice: scheduler.selectChoice,
+    selectChoice(cursor: StoryCursorV1, optionId: string, contextToken?: symbol) {
+      if (contextToken !== undefined && !hasChatAccess(cursor, contextToken)) return false;
+      return scheduler.selectChoice(cursor, optionId);
+    },
     reset,
   };
 }

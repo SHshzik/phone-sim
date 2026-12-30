@@ -9,6 +9,7 @@ import type { PersistentSession } from "./persistent-session.ts";
 import type { GallerySlot } from "./phone-playback.ts";
 import { formatStoryMinutes, getNextStoryCommand, getPendingChoice, getStoryTime, type StoryCursorV1 } from "./story-execution.ts";
 import { formatStoryDay } from "./story-calendar.ts";
+import { formatChatPause } from "./story-duration.ts";
 import { openSocialTarget, type SocialScreen } from "./social-navigation.ts";
 import { getSocialApps } from "./story-social.ts";
 import { useChatScroll } from "./useChatScroll.ts";
@@ -155,6 +156,7 @@ export function GamePhone({ game, session: playback, media, close }: {
   const [screen, setScreen] = useState<Screen>({ screen: "home" });
   const [contactToken, setContactToken] = useState<symbol>();
   const [, setPollToken] = useState<symbol>();
+  const [, setChatToken] = useState<symbol>();
   const [socialToken, setSocialToken] = useState<symbol>();
   const [saveBusy, setSaveBusy] = useState(false);
   const [opening, setViewer] = useState<{
@@ -165,7 +167,8 @@ export function GamePhone({ game, session: playback, media, close }: {
   const [metaToken, setMetaToken] = useState<symbol>();
   const meta = metaToken && playback.readMetaViewer(metaToken);
   const gesture = useRef<ChatGesture | null>(null);
-  const { availableChats, route, actionWait, socialNotification, poll } = playback.getView();
+  const { availableChats, route, actionWait, socialNotification, poll, chatContextToken, choiceSeriesContinuation } =
+    playback.getView();
   const socialApps = getSocialApps(game.social);
   const socialApp = screen.screen === "social" ? socialApps.find(({ id }) => id === screen.appId) : undefined;
   const socialScreen = screen.screen === "social" ? screen : undefined;
@@ -217,9 +220,10 @@ export function GamePhone({ game, session: playback, media, close }: {
       const blocked = document.hidden || rejection || viewer || close;
       const applied = playback.activate(blocked ? { screen: "blocked" }
         : socialScreen ? { screen: "social", appId: socialScreen.appId, postId: displayedPostId } : screen);
-      const { socialContextToken, contactContextToken, poll } = playback.getView();
+      const { socialContextToken, contactContextToken, chatContextToken, poll } = playback.getView();
       // Activation can restore a pending poll without changing the saved story.
       setPollToken(poll?.contextToken);
+      setChatToken(chatContextToken);
       setContactToken(contactContextToken);
       setSocialToken(socialContextToken);
       if (applied && !blocked && socialScreen && displayedPostId &&
@@ -455,12 +459,14 @@ export function GamePhone({ game, session: playback, media, close }: {
                   const sent = formatStoryMinutes(message.sentAtMinutes);
                   const previous = messages[index - 1];
                   const dayChanged = !previous || sent.day !== formatStoryMinutes(previous.sentAtMinutes).day;
+                  const pause = formatChatPause(previous?.sentAtMinutes, message.sentAtMinutes);
                   const outgoing = message.sender_id === game.manifest.player_character_id;
                   const resource = message.media_id === undefined ? undefined :
                     playback.getMessageAttachment(chat.id, message.message_id);
                   return (
                     <Fragment key={message.message_id}>
                       {dayChanged && <li className="game-day">{formatStoryDay(game.manifest.start_date, sent.day)}</li>}
+                      {pause && <li className="game-pause">Прошло {pause}</li>}
                       <li data-chat-message="" className={outgoing ? "message--outgoing" : undefined}>
                         {(message.deleted || !outgoing || chat.member_ids.length > 2) && (
                           <p className="message-sender game-avatar-label">
@@ -508,10 +514,10 @@ export function GamePhone({ game, session: playback, media, close }: {
               <PollPrompt poll={poll} avatar={resolveCharacterAvatar(poll.sender_id)} hints={showChoiceConsequences} vote={playback.selectPollOption}
                 sender={game.characters.find(({ id }) => id === poll.sender_id)!.display_name} />
             )}
-            {!error && choice && choice.chat_id === activeChatId && (
+            {!error && choice && choice.chat_id === activeChatId && chatContextToken && !choiceSeriesContinuation && (
               <footer className="game-replies" aria-label="Варианты ответа">
                 {choice.options.map((option) => (
-                  <button key={option.id} onClick={() => playback.selectChoice(choice.cursor, option.id)}>
+                  <button key={option.id} onClick={() => playback.selectChoice(choice.cursor, option.id, chatContextToken)}>
                     {option.text}
                     {showChoiceConsequences && option.consequence_hint && (
                       <small className="game-reply-hint">{option.consequence_hint}</small>

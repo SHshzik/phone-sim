@@ -8,6 +8,7 @@ import { openPersistentSession } from "../src/persistent-session.ts";
 import { createSaveRepository } from "../src/platform/save-repository.ts";
 import { createCurrentSave, createProfileSave, parseSave } from "../src/save-data.ts";
 import { formatStoryDay } from "../src/story-calendar.ts";
+import { formatChatPause } from "../src/story-duration.ts";
 import { createInitialStoryState, formatStoryMinutes, getStoryTime } from "../src/story-execution.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -165,6 +166,10 @@ test("the bundled text story plays both routes and restores them in a separate s
     assert.deepEqual(session.getStory(), finished);
     assert.deepEqual(chatDates("lera"), ["31.12.2021", "01.01.2022"]);
     assert.deepEqual(chatDates("saturday_chat"), ["01.01.2022"]);
+    const history = session.getChatHistory("lera");
+    const boardingIndex = history.findIndex(({ message_id }) => message_id === "boarding");
+    assert.equal(formatChatPause(history[boardingIndex - 1].sentAtMinutes, history[boardingIndex].sentAtMinutes),
+      "13 часов 45 минут");
     assert.deepEqual(session.getGallery(), []);
     assert.deepEqual(session.getView().availableChats.map(({ id }) => id), ["lera", "saturday_chat"]);
     session.setSettings({ ...session.getSettings(), showChoiceConsequences: decision === "two" });

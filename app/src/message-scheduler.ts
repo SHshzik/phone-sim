@@ -1,3 +1,4 @@
+import { findChoiceSeries, getChoiceSeriesContinuation, type ChoiceSeriesV1 } from "./choice-series.ts";
 import { isMessageEvent } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import {
@@ -28,6 +29,24 @@ type RunningWait = Wait & {
 };
 
 const MAX_TIMER_DELAY_MS = 2 ** 31 - 1;
+const choiceSeriesByGame = new WeakMap<ValidatedGamePackageV1, Map<string, Map<string, ChoiceSeriesV1>>>();
+
+function indexChoiceSeries(game: ValidatedGamePackageV1) {
+  const cached = choiceSeriesByGame.get(game);
+  if (cached) return cached;
+
+  const index = new Map<string, Map<string, ChoiceSeriesV1>>();
+  for (const series of findChoiceSeries(game)) {
+    let episode = index.get(series.episodeId);
+    if (!episode) {
+      episode = new Map();
+      index.set(series.episodeId, episode);
+    }
+    for (const command of series.commands.slice(1)) episode.set(command.id, series);
+  }
+  choiceSeriesByGame.set(game, index);
+  return index;
+}
 
 function sameCursor(left: StoryCursorV1, right: StoryCursorV1): boolean {
   return left.episodeId === right.episodeId && left.commandId === right.commandId;
@@ -35,6 +54,7 @@ function sameCursor(left: StoryCursorV1, right: StoryCursorV1): boolean {
 
 export function createMessageScheduler(game: ValidatedGamePackageV1, options: SchedulerOptions) {
   const { now, schedule, readStory, commitStory, defaultDelayMs = 1000 } = options;
+  const choiceSeries = indexChoiceSeries(game);
   if (!Number.isFinite(defaultDelayMs) || defaultDelayMs < 0) {
     throw new RangeError("Задержка по умолчанию должна быть конечной и неотрицательной.");
   }
@@ -44,6 +64,13 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
   let autoReplies = false;
   let failedCursor: StoryCursorV1 | undefined;
   let wait: Wait | RunningWait | undefined;
+
+  function isChoiceSeriesContinuation(state: StoryStateV1): boolean {
+    if (state.status !== "ready") return false;
+    const series = choiceSeries.get(state.cursor.episodeId)?.get(state.cursor.commandId);
+    return series !== undefined && series.chatId === activeChatId &&
+      state.availableChatIds.includes(series.chatId) && getChoiceSeriesContinuation(series, state) !== undefined;
+  }
 
   function replaceWait(next?: Wait) {
     const previous = wait;
@@ -93,7 +120,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
       return;
     }
     if (state.status === "ready" && command?.type === "choice" && command.chat_id === activeChatId &&
-        autoReplies && command.options.length === 1) {
+        command.options.length === 1 && (autoReplies || isChoiceSeriesContinuation(state))) {
       const optionId = command.options[0].id;
       if (wait?.kind === "choice" && wait.optionId === optionId && sameCursor(wait.cursor, state.cursor)) return;
       replaceWait();
@@ -151,10 +178,12 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
     const state = readStory();
     const choice = getPendingChoice(game, state);
     if (!choice || choice.chat_id !== activeChatId || !sameCursor(choice.cursor, expectedCursor)) return false;
-    if (automatic && (!autoReplies || choice.options.length !== 1)) return false;
+    if (automatic && (choice.options.length !== 1 || (failedCursor && sameCursor(failedCursor, choice.cursor)) ||
+        (!autoReplies && !isChoiceSeriesContinuation(state)))) return false;
 
     const result = selectChoice(game, state, expectedCursor, optionId);
     if (result.status !== "applied") {
+      if (automatic) failedCursor = choice.cursor;
       options.reportRejection?.(result.reason);
       return false;
     }
@@ -162,6 +191,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
   }
 
   return {
+    isChoiceSeriesContinuation,
     update(chatId: string | null, messageSpeed = 1, settings?: { readonly autoReplies: boolean }) {
       if (!Number.isFinite(messageSpeed) || messageSpeed <= 0) {
         throw new RangeError("Скорость сообщений должна быть конечной и положительной.");
