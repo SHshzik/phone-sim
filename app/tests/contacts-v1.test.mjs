@@ -393,7 +393,9 @@ test("context tokens, paused bootstrap, autosave retry, branch replay, slots and
   await session.startNewStory();
   assert.deepEqual(session.getStory(), start);
   assert.deepEqual(session.getCollection().openedMediaIds, ["park"]);
-  assert.equal(h.files.get("profile"), originalProfile);
+  assert.deepEqual(JSON.parse(h.files.get("profile")), {
+    ...JSON.parse(originalProfile), readMessageIds: ["ask_about_name", "ask_about_walk"],
+  });
   assert.equal((await session.listSlots()).length, 3);
   assert.equal(h.callbacks.size, 0);
 });

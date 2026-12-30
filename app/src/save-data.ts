@@ -22,6 +22,7 @@ export type ProfileSave = SaveHeader & {
   readonly kind: "profile";
   readonly collection: MediaCollectionStateV1;
   readonly settings: ReadingSettings;
+  readonly readMessageIds: readonly string[];
 };
 type SaveRecords = { current: CurrentSave; slot: SlotSave; profile: ProfileSave };
 type SaveKind = keyof SaveRecords;
@@ -94,6 +95,41 @@ function readSettings(settings: unknown): ReadingSettings {
   return { speed, autoReplies, blur, showChoiceConsequences };
 }
 
+const messageIdsByGame = new WeakMap<ValidatedGamePackageV1, ReadonlySet<string>>();
+
+export function getReadableMessageIds(game: ValidatedGamePackageV1): ReadonlySet<string> {
+  let ids = messageIdsByGame.get(game);
+  if (!ids) {
+    const messages = new Set<string>();
+    for (const chapter of game.chapters) {
+      for (const episode of chapter.episodes) {
+        for (const command of episode.commands) {
+          if (command.type === "message") messages.add(command.message_id);
+          if (command.type === "choice") {
+            for (const option of command.options) messages.add(option.message_id);
+          }
+        }
+      }
+    }
+    ids = messages;
+    messageIdsByGame.set(game, ids);
+  }
+  return ids;
+}
+
+function readMessageIds(game: ValidatedGamePackageV1, value: unknown): readonly string[] {
+  if (!Array.isArray(value)) invalid("readMessageIds", "Ожидается массив ID прочитанных сообщений.");
+  const known = getReadableMessageIds(game);
+  const ids = new Set<string>();
+  for (const id of value) {
+    if (typeof id !== "string" || !known.has(id) || ids.has(id)) {
+      invalid("readMessageIds", "Недопустимый или повторный ID прочитанного сообщения.");
+    }
+    ids.add(id);
+  }
+  return [...ids];
+}
+
 function readTimestamp(value: unknown): string {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/.test(value)) {
     invalid("saved_at", "Ожидается дата и время в ISO UTC.");
@@ -127,7 +163,10 @@ function validate(game: ValidatedGamePackageV1, kind: SaveKind, value: unknown):
 
   const common = ["save_version", "game_id", "kind"];
   if (kind === "profile") {
-    if (!hasFields(value, [...common, "collection", "settings"])) invalid("$", "Неверные поля профиля.");
+    const fields = [...common, "collection", "settings"];
+    const hasReadIds = Object.prototype.hasOwnProperty.call(value, "readMessageIds");
+    if (hasReadIds) fields.push("readMessageIds");
+    if (!hasFields(value, fields)) invalid("$", "Неверные поля профиля.");
     if (value.collection === undefined) invalid("collection", "Отсутствует состояние коллекции.");
     let collection: MediaCollectionStateV1;
     try {
@@ -135,7 +174,10 @@ function validate(game: ValidatedGamePackageV1, kind: SaveKind, value: unknown):
     } catch (error) {
       invalid("collection", error instanceof Error ? error.message : "Некорректная коллекция.");
     }
-    return { ...header(game), kind, collection, settings: readSettings(value.settings) };
+    return {
+      ...header(game), kind, collection, settings: readSettings(value.settings),
+      readMessageIds: hasReadIds ? readMessageIds(game, value.readMessageIds) : [],
+    };
   }
 
   const fields = [...common, "saved_at", "story"];
@@ -164,8 +206,9 @@ export function createProfileSave(
   game: ValidatedGamePackageV1,
   collection = restoreMediaCollection(game.manifest.id, collectibleIds(game), undefined),
   settings: ReadingSettings = defaultSettings,
+  readMessageIds: readonly string[] = [],
 ): ProfileSave {
-  return validate(game, "profile", { ...header(game), kind: "profile", collection, settings });
+  return validate(game, "profile", { ...header(game), kind: "profile", collection, settings, readMessageIds });
 }
 
 export function serializeSave(game: ValidatedGamePackageV1, record: SaveRecord): string {

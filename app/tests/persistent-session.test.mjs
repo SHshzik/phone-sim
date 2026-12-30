@@ -13,7 +13,7 @@ const aux = { screen: "chat", chatId: "aux" };
 const home = { screen: "home" };
 const settings = { speed: 2, autoReplies: true, blur: false, showChoiceConsequences: false };
 
-async function loadFixture() {
+async function loadFixture(gameId = "media_fixture") {
   const game = await loadValidatedGamePackage({
     async readText(path) {
       if (path === "second.json") {
@@ -27,6 +27,7 @@ async function loadFixture() {
       }
       const data = JSON.parse(await readFile(new URL(path, fixture), "utf8"));
       if (path === "game.json") {
+        data.id = gameId;
         data.initial_chat_ids = ["park_chat"];
         data.chapters.push({ id: "chapter_two", episodes: [{ id: "second", file: "second.json" }] });
       } else if (path === "chats.json") {
@@ -156,6 +157,58 @@ function send(play) {
 const ids = (story) => story.messages.map(({ message_id }) => message_id);
 const opened = (play) => play.getCollection().openedMediaIds;
 
+test("keeps read IDs across replays and earlier slots and isolates games sharing message IDs", async () => {
+  const storage = disk();
+  const { play, time } = await session(storage);
+  await play.saveSlot("before");
+  play.activate(park);
+  assert.equal(play.isMessageRead("greeting"), false);
+  const [stale] = time.timers.keys();
+  play.activate(home);
+  stale();
+  assert.equal(play.isMessageRead("greeting"), false);
+  play.activate(park);
+  receive(play);
+  receive(play);
+  play.setSettings(settings);
+  play.activate(home);
+  await play.flush();
+  assert.deepEqual(storage.read("profile").readMessageIds, ["greeting", "park_photo"]);
+  assert.deepEqual(storage.read("profile").settings, settings);
+  assert.deepEqual(storage.read("profile").collection.openedMediaIds, ["park_chat"]);
+  assert.equal("readMessageIds" in storage.read("current"), false);
+  assert.equal("readMessageIds" in storage.read("slot", "before"), false);
+
+  const { play: reopened } = await session(storage);
+  assert.deepEqual(reopened.getStory(), play.getStory());
+  assert.equal(reopened.isMessageRead("park_photo"), true);
+  assert.equal(reopened.isMessageRead("gif"), false);
+  const start = storage.writes.length;
+  for (const reset of [() => reopened.loadSlot("before"), reopened.startNewStory]) {
+    await reset();
+    assert.deepEqual(ids(reopened.getStory()), []);
+    assert.equal(reopened.isMessageRead("greeting"), true);
+    reopened.activate(park);
+    receive(reopened);
+    reopened.activate(home);
+    await reopened.flush();
+  }
+  assert.deepEqual(storage.writes.slice(start).map(({ kind }) => kind), Array(4).fill("current"));
+
+  const { game, media } = await loadFixture("other_fixture");
+  const other = await openPersistentSession(game, {
+    ...clock(), media, repository: storage.repository(), savedAt: () => savedAt,
+  });
+  assert.equal(other.status, "ready");
+  assert.equal(other.session.isMessageRead("greeting"), false);
+  other.session.activate(park);
+  receive(other.session);
+  await other.session.flush();
+  assert.equal(other.session.isMessageRead("greeting"), true);
+  assert.deepEqual(JSON.parse(storage.files.get("other_fixture/profile")).readMessageIds, ["greeting"]);
+  assert.deepEqual(storage.read("profile").readMessageIds, ["greeting", "park_photo"]);
+});
+
 test("autosaves executed steps, restores choices and reconciles only delivered media", async () => {
   const storage = disk();
   const { play, time } = await session(storage);
@@ -240,6 +293,7 @@ test("autosaves executed steps, restores choices and reconciles only delivered m
   assert.deepEqual(storage.read("profile").collection.openedMediaIds, ["park_chat"]);
   assert.equal(storage.writes.at(-1).kind, "profile");
   assert.equal(recovered.time.timers.size, 0);
+  assert.deepEqual(storage.read("profile").readMessageIds, []);
 
   storage.files.delete("media_fixture/current");
   const noCurrent = await session(storage);
@@ -282,9 +336,9 @@ test("serializes deferred writes and retries the newest dirty profile and curren
   const { play } = await session(storage);
   play.activate(park);
   const first = storage.hold("current");
-  const profile = storage.hold("profile");
   receive(play);
   assert.deepEqual(ids((await first.started).story), ["greeting"]);
+  const profile = storage.hold("profile");
   receive(play);
   play.setSettings(settings);
   let flushed = false;
@@ -292,7 +346,7 @@ test("serializes deferred writes and retries the newest dirty profile and curren
   await Promise.resolve();
   assert.equal(flushed, false);
   assert.equal(play.getAutosaveStatus().status, "pending");
-  assert.deepEqual(storage.writes.map(({ kind }) => kind), ["current"]);
+  assert.deepEqual(storage.writes.map(({ kind }) => kind), ["profile", "current"]);
 
   first.finish();
   assert.deepEqual((await profile.started).collection.openedMediaIds, ["park_chat"]);
@@ -301,7 +355,7 @@ test("serializes deferred writes and retries the newest dirty profile and curren
   await failure;
   assert.equal(play.getAutosaveStatus().status, "error");
   assert.deepEqual(ids(storage.read("current").story), ["greeting"]);
-  assert.equal(storage.read("profile"), undefined);
+  assert.deepEqual(storage.read("profile").readMessageIds, ["greeting"]);
   send(play);
   const latestSettings = { ...settings, speed: 0.5 };
   play.setSettings(latestSettings);
@@ -311,13 +365,14 @@ test("serializes deferred writes and retries the newest dirty profile and curren
   const retry = play.retryAutosave();
   assert.deepEqual(ids((await latestWrite.started).story), ["greeting", "park_photo", "reply_photo"]);
   assert.deepEqual(storage.read("profile").settings, latestSettings);
+  assert.deepEqual(storage.read("profile").readMessageIds, ["greeting", "park_photo", "reply_photo"]);
   assert.deepEqual(storage.read("profile").collection.openedMediaIds, ["park_chat"]);
   assert.equal(play.getAutosaveStatus().status, "pending");
   latestWrite.finish();
   await retry;
   assert.equal(play.getAutosaveStatus().status, "saved");
   assert.deepEqual(storage.read("current").story, play.getStory());
-  assert.deepEqual(storage.writes.map(({ kind }) => kind), ["current", "profile", "profile", "current"]);
+  assert.deepEqual(storage.writes.map(({ kind }) => kind), ["profile", "current", "profile", "profile", "current"]);
 
 });
 
@@ -757,11 +812,14 @@ test("events autosave atomically across retries, restart, manual slots and alter
 
   const { play: resumed, time: timers } = await start();
   assert.deepEqual(resumed.getStory(), reacted.story);
+  const profileWritesBeforeDeletion = storage.writes.filter(({ kind }) => kind === "profile").length;
   resumed.activate(group);
   await resumed.saveSlot("reacted");
   receive(resumed);
   await resumed.flush();
   assert.equal(storage.read("current").story.messageEvents.deletions.length, 1);
+  assert.deepEqual(storage.read("profile").readMessageIds, ids(reacted.story));
+  assert.equal(storage.writes.filter(({ kind }) => kind === "profile").length, profileWritesBeforeDeletion);
   await resumed.saveSlot("choice");
   assert.equal(resumed.selectChoice(resumed.getStory().cursor, "yes"), true);
   timers.tick();
@@ -803,6 +861,7 @@ test("events autosave atomically across retries, restart, manual slots and alter
   await resumed.saveSlot("hidden");
   const { play: latest, time: lastClock } = await start();
   assert.deepEqual(latest.getStory(), removed.story);
+  assert.equal(latest.isMessageRead("view"), true);
   latest.activate(group);
   const action = { chatId: "group", messageId: "view", contextToken: latest.getView().chatContextToken };
   const writes = storage.writes.length;

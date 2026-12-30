@@ -203,6 +203,7 @@ for (const option of ["agree", "discuss"]) {
       session.activate({ screen: "blocked" });
       stale();
       assert.equal(story().cursor.commandId, "greet_agreed");
+      assert.equal(session.isMessageRead("greet_agreed"), false);
       assert.equal(timers.size, 0);
       session.activate(walk);
       assert.equal(session.accelerate(story().cursor), true);
@@ -254,6 +255,10 @@ for (const option of ["agree", "discuss"]) {
     assert.equal(story().status, "story-completed");
     assert.deepEqual(ids(), expected);
     await session.flush();
+    assert.deepEqual(parseSave(game, "profile", files.get("profile")).readMessageIds, expected);
+    for (const id of ["agree_reply", "discuss_reply", "greet_agreed", "greet_undecided", "numeric", "string"]) {
+      assert.equal(session.isMessageRead(id), expected.includes(id));
+    }
     const current = files.get("current");
     assert.deepEqual(parseSave(game, "current", current).story, story());
 

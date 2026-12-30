@@ -188,6 +188,7 @@ test("pauses and restores series from slots and autosave with stale callbacks di
     assert.equal(play.activate(context), true);
     stale();
     assert.equal(play.getStory().messages.length, 1);
+    assert.equal(play.isMessageRead("second_message"), false);
     assert.equal(timer.pending.size, 0);
     play.activate(chat);
     stale();
@@ -207,6 +208,8 @@ test("pauses and restores series from slots and autosave with stale callbacks di
   await play.loadSlot("within");
   await play.flush();
   const resumed = await open();
+  assert.equal(resumed.isMessageRead("first_message"), true);
+  assert.equal(resumed.isMessageRead("second_message"), false);
   resumed.activate(chat);
   timer.tick();
   assert.equal(resumed.getStory().cursor.commandId, "midnight");
@@ -222,6 +225,11 @@ test("pauses and restores series from slots and autosave with stale callbacks di
   assert.equal(resumed.selectChoice(resumed.getStory().cursor, "yes"), true);
   assert.equal(resumed.getStory().cursor.commandId, "with_hint");
   assert.equal(timer.pending.size, 0);
+  await resumed.flush();
+  assert.deepEqual(parseSave(game, "profile", records.get("profile")).readMessageIds, [
+    "first_message", "second_message", "midnight_message", "after_midnight_message", "after_pause_message",
+  ]);
+  assert.equal(resumed.isMessageRead("with_hint_message"), false);
 });
 
 test("reports rejection of a continuation and leaves it stopped", async () => {

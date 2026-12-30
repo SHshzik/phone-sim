@@ -544,7 +544,9 @@ test("persistent playback saves social control steps, restores slots and pauses 
   assert.deepEqual(session.getStory(), initial);
   assert.deepEqual(session.getSettings(), global.settings);
   assert.deepEqual(session.getCollection(), global.collection);
-  assert.equal(files.get("profile"), profileJson);
+  assert.deepEqual(JSON.parse(files.get("profile")), {
+    ...JSON.parse(profileJson), readMessageIds: ["hello_mira", "share_walk", "keep_walk"],
+  });
   assert.equal(files.get("slot-early"), earlyJson);
   assert.equal(files.get("slot-shared"), sharedJson);
 

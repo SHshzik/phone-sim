@@ -194,6 +194,14 @@ test("reports invalid records independently and validates against the current pa
     rejects("profile", { ...profile, settings: { ...settings, [field]: value } }, "INVALID_FIELD", `settings.${field}`);
   }
   rejects("profile", { ...profile, settings: { speed: 1 } }, "INVALID_FIELD", "settings");
+  const { readMessageIds: _, ...legacyProfile } = profile;
+  assert.deepEqual(parseSave(game, "profile", JSON.stringify(legacyProfile)).readMessageIds, []);
+  assert.deepEqual(roundTrip(game, createProfileSave(game, undefined, undefined, ["greeting", "later"])).readMessageIds,
+    ["greeting", "later"]);
+  for (const readMessageIds of [null, {}, "greeting", [42], [""], ["unknown"], ["greeting", "greeting"]]) {
+    rejects("profile", { ...profile, readMessageIds }, "INVALID_FIELD", "readMessageIds");
+  }
+  rejects("current", { ...current, readMessageIds: ["greeting"] }, "INVALID_FIELD", "$");
   for (const bad of [null, { gameId: "other", openedMediaIds: [] },
     ...[["unknown"], ["clouds"], ["park_chat", "park_chat"]].map((openedMediaIds) => ({ ...profile.collection, openedMediaIds })),
   ]) {

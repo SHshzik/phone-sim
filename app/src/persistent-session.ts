@@ -2,7 +2,7 @@ import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import type { SaveRepository } from "./platform/save-repository.ts";
 import { createPhonePlayback, type PhoneContext } from "./phone-playback.ts";
 import {
-  createCurrentSave, createProfileSave, createSlotSave, restoreSavedSession,
+  createCurrentSave, createProfileSave, createSlotSave, getReadableMessageIds, restoreSavedSession,
   type ProfileSave, type ReadingSettings, type SlotSave,
 } from "./save-data.ts";
 import type { StoryStateV1 } from "./story-execution.ts";
@@ -73,6 +73,8 @@ function createSession(
   let rejection: string | undefined;
   let story = restored.story;
   let settings = restored.profile.settings;
+  const knownMessageIds = getReadableMessageIds(game);
+  const readMessageIds = new Set(restored.profile.readMessageIds);
   let playback = makePlayback(restored.profile);
   let transitioning = false;
   let tail = Promise.resolve();
@@ -101,13 +103,21 @@ function createSession(
         if (next.cursor.episodeId !== story.cursor.episodeId || next.cursor.commandId !== story.cursor.commandId) {
           rejection = undefined;
         }
+        // A successful delivery appends one history entry. Poll results are outside the readable ID index.
+        const deliveredId = next.messages[story.messages.length]?.message_id;
+        const newlyRead = deliveredId !== undefined && knownMessageIds.has(deliveredId) && !readMessageIds.has(deliveredId);
+        if (newlyRead) readMessageIds.add(deliveredId);
         story = next;
         dirtyCurrent = next;
-        if (collectionChanged) dirtyProfile = createProfileSave(game, playback.getCollection(), settings);
+        if (collectionChanged || newlyRead) dirtyProfile = snapshotProfile(settings);
         startAutosave();
         publish();
       },
     });
+  }
+
+  function snapshotProfile(nextSettings: ReadingSettings) {
+    return createProfileSave(game, playback.getCollection(), nextSettings, [...readMessageIds]);
   }
 
   function enqueue<T>(operation: () => Promise<T>): Promise<T> {
@@ -191,7 +201,7 @@ function createSession(
           if (record === null) throw new Error(`Слот «${target.slotId}» пуст.`);
           slot = record;
         }
-        const profile = createProfileSave(game, playback.getCollection(), settings);
+        const profile = snapshotProfile(settings);
         const next = restoreSavedSession(game, profile, slot);
         const current = createCurrentSave(game, next.story, savedAt());
         if (hasNewReceipts(profile, next.profile)) {
@@ -228,6 +238,7 @@ function createSession(
     getRejection: () => rejection,
     getStory: () => story,
     getSettings: () => settings,
+    isMessageRead: (messageId: string): boolean => readMessageIds.has(messageId),
     getView: () => playback.getView(),
     dismissSocialNotification(key: symbol): boolean {
       if (transitioning || !playback.dismissSocialNotification(key)) return false;
@@ -288,7 +299,7 @@ function createSession(
     selectPollOption: (...args: Parameters<typeof playback.selectPollOption>) => !transitioning && playback.selectPollOption(...args),
     setSettings(next: ReadingSettings) {
       assertIdle();
-      const profile = createProfileSave(game, playback.getCollection(), next);
+      const profile = snapshotProfile(next);
       const updated = profile.settings;
       const readingChanged = settings.speed !== updated.speed || settings.autoReplies !== updated.autoReplies;
       if (!readingChanged && settings.blur === updated.blur &&

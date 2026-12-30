@@ -425,7 +425,9 @@ test("uses the same effects for manual and automatic single replies and ignores 
   const expected = applied(selectChoice(game, waiting, waiting.cursor, "yes"));
   assert.deepEqual(play.getStory(), expected);
   await play.flush();
-  assert.deepEqual(run.writes.map(({ story }) => story), [expected]);
+  assert.deepEqual(run.writes.map(({ kind }) => kind), ["profile", "current"]);
+  assert.deepEqual(run.writes[0].readMessageIds, ["plans_yes"]);
+  assert.deepEqual(run.writes[1].story, expected);
   assert.equal(run.timers.size, 1);
 });
 
