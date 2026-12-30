@@ -219,6 +219,15 @@ async function run() {
   const preview = () => firstChat()?.querySelector(".game-chat-preview");
   const noHorizontalScroll = element => element.scrollWidth <= element.clientWidth;
   const galleryArea = () => document.querySelector(".game-gallery");
+  // The host can set the viewport to the dimensions left after native insets.
+  function fitsViewport(element) {
+    const { left, top, right, bottom } = element.getBoundingClientRect();
+    return left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight;
+  }
+  function hitsTarget(element, verticalFraction) {
+    const { left, top, width, height } = element.getBoundingClientRect();
+    return element.contains(document.elementFromPoint(left + width / 2, top + height * verticalFraction));
+  }
   function viewerFits() {
     const phone = document.querySelector(".game-phone").getBoundingClientRect();
     const box = viewer().getBoundingClientRect();
@@ -227,7 +236,7 @@ async function run() {
     return getComputedStyle(image).objectFit === "contain" &&
       box.left === phone.left && box.right === phone.right && box.top === phone.top && box.bottom === phone.bottom &&
       rect.width > 0 && rect.height > 0 && rect.top >= box.top && rect.bottom <= box.bottom &&
-      noHorizontalScroll(viewer());
+      fitsViewport(viewer()) && noHorizontalScroll(viewer());
   }
   function closeFits() {
     const close = button("Закрыть");
@@ -238,7 +247,8 @@ async function run() {
       close.getAttribute("aria-label") === "Закрыть" && close.textContent.trim() === "" &&
       close.querySelector('svg[aria-hidden="true"][focusable="false"] path') &&
       target.width === 44 && target.height === 44 && target.bottom <= media.top &&
-      target.right === header.getBoundingClientRect().right;
+      target.right === header.getBoundingClientRect().right && fitsViewport(close) &&
+      hitsTarget(close, 0.1) && hitsTarget(close, 0.5);
   }
   async function checkReveal(preview, label) {
     await session.flush();
@@ -285,7 +295,8 @@ async function run() {
       getComputedStyle(document.querySelector(".game-phone")).backgroundColor === "rgb(232, 238, 241)";
   };
   check(homeTiles().join("|") === "Сообщения|Галерея|Контакты|Настройки|Локальная лента|Вторая лента" &&
-    homeLayout() && clock() === "09:00День 1" && !document.querySelector(".game-home-button"),
+    homeLayout() && clock() === "09:00День 1" && fitsViewport(document.querySelector(".game-clock")) &&
+    !document.querySelector(".game-home-button"),
     "Домой показывает сетку доступных приложений, одни сюжетные часы и пустую системную зону");
   const phone = document.querySelector(".game-phone");
   const homeStyle = getComputedStyle(phone);
@@ -309,7 +320,8 @@ async function run() {
   check(document.querySelector(".game-gallery") && target.width >= 44 && target.height >= 44 &&
     getComputedStyle(home).borderRadius === "50%" &&
     Math.abs(target.left + target.right - systemBar().left - systemBar().right) < 1 &&
-    target.top >= systemBar().top, "В галерее одна центральная круглая кнопка Домой");
+    target.top >= systemBar().top && fitsViewport(home) && hitsTarget(home, 0.5) && hitsTarget(home, 0.9),
+  "В галерее одна центральная круглая кнопка Домой в пределах экрана");
   const closed = [...galleryArea().querySelectorAll('.game-gallery-lock')];
   click(closed[0]);
   check(galleryArea().textContent.includes("Открыто 0 / 3") && closed.length === 3 &&
@@ -785,7 +797,9 @@ async function run() {
   click(button("Настройки"));
   await waitFor(() => document.querySelector('[aria-label="Загрузить слот 1"]:enabled'));
   click(button("Загрузить слот 1"));
-  check(confirmation()?.textContent.includes("заменит текущее прохождение"), "Загрузка требует подтверждения");
+  check(confirmation()?.textContent.includes("заменит текущее прохождение") &&
+    fitsViewport(confirmation()) && fitsViewport(button("Подтвердить")) && hitsTarget(button("Подтвердить"), 0.5),
+  "Подтверждение загрузки и его кнопка находятся в пределах экрана");
   click(button("Отмена"));
   check(!confirmation() && clock() === "09:01День 1", "Отмена загрузки сохраняет текущее время");
   click(button("Загрузить слот 1"));
