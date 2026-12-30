@@ -6,7 +6,8 @@ import { mergeStoryMediaReceipts, restoreMediaCollection } from "./media-collect
 import { createMessageScheduler } from "./message-scheduler.ts";
 import {
   advanceEpisode, confirmSocialPostView, continueSocialCommentStory, getAvailableChats, getChatMessageViews,
-  getDeletedMessageOriginal, getMessageView, getNextStoryCommand, getPendingChoice, getPollResults, getStoryControlChatId,
+  getDeletedMessageOriginal, getMessageConditionResult, getMessageView, getNextStoryCommand, getPendingChoice,
+  getPollResults, getStoryControlChatId,
   inspectActionWait, isValidStoryState, setSocialPostLiked, stepStory, submitSocialComment, subscribeToSocialProfile,
   type SocialCommentRejection, type StoryCursorV1, type StoryMessageV1, type StoryStateV1,
 } from "./story-execution.ts";
@@ -56,7 +57,7 @@ type AvailableChat = ReturnType<typeof getAvailableChats>[number];
 type StoryRoute =
   | { readonly status: "idle" }
   | { readonly status: "chat"; readonly chat: AvailableChat; readonly waitingForChat: boolean }
-  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" | "ACTION_WAIT_TARGET_UNAVAILABLE" | "UNSUPPORTED_MESSAGE_CONDITION" };
+  | { readonly status: "blocked"; readonly reason: "CHAT_LOCKED" | "ACTION_WAIT_TARGET_UNAVAILABLE" | "INVALID_VARIABLE_CONDITION" };
 
 export type GallerySlot = { readonly key: string; readonly group?: string } & (
   | { readonly status: "locked" }
@@ -144,7 +145,8 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       if (openChatId() === command.chat_id && inspectActionWait(game, state, command).status === "satisfied") return state.cursor;
       return;
     }
-    if (state.status === "episode-completed" || command?.type === "advance_time" || command?.type === "unlock_chat" ||
+    if ((command?.type === "message" && getMessageConditionResult(command, state) === false) ||
+        state.status === "episode-completed" || command?.type === "advance_time" || command?.type === "unlock_chat" ||
         command?.type === "unlock_contact" || command?.type === "reveal_contact_link" ||
         command?.type === "update_variables" || isStoryTransfer(command) || isSocialCommand(command)) {
       const lastChatId = getStoryControlChatId(game, state);
@@ -192,10 +194,10 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   function getRoute(state: StoryStateV1, availableChats: readonly AvailableChat[],
     command: ReturnType<typeof getNextStoryCommand>, wait: ReturnType<typeof inspectActionWait> | undefined): StoryRoute {
     if (wait?.status === "blocked") return wait;
-    if (command?.type === "message" && command.condition !== undefined) {
-      return { status: "blocked", reason: "UNSUPPORTED_MESSAGE_CONDITION" };
-    }
-    if (isMessageEvent(command) || command?.type === "message" || command?.type === "choice" || command?.type === "poll" || command?.type === "wait_for_action") {
+    const matches = command?.type === "message" ? getMessageConditionResult(command, state) : true;
+    if (matches === undefined) return { status: "blocked", reason: "INVALID_VARIABLE_CONDITION" };
+    if (matches && (isMessageEvent(command) || command?.type === "message" || command?.type === "choice" ||
+        command?.type === "poll" || command?.type === "wait_for_action")) {
       const chat = availableChats.find(({ id }) => id === command.chat_id);
       if (!chat) return { status: "blocked", reason: "CHAT_LOCKED" };
       return { status: "chat", chat, waitingForChat: openChatId() !== chat.id };

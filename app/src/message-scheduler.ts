@@ -2,7 +2,7 @@ import { findChoiceSeries, getChoiceSeriesContinuation, type ChoiceSeriesV1 } fr
 import { isMessageEvent } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import {
-  getNextStoryCommand, getPendingChoice, getPendingPoll, selectChoice, selectPollOption, stepStory,
+  getMessageConditionResult, getNextStoryCommand, getPendingChoice, getPendingPoll, selectChoice, selectPollOption, stepStory,
   type StoryCursorV1, type StoryStateV1,
 } from "./story-execution.ts";
 
@@ -110,7 +110,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
     const state = readStory();
     const command = getNextStoryCommand(game, state);
     if (failedCursor && (state.status !== "ready" || !sameCursor(failedCursor, state.cursor))) failedCursor = undefined;
-    if (command?.type === "poll" || (command?.type === "message" && command.condition !== undefined) || failedCursor) {
+    if (command?.type === "poll" || (command?.type === "message" && getMessageConditionResult(command, state) !== true) || failedCursor) {
       replaceWait();
       return;
     }
@@ -161,6 +161,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
         (failedCursor && sameCursor(failedCursor, state.cursor))) return false;
     const isOutgoing = command.type === "message" && command.sender_id === game.manifest.player_character_id;
     if (isOutgoing !== (direction === "outgoing")) return false;
+    if (command.type === "message" && getMessageConditionResult(command, state) !== true) return false;
 
     const result = stepStory(game, state, expectedCursor);
     if (result.status !== "applied") {

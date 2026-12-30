@@ -1027,8 +1027,116 @@ async function runChoiceSeries() {
   result.dataset.status = "passed";
 }
 
+async function runMessageConditions() {
+  const base = new URL("./fixtures/game-v1-transfers/", document.baseURI);
+  const game = await loadValidatedGamePackage({
+    async readText(path) {
+      const file = await (await fetch(new URL(path === "start.json" ? "conditional-scene.json" : path, base))).json();
+      if (path === "game.json") {
+        file.chapters = [{ id: "evening", episodes: [file.chapters[0].episodes[0]] }];
+      }
+      return JSON.stringify(file);
+    },
+  });
+  const media = await prepareGameMedia(game, {
+    find: path => ({
+      url: new URL(path, base).href,
+      readBytes: async () => new Uint8Array(await (await fetch(new URL(path, base))).arrayBuffer()),
+    }),
+  });
+  const chatAt = index => document.querySelectorAll(".game-chat-list button")[index];
+  const panel = () => document.querySelector(".game-replies");
+  const historyTap = () => {
+    const bounds = region().getBoundingClientRect();
+    const point = { bubbles: true, clientX: bounds.left + 5, clientY: bounds.top + 5 };
+    flushSync(() => {
+      region().dispatchEvent(new PointerEvent("pointerdown", { ...point, isPrimary: true }));
+      region().dispatchEvent(new MouseEvent("click", point));
+    });
+  };
+
+  for (const agree of [true, false]) {
+    const files = new Map();
+    const timers = new Map();
+    let time = 0;
+    const repository = createSaveRepository({
+      async read(address) { return files.get(address.slotId ?? address.kind) ?? null; },
+      async write(address, contents) { files.set(address.slotId ?? address.kind, contents); },
+      async listSlots() { return []; },
+    });
+    const opened = await openPersistentSession(game, {
+      media, repository, savedAt: () => "2026-12-30T00:00:00Z", now: () => time,
+      schedule(delay, callback) {
+        const tick = () => { timers.delete(tick); flushSync(callback); };
+        timers.set(tick, delay);
+        return () => timers.delete(tick);
+      },
+    });
+    if (opened.status !== "ready") throw opened.error;
+    const { session } = opened;
+    const tick = delay => {
+      const [[callback, scheduled]] = timers;
+      if (timers.size !== 1 || scheduled !== delay) throw new Error(`Ожидался один таймер на ${delay} мс`);
+      time += delay;
+      callback();
+    };
+    flushSync(() => root.render(createElement(GamePhone, { game, session, media })));
+    click(button("Сообщения"));
+    tick(0);
+    check(timers.size === 0 && chatAt(0) && !chatAt(1), "Первая ложная реплика пропускается из списка, чужой чат закрыт");
+    click(chatAt(0));
+    historyTap();
+    check(count() === 1 && panel().querySelectorAll("button").length === 2, "Тап ускоряет входящую реплику и оставляет выбор ручным");
+    click(button(agree ? "Договорились" : "Давай обсудим"));
+    tick(0); // unlock walk
+    if (agree) {
+      check(timers.size === 0 && panel().textContent.includes("Маршрут прогулки"), "Истинное условие предлагает перейти в целевой чат");
+      click(button("Продолжить в чате «Маршрут прогулки»"));
+      const [stale] = timers.keys();
+      click(button("Домой"));
+      stale();
+      check(!session.getStory().messages.some(message => message.message_id === "greet_agreed"),
+        "Домой отменяет таймер условного вложения");
+      click(button("Сообщения"));
+      click(chatAt(1));
+      tick(450);
+      check(count() === 1 && region().querySelector(".game-media-button") && !panel(),
+        "Доставлено вложение, для ложной альтернативы кнопка перехода отсутствует");
+      const [paused] = timers.keys();
+      click(region().querySelector(".game-media-button"));
+      paused();
+      check(viewer() && session.getStory().cursor.commandId === "greet_undecided", "Просмотрщик ставит ложный шаг на паузу");
+      click(button("Закрыть"));
+      tick(0);
+      click(button("Продолжить в чате «Прогулка»"));
+    } else {
+      historyTap();
+      check(!panel() && session.getStory().cursor.commandId === "greet_agreed",
+        "Ложное вложение в другом чате не показывает переход и не ускоряется тапом");
+      tick(0);
+      tick(350);
+      check(region().textContent.includes("Тогда сначала обсудим маршрут") && !region().querySelector(".game-media-button"),
+        "Альтернативная реплика доставлена в текущий чат без вложения");
+    }
+    tick(0); // numeric
+    tick(0); // string
+    tick(0); // later
+    tick(0); // common
+    tick(0); // last skip
+    tick(0); // finish
+    const history = region().textContent;
+    check(history.includes("До встречи!") && history.includes(agree ? "короткую тропинку" : "удобный ориентир") &&
+      !history.includes(agree ? "удобный ориентир" : "короткую тропинку") &&
+      session.getCollection().openedMediaIds.length === Number(agree) && session.getStory().status === "story-completed",
+      "Общая сцена и финал сохраняют только реплики и вложения фактического маршрута");
+    flushSync(() => root.render(null));
+  }
+  result.dataset.status = "passed";
+}
+
 const params = new URLSearchParams(location.search);
-const runTest = params.has("choice-series") ? runChoiceSeries : params.has("chat-pauses") ? runChatPauses : run;
+const runTest = params.has("message-conditions") ? runMessageConditions
+  : params.has("choice-series") ? runChoiceSeries : params.has("chat-pauses") ? runChatPauses : run;
 runTest().catch(error => {
   result.dataset.status = "failed";
   result.textContent += `\n✗ ${error}\n${error.stack ?? ""}`;

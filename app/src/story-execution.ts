@@ -63,7 +63,7 @@ type EffectRejection = "INVALID_VARIABLE_EFFECT" | "VARIABLE_OVERFLOW";
 type CommandRejection = ReadyRejection | "TIME_OVERFLOW" | "CHAT_LOCKED" | EffectRejection;
 type TransferRejection = "INVALID_LOCAL_STORY_CONDITION" | "INVALID_VARIABLE_CONDITION" | "INVALID_STORY_TRANSFER";
 type StepRejection = EventRejection | CommandRejection | "POLL_REQUIRED" | "INVALID_CONTACT_COMMAND" | "CHOICE_REQUIRED" |
-  "INVALID_SOCIAL_COMMAND" | "ACTION_WAIT_TARGET_UNAVAILABLE" | "UNSUPPORTED_MESSAGE_CONDITION" | TransferRejection;
+  "INVALID_SOCIAL_COMMAND" | "ACTION_WAIT_TARGET_UNAVAILABLE" | TransferRejection;
 type PollRejection = CommandRejection | "NO_PENDING_POLL" | "INVALID_POLL" | "UNKNOWN_OPTION";
 type ChoiceRejection = CommandRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION";
 type AdvanceRejection = PositionRejection | "EPISODE_NOT_COMPLETED" | "STORY_COMPLETED" | "STALE_EPISODE";
@@ -147,6 +147,12 @@ function evaluateCondition(
     case "gt": return current > value;
     case "gte": return current >= value;
   }
+}
+
+export function getMessageConditionResult(
+  command: Readonly<MessageCommandV1>, state: Pick<StoryStateV1, "variables">,
+): boolean | undefined {
+  return command.condition === undefined ? true : evaluateCondition(state, command.condition);
 }
 
 function resolveTransfer(
@@ -340,7 +346,11 @@ function locatePosition(
         continue;
       }
 
-      if (command.type === "message" && command.condition !== undefined) return "INVALID_CURSOR";
+      if (command.type === "message") {
+        const matches = getMessageConditionResult(command, { variables });
+        if (matches === false) continue;
+        if (matches === undefined) return "INVALID_CURSOR";
+      }
       storyMinutes += getAdvanceMinutes(command);
       if (!Number.isSafeInteger(storyMinutes)) return "INVALID_CURSOR";
       if (command.type === "advance_time") continue;
@@ -808,7 +818,9 @@ export function stepStory(
       if (!state.availableChatIds.includes(command.chat_id)) return { status: "rejected", reason: "CHAT_LOCKED", state };
       return { status: "rejected", reason: "CHOICE_REQUIRED", state };
     case "message": {
-      if (command.condition !== undefined) return { status: "rejected", reason: "UNSUPPORTED_MESSAGE_CONDITION", state };
+      const matches = getMessageConditionResult(command, position);
+      if (matches === false) return applyCommand(state, position, 0);
+      if (matches === undefined) return { status: "rejected", reason: "INVALID_VARIABLE_CONDITION", state };
       if (!state.availableChatIds.includes(command.chat_id)) return { status: "rejected", reason: "CHAT_LOCKED", state };
       const { message_id, chat_id, sender_id, text, media_id } = command;
       const origin = { message_id, chat_id, sender_id };

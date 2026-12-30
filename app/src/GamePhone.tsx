@@ -7,7 +7,7 @@ import { AppTile, Avatar, ContactList, ContactsIcon, MessageBody, PollPrompt, Po
 import { GameSocial } from "./GameSocial.tsx";
 import type { PersistentSession } from "./persistent-session.ts";
 import type { GallerySlot } from "./phone-playback.ts";
-import { formatStoryMinutes, getNextStoryCommand, getPendingChoice, getStoryTime, type StoryCursorV1 } from "./story-execution.ts";
+import { formatStoryMinutes, getMessageConditionResult, getNextStoryCommand, getPendingChoice, getStoryTime, type StoryCursorV1 } from "./story-execution.ts";
 import { formatStoryDay } from "./story-calendar.ts";
 import { formatChatPause } from "./story-duration.ts";
 import { openSocialTarget, type SocialScreen } from "./social-navigation.ts";
@@ -189,7 +189,8 @@ export function GamePhone({ game, session: playback, media, close }: {
     return resolveCharacterAvatar(chat.member_ids.find(id => id !== playerId)!);
   }
 
-  const next = getNextStoryCommand(game, story);
+  const command = getNextStoryCommand(game, story);
+  const next = command?.type === "message" && getMessageConditionResult(command, story) !== true ? undefined : command;
   const choice = getPendingChoice(game, story);
   const messages = chat ? playback.getChatHistory(chat.id) : [];
   // messageIndex refers to the full story, before filtering by chat.
@@ -203,8 +204,7 @@ export function GamePhone({ game, session: playback, media, close }: {
     : reason === "MESSAGE_DELETED" ? "Сюжет остановлен. Сообщение уже удалено."
     : reason === "INVALID_MESSAGE_EVENT" ? "Сюжет остановлен. Недопустимое действие с сообщением."
     : reason === "ACTION_WAIT_TARGET_UNAVAILABLE" ? "Сюжет остановлен. Цель обязательного действия недоступна."
-    : reason === "UNSUPPORTED_MESSAGE_CONDITION" ? "Сюжет остановлен. Условные сообщения пока недоступны."
-    : reason === "INVALID_LOCAL_STORY_CONDITION" || reason === "INVALID_VARIABLE_CONDITION" ? "Сюжет остановлен. Не удалось проверить условие перехода."
+    : reason === "INVALID_LOCAL_STORY_CONDITION" || reason === "INVALID_VARIABLE_CONDITION" ? "Сюжет остановлен. Не удалось проверить условие сценария."
     : reason === "INVALID_STORY_TRANSFER" ? "Сюжет остановлен. Недопустимый переход между эпизодами."
     : reason === "VARIABLE_OVERFLOW" ? "Сюжет остановлен. Превышен допустимый диапазон значения переменной."
     : reason === "INVALID_VARIABLE_EFFECT" ? "Сюжет остановлен. Не удалось изменить переменную."

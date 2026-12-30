@@ -1,0 +1,173 @@
+{
+  "id": "start",
+  "commands": [
+    {
+      "id": "bootstrap_skip",
+      "type": "message",
+      "message_id": "bootstrap_skip",
+      "chat_id": "walk",
+      "sender_id": "mira",
+      "text": "Эта реплика пропускается",
+      "condition": {
+        "variable_id": "agreed",
+        "op": "eq",
+        "value": true
+      },
+      "advance_minutes": 40
+    },
+    {
+      "id": "intro",
+      "type": "message",
+      "message_id": "intro",
+      "chat_id": "planning",
+      "sender_id": "mira",
+      "text": "Куда пойдём?",
+      "delay_ms": 400
+    },
+    {
+      "id": "reply",
+      "type": "choice",
+      "chat_id": "planning",
+      "options": [
+        {
+          "id": "agree",
+          "message_id": "agree_reply",
+          "text": "Договорились",
+          "effects": [
+            {
+              "variable_id": "trust",
+              "op": "add",
+              "value": 2
+            },
+            {
+              "variable_id": "agreed",
+              "op": "set",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "discuss",
+          "message_id": "discuss_reply",
+          "text": "Давай обсудим",
+          "effects": [
+            {
+              "variable_id": "place",
+              "op": "set",
+              "value": "Площадь"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "open_walk",
+      "type": "unlock_chat",
+      "chat_id": "walk"
+    },
+    {
+      "id": "greet_agreed",
+      "type": "message",
+      "message_id": "greet_agreed",
+      "chat_id": "walk",
+      "sender_id": "mira",
+      "text": "Тогда встречаемся в парке",
+      "condition": {
+        "variable_id": "agreed",
+        "op": "eq",
+        "value": true
+      },
+      "media_id": "park",
+      "delay_ms": 450,
+      "advance_minutes": 3
+    },
+    {
+      "id": "greet_undecided",
+      "type": "message",
+      "message_id": "greet_undecided",
+      "chat_id": "planning",
+      "sender_id": "mira",
+      "text": "Тогда сначала обсудим маршрут",
+      "condition": {
+        "variable_id": "agreed",
+        "op": "eq",
+        "value": false
+      },
+      "delay_ms": 350,
+      "advance_minutes": 2
+    },
+    {
+      "id": "numeric",
+      "type": "message",
+      "message_id": "numeric",
+      "chat_id": "planning",
+      "sender_id": "mira",
+      "text": "Я помню короткую тропинку",
+      "condition": {
+        "variable_id": "trust",
+        "op": "gte",
+        "value": 2
+      },
+      "delay_ms": 0
+    },
+    {
+      "id": "string",
+      "type": "message",
+      "message_id": "string",
+      "chat_id": "planning",
+      "sender_id": "mira",
+      "text": "На площади есть удобный ориентир",
+      "condition": {
+        "variable_id": "place",
+        "op": "eq",
+        "value": "Площадь"
+      },
+      "delay_ms": 0
+    },
+    {
+      "id": "later",
+      "type": "update_variables",
+      "effects": [
+        {
+          "op": "set",
+          "variable_id": "agreed",
+          "value": true
+        },
+        {
+          "op": "set",
+          "variable_id": "trust",
+          "value": 0
+        },
+        {
+          "op": "set",
+          "variable_id": "place",
+          "value": "Площадь"
+        }
+      ]
+    },
+    {
+      "id": "common",
+      "type": "message",
+      "message_id": "common",
+      "chat_id": "planning",
+      "sender_id": "mira",
+      "text": "До встречи!",
+      "delay_ms": 0,
+      "advance_minutes": 1
+    },
+    {
+      "id": "last_skip",
+      "type": "message",
+      "message_id": "last_skip",
+      "chat_id": "walk",
+      "sender_id": "mira",
+      "text": "Эта реплика тоже пропускается",
+      "condition": {
+        "variable_id": "trust",
+        "op": "gt",
+        "value": 9
+      },
+      "advance_minutes": 20
+    }
+  ]
+}
