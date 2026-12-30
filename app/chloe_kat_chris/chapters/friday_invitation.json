@@ -1,0 +1,257 @@
+{
+  "id": "friday_invitation",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_friday_invitation_001",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Деткаааа",
+      "advance_minutes": 2757
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_friday_invitation_002",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Угадай что я нашла."
+    },
+    {
+      "id": "c_003",
+      "type": "message",
+      "message_id": "m_friday_invitation_003",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "📷 [Фотография: блестящий серебристый топ на вешалке]",
+      "media_id": "photo_friday_invitation_01"
+    },
+    {
+      "id": "c_004",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_friday_invitation_004",
+          "text": "Откуда у тебя вообще столько вещей, которые невозможно нормально постирать?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_friday_invitation_005",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ЗАТО СМОТРИ КАКОЙ БЛЕСТЯЩИЙ",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_friday_invitation_006",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Сегодня его выгуляю."
+    },
+    {
+      "id": "c_007",
+      "type": "message",
+      "message_id": "m_friday_invitation_007",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У нас второе празднование Нового года.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_008",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_friday_invitation_008",
+          "text": "А первое чем не устроило?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_009",
+      "type": "message",
+      "message_id": "m_friday_invitation_009",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Первое было у родителей.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_010",
+      "type": "message",
+      "message_id": "m_friday_invitation_010",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Тётя в одиннадцать уже зевала."
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_friday_invitation_011",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "В полпервого меня отправили собирать тарелки."
+    },
+    {
+      "id": "c_012",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_friday_invitation_012",
+          "text": "Бедная несчастная."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_013",
+      "type": "message",
+      "message_id": "m_friday_invitation_013",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Сегодня я хочу наверстать.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_friday_invitation_014",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Музыка, танцы, красивые люди."
+    },
+    {
+      "id": "c_015",
+      "type": "message",
+      "message_id": "m_friday_invitation_015",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты как?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_016",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_friday_invitation_016",
+          "text": "Учитывая, что это прозвучало как объявление о катастрофе, превосходно."
+        }
+      ]
+    },
+    {
+      "id": "c_017",
+      "type": "message",
+      "message_id": "m_friday_invitation_017",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Скучала по твоим комплиментам.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_018",
+      "type": "message",
+      "message_id": "m_friday_invitation_018",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Уже крашу ногти.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_019",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_friday_invitation_019",
+          "text": "А Крис знает, что ты сегодня собираешься в клуб?"
+        }
+      ]
+    },
+    {
+      "id": "c_020",
+      "type": "message",
+      "message_id": "m_friday_invitation_020",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Неа.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_friday_invitation_021",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он что-то собирался доделывать для универа."
+    },
+    {
+      "id": "c_022",
+      "type": "message",
+      "message_id": "m_friday_invitation_022",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Не писала ему пока."
+    },
+    {
+      "id": "c_023",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "invite",
+          "message_id": "m_friday_invitation_023_invite",
+          "text": "А почему бы тебе его не позвать? Ему тоже неплохо было бы отдохнуть.",
+          "effects": [
+            {
+              "op": "set",
+              "variable_id": "invite_chris",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "leave_it",
+          "message_id": "m_friday_invitation_023_leave_it",
+          "text": "А, ясно. Тогда повеселись.",
+          "effects": [
+            {
+              "op": "set",
+              "variable_id": "invite_chris",
+              "value": false
+            }
+          ]
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "route_invite",
+      "type": "branch",
+      "condition": {
+        "variable_id": "invite_chris",
+        "op": "eq",
+        "value": true
+      },
+      "then_episode_id": "friday_invited_dialogue",
+      "else_episode_id": "friday_not_invited_dialogue"
+    }
+  ]
+}

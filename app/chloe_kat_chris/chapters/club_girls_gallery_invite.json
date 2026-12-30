@@ -1,0 +1,747 @@
+{
+  "id": "club_girls_gallery_invite",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_001",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Привет, Кэтрин.",
+      "advance_minutes": 5726
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_002",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "У тебя завтра вечером есть планы?"
+    },
+    {
+      "id": "c_003",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_003",
+          "text": "Привет. Пока никаких особенных, а что?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_004",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_004",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я собираюсь на выставку в картинную галерею."
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_005",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хотел пригласить Хлою.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_006",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Она посмотрела на меня так, будто я предложил ей провести вечер в очереди к стоматологу."
+    },
+    {
+      "id": "c_007",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_007",
+          "text": "Ахахахаха."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_008",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Сказала, что это скучища."
+    },
+    {
+      "id": "c_009",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_009",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И что мне лучше взять тебя.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_010",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_010",
+          "text": "Вполне в её духе."
+        }
+      ]
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_011",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я в любом случае пойду.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_012",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Просто подумал, что тебе тоже могло бы быть интересно."
+    },
+    {
+      "id": "c_013",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_013",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мы вроде неплохо поладили.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_014",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_014",
+          "text": "А что за выставка?"
+        }
+      ]
+    },
+    {
+      "id": "c_015",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_015",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "В основном современные художники.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_016",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Там ещё есть небольшая экспозиция фотографий ночного города.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_017",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_017",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "📷 [Скриншот: афиша художественной выставки с ночной городской панорамой и датами проведения]",
+      "media_id": "photo_club_girls_gallery_invite_01"
+    },
+    {
+      "id": "c_018",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_018",
+          "text": "О, я видела эту афишу. Хотела посмотреть, но как-то не дошла."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_019",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_019",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Тогда составишь мне компанию?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_020",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_020",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Если у тебя нет других дел."
+    },
+    {
+      "id": "c_021",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_021",
+          "text": "Да, почему бы и нет. На Хлою в таких вопросах никакой надежды."
+        }
+      ]
+    },
+    {
+      "id": "c_022",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_022",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я пытался объяснить, что там не обязательно ходить с умным лицом.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_023",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Она сказала, что у неё и так достаточно умных людей в жизни."
+    },
+    {
+      "id": "c_024",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_024",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Особенно тебя и меня.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_025",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_025",
+          "text": "Потрясающее обоснование."
+        }
+      ]
+    },
+    {
+      "id": "c_026",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_026",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Сам удивился.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_027",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_027",
+          "text": "Подожди, а там нужно как-то особенно одеваться?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_028",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_028",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Насколько я знаю, нет.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_029",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_029",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Это не открытие выставки и не официальный приём."
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_030",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Просто обычное посещение галереи."
+    },
+    {
+      "id": "c_031",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_031",
+          "text": "Брюки и блузка подойдут?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_032",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_032",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Вполне.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_033",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_033",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я, скорее всего, пойду в джинсах и рубашке."
+    },
+    {
+      "id": "c_034",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_034",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Главное, чтобы обувь была удобная."
+    },
+    {
+      "id": "c_035",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_035",
+          "text": "Деловой подход. Мне нравится."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_036",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_036",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ага.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_037",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_037",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Предварительно оценили риски."
+    },
+    {
+      "id": "c_038",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_038",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Утвердили дресс-код.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_039",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_039",
+          "text": "Осталось согласовать место встречи."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_040",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_040",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "В четверть шестого у входа?"
+    },
+    {
+      "id": "c_041",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_041",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я заранее посмотрел маршрут и время работы.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_042",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_042",
+          "text": "Отлично, мне удобно."
+        }
+      ]
+    },
+    {
+      "id": "c_043",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_043",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Тогда я забронирую два билета.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_044",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_044",
+          "text": "Я за свой сама заплачу."
+        }
+      ]
+    },
+    {
+      "id": "c_045",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_045",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хорошо.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_046",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_046",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Могу просто прислать тебе билет, потом разберёмся."
+    },
+    {
+      "id": "c_047",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_047",
+          "text": "Спасибо."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_048",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_048",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Кстати, пока не забыл.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_049",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_049",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хлоя всегда такая?"
+    },
+    {
+      "id": "c_050",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_050",
+          "text": "Какая именно?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_051",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_051",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ну..."
+    },
+    {
+      "id": "c_052",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_052",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Её совершенно невозможно заинтересовать чем-нибудь, кроме вечеринок.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_053",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_053",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я уже думал, может, она просто не любит меня как собеседника."
+    },
+    {
+      "id": "c_054",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_054",
+          "text": "Нет, Крис. Хлоя всегда такая."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_055",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_055",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Совсем всегда?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_056",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_056",
+          "text": "Если ей что-нибудь неинтересно, она не будет делать вид, что ей интересно. Даже ради человека, который ей очень нравится."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_057",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_057",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Понятно."
+    },
+    {
+      "id": "c_058",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_058",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Честно, по крайней мере.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_059",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_059",
+          "text": "Определённо. Но если ты ждёшь от неё чего-то посерьёзнее, боюсь, ты не на ту напал."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_060",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_060",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "М-да."
+    },
+    {
+      "id": "c_061",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_061",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Вот что значит не проводить предварительное исследование."
+    },
+    {
+      "id": "c_062",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_062",
+          "text": "И не проверять отзывы."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_063",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_063",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Точно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_064",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_064",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Надо было запросить рекомендации у предыдущих работодателей."
+    },
+    {
+      "id": "c_065",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_065",
+          "text": "АХАХАХА. Там бы тебя предупредили."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_066",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_066",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Буду считать это ценным профессиональным опытом.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_067",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_067",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Во всяком случае, в отношениях с Хлоей мне точно не будет скучно."
+    },
+    {
+      "id": "c_068",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_068",
+          "text": "Это я тебе могу гарантировать."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_069",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_069",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И, оказывается, благодаря ей у меня появился партнёр по культурным мероприятиям.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_070",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_070",
+          "text": "По крайней мере, в галерее тебе не придётся искать меня по всему зданию."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_071",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_071",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ахах."
+    },
+    {
+      "id": "c_072",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_072",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Прекрасно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_073",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_073",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я уже начинаю предвкушать."
+    },
+    {
+      "id": "c_074",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_invite_074",
+          "text": "Я тоже. До завтра!"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_075",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_invite_075",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "До завтра, Кэтрин. 🙂",
+      "advance_minutes": 1
+    },
+    {
+      "id": "go_next",
+      "type": "goto_episode",
+      "target_episode_id": "club_girls_gallery_recap"
+    }
+  ]
+}

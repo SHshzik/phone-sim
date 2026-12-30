@@ -1,0 +1,807 @@
+{
+  "id": "club_ex_friendship_choice",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_001",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кэт.",
+      "advance_minutes": 4177
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_002",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кэтрин."
+    },
+    {
+      "id": "c_003",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_003",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты меня тоже игнорировать собралась?"
+    },
+    {
+      "id": "c_004",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_004",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мне, между прочим, плохо.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_friendship_choice_005",
+          "text": "Что случилось?"
+        }
+      ]
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_006",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У МЕНЯ ВСЕ УРОДЫ.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_007",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_007",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Райан урод.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_008",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Крис урод."
+    },
+    {
+      "id": "c_009",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_009",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты меня уже три дня игнорируешь."
+    },
+    {
+      "id": "c_010",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_010",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "😭😭😭",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_011",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_friendship_choice_011",
+          "text": "Что на этот раз Райан сделал?"
+        }
+      ]
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_012",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Да пошёл он.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_013",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_013",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я вчера предложила ему встретиться.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_014",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А он мне говорит, что не собирается со мной снова встречаться."
+    },
+    {
+      "id": "c_015",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_015",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Типа я не изменилась с тех пор, как мы расстались."
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_016",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И что я с таким характером ему и даром не нужна.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_017",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_friendship_choice_017",
+          "text": "Ты же говорила, что он такой замечательный."
+        }
+      ]
+    },
+    {
+      "id": "c_018",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_018",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он просто хотел со мной переспать, оказывается.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_019",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_019",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Козлина."
+    },
+    {
+      "id": "c_020",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_020",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я ему столько всего наговорила.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_021",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_friendship_choice_021",
+          "text": "Поделом тебе, Хлоя."
+        }
+      ]
+    },
+    {
+      "id": "c_022",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_022",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ЭЙ.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_023",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты вообще на чьей стороне?"
+    },
+    {
+      "id": "c_024",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_024",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Знаешь, как мне было обидно?"
+    },
+    {
+      "id": "c_025",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_friendship_choice_025",
+          "text": "Могу представить, как было обидно Крису."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_026",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_026",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Да что вы все заладили с этим Крисом.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_027",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_027",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он мне больше вообще не отвечает.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_028",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_028",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я даже ему вчера написала, что мы можем нормально поговорить."
+    },
+    {
+      "id": "c_029",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_friendship_choice_029",
+          "text": "А когда нужно было нормально поговорить, ты не могла найти на это пяти минут."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_030",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну я же теперь нашла."
+    },
+    {
+      "id": "c_031",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_031",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он мог бы хотя бы ответить.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_032",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_032",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я что, его на цепь посажу?"
+    },
+    {
+      "id": "c_033",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_friendship_choice_033",
+          "text": "Он не обязан с тобой общаться."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_034",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_034",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я ЗНАЮ.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_035",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_035",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Просто обидно как-то."
+    },
+    {
+      "id": "c_036",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_036",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я же не хотела, чтобы он расстраивался.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_037",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_friendship_choice_037",
+          "text": "Поэтому ты решила сделать именно то, от чего он расстроится."
+        }
+      ]
+    },
+    {
+      "id": "c_038",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_038",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну не думала я в тот момент о нём.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_039",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_039",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я была в клубе."
+    },
+    {
+      "id": "c_040",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_040",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мне было весело.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_041",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_friendship_choice_041",
+          "text": "А потом ты протрезвела."
+        }
+      ]
+    },
+    {
+      "id": "c_042",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_042",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Да.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_043",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_043",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И что?"
+    },
+    {
+      "id": "c_044",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_friendship_choice_044",
+          "text": "И целый день не могла ответить человеку, который сидел и волновался, не случилось ли с тобой чего."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_045",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_045",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну...",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_046",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_046",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мне неудобно было."
+    },
+    {
+      "id": "c_047",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_047",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я не знала, что говорить."
+    },
+    {
+      "id": "c_048",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_friendship_choice_048",
+          "text": "Правду."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_049",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_049",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Легко тебе говорить.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_050",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_050",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У тебя нет парня."
+    },
+    {
+      "id": "c_051",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_friendship_choice_051",
+          "text": "Не нужно иметь парня, чтобы понимать такие вещи."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_052",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_052",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну я поняла уже.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_053",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_053",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я плохая."
+    },
+    {
+      "id": "c_054",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_054",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Крис хороший."
+    },
+    {
+      "id": "c_055",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_055",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Можно дальше?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_056",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_friendship_choice_056",
+          "text": "Нет. Давай уж разберёмся, раз ты сама написала."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_057",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_057",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кэт..."
+    },
+    {
+      "id": "c_058",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_058",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я ведь просто хотела, чтобы ты меня пожалела.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_059",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_friendship_choice_059",
+          "text": "Чего ты ждала от меня? Что я скажу, какой Райан плохой, потому что не захотел с тобой встречаться?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_060",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_060",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну хотя бы!"
+    },
+    {
+      "id": "c_061",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_061",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мы же подруги.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_062",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_friendship_choice_062",
+          "text": "Ты не сказала Крису, что собираешься в клуб. Потом встретила бывшего и переспала с ним. Потом заставила Криса переживать и весь следующий день от него пряталась."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_063",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_063",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я не пряталась."
+    },
+    {
+      "id": "c_064",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_friendship_choice_064",
+          "text": "Ты сама сказала, что видела его сообщения и не хотела объясняться."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_065",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_065",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Блядь."
+    },
+    {
+      "id": "c_066",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_066",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну да.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_067",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_067",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Но он же мне не нравится больше."
+    },
+    {
+      "id": "c_068",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_friendship_choice_068",
+          "text": "Так надо было сначала с ним расстаться. А потом уже делать что угодно."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_069",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_069",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Да я ж не знала, что встречу там Райана!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_070",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_friendship_choice_070",
+          "text": "А как только встретила, у тебя внезапно исчезла возможность принимать решения?"
+        }
+      ]
+    },
+    {
+      "id": "c_071",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_071",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Господи.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_072",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_072",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Как на экзамене.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_073",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_friendship_choice_073",
+          "text": "Хлоя, ты ведёшь себя очень скверно. И меня ещё в это втянула."
+        }
+      ]
+    },
+    {
+      "id": "c_074",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_074",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Так я теперь ещё и тебя обидела?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_075",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_075",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кэт."
+    },
+    {
+      "id": "c_076",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_076",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Вот честно."
+    },
+    {
+      "id": "c_077",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_077",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Тебе лично я что такого сделала?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_078",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_078",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я ведь с тобой не ссорилась."
+    },
+    {
+      "id": "c_079",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_079",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Не у тебя же я парня увела."
+    },
+    {
+      "id": "c_080",
+      "type": "message",
+      "message_id": "m_club_ex_friendship_choice_080",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Почему ты на меня злишься?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_081",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "advance_minutes": 1,
+      "options": [
+        {
+          "id": "keep_friendship",
+          "message_id": "m_club_ex_friendship_choice_081_keep_friendship",
+          "text": "Ладно. Твои похождения — не моё дело.",
+          "effects": [
+            {
+              "op": "set",
+              "variable_id": "club_ex_resolution",
+              "value": "keep_friendship"
+            }
+          ]
+        },
+        {
+          "id": "cut_friendship",
+          "message_id": "m_club_ex_friendship_choice_081_cut_friendship",
+          "text": "Мне не нужна подруга, которая так погано отнеслась к Крису.",
+          "effects": [
+            {
+              "op": "set",
+              "variable_id": "club_ex_resolution",
+              "value": "cut_friendship"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "route_resolution",
+      "type": "branch",
+      "condition": {
+        "variable_id": "club_ex_resolution",
+        "op": "eq",
+        "value": "keep_friendship"
+      },
+      "then_episode_id": "club_ex_keep_friendship",
+      "else_episode_id": "club_ex_cut_friendship"
+    }
+  ]
+}

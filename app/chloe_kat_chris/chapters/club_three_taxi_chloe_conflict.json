@@ -1,0 +1,1012 @@
+{
+  "id": "club_three_taxi_chloe_conflict",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_001",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Детка.",
+      "advance_minutes": 3375
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_002",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты чего притихла?"
+    },
+    {
+      "id": "c_003",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_003",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я вчера звала тебя прогуляться."
+    },
+    {
+      "id": "c_004",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_004",
+          "text": "Была занята."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_005",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ясненько.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_006",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Слушай."
+    },
+    {
+      "id": "c_007",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_007",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я тут подумала о Крисе.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_008",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мне кажется, мы слишком погорячились."
+    },
+    {
+      "id": "c_009",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_009",
+          "text": "Ты хочешь с ним поговорить?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_010",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_010",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ага."
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_011",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Хочу помириться.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_012",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мне реально стало как-то грустно без него."
+    },
+    {
+      "id": "c_013",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_013",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Да и вообще, нафига было ссориться."
+    },
+    {
+      "id": "c_014",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_014",
+          "text": "Не стоит."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_015",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_015",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_016",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "В СМЫСЛЕ"
+    },
+    {
+      "id": "c_017",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_017",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Почему?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_018",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_018",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты же сама говорила, что я поступила плохо."
+    },
+    {
+      "id": "c_019",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_019",
+          "text": "Извиниться — стоит. Снова начинать с ним встречаться — нет, если через неделю ты опять его бросишь."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_020",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_020",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кэээт.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_021",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты уже решила, что я снова его брошу?"
+    },
+    {
+      "id": "c_022",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_022",
+          "text": "А ты сама уверена, что теперь хочешь серьёзных отношений с ним?"
+        }
+      ]
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_023",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну не знаю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_024",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_024",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мне его не хватает."
+    },
+    {
+      "id": "c_025",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_025",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он такой лапочка.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_026",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_026",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Может, нормально поговорим, и всё будет хорошо."
+    },
+    {
+      "id": "c_027",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_027",
+          "text": "То есть ты хочешь вернуть его, потому что тебе сейчас без него скучно?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_028",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_028",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Господи.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_029",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_029",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну зачем ты так?"
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_030",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я с тобой поделилась, вообще-то.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_031",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_031",
+          "text": "Я помню. А ещё я помню, как ты предлагала мне «отдать» его."
+        }
+      ]
+    },
+    {
+      "id": "c_032",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_032",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Это же была шутка!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_033",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_033",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты что, до сих пор серьёзно об этом думаешь?"
+    },
+    {
+      "id": "c_034",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_034",
+          "text": "Ты совершенно серьёзно собиралась продумать, как нас свести. Потом вы поссорились, ты его бросила и пошла в клуб."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_035",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_035",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну бывает.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_036",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_036",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Это не война, детка."
+    },
+    {
+      "id": "c_037",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_037",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Люди встречаются и расстаются.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_038",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_038",
+          "text": "Я не говорю, что ты обязана с ним встречаться. Я говорю, что люди — не игрушки."
+        }
+      ]
+    },
+    {
+      "id": "c_039",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_039",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Да я прекрасно это понимаю!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_040",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_040",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я ему ничего страшного не сделала."
+    },
+    {
+      "id": "c_041",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_041",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мы даже толком не успели привыкнуть друг к другу.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_042",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_042",
+          "text": "Ты не успела. А он, представь себе, успел."
+        }
+      ]
+    },
+    {
+      "id": "c_043",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_043",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он что, опять тебе написал?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_044",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_044",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Вы лично обсуждали меня, да?"
+    },
+    {
+      "id": "c_045",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_045",
+          "text": "Мы вчера встретились в кафе. Он был очень расстроен."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_046",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_046",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну ничего себе.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_047",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_047",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кэт, ты что, на самом деле в него влюбилась?"
+    },
+    {
+      "id": "c_048",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_048",
+          "text": "Хлоя, не пытайся перевести разговор на это."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_049",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_049",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Да я просто спросила."
+    },
+    {
+      "id": "c_050",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_050",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну если он тебе нравится, так и скажи.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_051",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_051",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я же не кусаюсь."
+    },
+    {
+      "id": "c_052",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_052",
+          "text": "Вот опять. Ты пытаешься превратить всё в свою дурацкую игру."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_053",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_053",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Да блин.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_054",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_054",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я же не со зла."
+    },
+    {
+      "id": "c_055",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_055",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты чего такая серьёзная?"
+    },
+    {
+      "id": "c_056",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_056",
+          "text": "А мне не смешно. Вообще не смешно."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_057",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_057",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "...",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_058",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_058",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты реально на меня настолько обиделась?"
+    },
+    {
+      "id": "c_059",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_059",
+          "text": "Да."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_060",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_060",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Из-за Криса?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_061",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_061",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мы с тобой сколько лет дружим."
+    },
+    {
+      "id": "c_062",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_062",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А его ты знаешь две недели.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_063",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_063",
+          "text": "И за эти две недели он ни разу не поставил меня в неудобное положение намеренно."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_064",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_064",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Это ты к чему?"
+    },
+    {
+      "id": "c_065",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_065",
+          "text": "К тому, что ты постоянно делаешь что-то, что тебе весело, а потом остальные должны как-нибудь это пережить."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_066",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_066",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кэтрин, я всегда с тобой так общалась.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_067",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_067",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты никогда не говорила, что тебе это не нравится."
+    },
+    {
+      "id": "c_068",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_068",
+          "text": "Говорила. Ты называла меня заучкой, обиженкой или просто продолжала шутить."
+        }
+      ]
+    },
+    {
+      "id": "c_069",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_069",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну это же по-доброму!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_070",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_070",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я тебя люблю, дурочка."
+    },
+    {
+      "id": "c_071",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_071",
+          "text": "Я знаю. Но если ты можешь так легко отмахнуться от чувств человека, который тебе нравился, где гарантия, что завтра ты так же не поступишь со мной?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_072",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_072",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ЧЕГО?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_073",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_073",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты серьёзно сейчас сравниваешь себя с каким-то парнем?"
+    },
+    {
+      "id": "c_074",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_074",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты моя лучшая подруга!"
+    },
+    {
+      "id": "c_075",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_075",
+          "text": "И он был твоим парнем. Ему ты тоже говорила, что он тебе нравится."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_076",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_076",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Блядь, Кэт.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_077",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_077",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Это вообще разные вещи."
+    },
+    {
+      "id": "c_078",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_078",
+          "text": "Для меня не настолько разные."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_079",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_079",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты хочешь, чтобы я что сделала?"
+    },
+    {
+      "id": "c_080",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_080",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "На коленях перед ним извинилась?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_081",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_081",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Торжественно покаялась во всех грехах?"
+    },
+    {
+      "id": "c_082",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_082",
+          "text": "Я хочу, чтобы ты хотя бы один раз перестала отшучиваться и отнеслась к чужим чувствам серьёзно."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_083",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_083",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я пытаюсь.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_084",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_084",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Просто ты разговариваешь со мной так, будто я ужасный человек."
+    },
+    {
+      "id": "c_085",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_085",
+          "text": "Я не считаю тебя ужасным человеком. Но ты ведёшь себя как маленький ребёнок."
+        }
+      ]
+    },
+    {
+      "id": "c_086",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_086",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Спасибо.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_087",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_087",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Очень приятно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_088",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_088",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Люблю, когда лучшая подруга меня воспитывает."
+    },
+    {
+      "id": "c_089",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_089",
+          "text": "Именно так. Я больше не хочу тебя воспитывать."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_090",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_090",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "...",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_091",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_091",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Что это значит?"
+    },
+    {
+      "id": "c_092",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_092",
+          "text": "Я не хочу продолжать дружить вот так. Мне нужна подруга, которой я могу верить, а не человек, который всегда превращает всё неприятное в шутку."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_093",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_093",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кэт.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_094",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_094",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты же не серьёзно?"
+    },
+    {
+      "id": "c_095",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_095",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мы сейчас просто поругались.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_096",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_096",
+          "text": "Я серьёзно, Хлоя. Мне надо остановиться."
+        }
+      ]
+    },
+    {
+      "id": "c_097",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_097",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Вот значит как.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_098",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_098",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Из-за двух недель с каким-то парнем."
+    },
+    {
+      "id": "c_099",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_099",
+          "text": "Не из-за парня. Из-за того, как ты относишься к людям, которые тебя любят."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_100",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_100",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "...",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_101",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_101",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ладно."
+    },
+    {
+      "id": "c_102",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_102",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Если ты так обо мне думаешь, не буду навязываться.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_103",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_chloe_conflict_103",
+          "text": "Хорошо."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_104",
+      "type": "message",
+      "message_id": "m_club_three_taxi_chloe_conflict_104",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Пока, Кэт."
+    },
+    {
+      "id": "go_next",
+      "type": "goto_episode",
+      "target_episode_id": "club_three_taxi_new_friend"
+    }
+  ]
+}

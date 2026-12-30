@@ -1,0 +1,562 @@
+{
+  "id": "club_ex_alone_ending",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_001",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Привет, Кэтрин.",
+      "advance_minutes": 7063
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_002",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Извини, что беспокою."
+    },
+    {
+      "id": "c_003",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_003",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ты ещё общаешься с Хлоей?"
+    },
+    {
+      "id": "c_004",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_alone_ending_004",
+          "text": "А что случилось?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_005",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я ей в декабре книгу давал почитать.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_006",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Она сказала, что вернёт, и так и не вернула."
+    },
+    {
+      "id": "c_007",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_007",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я хотел бы её забрать."
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_008",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Но мои сообщения до неё теперь не доходят.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_009",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_009",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "По-моему, я у неё в чёрном списке."
+    },
+    {
+      "id": "c_010",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_alone_ending_010",
+          "text": "Добро пожаловать в клуб."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_011",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "..."
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_012",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Серьёзно?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_013",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_alone_ending_013",
+          "text": "Вполне."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_014",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И ты тоже?"
+    },
+    {
+      "id": "c_015",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_alone_ending_015",
+          "text": "Я, видимо, проявила недостаточно восторга по поводу её личной жизни."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_016",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "М-да.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_017",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_017",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Извини."
+    },
+    {
+      "id": "c_018",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_018",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я не думал, что вы из-за всего этого поссоритесь.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_019",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_alone_ending_019",
+          "text": "Не извиняйся. Мы же не из-за тебя поссорились."
+        }
+      ]
+    },
+    {
+      "id": "c_020",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_020",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Тогда, получается, у нас уже есть два участника.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_021",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_alone_ending_021",
+          "text": "Организуем клуб людей, недостойных внимания Хлои?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_022",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_022",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ахах."
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_023",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Почётное членство.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_024",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_024",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Вступительный взнос в виде одной невозвращённой книги."
+    },
+    {
+      "id": "c_025",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_alone_ending_025",
+          "text": "У тебя хотя бы только книга. У неё ещё моя кофточка лежит."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_026",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_026",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Тогда ты председатель.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_027",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_027",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "У тебя стаж больше."
+    },
+    {
+      "id": "c_028",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_alone_ending_028",
+          "text": "Очень сомнительный карьерный рост."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_029",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_029",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ахахаха.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_030",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Слушай, как думаешь, чем она сейчас занимается?"
+    },
+    {
+      "id": "c_031",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_alone_ending_031",
+          "text": "Либо выбирает себе нового парня, либо красит ногти."
+        }
+      ]
+    },
+    {
+      "id": "c_032",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_032",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А может, она делает и то и другое одновременно?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_033",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_alone_ending_033",
+          "text": "Не исключено. У неё развит навык многозадачности."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_034",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_034",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Тогда через неделю в нашем клубе будет пополнение.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_035",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_alone_ending_035",
+          "text": "Будем принимать новых членов по рекомендации двух действующих."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_036",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_036",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Порядок.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_037",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_037",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А если её новый парень знает, как добраться до моей книги?"
+    },
+    {
+      "id": "c_038",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_alone_ending_038",
+          "text": "Ему сразу почётное место в президиуме."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_039",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_039",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ахахахаха.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_040",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_040",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ладно. Видимо, придётся купить ещё один экземпляр."
+    },
+    {
+      "id": "c_041",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_alone_ending_041",
+          "text": "Мне жаль твою книжку."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_042",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_042",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мне жаль твою кофточку."
+    },
+    {
+      "id": "c_043",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_alone_ending_043",
+          "text": "Я её, если честно, не особо любила."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_044",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_044",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ну тогда считай, что удачно избавилась."
+    },
+    {
+      "id": "c_045",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_045",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Как ты вообще?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_046",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_alone_ending_046",
+          "text": "Нормально. Учусь. Дописала работу, которую тысячу лет откладывала."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_047",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_047",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Это здорово."
+    },
+    {
+      "id": "c_048",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_048",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я тоже наконец разобрался со своими хвостами.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_049",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_049",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Удивительно, сколько времени, оказывается, освобождается."
+    },
+    {
+      "id": "c_050",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_alone_ending_050",
+          "text": "Да. Я тоже заметила."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_051",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_051",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Рад, что у тебя всё хорошо.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_052",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_052",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ладно, не буду больше отвлекать."
+    },
+    {
+      "id": "c_053",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_alone_ending_053",
+          "text": "Удачи тебе, Крис."
+        }
+      ]
+    },
+    {
+      "id": "c_054",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_054",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И тебе, Кэтрин.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_055",
+      "type": "message",
+      "message_id": "m_club_ex_alone_ending_055",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Всего хорошего."
+    },
+    {
+      "id": "c_056",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_alone_ending_056",
+          "text": "Всего хорошего."
+        }
+      ],
+      "advance_minutes": 2
+    },
+    {
+      "id": "finish",
+      "type": "end_story"
+    }
+  ]
+}

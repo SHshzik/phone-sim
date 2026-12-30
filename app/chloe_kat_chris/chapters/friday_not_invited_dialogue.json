@@ -1,0 +1,158 @@
+{
+  "id": "friday_not_invited_dialogue",
+  "commands": [
+    {
+      "id": "c_032",
+      "type": "message",
+      "message_id": "m_friday_invitation_032",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Обожаю, когда ты не читаешь мне лекции.",
+      "advance_minutes": 4
+    },
+    {
+      "id": "c_033",
+      "type": "message",
+      "message_id": "m_friday_invitation_033",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Целую."
+    },
+    {
+      "id": "c_034",
+      "type": "message",
+      "message_id": "m_friday_invitation_034",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Слушай, не знаешь, как вывести красную помаду с белой сумочки?"
+    },
+    {
+      "id": "c_035",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_friday_invitation_035",
+          "text": "Нет, но можешь попробовать поискать в интернете."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_036",
+      "type": "message",
+      "message_id": "m_friday_invitation_036",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Так и знала, что ты не всесильна.",
+      "advance_minutes": 2
+    },
+    {
+      "id": "c_037",
+      "type": "message",
+      "message_id": "m_friday_invitation_037",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Разберусь."
+    },
+    {
+      "id": "c_048",
+      "type": "message",
+      "message_id": "m_friday_invitation_048",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "КЭТ",
+      "advance_minutes": 28
+    },
+    {
+      "id": "c_049",
+      "type": "message",
+      "message_id": "m_friday_invitation_049",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У меня появилась гениальная мысль."
+    },
+    {
+      "id": "c_050",
+      "type": "message",
+      "message_id": "m_friday_invitation_050",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Пойдём со мной?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_051",
+      "type": "message",
+      "message_id": "m_friday_invitation_051",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Вдвоём, как раньше."
+    },
+    {
+      "id": "c_052",
+      "type": "message",
+      "message_id": "m_friday_invitation_052",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я уже придумала, что ты наденешь."
+    },
+    {
+      "id": "c_053",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_friday_invitation_053",
+          "text": "Ты без моего ведома уже и гардероб мне распланировала?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_054",
+      "type": "message",
+      "message_id": "m_friday_invitation_054",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Разумеется."
+    },
+    {
+      "id": "c_055",
+      "type": "message",
+      "message_id": "m_friday_invitation_055",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Белую рубашку, ту чёрную юбку.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_056",
+      "type": "message",
+      "message_id": "m_friday_invitation_056",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Немножко моих блёсток."
+    },
+    {
+      "id": "c_057",
+      "type": "message",
+      "message_id": "m_friday_invitation_057",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Короче, детка, вылезай из своей берлоги."
+    },
+    {
+      "id": "wait_until_choice",
+      "type": "advance_time",
+      "minutes": 1
+    },
+    {
+      "id": "go_next",
+      "type": "goto_episode",
+      "target_episode_id": "friday_join_choice"
+    }
+  ]
+}

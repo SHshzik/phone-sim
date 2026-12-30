@@ -1,0 +1,943 @@
+{
+  "id": "club_girls_relationship_choice",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_001",
+          "text": "Добрый вечер. Не желаете ли сменить направление?"
+        }
+      ],
+      "advance_minutes": 24
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_002",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Добрый вечер."
+    },
+    {
+      "id": "c_003",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_003",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Простите, что?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_004",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_004",
+          "text": "Не планируете ли вы перепарковаться?"
+        }
+      ]
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_005",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Кэтрин?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_006",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "У тебя всё в порядке?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_007",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_007",
+          "text": "Вполне. Возможно, хотите сменить провайдера?"
+        }
+      ]
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_008",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я начинаю немного волноваться.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_009",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_009",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Это какой-то тест?"
+    },
+    {
+      "id": "c_010",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_010",
+          "text": "Мы проводим исследование удовлетворённости клиентов."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_011",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ахах."
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_012",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Тогда прошу уточнить предмет исследования.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_013",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_013",
+          "text": "Ваши отношения с Хлоей. Не рассматриваете ли вы переход на другой тариф?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_014",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "О господи."
+    },
+    {
+      "id": "c_015",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_015",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Это она придумала?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_016",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_016",
+          "text": "У нас с ней состоялся весьма продуктивный разговор."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_017",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_017",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не сомневаюсь."
+    },
+    {
+      "id": "c_018",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_018",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И что вы там решили?"
+    },
+    {
+      "id": "c_019",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_019",
+          "text": "Она предложила передарить тебя мне. Как одежду, которая ей не подошла."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_020",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_020",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "...",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_021",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ахахахаха."
+    },
+    {
+      "id": "c_022",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_022",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я так и знал.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_023",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я ведь сегодня даже не успел дома нормально раздеться."
+    },
+    {
+      "id": "c_024",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_024",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Уже оказывается, что меня выставили на вторичном рынке."
+    },
+    {
+      "id": "c_025",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_025",
+          "text": "Вам не нравится наше предложение?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_026",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_026",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я пока изучаю условия.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_027",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_027",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хотелось бы знать, сохраняется ли гарантия."
+    },
+    {
+      "id": "c_028",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_028",
+          "text": "Гарантия распространяется только на новые экземпляры."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_029",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_029",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Понятно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_030",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Тогда я, к сожалению, уже не прохожу."
+    },
+    {
+      "id": "c_031",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_031",
+          "text": "Зато можете выбрать другого провайдера без дополнительных комиссий."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_032",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_032",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Какое щедрое предложение."
+    },
+    {
+      "id": "c_033",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_033",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А у нового провайдера есть абонентская плата?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_034",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_034",
+          "text": "Чашка кофе в неделю."
+        }
+      ]
+    },
+    {
+      "id": "c_035",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_035",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хм.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_036",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_036",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Приемлемо."
+    },
+    {
+      "id": "c_037",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_037",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А нужно будет танцевать в ночных клубах?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_038",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_038",
+          "text": "Нет. Только периодически посещать книжные магазины."
+        }
+      ]
+    },
+    {
+      "id": "c_039",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_039",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я готов внимательно рассмотреть ваш тариф.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_040",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_040",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ахахахаха.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_041",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_041",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Боже, что мы вообще обсуждаем."
+    },
+    {
+      "id": "c_042",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_042",
+          "text": "Не знаю. Хлоя настояла, чтобы я у тебя спросила."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_043",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_043",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Передай ей, что я очень тронут её предпринимательскими способностями."
+    },
+    {
+      "id": "c_044",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_044",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хотя удивительно, что она решила меня отдать бесплатно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_045",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_045",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Могла бы хотя бы попробовать продать."
+    },
+    {
+      "id": "c_046",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_046",
+          "text": "Она ещё предлагала пользоваться тобой по очереди."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_047",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_047",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Гениально.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_048",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_048",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А выходные по предварительной записи?"
+    },
+    {
+      "id": "c_049",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_049",
+          "text": "Видимо."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_050",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_050",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ахахахахаха."
+    },
+    {
+      "id": "c_051",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_051",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я уже начинаю жалеть, что не добавил в договор пункт о запрете передачи третьим лицам.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_052",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_052",
+          "text": "Боюсь, нас никто не спрашивал о договоре."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_053",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_053",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Это меня и беспокоит."
+    },
+    {
+      "id": "c_054",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_054",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Как там вообще моя непосредственная девушка?"
+    },
+    {
+      "id": "c_055",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_055",
+          "text": "Сегодня в отличной форме. Ей не скучно."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_056",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_056",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Да, заметил.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_057",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_057",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Она написала мне вчера, что хочет на следующей неделе купить себе огромную рыбу-подушку.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_058",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_058",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не знаю, зачем."
+    },
+    {
+      "id": "c_059",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_059",
+          "text": "Затем, что это огромная рыба-подушка."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_060",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_060",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_061",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_061",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Действительно."
+    },
+    {
+      "id": "c_062",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_062",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Вопрос снят."
+    },
+    {
+      "id": "c_063",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_063",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ты, кстати, на следующий день после клуба ей суп оставила?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_064",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_064",
+          "text": "Да. И отмыла половину кухни."
+        }
+      ]
+    },
+    {
+      "id": "c_065",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_065",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Она мне писала, что ты у неё что-то спасла из холодильника.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_066",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_066",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А потом спрашивала, куда поставила соль."
+    },
+    {
+      "id": "c_067",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_067",
+          "text": "Соль стоит там же, где стояла последние два года."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_068",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_068",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хах.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_069",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_069",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Меня она вчера просила напомнить ей, где парковка возле торгового центра."
+    },
+    {
+      "id": "c_070",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_070",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хотя была там без меня."
+    },
+    {
+      "id": "c_071",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_071",
+          "text": "Она и мне регулярно пишет такие вещи."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_072",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_072",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я начинаю понимать, почему вы столько лет дружите.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_073",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_073",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Кажется, Хлоя нашла себе очень терпеливого взрослого."
+    },
+    {
+      "id": "c_074",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_074",
+          "text": "Не одна я теперь с этим мучаюсь."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_075",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_075",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Да.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_076",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_076",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Меня тоже завербовали."
+    },
+    {
+      "id": "c_077",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_077",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Иногда мне кажется, что наши отношения напоминают не свидания, а няньканье избалованной девочки."
+    },
+    {
+      "id": "c_078",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_078",
+          "text": "Поздравляю, Крис. У нас с тобой одна и та же проблема."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_079",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_079",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хахах.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_080",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_080",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Знаешь, самое смешное?"
+    },
+    {
+      "id": "c_081",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_081",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Она мне очень нравится.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_082",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_082",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Но не уверен, что мы действительно похожи на влюблённую пару."
+    },
+    {
+      "id": "c_083",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_083",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мне иногда кажется, что ей со мной просто удобно."
+    },
+    {
+      "id": "c_084",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_084",
+          "text": "Мне она тоже очень нравится. Но иногда я чувствую себя её опекуном."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_085",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_085",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Вот.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_086",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_086",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И я не хочу, чтобы мы постоянно выясняли, кто кого бросает, кому кто принадлежит."
+    },
+    {
+      "id": "c_087",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_087",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мне хочется, чтобы нам просто было хорошо.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_088",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_088",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А Хлоя, наверное, даже не подозревает, сколько мы с тобой о ней думаем."
+    },
+    {
+      "id": "c_089",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_relationship_choice_089",
+          "text": "Если узнает, потребует карманные деньги."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_090",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_090",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И мороженое перед сном.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_091",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_091",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И разрешение не мыть посуду."
+    },
+    {
+      "id": "c_092",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_092",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ахахахаха."
+    },
+    {
+      "id": "c_093",
+      "type": "message",
+      "message_id": "m_club_girls_relationship_choice_093",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Что же нам с ней делать, Кэтрин?"
+    },
+    {
+      "id": "c_094",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "advance_minutes": 1,
+      "options": [
+        {
+          "id": "friends",
+          "message_id": "m_club_girls_relationship_choice_094_friends",
+          "text": "Может, нам всем троим лучше просто дружить? Без этих вечных попыток кого-нибудь с кем-нибудь свести.",
+          "effects": [
+            {
+              "op": "set",
+              "variable_id": "club_girls_resolution",
+              "value": "friends"
+            }
+          ]
+        },
+        {
+          "id": "care_together",
+          "message_id": "m_club_girls_relationship_choice_094_care_together",
+          "text": "Может, нам с тобой объединить усилия и вместе заботиться об этой дурочке?",
+          "effects": [
+            {
+              "op": "set",
+              "variable_id": "club_girls_resolution",
+              "value": "care_together"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "route_resolution",
+      "type": "branch",
+      "condition": {
+        "variable_id": "club_girls_resolution",
+        "op": "eq",
+        "value": "friends"
+      },
+      "then_episode_id": "club_girls_friends_tbd",
+      "else_episode_id": "club_girls_care_together_tbd"
+    }
+  ]
+}

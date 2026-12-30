@@ -1,0 +1,17 @@
+[
+  {
+    "id": "kat",
+    "display_name": "Кэт",
+    "avatar_path": "portraits/kat.png"
+  },
+  {
+    "id": "chloe",
+    "display_name": "Хлоя",
+    "avatar_path": "portraits/chloe.png"
+  },
+  {
+    "id": "chris",
+    "display_name": "Крис",
+    "avatar_path": "portraits/chris.png"
+  }
+]

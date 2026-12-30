@@ -1,0 +1,442 @@
+{
+  "format_version": 1,
+  "id": "chloe_kat_chris",
+  "title": "Хлоя, Кэт и Крис",
+  "player_character_id": "kat",
+  "start_episode_id": "first_club_night",
+  "start_time": "21:03",
+  "initial_chat_ids": [
+    "chloe_kat"
+  ],
+  "files": {
+    "characters": "characters.json",
+    "chats": "chats.json",
+    "variables": "variables.json",
+    "media": "media.json",
+    "contacts": "contacts.json"
+  },
+  "chapters": [
+    {
+      "id": "chapter_first_club_night",
+      "episodes": [
+        {
+          "id": "first_club_night",
+          "file": "chapters/first_club_night.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_morning_after_club",
+      "episodes": [
+        {
+          "id": "morning_after_club",
+          "file": "chapters/morning_after_club.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_chloe_new_boyfriend",
+      "episodes": [
+        {
+          "id": "chloe_new_boyfriend",
+          "file": "chapters/chloe_new_boyfriend.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_chris_first_chat",
+      "episodes": [
+        {
+          "id": "chris_first_chat",
+          "file": "chapters/chris_first_chat.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_chloe_evening_revelation",
+      "episodes": [
+        {
+          "id": "chloe_evening_revelation",
+          "file": "chapters/chloe_evening_revelation.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_friday_invitation",
+      "episodes": [
+        {
+          "id": "friday_invitation",
+          "file": "chapters/friday_invitation.json"
+        },
+        {
+          "id": "friday_invited_dialogue",
+          "file": "chapters/friday_invited_dialogue.json"
+        },
+        {
+          "id": "friday_not_invited_dialogue",
+          "file": "chapters/friday_not_invited_dialogue.json"
+        },
+        {
+          "id": "friday_join_choice",
+          "file": "chapters/friday_join_choice.json"
+        },
+        {
+          "id": "friday_route_invited",
+          "file": "chapters/friday_route_invited.json"
+        },
+        {
+          "id": "friday_route_not_invited",
+          "file": "chapters/friday_route_not_invited.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_chloe_chris",
+      "episodes": [
+        {
+          "id": "club_chloe_chris",
+          "file": "chapters/club_chloe_chris.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_chloe_chris_morning",
+      "episodes": [
+        {
+          "id": "club_chloe_chris_morning",
+          "file": "chapters/club_chloe_chris_morning.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_chloe_chris_gallery",
+      "episodes": [
+        {
+          "id": "club_chloe_chris_gallery",
+          "file": "chapters/club_chloe_chris_gallery.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_chloe_chris_anniversary",
+      "episodes": [
+        {
+          "id": "club_chloe_chris_anniversary",
+          "file": "chapters/club_chloe_chris_anniversary.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_chloe_chris_final_choice",
+      "episodes": [
+        {
+          "id": "club_chloe_chris_final_choice",
+          "file": "chapters/club_chloe_chris_final_choice.json"
+        },
+        {
+          "id": "club_final_stop_dialogue",
+          "file": "chapters/club_final_stop_dialogue.json"
+        },
+        {
+          "id": "club_final_continue_dialogue",
+          "file": "chapters/club_final_continue_dialogue.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_chloe_chris_ending_friends",
+      "episodes": [
+        {
+          "id": "club_chloe_chris_ending_friends",
+          "file": "chapters/club_chloe_chris_ending_friends.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_poly_confession",
+      "episodes": [
+        {
+          "id": "club_poly_confession",
+          "file": "chapters/club_poly_confession.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_poly_movie",
+      "episodes": [
+        {
+          "id": "club_poly_movie",
+          "file": "chapters/club_poly_movie.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_poly_friday_invite",
+      "episodes": [
+        {
+          "id": "club_poly_friday_invite",
+          "file": "chapters/club_poly_friday_invite.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_poly_ending",
+      "episodes": [
+        {
+          "id": "club_poly_ending",
+          "file": "chapters/club_poly_ending.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_all_three",
+      "episodes": [
+        {
+          "id": "club_all_three",
+          "file": "chapters/club_all_three.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_three_discomfort",
+      "episodes": [
+        {
+          "id": "club_three_discomfort",
+          "file": "chapters/club_three_discomfort.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_three_chloe_consult",
+      "episodes": [
+        {
+          "id": "club_three_chloe_consult",
+          "file": "chapters/club_three_chloe_consult.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_three_breakup",
+      "episodes": [
+        {
+          "id": "club_three_breakup",
+          "file": "chapters/club_three_breakup.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_three_pickup_choice",
+      "episodes": [
+        {
+          "id": "club_three_pickup_choice",
+          "file": "chapters/club_three_pickup_choice.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_three_taxi_comfort",
+      "episodes": [
+        {
+          "id": "club_three_taxi_comfort",
+          "file": "chapters/club_three_taxi_comfort.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_three_taxi_chloe_conflict",
+      "episodes": [
+        {
+          "id": "club_three_taxi_chloe_conflict",
+          "file": "chapters/club_three_taxi_chloe_conflict.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_three_taxi_new_friend",
+      "episodes": [
+        {
+          "id": "club_three_taxi_new_friend",
+          "file": "chapters/club_three_taxi_new_friend.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_three_pickup_morning",
+      "episodes": [
+        {
+          "id": "club_three_pickup_morning",
+          "file": "chapters/club_three_pickup_morning.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_three_pickup_love",
+      "episodes": [
+        {
+          "id": "club_three_pickup_love",
+          "file": "chapters/club_three_pickup_love.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_girls",
+      "episodes": [
+        {
+          "id": "club_girls",
+          "file": "chapters/club_girls.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_girls_morning_after",
+      "episodes": [
+        {
+          "id": "club_girls_morning_after",
+          "file": "chapters/club_girls_morning_after.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_girls_gallery_invite",
+      "episodes": [
+        {
+          "id": "club_girls_gallery_invite",
+          "file": "chapters/club_girls_gallery_invite.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_girls_gallery_recap",
+      "episodes": [
+        {
+          "id": "club_girls_gallery_recap",
+          "file": "chapters/club_girls_gallery_recap.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_girls_relationship_choice",
+      "episodes": [
+        {
+          "id": "club_girls_relationship_choice",
+          "file": "chapters/club_girls_relationship_choice.json"
+        },
+        {
+          "id": "club_girls_friends_tbd",
+          "file": "chapters/club_girls_friends_tbd.json"
+        },
+        {
+          "id": "club_girls_care_together_tbd",
+          "file": "chapters/club_girls_care_together_tbd.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_girls_friends_ending",
+      "episodes": [
+        {
+          "id": "club_girls_friends_ending",
+          "file": "chapters/club_girls_friends_ending.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_girls_care_breakup",
+      "episodes": [
+        {
+          "id": "club_girls_care_breakup",
+          "file": "chapters/club_girls_care_breakup.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_girls_care_aquarium",
+      "episodes": [
+        {
+          "id": "club_girls_care_aquarium",
+          "file": "chapters/club_girls_care_aquarium.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_girls_care_ending",
+      "episodes": [
+        {
+          "id": "club_girls_care_ending",
+          "file": "chapters/club_girls_care_ending.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_chloe_ex",
+      "episodes": [
+        {
+          "id": "club_chloe_ex",
+          "file": "chapters/club_chloe_ex.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_ex_chris_worried",
+      "episodes": [
+        {
+          "id": "club_ex_chris_worried",
+          "file": "chapters/club_ex_chris_worried.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_ex_chloe_confession",
+      "episodes": [
+        {
+          "id": "club_ex_chloe_confession",
+          "file": "chapters/club_ex_chloe_confession.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_ex_chris_knows",
+      "episodes": [
+        {
+          "id": "club_ex_chris_knows",
+          "file": "chapters/club_ex_chris_knows.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_ex_friendship_choice",
+      "episodes": [
+        {
+          "id": "club_ex_friendship_choice",
+          "file": "chapters/club_ex_friendship_choice.json"
+        },
+        {
+          "id": "club_ex_keep_friendship",
+          "file": "chapters/club_ex_keep_friendship.json"
+        },
+        {
+          "id": "club_ex_cut_friendship",
+          "file": "chapters/club_ex_cut_friendship.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_ex_samsara",
+      "episodes": [
+        {
+          "id": "club_ex_samsara",
+          "file": "chapters/club_ex_samsara.json"
+        }
+      ]
+    },
+    {
+      "id": "chapter_club_ex_alone_ending",
+      "episodes": [
+        {
+          "id": "club_ex_alone_ending",
+          "file": "chapters/club_ex_alone_ending.json"
+        }
+      ]
+    }
+  ]
+}

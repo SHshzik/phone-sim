@@ -1,0 +1,16 @@
+{
+  "id": "friday_route_invited",
+  "commands": [
+    {
+      "id": "route_go",
+      "type": "branch",
+      "condition": {
+        "variable_id": "join_club",
+        "op": "eq",
+        "value": true
+      },
+      "then_episode_id": "club_all_three",
+      "else_episode_id": "club_chloe_chris"
+    }
+  ]
+}

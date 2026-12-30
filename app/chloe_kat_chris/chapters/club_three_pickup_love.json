@@ -1,0 +1,1166 @@
+{
+  "id": "club_three_pickup_love",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_001",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "КЭТРИН",
+      "advance_minutes": 167
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_002",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "КЭТРИН"
+    },
+    {
+      "id": "c_003",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_003",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "КЭТРИН"
+    },
+    {
+      "id": "c_004",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_004",
+          "text": "Да?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_005",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ТЫ В МАГАЗИНЕ ЕЩЁ?!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_006",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_006",
+          "text": "Уже иду обратно. А что?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_007",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_007",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ЧТО У МЕНЯ НА ШЕЕ"
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_008",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "БЛЯДЬ",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_009",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_009",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "📷 [Фотография в зеркале: Хлоя с широко раскрытыми глазами показывает несколько заметных красноватых засосов на шее]",
+      "media_id": "photo_club_three_pickup_love_01"
+    },
+    {
+      "id": "c_010",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_010",
+          "text": "О, ты наконец-то заметила."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_011",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ЧТО ЗНАЧИТ НАКОНЕЦ-ТО"
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_012",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ПОЧЕМУ ТЫ МНЕ НЕ СКАЗАЛА",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_013",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_013",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я ТОЛЬКО ЧТО КРИСУ ДВЕРЬ ОТКРЫЛА"
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_014",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ОН НА МЕНЯ ПОСМОТРЕЛ И ЗАРЖАЛ",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_015",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_015",
+          "text": "Ну, он уже в курсе."
+        }
+      ]
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_016",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ЧЕГО",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_017",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_017",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ЧЕГО ОН В КУРСЕ"
+    },
+    {
+      "id": "c_018",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_018",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ЧТО ПРОИЗОШЛО ВООБЩЕ",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_019",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_019",
+          "text": "Ты не помнишь толпу огромных качков с того самого дурацкого мема?"
+        }
+      ]
+    },
+    {
+      "id": "c_020",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_020",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "КАКУЮ ТОЛПУ",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_021",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "КЭТ БЛЯДЬ"
+    },
+    {
+      "id": "c_022",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_022",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я НЕ ПОМНЮ",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_023",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_023",
+          "text": "АХАХАХАХА."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_024",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_024",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "НЕ СМЕШНО",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_025",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_025",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У МЕНЯ ТУТ ШЕСТЬ ШТУК"
+    },
+    {
+      "id": "c_026",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_026",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ШЕСТЬ"
+    },
+    {
+      "id": "c_027",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_027",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ОЙ СЕМЬ",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_028",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_028",
+          "text": "Комары-мутанты. Завелись у меня в квартире."
+        }
+      ]
+    },
+    {
+      "id": "c_029",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_029",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "КЭТРИН",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_030",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ПРЕКРАТИ",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_031",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_031",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я ЩАС УМРУ"
+    },
+    {
+      "id": "c_032",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_032",
+          "text": "Зато суп поела?"
+        }
+      ]
+    },
+    {
+      "id": "c_033",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_033",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "НЕТ",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_034",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_034",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ТО ЕСТЬ ДА"
+    },
+    {
+      "id": "c_035",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_035",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я ЩАС НЕ ПРО СУП",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_036",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_036",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я СЕРЬЁЗНО СПРАШИВАЮ"
+    },
+    {
+      "id": "c_037",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_037",
+          "text": "Ладно. Вчера ты была в зюзю и пыталась ко мне лезть целоваться, пока я тебя домой тащила."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_038",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_038",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "О БОЖЕ",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_039",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_039",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "О ГОСПОДИ"
+    },
+    {
+      "id": "c_040",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_040",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "СКАЖИ ЧТО НЕТ",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_041",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_041",
+          "text": "Ещё ты рассказывала, что влюбилась в меня чуть ли не с первого курса университета."
+        }
+      ]
+    },
+    {
+      "id": "c_042",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_042",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "УМОЛЯЮ",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_043",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_043",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "УБЕЙ МЕНЯ"
+    },
+    {
+      "id": "c_044",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_044",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ЗАКОПАЙ ПОД ЯБЛОНЬКОЙ"
+    },
+    {
+      "id": "c_045",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_045",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "БЛЯЯЯЯЯ",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_046",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_046",
+          "text": "Я тогда уложила тебя спать. И мы договорились поговорить, когда протрезвеешь."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_047",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_047",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я помню что утром ты про это спросила.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_048",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_048",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И что я сказала, что правда тебя люблю."
+    },
+    {
+      "id": "c_049",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_049",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И потом..."
+    },
+    {
+      "id": "c_050",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_050",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Потом ты меня поцеловала.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_051",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_051",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "КЭТ"
+    },
+    {
+      "id": "c_052",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_052",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ТАК ЭТО ТЫ СДЕЛАЛА?!"
+    },
+    {
+      "id": "c_053",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_053",
+          "text": "Именно я."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_054",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_054",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "...",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_055",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_055",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я"
+    },
+    {
+      "id": "c_056",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_056",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ТЫ"
+    },
+    {
+      "id": "c_057",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_057",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я ЩАС",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_058",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_058",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "БЛЯДЬ"
+    },
+    {
+      "id": "c_059",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_059",
+          "text": "Ты же сама утром сказала, что не хочешь, чтобы я останавливалась."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_060",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_060",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ДА Я ПОМНЮ ЧТО МЫ ЦЕЛОВАЛИСЬ",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_061",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_061",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "НО ОТКУДА ИХ СТОЛЬКО"
+    },
+    {
+      "id": "c_062",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_062",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я ДУМАЛА У МЕНЯ МАКСИМУМ ОДИН"
+    },
+    {
+      "id": "c_063",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_063",
+          "text": "Значит, я немного увлеклась."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_064",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_064",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "НЕМНОГО?!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_065",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_065",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Божечки."
+    },
+    {
+      "id": "c_066",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_066",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кто ты такая.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_067",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_067",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Где моя Кэт."
+    },
+    {
+      "id": "c_068",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_068",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "МОЯ СТРОГАЯ МАЛЕНЬКАЯ КЭТРИН"
+    },
+    {
+      "id": "c_069",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_069",
+          "text": "Она тоже умеет целоваться. Как ни удивительно."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_070",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_070",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "...",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_071",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_071",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Уф."
+    },
+    {
+      "id": "c_072",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_072",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Уру."
+    },
+    {
+      "id": "c_073",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_073",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я сейчас наверное вся красная.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_074",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_074",
+          "text": "Какая ты сегодня скромная."
+        }
+      ]
+    },
+    {
+      "id": "c_075",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_075",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "НЕ ИЗДЕВАЙСЯ.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_076",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_076",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я даже не знаю куда глаза девать.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_077",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_077",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Подожди."
+    },
+    {
+      "id": "c_078",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_078",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "📷 [Фотография в зеркале: Хлоя в свитере с высоким горлом, натянутым почти до подбородка, с пунцовыми щеками]",
+      "media_id": "photo_club_three_pickup_love_02"
+    },
+    {
+      "id": "c_079",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_079",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Всё.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_080",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_080",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Проблема решена."
+    },
+    {
+      "id": "c_081",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_081",
+          "text": "Очень мило тебе идёт."
+        }
+      ]
+    },
+    {
+      "id": "c_082",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_082",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "😭",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_083",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_083",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я тебя очень люблю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_084",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_084",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Прям очень."
+    },
+    {
+      "id": "c_085",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_085",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И я не шучу сейчас."
+    },
+    {
+      "id": "c_086",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_086",
+          "text": "И я тебя люблю, Хлоя."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_087",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_087",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я ещё не привыкла к тому, что ты это говоришь не просто как подруга."
+    },
+    {
+      "id": "c_088",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_088",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У меня сердце колотится.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_089",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_089",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Крису, кстати, хочу нормально написать."
+    },
+    {
+      "id": "c_090",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_090",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Извиниться."
+    },
+    {
+      "id": "c_091",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_091",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он ни в чём не виноват.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_092",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_092",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И попросить остаться друзьями, если захочет."
+    },
+    {
+      "id": "c_093",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_093",
+          "text": "Ты умница. Мне кажется, он будет рад."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_094",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_094",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Эээ.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_095",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_095",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кэт."
+    },
+    {
+      "id": "c_096",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_096",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Можно ещё кое-что спросить?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_097",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_097",
+          "text": "Конечно."
+        }
+      ]
+    },
+    {
+      "id": "c_098",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_098",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мы типа встречаемся?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_099",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_099",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Или я опять напридумывала всякой херни?"
+    },
+    {
+      "id": "c_100",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_100",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я просто хочу знать."
+    },
+    {
+      "id": "c_101",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_101",
+          "text": "Встречаемся. До тех пор, пока ты не почувствуешь, что со мной тебе тоже нечем дышать."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_102",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_102",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "НЕТ.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_103",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_103",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "С тобой совсем другое, детка."
+    },
+    {
+      "id": "c_104",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_104",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я не собираюсь кидать тебя, как Криса."
+    },
+    {
+      "id": "c_105",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_105",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я с тобой рядом столько лет, что не представляю, как будет без тебя.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_106",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_106",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И я обещаю, если мне что-то не так, я сначала поговорю."
+    },
+    {
+      "id": "c_107",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_107",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Не убегу."
+    },
+    {
+      "id": "c_108",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_108",
+          "text": "Ловлю тебя на слове."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_109",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_109",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Лови.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_110",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_110",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Никуда не денусь."
+    },
+    {
+      "id": "c_111",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_111",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Хлоя прилипла навсегда."
+    },
+    {
+      "id": "c_112",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_112",
+          "text": "Я очень люблю свою придурошную девушку."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_113",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_113",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "...",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_114",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_114",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "😳"
+    },
+    {
+      "id": "c_115",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_115",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "😳😳😳",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_116",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_116",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "МОЮ ДЕВУШКУ"
+    },
+    {
+      "id": "c_117",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_117",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "БЛЯ"
+    },
+    {
+      "id": "c_118",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_118",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "МОЮ ДЕВУШКУ",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_119",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_119",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "❤️😭❤️"
+    },
+    {
+      "id": "c_120",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_120",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "КЭЭЭЭТ",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_121",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_121",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ВОЗВРАЩАЙСЯ УЖЕ ДОМОЙ"
+    },
+    {
+      "id": "c_122",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_122",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я ХОЧУ ОБНЯТЬ ТЕБЯ"
+    },
+    {
+      "id": "c_123",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_love_123",
+          "text": "Уже подхожу к дому."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_124",
+      "type": "message",
+      "message_id": "m_club_three_pickup_love_124",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "🥺💗💗💗",
+      "advance_minutes": 1
+    },
+    {
+      "id": "ending_time",
+      "type": "advance_time",
+      "minutes": 1
+    },
+    {
+      "id": "finish",
+      "type": "end_story"
+    }
+  ]
+}

@@ -1,0 +1,694 @@
+{
+  "id": "club_girls_care_breakup",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_001",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "КЭТ.",
+      "advance_minutes": 986
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_002",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я СВОБОДНА."
+    },
+    {
+      "id": "c_003",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_breakup_003",
+          "text": "Из тюрьмы выпустили?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_004",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_004",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ахахахаха."
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_005",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Детка моя ненаглядная.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_006",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мы с Крисом расстались."
+    },
+    {
+      "id": "c_007",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_007",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Можешь меня поздравить.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_008",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_breakup_008",
+          "text": "Великолепно. Не прошло и двух недель."
+        }
+      ]
+    },
+    {
+      "id": "c_009",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_009",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Да я сама в шоке.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_010",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_010",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мне казалось, что мы дольше встречаемся."
+    },
+    {
+      "id": "c_011",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_breakup_011",
+          "text": "У меня парней нет, а у тебя они появляются и тут же исчезают. Мы с тобой в одинаковом положении."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_012",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У меня хотя бы появляются!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_013",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_013",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А у тебя откуда они возьмутся?"
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_014",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Из учебника по маркетингу вылезут?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_015",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_breakup_015",
+          "text": "Лишняя пара рук для курсовой никогда не помешает."
+        }
+      ]
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_016",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Боже.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_017",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_017",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Всё. Я тебя выдам замуж.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_018",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_018",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Даже если придётся самой ходить и осматривать кандидатов."
+    },
+    {
+      "id": "c_019",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_breakup_019",
+          "text": "У тебя с осмотром кандидатов и так всё прекрасно."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_020",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_020",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ОЙ."
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_021",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ТЕБЕ.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_022",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_022",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "НАДО."
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_023",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ОТКРЫТЬ ЧАКРЫ."
+    },
+    {
+      "id": "c_024",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_breakup_024",
+          "text": "Все сразу?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_025",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_025",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Для начала хотя бы половину."
+    },
+    {
+      "id": "c_026",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_026",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Тебе просто надо быть чуть увереннее в себе.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_027",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_027",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты ведь такая красивая, когда перестаёшь хмуриться."
+    },
+    {
+      "id": "c_028",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_028",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Даже Крис это заметил.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_029",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_breakup_029",
+          "text": "Наш разговор вчера действительно пошёл на пользу, я смотрю."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_030",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ага!"
+    },
+    {
+      "id": "c_031",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_031",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он мне вчера всё рассказал."
+    },
+    {
+      "id": "c_032",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_032",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "В общем, мы поговорили.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_033",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_033",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Долго."
+    },
+    {
+      "id": "c_034",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_breakup_034",
+          "text": "И всё нормально?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_035",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_035",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Да."
+    },
+    {
+      "id": "c_036",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_036",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он хороший человек.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_037",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_037",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Просто с ним я всё время чувствовала, что рано или поздно мне придётся стать серьёзной взрослой тётенькой."
+    },
+    {
+      "id": "c_038",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_038",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А он, оказывается, тоже этого боялся.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_039",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_breakup_039",
+          "text": "Что ты станешь серьёзной тётенькой?"
+        }
+      ]
+    },
+    {
+      "id": "c_040",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_040",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Нет, что будет вечно ждать, пока я ей стану.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_041",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_041",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "АХАХАХА."
+    },
+    {
+      "id": "c_042",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_042",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мы даже посмеялись.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_043",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_breakup_043",
+          "text": "В кои-то веки ты всё сделала нормально."
+        }
+      ]
+    },
+    {
+      "id": "c_044",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_044",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Умничка я?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_045",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_breakup_045",
+          "text": "Умничка."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_046",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_046",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "🥺",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_047",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_047",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кстати!"
+    },
+    {
+      "id": "c_048",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_048",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Приходи сегодня вечером."
+    },
+    {
+      "id": "c_049",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_049",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Будем жрать пиццу в честь официального расторжения отношений.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_050",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_breakup_050",
+          "text": "Тебе бы только поразвлекаться. Это самый странный повод для вечеринки, который я слышала."
+        }
+      ]
+    },
+    {
+      "id": "c_051",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_051",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А что, мне теперь неделю грустить?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_052",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_052",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я лучше с вами посижу."
+    },
+    {
+      "id": "c_053",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_053",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Давно не было нормального вечера без танцев и без того, чтобы ты убежала домой учиться.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_054",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_054",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Возьмём вкусненького."
+    },
+    {
+      "id": "c_055",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_055",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "📷 [Скриншот меню доставки пиццы с несколькими отмеченными позициями]",
+      "media_id": "photo_club_girls_care_breakup_01"
+    },
+    {
+      "id": "c_056",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_breakup_056",
+          "text": "Приду, только если Крис тоже будет."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_057",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_057",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ОЙ.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_058",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_058",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ОЙ-ОЙ-ОЙ."
+    },
+    {
+      "id": "c_059",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_059",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "КАК МИЛО.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_060",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_breakup_060",
+          "text": "Я не собираюсь одна сидеть под твоими шуточками весь вечер."
+        }
+      ]
+    },
+    {
+      "id": "c_061",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_061",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Да-да, конечно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_062",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_062",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он будет, будет.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_063",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_063",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он вообще предложил всё это устроить у себя."
+    },
+    {
+      "id": "c_064",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_064",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У него диван больше."
+    },
+    {
+      "id": "c_065",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_breakup_065",
+          "text": "Тогда во сколько?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_066",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_066",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "В семь?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_067",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_067",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я захвачу что-нибудь вкусное к чаю."
+    },
+    {
+      "id": "c_068",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_breakup_068",
+          "text": "В семь буду."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_069",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_069",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Моя девочка.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_070",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_070",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Так и хочется тебя затискать.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_071",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_breakup_071",
+          "text": "Доживи до вечера."
+        }
+      ]
+    },
+    {
+      "id": "c_072",
+      "type": "message",
+      "message_id": "m_club_girls_care_breakup_072",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "❤️",
+      "advance_minutes": 1
+    },
+    {
+      "id": "finish",
+      "type": "goto_episode",
+      "target_episode_id": "club_girls_care_aquarium"
+    }
+  ]
+}

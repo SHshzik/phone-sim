@@ -1,0 +1,47 @@
+{
+  "id": "friday_join_choice",
+  "commands": [
+    {
+      "id": "c_058",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "go",
+          "message_id": "m_friday_invitation_058_go",
+          "text": "Ладно. Только не заставляй меня оставаться до утра.",
+          "effects": [
+            {
+              "op": "set",
+              "variable_id": "join_club",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "stay",
+          "message_id": "m_friday_invitation_058_stay",
+          "text": "Не сегодня, Хлоя. Мне и дома хорошо.",
+          "effects": [
+            {
+              "op": "set",
+              "variable_id": "join_club",
+              "value": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "route_invite_state",
+      "type": "branch",
+      "condition": {
+        "variable_id": "invite_chris",
+        "op": "eq",
+        "value": true
+      },
+      "then_episode_id": "friday_route_invited",
+      "else_episode_id": "friday_route_not_invited"
+    }
+  ]
+}

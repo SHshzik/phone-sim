@@ -1,0 +1,32 @@
+[
+  {
+    "id": "invite_chris",
+    "type": "boolean",
+    "initial_value": false
+  },
+  {
+    "id": "join_club",
+    "type": "boolean",
+    "initial_value": false
+  },
+  {
+    "id": "club_final_reaction",
+    "type": "string",
+    "initial_value": ""
+  },
+  {
+    "id": "club_breakup_support",
+    "type": "string",
+    "initial_value": ""
+  },
+  {
+    "id": "club_girls_resolution",
+    "type": "string",
+    "initial_value": ""
+  },
+  {
+    "id": "club_ex_resolution",
+    "type": "string",
+    "initial_value": ""
+  }
+]

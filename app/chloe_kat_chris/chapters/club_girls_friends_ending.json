@@ -1,0 +1,633 @@
+{
+  "id": "club_girls_friends_ending",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_001",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "СОЛНЫШКО.",
+      "advance_minutes": 985
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_002",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Поздравь меня!!!"
+    },
+    {
+      "id": "c_003",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_ending_003",
+          "text": "С чем на этот раз?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_004",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_004",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мы с Крисом официально остались друзьями."
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_005",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Возможно, с некоторыми привилегиями.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_006",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мы ещё не обсуждали привилегии."
+    },
+    {
+      "id": "c_007",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_ending_007",
+          "text": "Ну надо же. Ты ничем не лучше меня."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_008",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Это ещё почему?"
+    },
+    {
+      "id": "c_009",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_ending_009",
+          "text": "У меня парни не появляются, а у тебя появляются и тут же исчезают. Результат одинаковый."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_010",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_010",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "НЕПРАВДА.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_011",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У меня хотя бы есть шанс."
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_012",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У тебя его вообще нет!"
+    },
+    {
+      "id": "c_013",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_013",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты последний раз знакомилась с парнем, когда у вас преподаватель делил группу на команды.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_014",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_ending_014",
+          "text": "И он до сих пор должен мне свою часть презентации."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_015",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_015",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "😭"
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_016",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Детка, ты безнадёжна.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_017",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_017",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Всё. Пока не выдам тебя замуж, своей личной жизнью заниматься не буду."
+    },
+    {
+      "id": "c_018",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_ending_018",
+          "text": "В таком случае поздравляю тебя с безбрачием."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_019",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_019",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ахахахахахаха.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_020",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_020",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я тебе даже платье выберу."
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_021",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Не бойся."
+    },
+    {
+      "id": "c_022",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_ending_022",
+          "text": "Вот этого я как раз и боюсь."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_023",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Предлагаю тебе сначала найти жениха, а потом уже возникать по поводу платья.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_024",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_ending_024",
+          "text": "Хлоя, о чём вы с Крисом договорились?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_025",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_025",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А."
+    },
+    {
+      "id": "c_026",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_026",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну, мы вчера с ним нормально поговорили.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_027",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_027",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он такой серьёзный сидел, будто сейчас будет увольнять меня с работы."
+    },
+    {
+      "id": "c_028",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_028",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А потом я ему сказала, что сама об этом думала.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_029",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_029",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он так обрадовался, блин."
+    },
+    {
+      "id": "c_030",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_ending_030",
+          "text": "Вот и славно. Никто не обиделся?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_031",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_031",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Неа."
+    },
+    {
+      "id": "c_032",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_032",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Только мне теперь своё полотенце от него забирать надо.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_033",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_033",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Но он сказал, что может его оставить на случай, если я снова пролью на себя что-нибудь у него дома."
+    },
+    {
+      "id": "c_034",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_ending_034",
+          "text": "Мудрый человек."
+        }
+      ]
+    },
+    {
+      "id": "c_035",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_035",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И знаешь чего он ещё предложил?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_036",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_036",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Отпраздновать.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_037",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_ending_037",
+          "text": "Что?"
+        }
+      ]
+    },
+    {
+      "id": "c_038",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_038",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "То, что мы остались друзьями.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_039",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_ending_039",
+          "text": "АХАХАХА. Только вы двое могли придумать отпраздновать что-то подобное."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_040",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_040",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну а чего!"
+    },
+    {
+      "id": "c_041",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_041",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Зато у нас теперь никакой драмы.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_042",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_042",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Так что сегодня у нас вечеринка."
+    },
+    {
+      "id": "c_043",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_043",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Будешь третьей на празднике развода?"
+    },
+    {
+      "id": "c_044",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_ending_044",
+          "text": "Вы даже не были женаты."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_045",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_045",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Не порти мне повод.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_046",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_046",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Закажем пиццу."
+    },
+    {
+      "id": "c_047",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_047",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я даже помню, какую ты любишь."
+    },
+    {
+      "id": "c_048",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_048",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "📷 [Скриншот корзины доставки: три пиццы, среди них пицца с грибами и ветчиной]",
+      "advance_minutes": 1,
+      "media_id": "photo_club_girls_friends_ending_01"
+    },
+    {
+      "id": "c_049",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_049",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И досмотрим тот сериал, где тётка отравила мужа."
+    },
+    {
+      "id": "c_050",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_ending_050",
+          "text": "Прекрасный выбор на вечер в честь расставания."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_051",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_051",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ДА?"
+    },
+    {
+      "id": "c_052",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_052",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я знала, что ты оценишь.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_053",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_053",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну так что, будешь?"
+    },
+    {
+      "id": "c_054",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_ending_054",
+          "text": "Буду. А то я вас одних оставлю, и вы опять начнёте встречаться."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_055",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_055",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ахахахахаха."
+    },
+    {
+      "id": "c_056",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_056",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кэтрин, ты наша спасительница.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_057",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_ending_057",
+          "text": "Кто-то же должен уберечь вас обоих от опрометчивых поступков."
+        }
+      ]
+    },
+    {
+      "id": "c_058",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_058",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У меня будет самая красивая и самая злая подружка на свете.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_059",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_059",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А ещё самый спокойный друг на свете.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_060",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_060",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Как мне с вами повезло."
+    },
+    {
+      "id": "c_061",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_ending_061",
+          "text": "Только ради этого не заказывай четвёртую пиццу."
+        }
+      ]
+    },
+    {
+      "id": "c_062",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_062",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Поздно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_063",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_063",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я ТЕБЯ ЛЮБЛЮ.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_064",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_ending_064",
+          "text": "Я вас тоже люблю, придурки."
+        }
+      ]
+    },
+    {
+      "id": "c_065",
+      "type": "message",
+      "message_id": "m_club_girls_friends_ending_065",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "❤️❤️❤️",
+      "advance_minutes": 1
+    },
+    {
+      "id": "finish",
+      "type": "end_story"
+    }
+  ]
+}

@@ -1,0 +1,632 @@
+{
+  "id": "club_girls_care_ending",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_001",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кэт.",
+      "advance_minutes": 613
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_002",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "КЭТ."
+    },
+    {
+      "id": "c_003",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_003",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кэтрин."
+    },
+    {
+      "id": "c_004",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_004",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Катерина.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_005",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Миссис Крис."
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_006",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты живая там?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_007",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_007",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Как рыбки?"
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_008",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Как медузки?"
+    },
+    {
+      "id": "c_009",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_009",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Как мой красивый бывший?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_010",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_010",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Как ваши ручки?"
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_011",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Вы за ручки держались?"
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_012",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ДЕТКА."
+    },
+    {
+      "id": "c_013",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_013",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну ответь мне.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_014",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я уже всю квартиру пропылесосила, пока ждала."
+    },
+    {
+      "id": "c_015",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_015",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Настолько я волнуюсь.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_016",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Даже под диваном."
+    },
+    {
+      "id": "c_017",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_ending_017",
+          "text": "Отстань, противная."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_018",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_018",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "О!"
+    },
+    {
+      "id": "c_019",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_019",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ЖИВАЯ.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_020",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_020",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И ЗЛАЯ."
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_021",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Это мой любимый вид Кэтрин."
+    },
+    {
+      "id": "c_022",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_022",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну расскажи мне хоть что-нибудь.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_023",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мне что, самой всё додумывать?"
+    },
+    {
+      "id": "c_024",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_024",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я уже много чего додумала."
+    },
+    {
+      "id": "c_025",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_ending_025",
+          "text": "Не сомневаюсь."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_026",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_026",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "📷 [Мем: кот с широко раскрытыми глазами выглядывает из-за двери, подпись «Ну что там?»]",
+      "advance_minutes": 1,
+      "media_id": "photo_club_girls_care_ending_01"
+    },
+    {
+      "id": "c_027",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_027",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Вот это я."
+    },
+    {
+      "id": "c_028",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_028",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "📷 [Картинка: два котёнка сидят вплотную друг к другу, их хвосты складываются в сердечко]",
+      "advance_minutes": 1,
+      "media_id": "photo_club_girls_care_ending_02"
+    },
+    {
+      "id": "c_029",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_029",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А вот это вы."
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_030",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "📷 [Мем: третий кот с возмущённой мордой сидит перед закрытой дверью]",
+      "media_id": "photo_club_girls_care_ending_03"
+    },
+    {
+      "id": "c_031",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_031",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А вот это снова я.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_032",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_ending_032",
+          "text": "Я сейчас отключу уведомления."
+        }
+      ]
+    },
+    {
+      "id": "c_033",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_033",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ТОЛЬКО НЕ ЭТО.",
+      "advance_minutes": 2
+    },
+    {
+      "id": "c_034",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_034",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я тут, между прочим, пожертвовала собственными отношениями ради твоего счастья."
+    },
+    {
+      "id": "c_035",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_035",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А ты не хочешь даже предоставить мне краткий отчёт."
+    },
+    {
+      "id": "c_036",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_036",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Сколько поцелуев?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_037",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_037",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Куда поцеловал?"
+    },
+    {
+      "id": "c_038",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_038",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А ты его?"
+    },
+    {
+      "id": "c_039",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_039",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мне обращаться к тебе теперь на вы?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_040",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_040",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "📷 [Картинка: рыжий кот с сердечками вокруг головы]",
+      "media_id": "photo_club_girls_care_ending_04"
+    },
+    {
+      "id": "c_041",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_041",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "КЭЭЭЭЭЭЭТ.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_042",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_042",
+      "chat_id": "chloe_kat",
+      "sender_id": "kat",
+      "text": "Он сам разрешил это тебе показать. 📷 [Фотография: Крис сидит на диване в расстёгнутой у ворота рубашке, на шее заметен засос; он смущённо улыбается]",
+      "media_id": "photo_club_girls_care_ending_05"
+    },
+    {
+      "id": "c_043",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_043",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "...",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_044",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_044",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ААААААААААААААААААА."
+    },
+    {
+      "id": "c_045",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_045",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "КЭТРИН???",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_046",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_046",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "КЭТРИН."
+    },
+    {
+      "id": "c_047",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_047",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ЭТО ТЫ?"
+    },
+    {
+      "id": "c_048",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_048",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ТО ЕСТЬ ЭТО ТЫ СДЕЛАЛА?"
+    },
+    {
+      "id": "c_049",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_049",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Моя маленькая тихая девочка!!!!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_050",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_050",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "АХАХАХАХАХА."
+    },
+    {
+      "id": "c_051",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_051",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Так вот что вам там рыбки нашептали.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_052",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_ending_052",
+          "text": "Поимей совесть, Хлоя. Мне и так неловко."
+        }
+      ]
+    },
+    {
+      "id": "c_053",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_053",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Прости.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_054",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_054",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Прости-прости."
+    },
+    {
+      "id": "c_055",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_055",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я просто так рада.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_056",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_056",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я даже не верила, что ты в итоге действительно решишься."
+    },
+    {
+      "id": "c_057",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_057",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он тебе правда нравится?"
+    },
+    {
+      "id": "c_058",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_ending_058",
+          "text": "Очень."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_059",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_059",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "🥺🥺🥺",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_060",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_060",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Солнышко моё."
+    },
+    {
+      "id": "c_061",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_061",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мне так хочется тебя обнять."
+    },
+    {
+      "id": "c_062",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_ending_062",
+          "text": "Обнимешь как-нибудь завтра."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_063",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_063",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Хорошо.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_064",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_064",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Не буду больше вас доставать."
+    },
+    {
+      "id": "c_065",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_065",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Серьёзно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_066",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_066",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я очень рада за вас обоих."
+    },
+    {
+      "id": "c_067",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_067",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А болтать будем завтра."
+    },
+    {
+      "id": "c_068",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_ending_068",
+          "text": "Спасибо, Хлоя. Люблю тебя."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_069",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_069",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И Я ТЕБЯ.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_070",
+      "type": "message",
+      "message_id": "m_club_girls_care_ending_070",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "❤️"
+    },
+    {
+      "id": "finish",
+      "type": "end_story"
+    }
+  ]
+}

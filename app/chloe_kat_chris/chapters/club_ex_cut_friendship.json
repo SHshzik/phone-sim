@@ -1,0 +1,235 @@
+{
+  "id": "club_ex_cut_friendship",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_ex_cut_friendship_001",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ЧТО?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_ex_cut_friendship_002",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты серьёзно сейчас?"
+    },
+    {
+      "id": "c_003",
+      "type": "message",
+      "message_id": "m_club_ex_cut_friendship_003",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Из-за КРИСА?"
+    },
+    {
+      "id": "c_004",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_cut_friendship_004",
+          "text": "Не только из-за него. Из-за того, как ты себя повела."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_ex_cut_friendship_005",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Это был МОЙ парень.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_ex_cut_friendship_006",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Не твой."
+    },
+    {
+      "id": "c_007",
+      "type": "message",
+      "message_id": "m_club_ex_cut_friendship_007",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мой."
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_club_ex_cut_friendship_008",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Что хочу, то с ним и делаю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_009",
+      "type": "message",
+      "message_id": "m_club_ex_cut_friendship_009",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Тебя вообще никто не спрашивал."
+    },
+    {
+      "id": "c_010",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_cut_friendship_010",
+          "text": "Вот именно с таким отношением ты мне и даром не нужна."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_club_ex_cut_friendship_011",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Охуеть."
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_ex_cut_friendship_012",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Просто охуеть.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_013",
+      "type": "message",
+      "message_id": "m_club_ex_cut_friendship_013",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Сколько лет мы с тобой дружим?"
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_club_ex_cut_friendship_014",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А ты теперь из-за какого-то мужика мне это пишешь?"
+    },
+    {
+      "id": "c_015",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_cut_friendship_015",
+          "text": "Ты сама не понимаешь, что сейчас говоришь."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_ex_cut_friendship_016",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Зато ты всё прекрасно понимаешь, да?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_017",
+      "type": "message",
+      "message_id": "m_club_ex_cut_friendship_017",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Вечно ты такая правильная."
+    },
+    {
+      "id": "c_018",
+      "type": "message",
+      "message_id": "m_club_ex_cut_friendship_018",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Все вокруг идиоты, одна ты святая.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_019",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_cut_friendship_019",
+          "text": "Ты могла хотя бы один раз просто признать, что поступила плохо. Без попыток свалить вину на всех остальных."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_020",
+      "type": "message",
+      "message_id": "m_club_ex_cut_friendship_020",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ДА ПОШЛА ТЫ."
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_club_ex_cut_friendship_021",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мне такая подруга тоже нахрен не нужна."
+    },
+    {
+      "id": "c_022",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_cut_friendship_022",
+          "text": "Хорошо, Хлоя. Тогда на этом всё."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_club_ex_cut_friendship_023",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ДА.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_024",
+      "type": "message",
+      "message_id": "m_club_ex_cut_friendship_024",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "⛔ [Системное сообщение: Хлоя заблокировала вас.]",
+      "advance_minutes": 1
+    },
+    {
+      "id": "finish",
+      "type": "goto_episode",
+      "target_episode_id": "club_ex_alone_ending"
+    }
+  ]
+}

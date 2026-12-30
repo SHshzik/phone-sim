@@ -1,0 +1,30 @@
+[
+  {
+    "id": "chloe",
+    "character_id": "chloe",
+    "description": "Подруга Кэт.",
+    "initially_available": true,
+    "links": [
+      {
+        "id": "talk",
+        "type": "chat",
+        "chat_id": "chloe_kat",
+        "initially_revealed": true
+      }
+    ]
+  },
+  {
+    "id": "chris",
+    "character_id": "chris",
+    "description": "Знакомый Хлои.",
+    "initially_available": false,
+    "links": [
+      {
+        "id": "talk",
+        "type": "chat",
+        "chat_id": "chris_kat",
+        "initially_revealed": true
+      }
+    ]
+  }
+]

@@ -1,0 +1,800 @@
+{
+  "id": "club_girls_gallery_recap",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_001",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ДЕТКА.",
+      "advance_minutes": 1533
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_002",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Вы там уже закончили восхищаться квадратиками и треугольничками?"
+    },
+    {
+      "id": "c_003",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_recap_003",
+          "text": "Ты даже не представляешь, сколько сегодня красивого увидела."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_004",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_004",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ОГО."
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_005",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А вот это мне нравится.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_006",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты прям довольная."
+    },
+    {
+      "id": "c_007",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_recap_007",
+          "text": "Да. Выставка была замечательная."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_008",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ЭЭЭ."
+    },
+    {
+      "id": "c_009",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_009",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А что там было-то?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_010",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_010",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты мне хоть расскажи."
+    },
+    {
+      "id": "c_011",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_recap_011",
+          "text": "Не только картины. Там был целый зал с фотографиями города ночью. Очень атмосферный."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_012",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ночные огоньки?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_013",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_013",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Вот это я люблю."
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_014",
+      "chat_id": "chloe_kat",
+      "sender_id": "kat",
+      "text": "Да. И ещё несколько очень интересных картин. 📷 [Фотография: просторный зал галереи, на стене несколько ярких городских пейзажей]",
+      "advance_minutes": 1,
+      "media_id": "photo_club_girls_gallery_recap_01"
+    },
+    {
+      "id": "c_015",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_015",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "УХ ТЫ."
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_016",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Это и правда красивенько.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_017",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_017",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А этот красный домик зачем такой перекошенный?"
+    },
+    {
+      "id": "c_018",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_recap_018",
+          "text": "Это не домик. Там перспективой играют."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_019",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_019",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ой.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_020",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_020",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ладно, не умничай."
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_021",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И как вам с Крисом?"
+    },
+    {
+      "id": "c_022",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_recap_022",
+          "text": "Хорошо. Мы после выставки ещё в кафе зашли."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_023",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я так и знала.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_024",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_024",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Вам бы вообще вместе встречаться."
+    },
+    {
+      "id": "c_025",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_025",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Два интеллектуала.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_026",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_recap_026",
+          "text": "Снова ты за старое."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_027",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_027",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну а чего?"
+    },
+    {
+      "id": "c_028",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_028",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он мне с таким восторгом на прошлой неделе рассказывал про галерею.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_029",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_029",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А я на третьем предложении уже думала о картошке фри."
+    },
+    {
+      "id": "c_030",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_recap_030",
+          "text": "Прекрасно."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_031",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_031",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Представляешь, я бы там рядом с вами зевала."
+    },
+    {
+      "id": "c_032",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_032",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И ныла, что хочу поесть.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_033",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_033",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А вы бы всё равно нашли что-нибудь обсудить."
+    },
+    {
+      "id": "c_034",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_recap_034",
+          "text": "Кстати, он тоже любит спорить о том, что имел в виду автор."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_035",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_035",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "БОЖЕ."
+    },
+    {
+      "id": "c_036",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_036",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Да вы идеальная парочка.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_037",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_037",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну что, примешь?"
+    },
+    {
+      "id": "c_038",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_recap_038",
+          "text": "Что?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_039",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_039",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Криса.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_040",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_040",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "В хорошие заботливые руки."
+    },
+    {
+      "id": "c_041",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_recap_041",
+          "text": "Хлоя, ты вечно отдаёшь мне одежду, которая тебе не подошла. Теперь ещё и парня передариваешь."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_042",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_042",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "АХАХАХАХАХА.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_043",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_043",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну он же хороший!"
+    },
+    {
+      "id": "c_044",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_044",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Состояние почти новое."
+    },
+    {
+      "id": "c_045",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_045",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ни одной царапинки.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_046",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_recap_046",
+          "text": "Ты сейчас договоришься, и он тебя сам на доску объявлений выставит."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_047",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_047",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ОЙ."
+    },
+    {
+      "id": "c_048",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_048",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Можно, в принципе, не передаривать.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_049",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_049",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А пользоваться по очереди."
+    },
+    {
+      "id": "c_050",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_050",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Как наше красивое синее платье."
+    },
+    {
+      "id": "c_051",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_051",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Помнишь?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_052",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_recap_052",
+          "text": "То самое, у которого на мне вечно висел лиф?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_053",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_053",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Зато на мне отлично сидело."
+    },
+    {
+      "id": "c_054",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_recap_054",
+          "text": "Вот и с твоим парнем может оказаться та же проблема."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_055",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_055",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "АХАХАХАХАХА."
+    },
+    {
+      "id": "c_056",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_056",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ГОСПОДИ.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_057",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_057",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я ЧУТЬ НЕ ПОДАВИЛАСЬ ЧАЕМ."
+    },
+    {
+      "id": "c_058",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_058",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты вообще когда стала такой смешной?"
+    },
+    {
+      "id": "c_059",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_recap_059",
+          "text": "Пообщалась с тобой."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_060",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_060",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Уже начала благотворно влиять на твоё развитие.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_061",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_061",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Наконец-то."
+    },
+    {
+      "id": "c_062",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_062",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А давай у самого Криса спросим?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_063",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_recap_063",
+          "text": "О чём?"
+        }
+      ]
+    },
+    {
+      "id": "c_064",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_064",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Устроит ли его такой вариант.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_065",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_065",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А то сидим тут, обсуждаем, а человек без права голоса."
+    },
+    {
+      "id": "c_066",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_recap_066",
+          "text": "Он пошлёт нас обеих."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_067",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_067",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Возможно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_068",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_068",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Но мне интересно, как он отреагирует."
+    },
+    {
+      "id": "c_069",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_069",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Напиши ему."
+    },
+    {
+      "id": "c_070",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_recap_070",
+          "text": "Что написать? Здравствуйте, не хотите ли поменять владельца?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_071",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_071",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ДА.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_072",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_072",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "АХАХАХАХА."
+    },
+    {
+      "id": "c_073",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_073",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Только не говори, что это я придумала."
+    },
+    {
+      "id": "c_074",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_recap_074",
+          "text": "Как будто он не догадается."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_075",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_075",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну пожалуйста.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_076",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_076",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Хочу потом услышать его ответ."
+    },
+    {
+      "id": "c_077",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_recap_077",
+          "text": "Ладно, уговорила."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_078",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_078",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "УРУРУРУ."
+    },
+    {
+      "id": "c_079",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_079",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я тебя обожаю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_080",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_080",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Моя самая любимая сообщница."
+    },
+    {
+      "id": "c_081",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_gallery_recap_081",
+          "text": "Мы обе однажды получим по заслугам."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_082",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_082",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Зато весело.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_083",
+      "type": "message",
+      "message_id": "m_club_girls_gallery_recap_083",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ЦЕЛУЮ."
+    },
+    {
+      "id": "go_next",
+      "type": "goto_episode",
+      "target_episode_id": "club_girls_relationship_choice"
+    }
+  ]
+}

@@ -1,0 +1,757 @@
+{
+  "id": "club_ex_chris_worried",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_001",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Привет, Кэтрин.",
+      "advance_minutes": 587
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_002",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Извини, что так рано беспокою."
+    },
+    {
+      "id": "c_003",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_003",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ты случайно не знаешь, где Хлоя?"
+    },
+    {
+      "id": "c_004",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chris_worried_004",
+          "text": "Привет. А что случилось?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_005",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я ей с утра пишу, она не отвечает.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_006",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Звонил два раза."
+    },
+    {
+      "id": "c_007",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_007",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ничего."
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_008",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "У неё телефон, что ли, разрядился?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_009",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chris_worried_009",
+          "text": "Она вчера была в клубе. Наверное, спит."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_010",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_010",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "В клубе?"
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_011",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Понятно."
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_012",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я почему-то думал, что она дома.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_013",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chris_worried_013",
+          "text": "Она по пятницам обычно туда ходит."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_014",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Да, я помню."
+    },
+    {
+      "id": "c_015",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_015",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Просто мы вчера с ней разговаривали, она ничего не сказала.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_016",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ты тоже с ней ходила?"
+    },
+    {
+      "id": "c_017",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chris_worried_017",
+          "text": "Нет, я дома занималась."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_018",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_018",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А."
+    },
+    {
+      "id": "c_019",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_019",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Извини.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_020",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_020",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я просто подумал, что она, может быть, у тебя ночует."
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_021",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Или вы куда-нибудь вместе поехали."
+    },
+    {
+      "id": "c_022",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chris_worried_022",
+          "text": "Крис, это Хлоя. Она могла поставить телефон на беззвучный и забыть, что он существует."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_023",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Да, наверное.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_024",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_024",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Последнее моё сообщение она даже не прочитала.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_025",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_025",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я уже начинаю придумывать всякую ерунду."
+    },
+    {
+      "id": "c_026",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chris_worried_026",
+          "text": "Не придумывай. Дай ей выспаться."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_027",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_027",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хорошо.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_028",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_028",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ты мне скажешь, если она тебе напишет?"
+    },
+    {
+      "id": "c_029",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chris_worried_029",
+          "text": "Если она мне ответит, скажу, чтобы связалась с тобой."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_030",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Спасибо."
+    },
+    {
+      "id": "c_031",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_031",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Извини, я просто не очень понимаю, что происходит.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_032",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_032",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мы вроде договорились на сегодня пообедать вместе."
+    },
+    {
+      "id": "c_033",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_033",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А у меня теперь такое ощущение, что я опять что-то не так понял."
+    },
+    {
+      "id": "c_034",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chris_worried_034",
+          "text": "Может, забыла. У неё бывает и похуже."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_035",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_035",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Это не слишком обнадёживает.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_036",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chris_worried_036",
+          "text": "Зато честно."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_037",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_037",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Кэтрин, можно я спрошу тебя кое о чём?"
+    },
+    {
+      "id": "c_038",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_038",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Только не воспринимай это как жалобу на твою подругу.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_039",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chris_worried_039",
+          "text": "Спрашивай."
+        }
+      ]
+    },
+    {
+      "id": "c_040",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_040",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ты ведь её очень давно знаешь.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_041",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_041",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мне как в таких случаях вообще себя вести?"
+    },
+    {
+      "id": "c_042",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_042",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мне не хочется её контролировать.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_043",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_043",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не хочется названивать ей по десять раз и спрашивать, где она и с кем."
+    },
+    {
+      "id": "c_044",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_044",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Но я же не могу каждый раз просто сидеть и гадать, ждать её или нет."
+    },
+    {
+      "id": "c_045",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chris_worried_045",
+          "text": "Не можешь."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_046",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_046",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ну вот.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_047",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_047",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Она иногда сама предлагает встретиться, а потом забывает, что предложила."
+    },
+    {
+      "id": "c_048",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_048",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я ей напоминаю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_049",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_049",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Она такая: ой, а я уже с девочками договорилась."
+    },
+    {
+      "id": "c_050",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_050",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И я вроде бы не хочу ругаться из-за мелочей.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_051",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chris_worried_051",
+          "text": "Ты с ней об этом говорил?"
+        }
+      ]
+    },
+    {
+      "id": "c_052",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_052",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Пытался.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_053",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_053",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Она обнимает меня, говорит, что я самый замечательный на свете."
+    },
+    {
+      "id": "c_054",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_054",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И дальше всё повторяется.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_055",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chris_worried_055",
+          "text": "Да. Узнаю свою Хлою."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_056",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_056",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А тебя это не раздражает?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_057",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chris_worried_057",
+          "text": "Раздражает. Но я с ней не встречаюсь, Крис."
+        }
+      ]
+    },
+    {
+      "id": "c_058",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_058",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Вот я и не понимаю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_059",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_059",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Может, я слишком многого от неё хочу."
+    },
+    {
+      "id": "c_060",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_060",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хотя мне казалось, что это довольно обычные вещи.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_061",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chris_worried_061",
+          "text": "Нет, ты просто хочешь не совсем того, чего хочет она."
+        }
+      ]
+    },
+    {
+      "id": "c_062",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_062",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Думаешь?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_063",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chris_worried_063",
+          "text": "Слушай, я очень люблю Хлою. Но если честно, она не лучшая пара для человека вроде тебя."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_064",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_064",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хм."
+    },
+    {
+      "id": "c_065",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_065",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не ожидал, что ты мне это скажешь.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_066",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chris_worried_066",
+          "text": "Вы пока недолго встречаетесь. Ты либо привыкай к её выходкам, либо уходи, пока не слишком к ней привязался."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_067",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_067",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Понял."
+    },
+    {
+      "id": "c_068",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_068",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Наверное, мне стоило об этом раньше подумать.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_069",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chris_worried_069",
+          "text": "Я не уговариваю тебя с ней расставаться. Ты сам решай."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_070",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_070",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Да, понимаю."
+    },
+    {
+      "id": "c_071",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_071",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Спасибо, что не стала меня убеждать, что всё прекрасно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_072",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_072",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я действительно подумаю."
+    },
+    {
+      "id": "c_073",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chris_worried_073",
+          "text": "А пока займись чем-нибудь. Не сиди с телефоном в руках."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_074",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_074",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Попробую."
+    },
+    {
+      "id": "c_075",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_075",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "У меня вроде ещё были дела по учёбе.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_076",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_076",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ладно. Не буду тебя отвлекать."
+    },
+    {
+      "id": "c_077",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chris_worried_077",
+          "text": "Давай."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_078",
+      "type": "message",
+      "message_id": "m_club_ex_chris_worried_078",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Спасибо, Кэт."
+    },
+    {
+      "id": "go_next",
+      "type": "goto_episode",
+      "target_episode_id": "club_ex_chloe_confession"
+    }
+  ]
+}

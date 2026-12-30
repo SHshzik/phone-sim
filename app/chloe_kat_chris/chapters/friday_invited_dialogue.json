@@ -1,0 +1,175 @@
+{
+  "id": "friday_invited_dialogue",
+  "commands": [
+    {
+      "id": "c_024",
+      "type": "message",
+      "message_id": "m_friday_invitation_024",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Хм."
+    },
+    {
+      "id": "c_025",
+      "type": "message",
+      "message_id": "m_friday_invitation_025",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты думаешь, ему понравится?"
+    },
+    {
+      "id": "c_026",
+      "type": "message",
+      "message_id": "m_friday_invitation_026",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он в прошлый раз довольно быстро устал от музыки.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_027",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_friday_invitation_027",
+          "text": "Он же всё-таки пришёл. Может, с тобой ему будет веселее."
+        }
+      ]
+    },
+    {
+      "id": "c_028",
+      "type": "message",
+      "message_id": "m_friday_invitation_028",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну да.",
+      "advance_minutes": 2
+    },
+    {
+      "id": "c_029",
+      "type": "message",
+      "message_id": "m_friday_invitation_029",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А я уже из головы выкинула, что у меня теперь есть с кем ходить."
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_friday_invitation_030",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ахах, привычка."
+    },
+    {
+      "id": "c_031",
+      "type": "message",
+      "message_id": "m_friday_invitation_031",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Щас узнаю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_038",
+      "type": "message",
+      "message_id": "m_friday_invitation_038",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "КЭТ",
+      "advance_minutes": 27
+    },
+    {
+      "id": "c_039",
+      "type": "message",
+      "message_id": "m_friday_invitation_039",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он сказал что пойдёт!"
+    },
+    {
+      "id": "c_040",
+      "type": "message",
+      "message_id": "m_friday_invitation_040",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я предложила, чтобы он закончил пораньше, а дальше как пойдёт."
+    },
+    {
+      "id": "c_041",
+      "type": "message",
+      "message_id": "m_friday_invitation_041",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Даже не возмутился.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_042",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_friday_invitation_042",
+          "text": "Вот видишь."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_043",
+      "type": "message",
+      "message_id": "m_friday_invitation_043",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Дааа."
+    },
+    {
+      "id": "c_044",
+      "type": "message",
+      "message_id": "m_friday_invitation_044",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "О, кстати.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_045",
+      "type": "message",
+      "message_id": "m_friday_invitation_045",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А не хочешь пойти с нами?"
+    },
+    {
+      "id": "c_046",
+      "type": "message",
+      "message_id": "m_friday_invitation_046",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Пообедали уже, теперь пора и потанцевать."
+    },
+    {
+      "id": "c_047",
+      "type": "message",
+      "message_id": "m_friday_invitation_047",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И я буду рядом, если ты вдруг забудешь, как отдыхать.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "wait_until_choice",
+      "type": "advance_time",
+      "minutes": 4
+    },
+    {
+      "id": "go_next",
+      "type": "goto_episode",
+      "target_episode_id": "friday_join_choice"
+    }
+  ]
+}

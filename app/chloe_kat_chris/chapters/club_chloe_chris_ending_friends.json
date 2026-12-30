@@ -1,0 +1,820 @@
+{
+  "id": "club_chloe_chris_ending_friends",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_001",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Доброе утро, Кэтрин.",
+      "advance_minutes": 560
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_002",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Извини, что опять пишу тебе с утра с извинениями."
+    },
+    {
+      "id": "c_003",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_003",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хотел поговорить о вчерашнем."
+    },
+    {
+      "id": "c_004",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_004",
+          "text": "Доброе утро. Я уже надеялась забыть."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_005",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Понимаю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_006",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хлоя, кажется, тоже пересмотрела переписку и поняла, что перегнула."
+    },
+    {
+      "id": "c_007",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_007",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я с ней поговорил.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_008",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Больше не буду позволять ей втягивать меня в такие шутки."
+    },
+    {
+      "id": "c_009",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_009",
+          "text": "Я не понимаю, почему ей вообще так сложно принять, что я не хочу участвовать в ваших отношениях."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_010",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_010",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ей действительно стоило остановиться, как только ты попросила."
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_011",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И мне следовало сказать ей об этом раньше.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_012",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я согласился на фотографии и не подумал, насколько неловко тебе будет их получать."
+    },
+    {
+      "id": "c_013",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_013",
+          "text": "Это было неприятно, Крис. Я не какая-то вещь, которую надо куда-нибудь пристроить."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_014",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Разумеется.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_015",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_015",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И я не хочу, чтобы у тебя осталось такое впечатление от общения с нами."
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_016",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мне самому вчера стало не по себе."
+    },
+    {
+      "id": "c_017",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_017",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я тоже не хочу, чтобы Хлоя постоянно что-нибудь придумывала за нас обоих.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_018",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_018",
+          "text": "Тогда почему она продолжала?"
+        }
+      ]
+    },
+    {
+      "id": "c_019",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_019",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я думаю, ей казалось, что это безобидное веселье.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_020",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_020",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Но это не оправдание.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_021",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я сказал ей, что мне неинтересно играть в такие игры."
+    },
+    {
+      "id": "c_022",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_022",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И что я хочу, чтобы она уважала наши решения."
+    },
+    {
+      "id": "c_023",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_023",
+          "text": "Вы сильно поругались?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_024",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_024",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Нет.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_025",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_025",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Она немного надулась."
+    },
+    {
+      "id": "c_026",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_026",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Потом мы поговорили спокойно, без шуток.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_027",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_027",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Утром она сама сказала, что ей стыдно."
+    },
+    {
+      "id": "c_028",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_028",
+          "text": "Ей уже не в первый раз стыдно на следующее утро."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_029",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_029",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Да, я заметил."
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_030",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Поэтому мы договорились, что в следующий раз будет достаточно одного твоего «нет».",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_031",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_031",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Без уговоров и дополнительных фотографий."
+    },
+    {
+      "id": "c_032",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_032",
+          "text": "Вот это было бы замечательно."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_033",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_033",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Она сейчас ходит по квартире с крайне виноватым видом.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_034",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_034",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Боится тебе написать."
+    },
+    {
+      "id": "c_035",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_035",
+          "text": "Что, настолько?"
+        }
+      ]
+    },
+    {
+      "id": "c_036",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_036",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Да.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_037",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_037",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Она уже трижды спросила, ответила ли ты мне.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_038",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_038",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И каждый раз уходит на кухню раньше, чем я успеваю что-либо сказать."
+    },
+    {
+      "id": "c_039",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_039",
+          "text": "АХАХА. Дурында."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_040",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_040",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я могу передать, что ты не собираешься её убивать?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_041",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_041",
+          "text": "Пока что не собираюсь."
+        }
+      ]
+    },
+    {
+      "id": "c_042",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_042",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Отлично.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_043",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_043",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Есть прогресс."
+    },
+    {
+      "id": "c_044",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_044",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Кстати, насчёт завтрашнего дня."
+    },
+    {
+      "id": "c_045",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_045",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я всё ещё думаю, что вам было бы неплохо провести воскресенье вдвоём.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_046",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_046",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Если тебе хочется, конечно."
+    },
+    {
+      "id": "c_047",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_047",
+          "text": "Да, я уже думала об этом."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_048",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_048",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Правда?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_049",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_049",
+          "text": "У меня вроде бы нет ничего срочного. И я давно хотела просто куда-нибудь сходить с ней."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_050",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_050",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Тогда отлично.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_051",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_051",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я завтра собирался заехать к своим родителям."
+    },
+    {
+      "id": "c_052",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_052",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Можете гулять сколько угодно, даже не оглядываясь на меня."
+    },
+    {
+      "id": "c_053",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_053",
+          "text": "А ты не будешь скучать?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_054",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_054",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Несомненно."
+    },
+    {
+      "id": "c_055",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_055",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "У меня есть все шансы провести день без блёсток на футболке.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_056",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_056",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не знаю, как справлюсь."
+    },
+    {
+      "id": "c_057",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_057",
+          "text": "АХАХАХА."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_058",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_058",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Заскучаю по чему-нибудь серебристому.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_059",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_059",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Попробую посмотреть на столовые приборы."
+    },
+    {
+      "id": "c_060",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_060",
+          "text": "Ты очень стойкий человек."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_061",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_061",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Спасибо, стараюсь.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_062",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_062",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Можешь предложить ей что-нибудь спокойное?"
+    },
+    {
+      "id": "c_063",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_063",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Парк, кафе, книжный магазин.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_064",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_064",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А то она вчера уже размышляла, не сводить ли тебя на караоке."
+    },
+    {
+      "id": "c_065",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_065",
+          "text": "Пойдём в книжный, а потом поедим где-нибудь. Придумаем сами."
+        }
+      ]
+    },
+    {
+      "id": "c_066",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_066",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хороший план.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_067",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_067",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Предупрежу, что ей полезно будет согласиться с твоим выбором."
+    },
+    {
+      "id": "c_068",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_068",
+          "text": "Нет, дальше мы с ней сами разберёмся. Мы всё-таки подруги."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_069",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_069",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Конечно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_070",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_070",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не буду вмешиваться."
+    },
+    {
+      "id": "c_071",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_071",
+          "text": "Крис, я правда рада, что вы вместе. Просто давайте на этом и остановимся."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_072",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_072",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Договорились."
+    },
+    {
+      "id": "c_073",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_073",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я тоже рад, что у неё есть ты.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_074",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_074",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не хотел бы, чтобы это когда-нибудь менялось."
+    },
+    {
+      "id": "c_075",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_075",
+          "text": "Спасибо, что поговорил со мной."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_076",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_076",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Обращайся.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_077",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_077",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Как-нибудь ещё попьём кофе. Просто как друзья."
+    },
+    {
+      "id": "c_078",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_078",
+          "text": "С удовольствием."
+        }
+      ]
+    },
+    {
+      "id": "c_079",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_079",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ладно, пойду кормить свою провинившуюся девушку завтраком.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_080",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_080",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Она тебе сейчас напишет."
+    },
+    {
+      "id": "c_081",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_081",
+          "text": "Передай, что завтра в два я буду ждать её у книжного."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_082",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_082",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Передам.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_083",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_ending_friends_083",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хороших выходных, Кэтрин."
+    },
+    {
+      "id": "c_084",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_ending_friends_084",
+          "text": "И вам обоим. 🙂"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "ending_time",
+      "type": "advance_time",
+      "minutes": 1
+    },
+    {
+      "id": "finish",
+      "type": "end_story"
+    }
+  ]
+}

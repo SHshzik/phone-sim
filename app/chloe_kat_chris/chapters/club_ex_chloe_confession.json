@@ -1,0 +1,739 @@
+{
+  "id": "club_ex_chloe_confession",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_001",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "СОЛНЫШКО.",
+      "advance_minutes": 1896
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_002",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Привет."
+    },
+    {
+      "id": "c_003",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_003",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Как ты там?"
+    },
+    {
+      "id": "c_004",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chloe_confession_004",
+          "text": "Живая. В отличие от некоторых, я хотя бы даю об этом знать."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_005",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ОЙ.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_006",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну извиниииии."
+    },
+    {
+      "id": "c_007",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_007",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мне вчера было совсем лень в телефоне сидеть."
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_008",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А сегодня я полдня спала.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_009",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chloe_confession_009",
+          "text": "Ты почему Крису не отвечала?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_010",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_010",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Да я видела его сообщения."
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_011",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Блин."
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_012",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Не хотелось долго объясняться.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_013",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chloe_confession_013",
+          "text": "Ты домой-то поехала в пятницу?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_014",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "АХАХАХАХА."
+    },
+    {
+      "id": "c_015",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_015",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Нет.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_016",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "К Райану."
+    },
+    {
+      "id": "c_017",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_017",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Детка."
+    },
+    {
+      "id": "c_018",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_018",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У него такая классная квартирка.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_019",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_019",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У него даже балкон огромный."
+    },
+    {
+      "id": "c_020",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_020",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "С диванчиком."
+    },
+    {
+      "id": "c_021",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chloe_confession_021",
+          "text": "Хлоя, только не говори, что ты сделала то, о чём я думаю."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_022",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_022",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_023",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Сделала."
+    },
+    {
+      "id": "c_024",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_024",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И не жалею."
+    },
+    {
+      "id": "c_025",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chloe_confession_025",
+          "text": "Ты серьёзно?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_026",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_026",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Да.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_027",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_027",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мы так здорово время провели."
+    },
+    {
+      "id": "c_028",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_028",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Всё как раньше.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_029",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_029",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он меня потом ещё на завтрак свозил."
+    },
+    {
+      "id": "c_030",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chloe_confession_030",
+          "text": "Это не смешно. Ты ведь прекрасно помнишь, почему вы расстались."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_031",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_031",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Помню."
+    },
+    {
+      "id": "c_032",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_032",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну и что.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_033",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_033",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он зато классный."
+    },
+    {
+      "id": "c_034",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_034",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "С ним всегда есть о чём поржать."
+    },
+    {
+      "id": "c_035",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_035",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Блин, Кэт, я соскучилась по нему.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_036",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chloe_confession_036",
+          "text": "Зачем ты тогда вообще начала встречаться с Крисом?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_037",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_037",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну он мне понравился."
+    },
+    {
+      "id": "c_038",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_038",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Красивый.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_039",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_039",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Добрый."
+    },
+    {
+      "id": "c_040",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_040",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Только скучный до невозможности иногда."
+    },
+    {
+      "id": "c_041",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chloe_confession_041",
+          "text": "Ты же сама согласилась с ним встречаться, Хлоя."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_042",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_042",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А теперь вот думаю, зачем мне этот скучный Крис, когда у меня есть Райан.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_043",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_043",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Райан меня хоть не спрашивает, зачем я до утра гуляю."
+    },
+    {
+      "id": "c_044",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_044",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он сам со мной гуляет."
+    },
+    {
+      "id": "c_045",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chloe_confession_045",
+          "text": "Тогда расстанься с Крисом."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_046",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_046",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну расстанусь, наверное.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_047",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_047",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Чего сразу так грозно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_048",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chloe_confession_048",
+          "text": "Потому что ты ведёшь себя так, будто речь о двух вещах в магазине, а не о людях."
+        }
+      ]
+    },
+    {
+      "id": "c_049",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_049",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Детка.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_050",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_050",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Не заводись.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_051",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_051",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты так будешь за каждого моего парня переживать?"
+    },
+    {
+      "id": "c_052",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chloe_confession_052",
+          "text": "Крис не один из твоих одноразовых бывших. Он к тебе серьёзно относится."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_053",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_053",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Это его проблема."
+    },
+    {
+      "id": "c_054",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chloe_confession_054",
+          "text": "Что?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_055",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_055",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну я что, виновата, что у него там уже чуть ли не свадьба в голове?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_056",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_056",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я ему ничего про свадьбу не обещала."
+    },
+    {
+      "id": "c_057",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chloe_confession_057",
+          "text": "Ты обещала с ним встречаться. А не спать с другими."
+        }
+      ]
+    },
+    {
+      "id": "c_058",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_058",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Угу.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_059",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_059",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну так, значит, не будем больше встречаться.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_060",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_060",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Чего ты такая злая сегодня?"
+    },
+    {
+      "id": "c_061",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chloe_confession_061",
+          "text": "Он вчера утром писал мне и чуть не извёлся от беспокойства. А я, дура, убеждала его, что ты просто спишь."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_062",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_062",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ой боже.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_063",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_063",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Сказала бы, что я у Райана."
+    },
+    {
+      "id": "c_064",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chloe_confession_064",
+          "text": "Ты правда не понимаешь, насколько это мерзко?"
+        }
+      ]
+    },
+    {
+      "id": "c_065",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_065",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кэ-э-эт.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_066",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_066",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну не начинай.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_067",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_067",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я же не от тебя гулять ушла."
+    },
+    {
+      "id": "c_068",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_068",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Тебя я люблю."
+    },
+    {
+      "id": "c_069",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chloe_confession_069",
+          "text": "Если ты сама не скажешь ему правду, это сделаю я."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_070",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_070",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну иди и скажи.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_071",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_071",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Тебе же так хочется."
+    },
+    {
+      "id": "c_072",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chloe_confession_072",
+          "text": "Я не хочу врать ему из-за тебя."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_073",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_073",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я тебя и не заставляю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_074",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_074",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Господи."
+    },
+    {
+      "id": "c_075",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_075",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Пиши ему, если тебе больше заняться нечем."
+    },
+    {
+      "id": "c_076",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_chloe_confession_076",
+          "text": "Хорошо. Так и сделаю."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_077",
+      "type": "message",
+      "message_id": "m_club_ex_chloe_confession_077",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну и пожалуйста.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "go_next",
+      "type": "goto_episode",
+      "target_episode_id": "club_ex_chris_knows"
+    }
+  ]
+}

@@ -1,0 +1,925 @@
+{
+  "id": "club_poly_movie",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_poly_movie_001",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Детка.",
+      "advance_minutes": 451
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_poly_movie_002",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Приветик."
+    },
+    {
+      "id": "c_003",
+      "type": "message",
+      "message_id": "m_club_poly_movie_003",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты живая там?"
+    },
+    {
+      "id": "c_004",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_004",
+          "text": "Живая. Даже слишком."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_poly_movie_005",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ура.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_poly_movie_006",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Только не пугайся."
+    },
+    {
+      "id": "c_007",
+      "type": "message",
+      "message_id": "m_club_poly_movie_007",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я с совершенно мирным предложением.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_club_poly_movie_008",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "📷 [Фотография: несколько пачек чипсов, попкорн и шоколадные конфеты на столе]",
+      "media_id": "photo_club_poly_movie_01"
+    },
+    {
+      "id": "c_009",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_009",
+          "text": "Я так понимаю, это часть предложения."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_010",
+      "type": "message",
+      "message_id": "m_club_poly_movie_010",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ага."
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_club_poly_movie_011",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У нас сегодня просмотр сериала.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_poly_movie_012",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ПРИХОДИ."
+    },
+    {
+      "id": "c_013",
+      "type": "message",
+      "message_id": "m_club_poly_movie_013",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У Криса есть подписка на сервис, где вышел тот новый детектив."
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_club_poly_movie_014",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну тот, который ты хотела смотреть.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_015",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_015",
+          "text": "Подожди, уже вышел?"
+        }
+      ]
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_poly_movie_016",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ДА.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_017",
+      "type": "message",
+      "message_id": "m_club_poly_movie_017",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ЦЕЛИКОМ.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_018",
+      "type": "message",
+      "message_id": "m_club_poly_movie_018",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я специально проверила."
+    },
+    {
+      "id": "c_019",
+      "type": "message",
+      "message_id": "m_club_poly_movie_019",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "📷 [Скриншот: постер мистического детективного сериала и список из восьми доступных серий]",
+      "media_id": "photo_club_poly_movie_02"
+    },
+    {
+      "id": "c_020",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_020",
+          "text": "Хлоя, это нечестно."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_club_poly_movie_021",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У меня ещё есть козырь.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_022",
+      "type": "message",
+      "message_id": "m_club_poly_movie_022",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "📷 [Фотография: опустевшая наполовину тарелка блинчиков с вареньем]",
+      "media_id": "photo_club_poly_movie_03"
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_club_poly_movie_023",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Крис сказал, что может испечь новые."
+    },
+    {
+      "id": "c_024",
+      "type": "message",
+      "message_id": "m_club_poly_movie_024",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Свеженькие."
+    },
+    {
+      "id": "c_025",
+      "type": "message",
+      "message_id": "m_club_poly_movie_025",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Лично для тебя.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_026",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_026",
+          "text": "Ты ужасный человек."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_027",
+      "type": "message",
+      "message_id": "m_club_poly_movie_027",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Знаю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_028",
+      "type": "message",
+      "message_id": "m_club_poly_movie_028",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Но ужасный человек с блинчиками."
+    },
+    {
+      "id": "c_029",
+      "type": "message",
+      "message_id": "m_club_poly_movie_029",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А ещё могу сделать тебе чай."
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_club_poly_movie_030",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Тот самый, с жасмином.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_031",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_031",
+          "text": "Ты ведёшь себя как подозрительно щедрый торговый представитель."
+        }
+      ]
+    },
+    {
+      "id": "c_032",
+      "type": "message",
+      "message_id": "m_club_poly_movie_032",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ахахахаха.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_033",
+      "type": "message",
+      "message_id": "m_club_poly_movie_033",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Да, у нас акция."
+    },
+    {
+      "id": "c_034",
+      "type": "message",
+      "message_id": "m_club_poly_movie_034",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Только сегодня."
+    },
+    {
+      "id": "c_035",
+      "type": "message",
+      "message_id": "m_club_poly_movie_035",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "При покупке одной Хлои Крис в комплекте.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_036",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_036",
+          "text": "Так. Подожди."
+        }
+      ]
+    },
+    {
+      "id": "c_037",
+      "type": "message",
+      "message_id": "m_club_poly_movie_037",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "М?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_038",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_038",
+          "text": "Я правильно понимаю, что меня сейчас заманивают в ловушку дружеской любви?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_039",
+      "type": "message",
+      "message_id": "m_club_poly_movie_039",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "...",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_040",
+      "type": "message",
+      "message_id": "m_club_poly_movie_040",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "АХАХАХАХАХА"
+    },
+    {
+      "id": "c_041",
+      "type": "message",
+      "message_id": "m_club_poly_movie_041",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Господи, как звучит-то!"
+    },
+    {
+      "id": "c_042",
+      "type": "message",
+      "message_id": "m_club_poly_movie_042",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Нет.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_043",
+      "type": "message",
+      "message_id": "m_club_poly_movie_043",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну, может быть, немножко."
+    },
+    {
+      "id": "c_044",
+      "type": "message",
+      "message_id": "m_club_poly_movie_044",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Но совершенно честно, мы просто соскучились."
+    },
+    {
+      "id": "c_045",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_045",
+          "text": "Хлоя, я всё ещё думаю над тем, что мне утром Крис написал."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_046",
+      "type": "message",
+      "message_id": "m_club_poly_movie_046",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я знаю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_047",
+      "type": "message",
+      "message_id": "m_club_poly_movie_047",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И я не хочу тебя пугать."
+    },
+    {
+      "id": "c_048",
+      "type": "message",
+      "message_id": "m_club_poly_movie_048",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Правда."
+    },
+    {
+      "id": "c_049",
+      "type": "message",
+      "message_id": "m_club_poly_movie_049",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я просто предлагаю посидеть и посмотреть что-нибудь.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_050",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_050",
+          "text": "Я не очень уверена, что мне сейчас будет комфортно у вас дома."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_051",
+      "type": "message",
+      "message_id": "m_club_poly_movie_051",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ОЙ."
+    },
+    {
+      "id": "c_052",
+      "type": "message",
+      "message_id": "m_club_poly_movie_052",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну тогда давай не дома!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_053",
+      "type": "message",
+      "message_id": "m_club_poly_movie_053",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Можем в кино пойти."
+    },
+    {
+      "id": "c_054",
+      "type": "message",
+      "message_id": "m_club_poly_movie_054",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Завтра."
+    },
+    {
+      "id": "c_055",
+      "type": "message",
+      "message_id": "m_club_poly_movie_055",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "На людях.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_056",
+      "type": "message",
+      "message_id": "m_club_poly_movie_056",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Без коварных диванов и блинчиков."
+    },
+    {
+      "id": "c_057",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_057",
+          "text": "Вот так уже лучше."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_058",
+      "type": "message",
+      "message_id": "m_club_poly_movie_058",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Сейчас гляну, что идёт.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_059",
+      "type": "message",
+      "message_id": "m_club_poly_movie_059",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "📷 [Скриншот: афиша кинотеатра с фантастическим триллером и вечерними сеансами]",
+      "media_id": "photo_club_poly_movie_04"
+    },
+    {
+      "id": "c_060",
+      "type": "message",
+      "message_id": "m_club_poly_movie_060",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Вот это хотела посмотреть?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_061",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_061",
+          "text": "Да. Но не на поздний сеанс."
+        }
+      ]
+    },
+    {
+      "id": "c_062",
+      "type": "message",
+      "message_id": "m_club_poly_movie_062",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "В четыре есть.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_063",
+      "type": "message",
+      "message_id": "m_club_poly_movie_063",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Давай в четыре?"
+    },
+    {
+      "id": "c_064",
+      "type": "message",
+      "message_id": "m_club_poly_movie_064",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Крис как раз свободен.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_065",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_065",
+          "text": "Хорошо. В кино я согласна."
+        }
+      ]
+    },
+    {
+      "id": "c_066",
+      "type": "message",
+      "message_id": "m_club_poly_movie_066",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ДААААА",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_067",
+      "type": "message",
+      "message_id": "m_club_poly_movie_067",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ДЕТКА МОЯ"
+    },
+    {
+      "id": "c_068",
+      "type": "message",
+      "message_id": "m_club_poly_movie_068",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я тебя завтра затискаю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_069",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_069",
+          "text": "Хлоя."
+        }
+      ]
+    },
+    {
+      "id": "c_070",
+      "type": "message",
+      "message_id": "m_club_poly_movie_070",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Всё.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_071",
+      "type": "message",
+      "message_id": "m_club_poly_movie_071",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Не затискаю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_072",
+      "type": "message",
+      "message_id": "m_club_poly_movie_072",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Слегка поздравлю с выходом из квартиры."
+    },
+    {
+      "id": "c_073",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_073",
+          "text": "Только кино. Никаких «зайдём на минутку ко мне» после сеанса."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_074",
+      "type": "message",
+      "message_id": "m_club_poly_movie_074",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Обещаю."
+    },
+    {
+      "id": "c_075",
+      "type": "message",
+      "message_id": "m_club_poly_movie_075",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Только кино.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_076",
+      "type": "message",
+      "message_id": "m_club_poly_movie_076",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И попкорн, если хочешь."
+    },
+    {
+      "id": "c_077",
+      "type": "message",
+      "message_id": "m_club_poly_movie_077",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Без пошлых предложений."
+    },
+    {
+      "id": "c_078",
+      "type": "message",
+      "message_id": "m_club_poly_movie_078",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Буду вести себя как самая приличная девушка во вселенной.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_079",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_079",
+          "text": "И Крис пусть тоже."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_080",
+      "type": "message",
+      "message_id": "m_club_poly_movie_080",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он говорит, что согласен.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_081",
+      "type": "message",
+      "message_id": "m_club_poly_movie_081",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ещё говорит, что я сейчас пишу слишком много сообщений."
+    },
+    {
+      "id": "c_082",
+      "type": "message",
+      "message_id": "m_club_poly_movie_082",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Оказывается, это бывает утомительно."
+    },
+    {
+      "id": "c_083",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_083",
+          "text": "Оказывается!"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_084",
+      "type": "message",
+      "message_id": "m_club_poly_movie_084",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Сговор.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_085",
+      "type": "message",
+      "message_id": "m_club_poly_movie_085",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Всё равно обожаю вас обоих."
+    },
+    {
+      "id": "c_086",
+      "type": "message",
+      "message_id": "m_club_poly_movie_086",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ладно, сейчас закажу три билета.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_087",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_087",
+          "text": "Я за свой сама заплачу."
+        }
+      ]
+    },
+    {
+      "id": "c_088",
+      "type": "message",
+      "message_id": "m_club_poly_movie_088",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Договорились.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_089",
+      "type": "message",
+      "message_id": "m_club_poly_movie_089",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "📷 [Скриншот: три соседних места в центре ряда, бронирование киносеанса на 16:00]",
+      "media_id": "photo_club_poly_movie_05"
+    },
+    {
+      "id": "c_090",
+      "type": "message",
+      "message_id": "m_club_poly_movie_090",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Готово."
+    },
+    {
+      "id": "c_091",
+      "type": "message",
+      "message_id": "m_club_poly_movie_091",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Завтра в без десяти четыре у кинотеатра.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_092",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_092",
+          "text": "Хорошо."
+        }
+      ]
+    },
+    {
+      "id": "c_093",
+      "type": "message",
+      "message_id": "m_club_poly_movie_093",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я сдерживаю бурные проявления восторга.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_094",
+      "type": "message",
+      "message_id": "m_club_poly_movie_094",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "С большим трудом.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_095",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_095",
+          "text": "Горжусь тобой."
+        }
+      ]
+    },
+    {
+      "id": "c_096",
+      "type": "message",
+      "message_id": "m_club_poly_movie_096",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Спокойного вечера, моя хорошая.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_097",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_poly_movie_097",
+          "text": "И тебе. До завтра."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "go_next",
+      "type": "goto_episode",
+      "target_episode_id": "club_poly_friday_invite"
+    }
+  ]
+}

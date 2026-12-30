@@ -1,0 +1,1008 @@
+{
+  "id": "chloe_evening_revelation",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_001",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "АХ ТЫ",
+      "advance_minutes": 506
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_002",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ИЗМЕНЩИЦА"
+    },
+    {
+      "id": "c_003",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_003",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я ВСЁ ЗНАЮ"
+    },
+    {
+      "id": "c_004",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_004",
+          "text": "Что я опять сделала?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_005",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты обедала с моим парнем.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_006",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "За моей спиной."
+    },
+    {
+      "id": "c_007",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_007",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "В нашем с тобой любимом кафетерии.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_008",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Как ты могла, детка? 💔"
+    },
+    {
+      "id": "c_009",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_009",
+          "text": "Хлоя, ты сама его ко мне отправила."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_010",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_010",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Никаких оправданий."
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_011",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Признавайся.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_012",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну и как он тебе?"
+    },
+    {
+      "id": "c_013",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_013",
+          "text": "Приятный молодой человек."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_014",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Так.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_015",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_015",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Это ты сейчас отзыв на сотрудника банка оставила?"
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_016",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Давай подробности."
+    },
+    {
+      "id": "c_017",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_017",
+          "text": "Мы выпили кофе, потом решили перекусить. Поговорили об учёбе."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_018",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_018",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И всё?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_019",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_019",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Крис сказал, что вы часа два просидели."
+    },
+    {
+      "id": "c_020",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_020",
+          "text": "Не заметила, как время прошло."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_021",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ОООООО",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_022",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_022",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Интересненько."
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_023",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ОЧЕНЬ интересненько."
+    },
+    {
+      "id": "c_024",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_024",
+          "text": "Не начинай."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_025",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_025",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Моя маленькая Кэтрин провела два часа с мальчиком и не посмотрела на часы!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_026",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_026",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Надо отметить эту дату в календаре."
+    },
+    {
+      "id": "c_027",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_027",
+          "text": "С ним просто было комфортно."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_028",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_028",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ага.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_029",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_029",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Вот и мне так показалось."
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_030",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он не пытается постоянно произвести впечатление.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_031",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_031",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Не выпендривается."
+    },
+    {
+      "id": "c_032",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_032",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И слушать умеет, представляешь?"
+    },
+    {
+      "id": "c_033",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_033",
+          "text": "Да, я заметила. Он ещё очень начитанный."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_034",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_034",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Господи, вы ещё и книжки обсуждали?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_035",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_035",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Два ботаника нашли друг друга.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_036",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_036",
+          "text": "Он предложил помочь с английским, если возникнут трудности."
+        }
+      ]
+    },
+    {
+      "id": "c_037",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_037",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Уруру.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_038",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_038",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А тебе он внешне как?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_039",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_039",
+          "text": "Симпатичный."
+        }
+      ]
+    },
+    {
+      "id": "c_040",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_040",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ОБОЖЕ",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_041",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_041",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "СКРИНЮ",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_042",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_042",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Сейчас распечатаю и повешу на стену."
+    },
+    {
+      "id": "c_043",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_043",
+          "text": "Хлоя, я не слепая. Я могу признать, что мужчина симпатичный."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_044",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_044",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Детка, ты за последние полгода ни одного мужчину симпатичным не назвала."
+    },
+    {
+      "id": "c_045",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_045",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Даже актёра."
+    },
+    {
+      "id": "c_046",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_046",
+          "text": "А теперь ты ведёшь протокол моих высказываний?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_047",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_047",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Разумеется.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_048",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_048",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я очень внимательная жена.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_049",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_049",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Слушай."
+    },
+    {
+      "id": "c_050",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_050",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А если он тебе понравился, я могу тебе его отдать."
+    },
+    {
+      "id": "c_051",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_051",
+          "text": "Чего?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_052",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_052",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну Криса.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_053",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_053",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я себе ещё кого-нибудь найду."
+    },
+    {
+      "id": "c_054",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_054",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А ты у меня такой редкий зверёк, что, бывает, полгода никого к себе не подпускаешь."
+    },
+    {
+      "id": "c_055",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_055",
+          "text": "Он твой парень, Хлоя."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_056",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_056",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну да.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_057",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_057",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И что?"
+    },
+    {
+      "id": "c_058",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_058",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мы меньше недели знакомы."
+    },
+    {
+      "id": "c_059",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_059",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я же за него замуж не собираюсь.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_060",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_060",
+          "text": "Это не значит, что его можно передавать из рук в руки, как учебник."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_061",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_061",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Опять ты всё буквально воспринимаешь."
+    },
+    {
+      "id": "c_062",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_062",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я же не собираюсь его тебе под дверь в коробке поставить.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_063",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_063",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Хотя с бантиком было бы мило."
+    },
+    {
+      "id": "c_064",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_064",
+          "text": "Мне неприятно даже обсуждать это."
+        }
+      ]
+    },
+    {
+      "id": "c_065",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_065",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Подожди.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_066",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_066",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты мне только честно ответь.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_067",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_067",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Если бы он не был моим парнем, ты бы согласилась с ним на свидание сходить?"
+    },
+    {
+      "id": "c_068",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_068",
+          "text": "Это совершенно бессмысленный вопрос."
+        }
+      ]
+    },
+    {
+      "id": "c_069",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_069",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кэээт.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_070",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_070",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну пожалуйста."
+    },
+    {
+      "id": "c_071",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_071",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я ведь не осуждаю тебя.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_072",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_072",
+          "text": "Наверное, согласилась бы."
+        }
+      ]
+    },
+    {
+      "id": "c_073",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_073",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ВОТ",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_074",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_074",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Вот и всё!"
+    },
+    {
+      "id": "c_075",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_075",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Один раз за сто лет тебе реально понравился парень.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_076",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_076",
+          "text": "И он встречается с моей лучшей подругой. Конец истории."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_077",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_077",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Но я же не против!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_078",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_078",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мы можем что-нибудь придумать."
+    },
+    {
+      "id": "c_079",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_079",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я с ним поговорю, потом организуем вам встречу.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_080",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_080",
+          "text": "Нет."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_081",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_081",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Почему нет?"
+    },
+    {
+      "id": "c_082",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_082",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я не испытываю к нему какой-то грандиозной неземной любви.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_083",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_083",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мне хорошо с ним, но это пока просто весело."
+    },
+    {
+      "id": "c_084",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_084",
+          "text": "А ты знаешь, что он испытывает к тебе?"
+        }
+      ]
+    },
+    {
+      "id": "c_085",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_085",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну, не знаю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_086",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_086",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Но можно выяснить.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_087",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_087",
+          "text": "Ты серьёзно сейчас предлагаешь мне участвовать в каком-то плане по переманиванию твоего парня?"
+        }
+      ]
+    },
+    {
+      "id": "c_088",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_088",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Господи, как ужасно это звучит в твоём исполнении.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_089",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_089",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я просто хочу, чтобы у тебя тоже кто-то был."
+    },
+    {
+      "id": "c_090",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_090",
+          "text": "А я хочу, чтобы ты уважала мои решения и чувства Криса."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_091",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_091",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я уважаю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_092",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_092",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Но иногда ты сама себе не даёшь даже шанса на что-то хорошее."
+    },
+    {
+      "id": "c_093",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_093",
+          "text": "Хлоя, хватит. Я не хочу с тобой ругаться."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_094",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_094",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "...",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_095",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_095",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ладно."
+    },
+    {
+      "id": "c_096",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_096",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Прости."
+    },
+    {
+      "id": "c_097",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_097",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я немного увлеклась.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_098",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_098",
+          "text": "Я знаю, что ты хочешь как лучше."
+        }
+      ]
+    },
+    {
+      "id": "c_099",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_099",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Очень хочу.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_100",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_100",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Давай пока оставим эту тему."
+    },
+    {
+      "id": "c_101",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_101",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Потом поговорим, когда обе остынем?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_102",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_102",
+          "text": "Хорошо."
+        }
+      ]
+    },
+    {
+      "id": "c_103",
+      "type": "message",
+      "message_id": "m_chloe_evening_revelation_103",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Люблю тебя, вредина.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_104",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_chloe_evening_revelation_104",
+          "text": "И я тебя, дурочка."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "go_next",
+      "type": "goto_episode",
+      "target_episode_id": "friday_invitation"
+    }
+  ]
+}

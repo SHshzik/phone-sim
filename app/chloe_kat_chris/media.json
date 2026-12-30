@@ -1,0 +1,548 @@
+[
+  {
+    "id": "photo_first_club_night_01",
+    "kind": "image",
+    "path": "media/first_club_night/photo_01.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_first_club_night_02",
+    "kind": "image",
+    "path": "media/first_club_night/photo_02.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_first_club_night_03",
+    "kind": "image",
+    "path": "media/first_club_night/photo_03.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_first_club_night_04",
+    "kind": "image",
+    "path": "media/first_club_night/photo_04.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_first_club_night_05",
+    "kind": "image",
+    "path": "media/first_club_night/photo_05.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_morning_after_club_01",
+    "kind": "image",
+    "path": "media/morning_after_club/photo_01.png",
+    "nsfw": false,
+    "collectible": false
+  },
+  {
+    "id": "photo_chloe_new_boyfriend_01",
+    "kind": "image",
+    "path": "media/chloe_new_boyfriend/photo_01.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_chloe_new_boyfriend_02",
+    "kind": "image",
+    "path": "media/chloe_new_boyfriend/photo_02.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_chloe_new_boyfriend_03",
+    "kind": "image",
+    "path": "media/chloe_new_boyfriend/photo_03.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_friday_invitation_01",
+    "kind": "image",
+    "path": "media/friday_invitation/photo_01.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_chloe_chris_01",
+    "kind": "image",
+    "path": "media/club_chloe_chris/photo_01.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_chloe_chris_02",
+    "kind": "image",
+    "path": "media/club_chloe_chris/photo_02.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_chloe_chris_03",
+    "kind": "image",
+    "path": "media/club_chloe_chris/photo_03.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_chloe_chris_04",
+    "kind": "image",
+    "path": "media/club_chloe_chris/photo_04.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_chloe_chris_morning_01",
+    "kind": "image",
+    "path": "media/club_chloe_chris_morning/photo_01.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_chloe_chris_morning_02",
+    "kind": "image",
+    "path": "media/club_chloe_chris_morning/photo_02.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_chloe_chris_morning_03",
+    "kind": "image",
+    "path": "media/club_chloe_chris_morning/photo_03.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_chloe_chris_morning_04",
+    "kind": "image",
+    "path": "media/club_chloe_chris_morning/photo_04.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_chloe_chris_gallery_01",
+    "kind": "image",
+    "path": "media/club_chloe_chris_gallery/photo_01.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_chloe_chris_gallery_02",
+    "kind": "image",
+    "path": "media/club_chloe_chris_gallery/photo_02.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_chloe_chris_gallery_03",
+    "kind": "image",
+    "path": "media/club_chloe_chris_gallery/photo_03.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_chloe_chris_gallery_04",
+    "kind": "image",
+    "path": "media/club_chloe_chris_gallery/photo_04.png",
+    "nsfw": true,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_chloe_chris_gallery_05",
+    "kind": "image",
+    "path": "media/club_chloe_chris_gallery/photo_05.png",
+    "nsfw": true,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_chloe_chris_anniversary_01",
+    "kind": "image",
+    "path": "media/club_chloe_chris_anniversary/photo_01.png",
+    "nsfw": false,
+    "collectible": false
+  },
+  {
+    "id": "photo_club_chloe_chris_anniversary_02",
+    "kind": "image",
+    "path": "media/club_chloe_chris_anniversary/photo_02.png",
+    "nsfw": false,
+    "collectible": false
+  },
+  {
+    "id": "photo_club_chloe_chris_anniversary_03",
+    "kind": "image",
+    "path": "media/club_chloe_chris_anniversary/photo_03.png",
+    "nsfw": false,
+    "collectible": false
+  },
+  {
+    "id": "photo_club_chloe_chris_anniversary_04",
+    "kind": "image",
+    "path": "media/club_chloe_chris_anniversary/photo_04.png",
+    "nsfw": false,
+    "collectible": false
+  },
+  {
+    "id": "photo_club_chloe_chris_anniversary_05",
+    "kind": "image",
+    "path": "media/club_chloe_chris_anniversary/photo_05.png",
+    "nsfw": false,
+    "collectible": false
+  },
+  {
+    "id": "photo_club_chloe_chris_anniversary_06",
+    "kind": "image",
+    "path": "media/club_chloe_chris_anniversary/photo_06.png",
+    "nsfw": false,
+    "collectible": false
+  },
+  {
+    "id": "photo_club_chloe_chris_final_choice_01",
+    "kind": "image",
+    "path": "media/club_chloe_chris_final_choice/photo_01.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_chloe_chris_final_choice_02",
+    "kind": "image",
+    "path": "media/club_chloe_chris_final_choice/photo_02.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_chloe_chris_final_choice_03",
+    "kind": "image",
+    "path": "media/club_chloe_chris_final_choice/photo_03.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_chloe_chris_final_choice_04",
+    "kind": "image",
+    "path": "media/club_chloe_chris_final_choice/photo_04.png",
+    "nsfw": true,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_chloe_chris_final_choice_05",
+    "kind": "image",
+    "path": "media/club_chloe_chris_final_choice/photo_05.png",
+    "nsfw": true,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_chloe_chris_final_choice_06",
+    "kind": "image",
+    "path": "media/club_chloe_chris_final_choice/photo_06.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_poly_confession_01",
+    "kind": "image",
+    "path": "media/club_poly_confession/photo_01.png",
+    "nsfw": true,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_poly_confession_02",
+    "kind": "image",
+    "path": "media/club_poly_confession/photo_02.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_poly_confession_03",
+    "kind": "image",
+    "path": "media/club_poly_confession/photo_03.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_poly_movie_01",
+    "kind": "image",
+    "path": "media/club_poly_movie/photo_01.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_poly_movie_02",
+    "kind": "image",
+    "path": "media/club_poly_movie/photo_02.png",
+    "nsfw": false,
+    "collectible": false
+  },
+  {
+    "id": "photo_club_poly_movie_03",
+    "kind": "image",
+    "path": "media/club_poly_movie/photo_03.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_poly_movie_04",
+    "kind": "image",
+    "path": "media/club_poly_movie/photo_04.png",
+    "nsfw": false,
+    "collectible": false
+  },
+  {
+    "id": "photo_club_poly_movie_05",
+    "kind": "image",
+    "path": "media/club_poly_movie/photo_05.png",
+    "nsfw": false,
+    "collectible": false
+  },
+  {
+    "id": "photo_club_poly_friday_invite_01",
+    "kind": "image",
+    "path": "media/club_poly_friday_invite/photo_01.png",
+    "nsfw": false,
+    "collectible": false
+  },
+  {
+    "id": "photo_club_poly_friday_invite_02",
+    "kind": "image",
+    "path": "media/club_poly_friday_invite/photo_02.png",
+    "nsfw": false,
+    "collectible": false
+  },
+  {
+    "id": "photo_club_poly_friday_invite_03",
+    "kind": "image",
+    "path": "media/club_poly_friday_invite/photo_03.png",
+    "nsfw": false,
+    "collectible": false
+  },
+  {
+    "id": "photo_club_poly_ending_01",
+    "kind": "image",
+    "path": "media/club_poly_ending/photo_01.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_all_three_01",
+    "kind": "image",
+    "path": "media/club_all_three/photo_01.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_all_three_02",
+    "kind": "image",
+    "path": "media/club_all_three/photo_02.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_all_three_03",
+    "kind": "image",
+    "path": "media/club_all_three/photo_03.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_all_three_04",
+    "kind": "image",
+    "path": "media/club_all_three/photo_04.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_all_three_05",
+    "kind": "image",
+    "path": "media/club_all_three/photo_05.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_all_three_06",
+    "kind": "image",
+    "path": "media/club_all_three/photo_06.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_three_discomfort_01",
+    "kind": "image",
+    "path": "media/club_three_discomfort/photo_01.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_three_pickup_choice_01",
+    "kind": "image",
+    "path": "media/club_three_pickup_choice/photo_01.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_three_taxi_new_friend_01",
+    "kind": "image",
+    "path": "media/club_three_taxi_new_friend/photo_01.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_three_taxi_new_friend_02",
+    "kind": "image",
+    "path": "media/club_three_taxi_new_friend/photo_02.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_three_pickup_morning_01",
+    "kind": "image",
+    "path": "media/club_three_pickup_morning/photo_01.png",
+    "nsfw": true,
+    "collectible": false
+  },
+  {
+    "id": "photo_club_three_pickup_love_01",
+    "kind": "image",
+    "path": "media/club_three_pickup_love/photo_01.png",
+    "nsfw": true,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_three_pickup_love_02",
+    "kind": "image",
+    "path": "media/club_three_pickup_love/photo_02.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_girls_01",
+    "kind": "image",
+    "path": "media/club_girls/photo_01.png",
+    "nsfw": false,
+    "collectible": false
+  },
+  {
+    "id": "photo_club_chloe_ex_01",
+    "kind": "image",
+    "path": "media/club_chloe_ex/photo_01.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_chloe_ex_02",
+    "kind": "image",
+    "path": "media/club_chloe_ex/photo_02.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_girls_gallery_invite_01",
+    "kind": "image",
+    "path": "media/club_girls_gallery_invite/photo_01.png",
+    "nsfw": false,
+    "collectible": false
+  },
+  {
+    "id": "photo_club_girls_gallery_recap_01",
+    "kind": "image",
+    "path": "media/club_girls_gallery_recap/photo_01.png",
+    "nsfw": false,
+    "collectible": false
+  },
+  {
+    "id": "photo_club_girls_friends_ending_01",
+    "kind": "image",
+    "path": "media/club_girls_friends_ending/photo_01.png",
+    "nsfw": false,
+    "collectible": false
+  },
+  {
+    "id": "photo_club_girls_care_breakup_01",
+    "kind": "image",
+    "path": "media/club_girls_care_breakup/photo_01.png",
+    "nsfw": false,
+    "collectible": false
+  },
+  {
+    "id": "photo_club_girls_care_aquarium_01",
+    "kind": "image",
+    "path": "media/club_girls_care_aquarium/photo_01.png",
+    "nsfw": false,
+    "collectible": false
+  },
+  {
+    "id": "photo_club_girls_care_ending_01",
+    "kind": "image",
+    "path": "media/club_girls_care_ending/photo_01.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_girls_care_ending_02",
+    "kind": "image",
+    "path": "media/club_girls_care_ending/photo_02.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_girls_care_ending_03",
+    "kind": "image",
+    "path": "media/club_girls_care_ending/photo_03.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_girls_care_ending_04",
+    "kind": "image",
+    "path": "media/club_girls_care_ending/photo_04.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_girls_care_ending_05",
+    "kind": "image",
+    "path": "media/club_girls_care_ending/photo_05.png",
+    "nsfw": true,
+    "collectible": false
+  },
+  {
+    "id": "photo_club_ex_samsara_01",
+    "kind": "image",
+    "path": "media/club_ex_samsara/photo_01.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_ex_samsara_02",
+    "kind": "image",
+    "path": "media/club_ex_samsara/photo_02.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_ex_samsara_03",
+    "kind": "image",
+    "path": "media/club_ex_samsara/photo_03.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_ex_samsara_04",
+    "kind": "image",
+    "path": "media/club_ex_samsara/photo_04.png",
+    "nsfw": false,
+    "collectible": true
+  },
+  {
+    "id": "photo_club_ex_samsara_05",
+    "kind": "image",
+    "path": "media/club_ex_samsara/photo_05.png",
+    "nsfw": false,
+    "collectible": true
+  }
+]

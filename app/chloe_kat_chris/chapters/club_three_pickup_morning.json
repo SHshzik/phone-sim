@@ -1,0 +1,923 @@
+{
+  "id": "club_three_pickup_morning",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_001",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Доброе утро, Кэтрин.",
+      "advance_minutes": 638
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_002",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Как у вас дела?"
+    },
+    {
+      "id": "c_003",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_003",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хлоя ответила тебе вчера?"
+    },
+    {
+      "id": "c_004",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_004",
+          "text": "Да, я за ней съездила. Сейчас она спит у меня."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_005",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хорошо.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_006",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Спасибо, что забрала её."
+    },
+    {
+      "id": "c_007",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_007",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я немного волновался.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_008",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_008",
+          "text": "А я, между прочим, больше о тебе беспокоилась."
+        }
+      ]
+    },
+    {
+      "id": "c_009",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_009",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Обо мне?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_010",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_010",
+          "text": "Да. У Хлои есть я, а ты вчера совсем один остался."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_011",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Да ладно, всё хорошо."
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_012",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я вчера, конечно, расстроился."
+    },
+    {
+      "id": "c_013",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_013",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Но потом поспал, с утра всё обдумал.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_014",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И понял, что, наверное, слишком многого ожидал от мимолётного увлечения."
+    },
+    {
+      "id": "c_015",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_015",
+          "text": "Ты ведь говорил, что серьёзно к ней относишься."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_016",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Да, и я не врал.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_017",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_017",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мне очень хотелось, чтобы из этого получилось что-то серьёзное."
+    },
+    {
+      "id": "c_018",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_018",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Просто мы совсем недавно познакомились, а я уже успел напридумывать себе кучу планов."
+    },
+    {
+      "id": "c_019",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_019",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хлоя, похоже, смотрела на это совсем иначе.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_020",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_020",
+          "text": "Да. К сожалению."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_021",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "В общем, наверное, к лучшему, что всё это выяснилось сейчас."
+    },
+    {
+      "id": "c_022",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_022",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Но она вчера выглядела довольно расстроенной."
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_023",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мне всё-таки хотелось бы сохранить нормальные отношения с вами обеими.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_024",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_024",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Если у вас нет ничего против."
+    },
+    {
+      "id": "c_025",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_025",
+          "text": "У меня точно нет."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_026",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_026",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Спасибо."
+    },
+    {
+      "id": "c_027",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_027",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хорошо, что мы не успели переругаться окончательно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_028",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_028",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Как она себя чувствует?"
+    },
+    {
+      "id": "c_029",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_029",
+          "text": "Утром проснулась, мы спокойно поговорили. Потом она опять уснула."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_030",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Голова болит?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_031",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_031",
+      "chat_id": "chris_kat",
+      "sender_id": "kat",
+      "text": "Вроде нормально. Она сама попросила показать тебе, что с ней всё в порядке. 📷 [Фотография: Хлоя развалилась на кровати Кэт в домашней футболке, на её шее видны несколько заметных засосов]",
+      "media_id": "photo_club_three_pickup_morning_01"
+    },
+    {
+      "id": "c_032",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_032",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "...",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_033",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_033",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Кэтрин?"
+    },
+    {
+      "id": "c_034",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_034",
+          "text": "М?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_035",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_035",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Что с её шеей?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_036",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_036",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Господи."
+    },
+    {
+      "id": "c_037",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_037",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Подожди.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_038",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_038",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "На неё кто-то вчера напал?"
+    },
+    {
+      "id": "c_039",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_039",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "С ней точно всё нормально?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_040",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_040",
+          "text": "АХАХАХА. Да. Это я сделала."
+        }
+      ]
+    },
+    {
+      "id": "c_041",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_041",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ты?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_042",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_042",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Что?"
+    },
+    {
+      "id": "c_043",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_043",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "В каком смысле ты?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_044",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_044",
+          "text": "В самом буквальном."
+        }
+      ]
+    },
+    {
+      "id": "c_045",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_045",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "...",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_046",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_046",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ахах."
+    },
+    {
+      "id": "c_047",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_047",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "АХАХАХА."
+    },
+    {
+      "id": "c_048",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_048",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Извини.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_049",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_049",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я совершенно не был готов к такому ответу."
+    },
+    {
+      "id": "c_050",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_050",
+          "text": "Поверь, я сама не ожидала ничего подобного."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_051",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_051",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я сейчас сижу и смотрю на телефон."
+    },
+    {
+      "id": "c_052",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_052",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не знаю, что вообще надо отвечать.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_053",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_053",
+          "text": "Мы утром уже обе нормально соображали. Поговорили. Она сказала, что давно хочет меня поцеловать, я спросила, точно ли она этого хочет. Ну и поцеловались."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_054",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_054",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ого."
+    },
+    {
+      "id": "c_055",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_055",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И больше одного раза, судя по всему."
+    },
+    {
+      "id": "c_056",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_056",
+          "text": "КРИС."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_057",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_057",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Прости.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_058",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_058",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ахахахаха.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_059",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_059",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Просто я впервые слышу, чтобы ты рассказывала мне нечто подобное."
+    },
+    {
+      "id": "c_060",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_060",
+          "text": "Я тоже впервые о таком кому-то рассказываю."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_061",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_061",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Теперь, конечно, её вечные разговоры про жену обретают новый смысл.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_062",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_062",
+          "text": "Мне вчера казалось, что предел моего безрассудства — это мохито на голодный желудок. А утром выяснилось, что у меня просто огромное количество нерастраченной энергии."
+        }
+      ]
+    },
+    {
+      "id": "c_063",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_063",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "АХАХАХАХАХА.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_064",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_064",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Прости."
+    },
+    {
+      "id": "c_065",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_065",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не могу остановиться.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_066",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_066",
+          "text": "Ну вот и как теперь с тобой дружить?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_067",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_067",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Как раньше.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_068",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_068",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Просто теперь я буду немножко осторожнее в вопросах, касающихся твоей энергии."
+    },
+    {
+      "id": "c_069",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_069",
+          "text": "Заткнись."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_070",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_070",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хорошо.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_071",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_071",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Уже молчу."
+    },
+    {
+      "id": "c_072",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_072",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Слушай, я всё равно сегодня собирался готовить."
+    },
+    {
+      "id": "c_073",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_073",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Могу сварить ей какой-нибудь солоноватый суп от похмелья.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_074",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_074",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Занесу тебе и пойду домой."
+    },
+    {
+      "id": "c_075",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_075",
+          "text": "Крис, ты не обязан."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_076",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_076",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Знаю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_077",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_077",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Просто у меня продуктов на целую семью осталось."
+    },
+    {
+      "id": "c_078",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_078",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А мне одному столько не съесть."
+    },
+    {
+      "id": "c_079",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_079",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И эта соня, судя по фотографии, вообще вставать не собирается.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_080",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_080",
+          "text": "Я как раз думала, чем накормить её на обед."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_081",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_081",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Вот и отлично."
+    },
+    {
+      "id": "c_082",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_082",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Сварю суп, напишу, когда будет готов.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_083",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_083",
+          "text": "Спасибо большое."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_084",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_084",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И, Кэтрин."
+    },
+    {
+      "id": "c_085",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_085",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Если вы действительно захотите быть вместе..."
+    },
+    {
+      "id": "c_086",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_086",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я надеюсь, у вас всё получится.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_087",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_087",
+          "text": "Ты не обидишься?"
+        }
+      ]
+    },
+    {
+      "id": "c_088",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_088",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не буду.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_089",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_089",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мне гораздо приятнее знать, что она счастлива, чем думать, что мы оба несчастны."
+    },
+    {
+      "id": "c_090",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_090",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И ты тоже заслуживаешь кого-нибудь, с кем тебе будет хорошо.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_091",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_091",
+          "text": "Спасибо, Крис. Правда."
+        }
+      ]
+    },
+    {
+      "id": "c_092",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_092",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Пожалуйста.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_093",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_093",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А теперь иди разбираться со своей нерастраченной энергией."
+    },
+    {
+      "id": "c_094",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_pickup_morning_094",
+          "text": "Я тебя прибью."
+        }
+      ]
+    },
+    {
+      "id": "c_095",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_095",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ахахахахаха.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_096",
+      "type": "message",
+      "message_id": "m_club_three_pickup_morning_096",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "До встречи!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "go_next",
+      "type": "goto_episode",
+      "target_episode_id": "club_three_pickup_love"
+    }
+  ]
+}

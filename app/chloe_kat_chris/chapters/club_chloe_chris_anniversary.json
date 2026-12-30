@@ -1,0 +1,1155 @@
+{
+  "id": "club_chloe_chris_anniversary",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_001",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Привет, Кэтрин.",
+      "advance_minutes": 26227
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_002",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Можно попросить у тебя совета?"
+    },
+    {
+      "id": "c_003",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_003",
+          "text": "Конечно. Что случилось?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_004",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_004",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "У нас с Хлоей уже месяц, как мы вместе.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_005",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хотелось бы сделать для неё что-нибудь особенное."
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_006",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Но фантазии у меня не очень много."
+    },
+    {
+      "id": "c_007",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_007",
+          "text": "Поздравляю! А что ты придумал?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_008",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Думал подарить какие-нибудь красивые серьги.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_009",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_009",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И, может быть, сводить её в хороший ресторан."
+    },
+    {
+      "id": "c_010",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_010",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "📷 [Скриншот карточки товара на Ozon: изящные серебристые серьги с прозрачными камнями]",
+      "media_id": "photo_club_chloe_chris_anniversary_01"
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_011",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Нормальная идея?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_012",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_012",
+          "text": "Хорошая. Хотя с Хлоей на твои серьги вполне может упасть кусок пиццы."
+        }
+      ]
+    },
+    {
+      "id": "c_013",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_013",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хах.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_014",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Даже не сомневаюсь.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_015",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_015",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Может, тогда ты знаешь, что ей действительно понравится?"
+    },
+    {
+      "id": "c_016",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_016",
+          "text": "Пожизненный запас пина-колады."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_017",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_017",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Уже записал.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_018",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_018",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "С этим у меня, к сожалению, проблемы финансового характера."
+    },
+    {
+      "id": "c_019",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_019",
+          "text": "Тогда плюшевую игрушку в форме пина-колады."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_020",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_020",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А такие бывают?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_021",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Подожди."
+    },
+    {
+      "id": "c_022",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_022",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "📷 [Скриншот карточки товара на Ozon: плюшевая игрушка в форме бокала коктейля с зонтиком и улыбающимся лицом]",
+      "media_id": "photo_club_chloe_chris_anniversary_02"
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_023",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Бывают."
+    },
+    {
+      "id": "c_024",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_024",
+          "text": "АХАХАХА. Вот именно это ей и надо."
+        }
+      ],
+      "advance_minutes": 2
+    },
+    {
+      "id": "c_025",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_025",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мне нравится."
+    },
+    {
+      "id": "c_026",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_026",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "О, погоди."
+    },
+    {
+      "id": "c_027",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_027",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мне теперь ещё предлагают такое.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_028",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_028",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "📷 [Скриншот карточки товара на Ozon: тапочки в форме двух пушистых цыплят с огромными глазами]",
+      "media_id": "photo_club_chloe_chris_anniversary_03"
+    },
+    {
+      "id": "c_029",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_029",
+          "text": "Да! У неё все тапочки почему-то заканчивают жизнь на балконе."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_030",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А что она с ними там делает?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_031",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_031",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хотя нет."
+    },
+    {
+      "id": "c_032",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_032",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не хочу знать."
+    },
+    {
+      "id": "c_033",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_033",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "📷 [Скриншот карточки товара на Ozon: кружка с сердитым котом и надписью «Не трогать до кофе»]",
+      "advance_minutes": 1,
+      "media_id": "photo_club_chloe_chris_anniversary_04"
+    },
+    {
+      "id": "c_034",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_034",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Вот это напоминает мне Хлою в субботу утром."
+    },
+    {
+      "id": "c_035",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_035",
+      "chat_id": "chris_kat",
+      "sender_id": "kat",
+      "text": "Тебе больше подойдёт вот эта. 📷 [Скриншот карточки товара на Ozon: фартук с нарисованной короной, блинчиком и надписью «Король завтрака»]",
+      "advance_minutes": 1,
+      "media_id": "photo_club_chloe_chris_anniversary_05"
+    },
+    {
+      "id": "c_036",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_036",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мне?"
+    },
+    {
+      "id": "c_037",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_037",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Отлично.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_038",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_038",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Буду надевать, когда она требует доказательств любви."
+    },
+    {
+      "id": "c_039",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_039",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Всё очень официально.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_040",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_040",
+          "text": "АХАХАХА. Именно."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_041",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_041",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А для тебя я тоже нашёл."
+    },
+    {
+      "id": "c_042",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_042",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "📷 [Скриншот карточки товара на Ozon: огромная подушка для сна с надписью «Я не ленивая, я в режиме энергосбережения»]",
+      "media_id": "photo_club_chloe_chris_anniversary_06"
+    },
+    {
+      "id": "c_043",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_043",
+          "text": "Я тебя сейчас заблокирую."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_044",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_044",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Понял.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_045",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_045",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Убираю из корзины."
+    },
+    {
+      "id": "c_046",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_046",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хотя цена подозрительно приятная."
+    },
+    {
+      "id": "c_047",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_047",
+          "text": "Крис!"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_048",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_048",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Всё, больше не трогаю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_049",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_049",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ладно, берём плюшевый коктейль и серьги."
+    },
+    {
+      "id": "c_050",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_050",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Одновременно серьёзный подарок и не очень.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_051",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_051",
+          "text": "Крис, ты оказываешься гораздо забавнее, чем я думала."
+        }
+      ]
+    },
+    {
+      "id": "c_052",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_052",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Спасибо.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_053",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_053",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хлоя, кажется, оказывает на меня определённое влияние.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_054",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_054",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Кстати, раз уж мы заговорили о выходных."
+    },
+    {
+      "id": "c_055",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_055",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не хочешь с нами погулять?"
+    },
+    {
+      "id": "c_056",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_056",
+          "text": "С вами?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_057",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_057",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Да.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_058",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_058",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хлоя говорит, что уже несколько раз предлагала тебе, но ты всё никак не решишься."
+    },
+    {
+      "id": "c_059",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_059",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я подумал, может, тебе неловко из-за меня.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_060",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_060",
+          "text": "Просто мне кажется, что третьим лишним быть не очень приятно."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_061",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_061",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А с чего ты взяла, что будешь лишней?"
+    },
+    {
+      "id": "c_062",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_062",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мы уже месяц встречаемся.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_063",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_063",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Первые пару недель практически не отходили друг от друга."
+    },
+    {
+      "id": "c_064",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_064",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Теперь вполне можно и с другими людьми пообщаться."
+    },
+    {
+      "id": "c_065",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_065",
+          "text": "Она на тебя плохо влияет. Ты уже тоже начинаешь меня куда-то вытаскивать."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_066",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_066",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Виноват.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_067",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_067",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Но мне действительно хотелось бы ещё с тобой пообщаться."
+    },
+    {
+      "id": "c_068",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_068",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Когда мы в кафетерии сидели, я хорошо провёл время."
+    },
+    {
+      "id": "c_069",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_069",
+          "text": "Я тоже."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_070",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_070",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Вот видишь.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_071",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_071",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не обязательно же сразу идти в клуб."
+    },
+    {
+      "id": "c_072",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_072",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Можем просто погулять и пообедать.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_073",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_073",
+          "text": "Мне немного неловко. Я вообще не привыкла куда-то ходить без определённой цели."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_074",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_074",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Например?"
+    },
+    {
+      "id": "c_075",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_075",
+          "text": "Если я куда-то иду, то обычно потому, что мне там что-то нужно сделать."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_076",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_076",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Понимаю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_077",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_077",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "У меня раньше тоже было что-то подобное."
+    },
+    {
+      "id": "c_078",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_078",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Особенно перед экзаменами."
+    },
+    {
+      "id": "c_079",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_079",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я постоянно ощущал, что время, потраченное не на учёбу, потрачено зря.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_080",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_080",
+          "text": "Да, примерно так."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_081",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_081",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "В итоге от этого только хуже становилось."
+    },
+    {
+      "id": "c_082",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_082",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Концентрироваться сложнее, всё начинает раздражать.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_083",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_083",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Отдыхаешь, но при этом испытываешь чувство вины."
+    },
+    {
+      "id": "c_084",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_084",
+          "text": "Очень знакомо."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_085",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_085",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Так нельзя бесконечно жить, Кэтрин."
+    },
+    {
+      "id": "c_086",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_086",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Отдых тоже необходим.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_087",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_087",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Причём необязательно заслуживать его какой-то проделанной работой."
+    },
+    {
+      "id": "c_088",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_088",
+          "text": "Ты с Хлоей договорился читать мне воспитательные лекции?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_089",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_089",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Нет."
+    },
+    {
+      "id": "c_090",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_090",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Честное слово.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_091",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_091",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хотя я, кажется, понял, почему она так за тебя переживает."
+    },
+    {
+      "id": "c_092",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_092",
+          "text": "Я не настолько безнадёжный случай."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_093",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_093",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Разумеется.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_094",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_094",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Слушай, а давай по-другому."
+    },
+    {
+      "id": "c_095",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_095",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Если тебе будет комфортнее вдвоём с Хлоей, я могу заняться своими делами на выходных."
+    },
+    {
+      "id": "c_096",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_096",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А вы сходите куда-нибудь вместе.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_097",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_097",
+          "text": "Но ведь ты хотел провести выходные с ней."
+        }
+      ]
+    },
+    {
+      "id": "c_098",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_098",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я переживу.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_099",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_099",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ей, кажется, самой хочется провести с тобой время."
+    },
+    {
+      "id": "c_100",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_100",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И нам обоим хотелось бы, чтобы ты немного отдохнула.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_101",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_101",
+          "text": "Вы что, уже вдвоём обо мне беспокоитесь?"
+        }
+      ]
+    },
+    {
+      "id": "c_102",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_102",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "В некотором роде.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_103",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_103",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не обижайся на нас за это."
+    },
+    {
+      "id": "c_104",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_104",
+          "text": "Не обижаюсь. Просто... спасибо. Это очень приятно."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_105",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_105",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Да не за что."
+    },
+    {
+      "id": "c_106",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_106",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Так что подумай.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_107",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_107",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Оба варианта подходят."
+    },
+    {
+      "id": "c_108",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_108",
+          "text": "Для начала посмотрим, в каком состоянии Хлоя будет после пятницы."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_109",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_109",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ах, точно."
+    },
+    {
+      "id": "c_110",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_110",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Она собиралась танцевать до победного.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_111",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_111",
+          "text": "В субботу мы сможем разве что полюбоваться её бездыханным телом."
+        }
+      ]
+    },
+    {
+      "id": "c_112",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_112",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я уже достаточно опытен.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_113",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_113",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Подготовлю средство от похмелья."
+    },
+    {
+      "id": "c_114",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_114",
+          "text": "И не буди её в девять утра."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_115",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_115",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Этот урок я запомнил."
+    },
+    {
+      "id": "c_116",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_116",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ладно, тогда пойду заказывать пина-коладу без срока годности.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_117",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_117",
+          "text": "Удачи. И спасибо тебе ещё раз, Крис."
+        }
+      ]
+    },
+    {
+      "id": "c_118",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_118",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Всегда пожалуйста.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_119",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_anniversary_119",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хорошего вечера, Кэтрин."
+    },
+    {
+      "id": "c_120",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_anniversary_120",
+          "text": "И тебе 🙂"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "go_next",
+      "type": "goto_episode",
+      "target_episode_id": "club_chloe_chris_final_choice"
+    }
+  ]
+}

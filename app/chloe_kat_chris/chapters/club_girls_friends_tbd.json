@@ -1,0 +1,200 @@
+{
+  "id": "club_girls_friends_tbd",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_girls_friends_tbd_001",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Знаешь...",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_girls_friends_tbd_002",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А ведь это действительно хорошая идея."
+    },
+    {
+      "id": "c_003",
+      "type": "message",
+      "message_id": "m_club_girls_friends_tbd_003",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я бы не возражал."
+    },
+    {
+      "id": "c_004",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_tbd_004",
+          "text": "Серьёзно?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_girls_friends_tbd_005",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Вполне.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_girls_friends_tbd_006",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Это избавило бы меня от кучи проблем."
+    },
+    {
+      "id": "c_007",
+      "type": "message",
+      "message_id": "m_club_girls_friends_tbd_007",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я прекрасно отношусь к Хлое, но никак не могу воспринимать её всерьёз."
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_club_girls_friends_tbd_008",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И, по-моему, она меня тоже.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_009",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_tbd_009",
+          "text": "У неё сегодня было такое лицо, будто она раздаёт ненужные вещи перед переездом."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_010",
+      "type": "message",
+      "message_id": "m_club_girls_friends_tbd_010",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ахахахаха."
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_club_girls_friends_tbd_011",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Вот именно."
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_girls_friends_tbd_012",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А если мы продолжим встречаться, я ведь ещё месяца два буду мучиться, пытаясь выяснить, насколько у нас серьёзные отношения.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_013",
+      "type": "message",
+      "message_id": "m_club_girls_friends_tbd_013",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Она за это время успеет придумать, кому меня ещё подарить."
+    },
+    {
+      "id": "c_014",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_tbd_014",
+          "text": "Лучше поговори с ней."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_015",
+      "type": "message",
+      "message_id": "m_club_girls_friends_tbd_015",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Да, я так и сделаю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_girls_friends_tbd_016",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хочется нормально всё обсудить, пока никто ни на кого не обиделся."
+    },
+    {
+      "id": "c_017",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_tbd_017",
+          "text": "Удачи. Судя по её сегодняшнему настроению, всё будет хорошо."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_018",
+      "type": "message",
+      "message_id": "m_club_girls_friends_tbd_018",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Спасибо, Кэтрин."
+    },
+    {
+      "id": "c_019",
+      "type": "message",
+      "message_id": "m_club_girls_friends_tbd_019",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Спокойной ночи!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_020",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_friends_tbd_020",
+          "text": "Спокойной ночи."
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "type": "goto_episode",
+      "target_episode_id": "club_girls_friends_ending"
+    }
+  ]
+}

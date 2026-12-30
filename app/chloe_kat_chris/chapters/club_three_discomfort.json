@@ -1,0 +1,989 @@
+{
+  "id": "club_three_discomfort",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_001",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Привет, Кэтрин.",
+      "advance_minutes": 422
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_002",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не отвлекаю?"
+    },
+    {
+      "id": "c_003",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_003",
+          "text": "Привет. Нет, я как раз закончила дела."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_004",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_004",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хотел тебя кое о чём спросить.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_005",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Надеюсь, не покажется странным."
+    },
+    {
+      "id": "c_006",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_006",
+          "text": "Давай."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_007",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_007",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хлоя всегда такая в клубе?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_008",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_008",
+          "text": "В каком смысле?"
+        }
+      ]
+    },
+    {
+      "id": "c_009",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_009",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ну, настолько общительная.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_010",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_010",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я вчера несколько раз терял её из виду."
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_011",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "То она с тобой танцевала, то с кем-то разговаривала."
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_012",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я, кажется, половину людей уже по именам знал к концу вечера.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_013",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_013",
+          "text": "Добро пожаловать в мой мир."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_014",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хах.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_015",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_015",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я просто заметил, что с тобой она даже больше времени проводила, чем со мной."
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_016",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И постоянно смотрела на других парней."
+    },
+    {
+      "id": "c_017",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_017",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я вроде бы пришёл с девушкой, но иногда чувствовал себя лишним.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_018",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_018",
+          "text": "Это Хлоя. Стоит ей выпить, и у неё внимание как у ребёнка в магазине игрушек."
+        }
+      ]
+    },
+    {
+      "id": "c_019",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_019",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Да, я понимаю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_020",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_020",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не думаю, что она специально пыталась меня обидеть."
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_021",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Но если честно, это мало утешает.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_022",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_022",
+          "text": "У неё такой характер, Крис. Она общается со всеми."
+        }
+      ]
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_023",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ага.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_024",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_024",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Просто я к ней действительно серьёзно отношусь."
+    },
+    {
+      "id": "c_025",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_025",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А она, по-моему, вообще не воспринимает меня как что-то серьёзное.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_026",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_026",
+          "text": "Хлоя на восемьдесят процентов состоит из несерьёзности."
+        }
+      ]
+    },
+    {
+      "id": "c_027",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_027",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А остальные двадцать?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_028",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_028",
+          "text": "Коктейли и блёстки."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_029",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_029",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хахах.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_030",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Это многое объясняет."
+    },
+    {
+      "id": "c_031",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_031",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хотя мне хотелось бы как-нибудь нормально с ней поговорить."
+    },
+    {
+      "id": "c_032",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_032",
+          "text": "Поговори. Лучше когда она не собирается никуда бежать."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_033",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_033",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Попробую.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_034",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_034",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не хочу выглядеть ревнивым идиотом."
+    },
+    {
+      "id": "c_035",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_035",
+          "text": "Ты не идиот, если тебе неприятно. Главное не ожидать, что она сама догадается."
+        }
+      ]
+    },
+    {
+      "id": "c_036",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_036",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Спасибо.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_037",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_037",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я, наверное, и правда слишком долго всё обдумываю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_038",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_038",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ладно, не буду опять загружать тебя нашими отношениями."
+    },
+    {
+      "id": "c_039",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_039",
+          "text": "Всё нормально."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_040",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_040",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Кстати.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_041",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_041",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ты ведь рассказывала мне в кафе про тот детектив."
+    },
+    {
+      "id": "c_042",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_042",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "«Письма с Северного вокзала»."
+    },
+    {
+      "id": "c_043",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_043",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я его скачал.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_044",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_044",
+          "text": "Ты серьёзно? И как тебе?"
+        }
+      ]
+    },
+    {
+      "id": "c_045",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_045",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Дочитал до восьмой главы.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_046",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_046",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мэй привела меня в абсолютное бешенство."
+    },
+    {
+      "id": "c_047",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_047",
+          "text": "ДА! Скажи же!"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_048",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_048",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Зачем было идти на станцию одной?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_049",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_049",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "У неё было достаточно улик, чтобы всё спокойно объяснить Итану."
+    },
+    {
+      "id": "c_050",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_050",
+          "text": "Потому что она считает себя самой умной. Классика."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_051",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_051",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И почему-то уверена, что быть самостоятельной — это обязательно ни с кем не разговаривать.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_052",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_052",
+          "text": "Вот! Она даже записку не оставила."
+        }
+      ]
+    },
+    {
+      "id": "c_053",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_053",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я сначала решил, что пропустил какую-то важную сцену.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_054",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_054",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Вернулся на пару страниц."
+    },
+    {
+      "id": "c_055",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_055",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Нет, она просто встала и ушла.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_056",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_056",
+          "text": "АХАХАХА. Я тоже перечитывала этот момент."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_057",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_057",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Итан ещё спросил, куда она собирается.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_058",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_058",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Она ответила: «Никуда»."
+    },
+    {
+      "id": "c_059",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_059",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Это вообще прекрасная стратегия."
+    },
+    {
+      "id": "c_060",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_060",
+          "text": "Мне особенно нравятся её внутренние монологи о том, что ей никто не помогает."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_061",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_061",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Да!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_062",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_062",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ну попроси хотя бы раз."
+    },
+    {
+      "id": "c_063",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_063",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Один раз.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_064",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_064",
+          "text": "Зато потом Итану достанется."
+        }
+      ]
+    },
+    {
+      "id": "c_065",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_065",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я не сомневаюсь.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_066",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_066",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Только не спойлери, пожалуйста."
+    },
+    {
+      "id": "c_067",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_067",
+          "text": "Даже не подумаю."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_068",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_068",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Кстати, а тебе не показалось, что старик со станции врёт?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_069",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_069",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Он слишком много знает о письмах."
+    },
+    {
+      "id": "c_070",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_070",
+          "text": "Я сейчас буду сидеть на руках, чтобы ничего тебе не рассказать."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_071",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_071",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Понял.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_072",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_072",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "То есть нужно внимательно читать."
+    },
+    {
+      "id": "c_073",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_073",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хорошо.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_074",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_074",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Запомнил."
+    },
+    {
+      "id": "c_075",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_075",
+          "text": "Только не начинай подозревать всех подряд."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_076",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_076",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Поздно."
+    },
+    {
+      "id": "c_077",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_077",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "У меня уже список.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_078",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_078",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "📷 [Фотография: раскрытая книга и блокнот с коротким списком подозреваемых]",
+      "media_id": "photo_club_three_discomfort_01"
+    },
+    {
+      "id": "c_079",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_079",
+          "text": "Боже. Ты даже список составил?!"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_080",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_080",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мне нужно было как-то систематизировать информацию.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_081",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_081",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Так теперь я выгляжу ещё подозрительнее?"
+    },
+    {
+      "id": "c_082",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_082",
+          "text": "Теперь ты официально мой человек. Я тоже такое делаю."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_083",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_083",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хахахаха.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_084",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_084",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Отлично."
+    },
+    {
+      "id": "c_085",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_085",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Как дочитаю, можем сверить подозрения?"
+    },
+    {
+      "id": "c_086",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_086",
+          "text": "Конечно."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_087",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_087",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Вот, кстати.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_088",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_088",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мне иногда не хватает такого общения с Хлоей."
+    },
+    {
+      "id": "c_089",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_089",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Если бы я рассказал ей всё это, она, наверное, спросила бы, красивый ли Итан.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_090",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_090",
+          "text": "И всё время перебивала бы, чтобы узнать, с кем он в итоге переспит."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_091",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_091",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Точно."
+    },
+    {
+      "id": "c_092",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_092",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А потом предложила бы самой поговорить с автором.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_093",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_093",
+          "text": "Ахах. Не смей сбрасывать её со счетов, она бы нашла автора."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_094",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_094",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "В этом я как раз не сомневаюсь."
+    },
+    {
+      "id": "c_095",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_095",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Просто жаль, что мы не можем вот так сесть и увлечённо что-нибудь обсуждать."
+    },
+    {
+      "id": "c_096",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_096",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Это оказалось очень приятным.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_097",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_097",
+          "text": "Мне тоже было приятно поговорить."
+        }
+      ]
+    },
+    {
+      "id": "c_098",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_098",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Спасибо, Кэтрин.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_099",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_099",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Пойду дочитывать, а то уже интересно, кто у тебя в списке был."
+    },
+    {
+      "id": "c_100",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_discomfort_100",
+          "text": "Удачи. После десятой главы напиши мне."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_101",
+      "type": "message",
+      "message_id": "m_club_three_discomfort_101",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Договорились.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "go_next",
+      "type": "goto_episode",
+      "target_episode_id": "club_three_chloe_consult"
+    }
+  ]
+}

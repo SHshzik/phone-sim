@@ -1,0 +1,840 @@
+{
+  "id": "club_chloe_chris",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_001",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ДЕТКА",
+      "advance_minutes": 225
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_002",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "📷 [Фотография: Хлоя и Крис на танцполе, щёки раскраснелись от танцев]",
+      "media_id": "photo_club_chloe_chris_01"
+    },
+    {
+      "id": "c_003",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_003",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Смотри, кого я выманила из дома."
+    },
+    {
+      "id": "c_004",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_004",
+          "text": "О, вы всё-таки добрались."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_005",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "АГА",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_006",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он очень старался делать вид, что не умеет танцевать."
+    },
+    {
+      "id": "c_007",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_007",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А потом я взяла за руки.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_008",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И всё."
+    },
+    {
+      "id": "c_009",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_009",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Пропал человек."
+    },
+    {
+      "id": "c_010",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_010",
+          "text": "Видимо, выбора у него не было."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_011",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кэтрин, я не настолько страшная."
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_012",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он смеётся, представляешь?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_013",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_013",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Причём громко так."
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_014",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я его таким ещё не видела."
+    },
+    {
+      "id": "c_015",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_015",
+          "text": "Рада за вас."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_016",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "📷 [Фотография: Крис держит Хлою за талию, она притянула его к себе за ворот рубашки]",
+      "advance_minutes": 1,
+      "media_id": "photo_club_chloe_chris_02"
+    },
+    {
+      "id": "c_017",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_017",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Офигеть, какое освещение."
+    },
+    {
+      "id": "c_018",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_018",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Красивые же мы?"
+    },
+    {
+      "id": "c_019",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_019",
+          "text": "Да, очень."
+        }
+      ]
+    },
+    {
+      "id": "c_020",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_020",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я знала.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_021",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Это мой любимый ответ."
+    },
+    {
+      "id": "c_022",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_022",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он сейчас пошёл нам за водой.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_023",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У меня непривычное ощущение."
+    },
+    {
+      "id": "c_024",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_024",
+          "text": "Какое?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_025",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_025",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Что рядом кто-то сам думает о том, что я хочу."
+    },
+    {
+      "id": "c_026",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_026",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я даже ничего не попросила.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_027",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_027",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Удобная штука — парень."
+    },
+    {
+      "id": "c_028",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_028",
+          "text": "Ты вообще воспринимаешь его как человека?"
+        }
+      ]
+    },
+    {
+      "id": "c_029",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_029",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "КОНЕЧНО",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_030",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Как ты обо мне плохо думаешь!"
+    },
+    {
+      "id": "c_031",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_031",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У него даже имя есть!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_032",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_032",
+          "text": "Не сомневаюсь."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_033",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_033",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ахахахаха",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_034",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_034",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Всё, он вернулся."
+    },
+    {
+      "id": "c_035",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_035",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "📷 [Фотография: Хлоя прижимается щекой к Крису, её губы возле его уха, он улыбается]",
+      "media_id": "photo_club_chloe_chris_03"
+    },
+    {
+      "id": "c_036",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_036",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Солнышко, присоединяйся.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_037",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_037",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Тут места хватает."
+    },
+    {
+      "id": "c_038",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_038",
+          "text": "Ты уже один раз пыталась меня этим заманить."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_039",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_039",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "В тот раз даже не пришла!"
+    },
+    {
+      "id": "c_040",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_040",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А сегодня у нас реально уютно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_041",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_041",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он только что спросил, как тебе учебники."
+    },
+    {
+      "id": "c_042",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_042",
+          "text": "Отличные. Передай ему спасибо ещё раз."
+        }
+      ]
+    },
+    {
+      "id": "c_043",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_043",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Передала.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_044",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_044",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он такой довольный."
+    },
+    {
+      "id": "c_045",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_045",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кстати, ты представляешь, как удобно с ним танцевать, даже когда ты вообще не умеешь?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_046",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_046",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он придерживает, чтобы я никуда не упала."
+    },
+    {
+      "id": "c_047",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_047",
+          "text": "Это хорошо."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_048",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_048",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Могу дать тебе попробовать."
+    },
+    {
+      "id": "c_049",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_049",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я не жадная.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_050",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_050",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "📷 [Фотография: Крис целует Хлою в висок, она обнимает его и смеётся]",
+      "advance_minutes": 13,
+      "media_id": "photo_club_chloe_chris_04"
+    },
+    {
+      "id": "c_051",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_051",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Вот эту, пожалуй, на заставку."
+    },
+    {
+      "id": "c_052",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_052",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А рядом поставлю тебя."
+    },
+    {
+      "id": "c_053",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_053",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Чтобы у вас обоих не было поводов ревновать.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_054",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_054",
+          "text": "Давай без меня в ваших романтических экспериментах."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_055",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_055",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ой, ну всё."
+    },
+    {
+      "id": "c_056",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_056",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Солнышко, расслабься.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_057",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_057",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я же просто шучу."
+    },
+    {
+      "id": "c_058",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_058",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Хотя вы были бы миленькие вместе, факт.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_059",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_059",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я всё ещё думаю, что из нас троих получилась бы отличная компания."
+    },
+    {
+      "id": "c_060",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_060",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Два лапочки и одна очаровательная заноза."
+    },
+    {
+      "id": "c_061",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_061",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Как тебе?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_062",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_062",
+          "text": "Хлоя, ты пьяна. Хватит уже."
+        }
+      ]
+    },
+    {
+      "id": "c_063",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_063",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Чуть-чуть."
+    },
+    {
+      "id": "c_064",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_064",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мне просто весело, детка."
+    },
+    {
+      "id": "c_065",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_065",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А ты такая серьезная сидишь там.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_066",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_066",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну правда, скажи хоть, что Крис красивый."
+    },
+    {
+      "id": "c_067",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_067",
+          "text": "Я не понимаю, зачем тебе это от меня услышать."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_068",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_068",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну скажи."
+    },
+    {
+      "id": "c_069",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_069",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Просто скажи.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_070",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_070",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Обещаю, на сегодня отстану."
+    },
+    {
+      "id": "c_071",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_071",
+          "text": "Да, красивый. И ты красивая. Вы оба очень красивые, довольна?"
+        }
+      ]
+    },
+    {
+      "id": "c_072",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_072",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "АААААААА",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_073",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_073",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "КРИС ТЫ КРАСИВЫЙ"
+    },
+    {
+      "id": "c_074",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_074",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "КЭТ СКАЗАЛА",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_075",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_075",
+          "text": "Ты сейчас серьёзно ему это зачитала?!"
+        }
+      ]
+    },
+    {
+      "id": "c_076",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_076",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Угу.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_077",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_077",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он покраснел."
+    },
+    {
+      "id": "c_078",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_078",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я бы сфоткала, но он не разрешает.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_079",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_079",
+          "text": "Господи, мне теперь с ним ещё здороваться придётся."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_080",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_080",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "АХАХАХАХА"
+    },
+    {
+      "id": "c_081",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_081",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он сказал что ему приятно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_082",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_082",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Спрашивает, зачем я тебя смущаю."
+    },
+    {
+      "id": "c_083",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_083",
+          "text": "Вот послушай хотя бы его, пожалуйста."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_084",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_084",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ладно-ладно",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_085",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_085",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Больше не буду."
+    },
+    {
+      "id": "c_086",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_086",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мы ещё немножко потанцуем."
+    },
+    {
+      "id": "c_087",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_087",
+          "text": "Хорошо. Попей воды и не засиживайтесь до утра."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_088",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_088",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Да, мамочка.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_089",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_089",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Люблю тебя, детка ❤️"
+    },
+    {
+      "id": "go_next",
+      "type": "goto_episode",
+      "target_episode_id": "club_chloe_chris_morning"
+    }
+  ]
+}

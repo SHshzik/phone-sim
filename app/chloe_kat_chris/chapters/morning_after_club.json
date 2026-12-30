@@ -1,0 +1,1164 @@
+{
+  "id": "morning_after_club",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_morning_after_club_001",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Солнышко",
+      "advance_minutes": 576
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_morning_after_club_002",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я или умерла, или мне очень хочется."
+    },
+    {
+      "id": "c_003",
+      "type": "message",
+      "message_id": "m_morning_after_club_003",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты спишь?"
+    },
+    {
+      "id": "c_004",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_004",
+          "text": "Уже два часа как нет."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_morning_after_club_005",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Скажи, что ты меня не ненавидишь.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_006",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_006",
+          "text": "За что конкретно?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_007",
+      "type": "message",
+      "message_id": "m_morning_after_club_007",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я прочитала вчерашнюю переписку.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_morning_after_club_008",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "БОЖЕ"
+    },
+    {
+      "id": "c_009",
+      "type": "message",
+      "message_id": "m_morning_after_club_009",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кэт, прости меня пожалуйста 😭",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_010",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_010",
+          "text": "А что случилось с ключицами?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_morning_after_club_011",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "НЕ НАДО"
+    },
+    {
+      "id": "c_012",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_012",
+          "text": "У меня остались вопросы."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_013",
+      "type": "message",
+      "message_id": "m_morning_after_club_013",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я больше никогда не буду пить.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_014",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_014",
+          "text": "До следующей пятницы."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_015",
+      "type": "message",
+      "message_id": "m_morning_after_club_015",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я серьезно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_morning_after_club_016",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты хоть дописала курсач?"
+    },
+    {
+      "id": "c_017",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_017",
+          "text": "В три часа ночи."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_018",
+      "type": "message",
+      "message_id": "m_morning_after_club_018",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Блядь.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_019",
+      "type": "message",
+      "message_id": "m_morning_after_club_019",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Детка, прости."
+    },
+    {
+      "id": "c_020",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_020",
+          "text": "Да ладно тебе. Я периодически даже веселилась."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_morning_after_club_021",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я зачем-то сфотографировала мужское ухо."
+    },
+    {
+      "id": "c_022",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_022",
+          "text": "Ухо программиста, попрошу."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_morning_after_club_023",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "АХАХАХАХА",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_024",
+      "type": "message",
+      "message_id": "m_morning_after_club_024",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А это МОЯ НОГА?"
+    },
+    {
+      "id": "c_025",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_025",
+          "text": "Я сверила с твоими ботинками. Всё сходится."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_026",
+      "type": "message",
+      "message_id": "m_morning_after_club_026",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Пиздец",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_027",
+      "type": "message",
+      "message_id": "m_morning_after_club_027",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "АХАХАХА"
+    },
+    {
+      "id": "c_028",
+      "type": "message",
+      "message_id": "m_morning_after_club_028",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кстати, я согласна жить в твоем фикусе.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_029",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_029",
+          "text": "Я уже присмотрела горшок побольше."
+        }
+      ]
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_morning_after_club_030",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Вот за это я тебя и люблю.",
+      "advance_minutes": 2
+    },
+    {
+      "id": "c_031",
+      "type": "message",
+      "message_id": "m_morning_after_club_031",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Никакой мужик не будет так обо мне заботиться."
+    },
+    {
+      "id": "c_032",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_032",
+          "text": "Как ты вообще повеселилась?"
+        }
+      ]
+    },
+    {
+      "id": "c_033",
+      "type": "message",
+      "message_id": "m_morning_after_club_033",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Потрясающе, между прочим.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_034",
+      "type": "message",
+      "message_id": "m_morning_after_club_034",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Танцевала до упаду.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_035",
+      "type": "message",
+      "message_id": "m_morning_after_club_035",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И подцепила парня."
+    },
+    {
+      "id": "c_036",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_036",
+          "text": "Ухо или ключицы?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_037",
+      "type": "message",
+      "message_id": "m_morning_after_club_037",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "АХАХАХА",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_038",
+      "type": "message",
+      "message_id": "m_morning_after_club_038",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ни тот, ни другой."
+    },
+    {
+      "id": "c_039",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_039",
+          "text": "Третий?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_040",
+      "type": "message",
+      "message_id": "m_morning_after_club_040",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Его зовут Крис.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_041",
+      "type": "message",
+      "message_id": "m_morning_after_club_041",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он буквально пять минут назад ушел от меня.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_042",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_042",
+          "text": "О."
+        }
+      ]
+    },
+    {
+      "id": "c_043",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_043",
+          "text": "Вот оно что."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_044",
+      "type": "message",
+      "message_id": "m_morning_after_club_044",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "😏"
+    },
+    {
+      "id": "c_045",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_045",
+          "text": "Хотя не знаю, зачем я удивляюсь."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_046",
+      "type": "message",
+      "message_id": "m_morning_after_club_046",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Детка, не ревнуй.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_047",
+      "type": "message",
+      "message_id": "m_morning_after_club_047",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "В моем сердце ты всё равно на первом месте."
+    },
+    {
+      "id": "c_048",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_048",
+          "text": "Какое облегчение."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_049",
+      "type": "message",
+      "message_id": "m_morning_after_club_049",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он, кстати, из нашего универа."
+    },
+    {
+      "id": "c_050",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_050",
+          "text": "С какого факультета?"
+        }
+      ],
+      "advance_minutes": 2
+    },
+    {
+      "id": "c_051",
+      "type": "message",
+      "message_id": "m_morning_after_club_051",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Инженерный."
+    },
+    {
+      "id": "c_052",
+      "type": "message",
+      "message_id": "m_morning_after_club_052",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Последний курс."
+    },
+    {
+      "id": "c_053",
+      "type": "message",
+      "message_id": "m_morning_after_club_053",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он вообще такой серьезный.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_054",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_054",
+          "text": "А как хоть выглядит?"
+        }
+      ]
+    },
+    {
+      "id": "c_055",
+      "type": "message",
+      "message_id": "m_morning_after_club_055",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Секунду, у него на аватарке нормальная фотка.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_056",
+      "type": "message",
+      "message_id": "m_morning_after_club_056",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "📷 [Фотография: Крис, снимок с его аватарки]",
+      "media_id": "photo_morning_after_club_01"
+    },
+    {
+      "id": "c_057",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_057",
+          "text": "Симпатичный. И теперь я хотя бы вижу лицо."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_058",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_058",
+          "text": "И что такой серьезный человек делал в ночном клубе?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_059",
+      "type": "message",
+      "message_id": "m_morning_after_club_059",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У друга был день рождения."
+    },
+    {
+      "id": "c_060",
+      "type": "message",
+      "message_id": "m_morning_after_club_060",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Он почти весь вечер сидел за столиком.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_061",
+      "type": "message",
+      "message_id": "m_morning_after_club_061",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я его сама вытащила танцевать."
+    },
+    {
+      "id": "c_062",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_062",
+          "text": "Бедный мальчик."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_063",
+      "type": "message",
+      "message_id": "m_morning_after_club_063",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Чего это бедный?!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_064",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_064",
+          "text": "Я знаю, как ты вытаскиваешь людей танцевать."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_065",
+      "type": "message",
+      "message_id": "m_morning_after_club_065",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ему понравилось!"
+    },
+    {
+      "id": "c_066",
+      "type": "message",
+      "message_id": "m_morning_after_club_066",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А потом мы поехали ко мне.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_067",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_067",
+          "text": "Ага."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_068",
+      "type": "message",
+      "message_id": "m_morning_after_club_068",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "И знаешь, что самое забавное?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_069",
+      "type": "message",
+      "message_id": "m_morning_after_club_069",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Утром он спросил, не хочу ли я с ним встречаться."
+    },
+    {
+      "id": "c_070",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_070",
+          "text": "Прямо утром?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_071",
+      "type": "message",
+      "message_id": "m_morning_after_club_071",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ДА",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_072",
+      "type": "message",
+      "message_id": "m_morning_after_club_072",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я сижу в пижаме, ем его омлет и пытаюсь вспомнить собственное имя."
+    },
+    {
+      "id": "c_073",
+      "type": "message",
+      "message_id": "m_morning_after_club_073",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А он такой: Хлоя, я хотел бы узнать тебя получше."
+    },
+    {
+      "id": "c_074",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_074",
+          "text": "Он приготовил тебе завтрак?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_075",
+      "type": "message",
+      "message_id": "m_morning_after_club_075",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ДА!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_076",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_076",
+          "text": "Ладно. Пока что мне нравится этот человек."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_077",
+      "type": "message",
+      "message_id": "m_morning_after_club_077",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А мне-то как нравится.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_078",
+      "type": "message",
+      "message_id": "m_morning_after_club_078",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я даже растерялась."
+    },
+    {
+      "id": "c_079",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_079",
+          "text": "И что ты ответила?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_080",
+      "type": "message",
+      "message_id": "m_morning_after_club_080",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Что согласна попробовать.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_081",
+      "type": "message",
+      "message_id": "m_morning_after_club_081",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У меня теперь, кажется, есть парень.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_082",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_082",
+          "text": "Впечатляющая результативность за одну ночь."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_083",
+      "type": "message",
+      "message_id": "m_morning_after_club_083",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Вот! Запиши себе в курсач.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_084",
+      "type": "message",
+      "message_id": "m_morning_after_club_084",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Пример успешной маркетинговой стратегии."
+    },
+    {
+      "id": "c_085",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_085",
+          "text": "Целевая аудитория, агрессивное продвижение, высокая конверсия."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_086",
+      "type": "message",
+      "message_id": "m_morning_after_club_086",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "АХАХАХАХАХАХА",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_087",
+      "type": "message",
+      "message_id": "m_morning_after_club_087",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "А ты когда себе кого-нибудь заведешь?"
+    },
+    {
+      "id": "c_088",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_088",
+          "text": "После выпуска."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_089",
+      "type": "message",
+      "message_id": "m_morning_after_club_089",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты в прошлом году говорила после сессии.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_090",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_090",
+          "text": "Обстоятельства изменились."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_091",
+      "type": "message",
+      "message_id": "m_morning_after_club_091",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кэтрин, ты не помидор. Тебе не обязательно ждать подходящего сезона.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_092",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_092",
+          "text": "Зато меня никто не поливает."
+        }
+      ]
+    },
+    {
+      "id": "c_093",
+      "type": "message",
+      "message_id": "m_morning_after_club_093",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я буду!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_094",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_094",
+          "text": "Отойди от меня с лейкой."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_095",
+      "type": "message",
+      "message_id": "m_morning_after_club_095",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Серьезно, детка. Ты ведь уже месяц нормально не отдыхала.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_096",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_096",
+          "text": "Я отдыхала в среду."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_097",
+      "type": "message",
+      "message_id": "m_morning_after_club_097",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты ходила к стоматологу."
+    },
+    {
+      "id": "c_098",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_098",
+          "text": "Зато целых сорок минут ничего не читала."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_099",
+      "type": "message",
+      "message_id": "m_morning_after_club_099",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Господи, за что мне такая женщина.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_100",
+      "type": "message",
+      "message_id": "m_morning_after_club_100",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Давай сегодня куда-нибудь сходим?"
+    },
+    {
+      "id": "c_101",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_101",
+          "text": "Не могу, у меня дополнительные занятия."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_102",
+      "type": "message",
+      "message_id": "m_morning_after_club_102",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "СЕГОДНЯ СУББОТА",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_103",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_103",
+          "text": "Я в курсе."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_104",
+      "type": "message",
+      "message_id": "m_morning_after_club_104",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "У тебя вообще есть кнопка выключения?"
+    },
+    {
+      "id": "c_105",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_105",
+          "text": "Есть. Не скажу где."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_106",
+      "type": "message",
+      "message_id": "m_morning_after_club_106",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я найду.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_107",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_107",
+          "text": "Угроза принята."
+        }
+      ]
+    },
+    {
+      "id": "c_108",
+      "type": "message",
+      "message_id": "m_morning_after_club_108",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Хоть поешь нормально перед занятиями, ладно?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_109",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_109",
+          "text": "Да, мам."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_110",
+      "type": "message",
+      "message_id": "m_morning_after_club_110",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Жена, пожалуйста.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_111",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_111",
+          "text": "Иди проспись, изменщица. Я все твоему парню расскажу."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_112",
+      "type": "message",
+      "message_id": "m_morning_after_club_112",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Целую тебя, моя маленькая трудоголичка ❤️",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_113",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_morning_after_club_113",
+          "text": "И я тебя. До вечера."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "go_next",
+      "type": "goto_episode",
+      "target_episode_id": "chloe_new_boyfriend"
+    }
+  ]
+}

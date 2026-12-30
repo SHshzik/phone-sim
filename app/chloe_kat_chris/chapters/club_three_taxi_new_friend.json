@@ -1,0 +1,940 @@
+{
+  "id": "club_three_taxi_new_friend",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_001",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Привет, Кэтрин.",
+      "advance_minutes": 1339
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_002",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ты как?"
+    },
+    {
+      "id": "c_003",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_003",
+          "text": "Привет. Нормально."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_004",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_004",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Уверена?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_005",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хлоя написала мне вчера, что хочет извиниться."
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_006",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И сказала, что вы с ней поссорились."
+    },
+    {
+      "id": "c_007",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_007",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Вы поговорили нормально?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_008",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_008",
+          "text": "Списались. Нормальным это назвать сложно."
+        }
+      ]
+    },
+    {
+      "id": "c_009",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_009",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ох.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_010",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_010",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не знаю даже, что сказать."
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_011",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я думал, вы между собой всё-таки сможете договориться.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_012",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_012",
+          "text": "Я ей объяснила, что думаю. В ответ получила шутки и обвинение в том, что я в тебя влюбилась."
+        }
+      ]
+    },
+    {
+      "id": "c_013",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_013",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Что?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_014",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Извини.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_015",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_015",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не хотел, чтобы из-за меня так получилось."
+    },
+    {
+      "id": "c_016",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_016",
+          "text": "Крис, дело не в тебе. Это просто оказалось последней каплей."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_017",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_017",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Понимаю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_018",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_018",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хотя всё равно жаль."
+    },
+    {
+      "id": "c_019",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_019",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Вы же столько лет дружили."
+    },
+    {
+      "id": "c_020",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_020",
+          "text": "Да. Похоже, я потеряла лучшую подругу."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_021",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Кэтрин..."
+    },
+    {
+      "id": "c_022",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_022",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мне очень жаль.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_023",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Правда."
+    },
+    {
+      "id": "c_024",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_024",
+          "text": "Я ещё вчера была такая злая, а сегодня поймала себя на мысли, что хочу отправить ей смешную фотографию."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_025",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_025",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Угу.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_026",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_026",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Привычки остаются."
+    },
+    {
+      "id": "c_027",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_027",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Даже когда человека больше нет рядом.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_028",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_028",
+          "text": "Очень странное ощущение."
+        }
+      ]
+    },
+    {
+      "id": "c_029",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_029",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Да.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_030",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Знаешь."
+    },
+    {
+      "id": "c_031",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_031",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я сейчас скажу, наверное, немного глупую вещь.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_032",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_032",
+          "text": "М?"
+        }
+      ]
+    },
+    {
+      "id": "c_033",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_033",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "У тебя теперь есть я?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_034",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_034",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "То есть я, конечно, не девушка."
+    },
+    {
+      "id": "c_035",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_035",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не могу заменить тебе лучшую подругу.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_036",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_036",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И я не пытаюсь этого делать."
+    },
+    {
+      "id": "c_037",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_037",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Но мне хотелось бы, чтобы ты не осталась совсем одна из-за этого.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_038",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_038",
+          "text": "Крис..."
+        }
+      ]
+    },
+    {
+      "id": "c_039",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_039",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я могу составить тебе компанию.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_040",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_040",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Если захочешь."
+    },
+    {
+      "id": "c_041",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_041",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Посидеть где-нибудь, поговорить про книжки или про какие-нибудь дурацкие вещи.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_042",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_042",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Или просто выслушать, если тебе будет плохо."
+    },
+    {
+      "id": "c_043",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_043",
+          "text": "Ты только что сам пережил расставание, а теперь пытаешься утешать меня."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_044",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_044",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ну, видимо, мы поменялись ролями."
+    },
+    {
+      "id": "c_045",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_045",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "В воскресенье ты угостила меня кофе.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_046",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_046",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Теперь моя очередь."
+    },
+    {
+      "id": "c_047",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_047",
+          "text": "Спасибо. Это очень мило."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_048",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_048",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я серьёзно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_049",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_049",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мы можем быть друзьями."
+    },
+    {
+      "id": "c_050",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_050",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мне кажется, у нас достаточно общего."
+    },
+    {
+      "id": "c_051",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_051",
+          "text": "Мне тоже так кажется."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_052",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_052",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Отлично.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_053",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_053",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Тогда официально?"
+    },
+    {
+      "id": "c_054",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_054",
+          "text": "Официально."
+        }
+      ]
+    },
+    {
+      "id": "c_055",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_055",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хорошо.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_056",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_056",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Кстати, друг.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_057",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_057",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "У меня для тебя новость."
+    },
+    {
+      "id": "c_058",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_058",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "📷 [Фотография: раскрытая книга «Город без часов», закладка примерно на середине, рядом кружка чая]",
+      "media_id": "photo_club_three_taxi_new_friend_01"
+    },
+    {
+      "id": "c_059",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_059",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я уже на половине."
+    },
+    {
+      "id": "c_060",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_060",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И вопрос.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_061",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_061",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "ПОЧЕМУ ты не предупредила меня, что там такое будет на третьей главе?!"
+    },
+    {
+      "id": "c_062",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_062",
+          "text": "АХАХАХА. Дошёл до часовщика?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_063",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_063",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Да!",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_064",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_064",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я в полном восторге."
+    },
+    {
+      "id": "c_065",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_065",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А я-то думал, что будет обычный детектив."
+    },
+    {
+      "id": "c_066",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_066",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Тут ещё и город постоянно меняется.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_067",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_067",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я даже схему улиц нарисовал."
+    },
+    {
+      "id": "c_068",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_068",
+          "text": "Ты СХЕМУ УЛИЦ нарисовал?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_069",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_069",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "📷 [Фотография: блокнот с нарисованной от руки схемой перекрёстков и несколькими вопросительными знаками]",
+      "media_id": "photo_club_three_taxi_new_friend_02"
+    },
+    {
+      "id": "c_070",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_070",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Сначала всё сходилось.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_071",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_071",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Потом появился новый переулок."
+    },
+    {
+      "id": "c_072",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_072",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Пришлось перечерчивать."
+    },
+    {
+      "id": "c_073",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_073",
+          "text": "Господи, почему мы не познакомились раньше?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_074",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_074",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Вот и я сейчас об этом подумал.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_075",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_075",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Представляешь, сколько книг уже успели бы вместе обсудить."
+    },
+    {
+      "id": "c_076",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_076",
+          "text": "Это единственное, о чём я по-настоящему жалею."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_077",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_077",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А мы никуда не опоздали.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_078",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_078",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "У нас ещё огромная куча непрочитанных книг."
+    },
+    {
+      "id": "c_079",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_079",
+          "text": "Логично."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_080",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_080",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Кстати, я на следующей неделе собирался сходить в книжный.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_081",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_081",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хочу купить себе собственный экземпляр этой."
+    },
+    {
+      "id": "c_082",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_082",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Свой тебе, разумеется, верну.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_083",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_083",
+          "text": "Хочешь, я составлю компанию? Там рядом ещё один хороший магазин."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_084",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_084",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Очень хочу."
+    },
+    {
+      "id": "c_085",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_085",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Только предупреждаю, что могу зависнуть там надолго.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_086",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_086",
+          "text": "Ты сейчас описал моё идеальное времяпрепровождение."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_087",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_087",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Тогда отлично."
+    },
+    {
+      "id": "c_088",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_088",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И после книжного кофе за мой счёт."
+    },
+    {
+      "id": "c_089",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_089",
+          "text": "Договорились."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_090",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_090",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Спасибо, Кэтрин.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_091",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_091",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Знаешь, мне очень приятно, что мы с тобой познакомились."
+    },
+    {
+      "id": "c_092",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_092",
+          "text": "Мне тоже, Крис. Очень."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_093",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_093",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А теперь пойду читать.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_094",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_094",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ну очень хочется узнать, кто подменил часы."
+    },
+    {
+      "id": "c_095",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_095",
+          "text": "Потом сразу пиши мне."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_096",
+      "type": "message",
+      "message_id": "m_club_three_taxi_new_friend_096",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Обязательно, друг.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_097",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_three_taxi_new_friend_097",
+          "text": "Давай, друг. 🙂"
+        }
+      ]
+    },
+    {
+      "id": "ending_time",
+      "type": "advance_time",
+      "minutes": 1
+    },
+    {
+      "id": "finish",
+      "type": "end_story"
+    }
+  ]
+}

@@ -1,0 +1,709 @@
+{
+  "id": "club_chloe_chris_morning",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_001",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Доброе утро, Кэтрин.",
+      "advance_minutes": 689
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_002",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Надеюсь, не разбудил?"
+    },
+    {
+      "id": "c_003",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_morning_003",
+          "text": "Нет. Привет."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_004",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_004",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хотел извиниться за вчерашнее.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_005",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хлоя показала мне часть вашей переписки."
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_006",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Кажется, мы немного увлеклись."
+    },
+    {
+      "id": "c_007",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_morning_007",
+          "text": "Немного."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_008",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Да, понимаю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_009",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_009",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Не стоило тебя доставать."
+    },
+    {
+      "id": "c_010",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_morning_010",
+          "text": "Я уже привыкла. Просто раньше она доставала только меня, а теперь попадает нам обоим."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_011",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Справедливое замечание."
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_012",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Но я всё-таки хотел кое-что сказать.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_013",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_013",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хлоя совершенно искренне тебя обожает."
+    },
+    {
+      "id": "c_014",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_morning_014",
+          "text": "Я знаю."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_015",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_015",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Она вчера половину вечера рассказывала, как вы познакомились.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_016",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Как вы вместе готовились к экзаменам."
+    },
+    {
+      "id": "c_017",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_017",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Как ты помогала ей, когда она рассталась с предыдущим парнем.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_018",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_morning_018",
+          "text": "Она тебе всё это рассказала?"
+        }
+      ]
+    },
+    {
+      "id": "c_019",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_019",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Да.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_020",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_020",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Причём совершенно хаотично, посреди танцпола."
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_021",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Я теперь знаю даже то, как она однажды сожгла у тебя кастрюлю."
+    },
+    {
+      "id": "c_022",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_morning_022",
+          "text": "Две кастрюли."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_023",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "О.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_024",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_024",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Вторая была от меня скрыта."
+    },
+    {
+      "id": "c_025",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_morning_025",
+          "text": "Так что не верь всему, что она говорит."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_026",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_026",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Буду иметь в виду :)"
+    },
+    {
+      "id": "c_027",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_027",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "В общем, мне бы не хотелось, чтобы из-за наших с ней отношений вы стали меньше общаться.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_028",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_028",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И чтобы тебе казалось, будто ты теперь лишняя."
+    },
+    {
+      "id": "c_029",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_morning_029",
+          "text": "Я стараюсь просто не мешать вам."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_030",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Но ты совершенно не мешаешь.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_031",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_031",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Она постоянно хочет, чтобы ты была рядом."
+    },
+    {
+      "id": "c_032",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_032",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "И я не против этого."
+    },
+    {
+      "id": "c_033",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_morning_033",
+          "text": "Большинство парней не очень любят, когда у их девушки такая навязчивая подруга."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_034",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_034",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мне пока кажется, что навязчивая подруга — это как раз моя девушка.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_035",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_morning_035",
+          "text": "АХАХА. Ладно. Тут не поспоришь."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_036",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_036",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Вот.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_037",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_037",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Поэтому обещай, что не станешь от неё отдаляться из-за меня."
+    },
+    {
+      "id": "c_038",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_morning_038",
+          "text": "Хорошо."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_039",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_039",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Спасибо."
+    },
+    {
+      "id": "c_040",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_morning_040",
+          "text": "Знаешь, Крис, ты действительно очень хороший парень."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_041",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_041",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "О.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_042",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_042",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Спасибо большое."
+    },
+    {
+      "id": "c_043",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_043",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мне очень приятно это слышать.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_044",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_044",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Даже не знаю, что ответить."
+    },
+    {
+      "id": "c_045",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_morning_045",
+          "text": "Ничего не надо отвечать. Это был комплимент."
+        }
+      ]
+    },
+    {
+      "id": "c_046",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_046",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Тогда просто приму.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_047",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_047",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Кстати, хочешь посмотреть, чем я сейчас занимаюсь?"
+    },
+    {
+      "id": "c_048",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_048",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "📷 [Фотография: сковородка с небольшим золотистым блинчиком]",
+      "advance_minutes": 1,
+      "media_id": "photo_club_chloe_chris_morning_01"
+    },
+    {
+      "id": "c_049",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_morning_049",
+          "text": "Ого. Сам готовишь?"
+        }
+      ]
+    },
+    {
+      "id": "c_050",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_050",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Да.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_051",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_051",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Пытаюсь приготовить завтрак.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_052",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_052",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Первый блин получился несколько абстрактным."
+    },
+    {
+      "id": "c_053",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_053",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "📷 [Фотография: неровный комок теста на тарелке]",
+      "advance_minutes": 1,
+      "media_id": "photo_club_chloe_chris_morning_02"
+    },
+    {
+      "id": "c_054",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_morning_054",
+          "text": "Похож на Австралию."
+        }
+      ]
+    },
+    {
+      "id": "c_055",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_055",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Значит, это тематический завтрак.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_056",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_056",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А остальные уже нормальные."
+    },
+    {
+      "id": "c_057",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_057",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "📷 [Фотография: стопка аккуратных блинчиков, рядом клубничное варенье]",
+      "media_id": "photo_club_chloe_chris_morning_03"
+    },
+    {
+      "id": "c_058",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_morning_058",
+          "text": "Хлое крупно повезло. А где она сама?"
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_059",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_059",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Секунду.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_060",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_060",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "📷 [Фотография: Хлоя крепко спит, обняв подушку, волосы торчат во все стороны]",
+      "media_id": "photo_club_chloe_chris_morning_04"
+    },
+    {
+      "id": "c_061",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_morning_061",
+          "text": "АХАХАХАХА."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_062",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_062",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Она просила разбудить её в девять."
+    },
+    {
+      "id": "c_063",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_063",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "В девять она сказала, что я её больше не люблю.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_064",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_064",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Поэтому жду, когда проснётся самостоятельно."
+    },
+    {
+      "id": "c_065",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_morning_065",
+          "text": "Мудрое решение."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_066",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_066",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Главное, чтобы блинчики не остыли."
+    },
+    {
+      "id": "c_067",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_067",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А то холодный завтрак, я подозреваю, станет следующим доказательством отсутствия любви.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_068",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_morning_068",
+          "text": "Ты быстро учишься."
+        }
+      ]
+    },
+    {
+      "id": "c_069",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_069",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Стараюсь.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_070",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_070",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Хорошего тебе дня, Кэтрин."
+    },
+    {
+      "id": "c_071",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_chloe_chris_morning_071",
+          "text": "И тебе. Передавай привет спящей красавице."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_072",
+      "type": "message",
+      "message_id": "m_club_chloe_chris_morning_072",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Обязательно :)"
+    },
+    {
+      "id": "go_next",
+      "type": "goto_episode",
+      "target_episode_id": "club_chloe_chris_gallery"
+    }
+  ]
+}

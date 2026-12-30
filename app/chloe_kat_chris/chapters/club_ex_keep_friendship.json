@@ -1,0 +1,307 @@
+{
+  "id": "club_ex_keep_friendship",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_001",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну ВОТ.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_002",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Наконец-то."
+    },
+    {
+      "id": "c_003",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_003",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Детка моя ненаглядная."
+    },
+    {
+      "id": "c_004",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_004",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Иди я тебя поцелую.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_keep_friendship_005",
+          "text": "Не надо."
+        }
+      ]
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_006",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну мааааленький поцелуйчик?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_007",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_007",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я тебе шоколадку принесу.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_008",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Большую."
+    },
+    {
+      "id": "c_009",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_keep_friendship_009",
+          "text": "Оставь себе."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_010",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_010",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Кэт."
+    },
+    {
+      "id": "c_011",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_011",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну ты чего?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_012",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Мы же не поссорились?"
+    },
+    {
+      "id": "c_013",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_keep_friendship_013",
+          "text": "Я не собираюсь больше обсуждать твоих парней."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_014",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ладно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_015",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_015",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Договорились."
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_016",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Значит, будем обсуждать твоих."
+    },
+    {
+      "id": "c_017",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_017",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "АХАХАХА.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_018",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_keep_friendship_018",
+          "text": "Очень смешно."
+        }
+      ]
+    },
+    {
+      "id": "c_019",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_019",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Детка.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_020",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_020",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Солнышко."
+    },
+    {
+      "id": "c_021",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_021",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну хочешь я к тебе приеду?",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_022",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_keep_friendship_022",
+          "text": "Нет. У меня много дел."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_023",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_023",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "УУУУУУУ.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_024",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_024",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ты опять будешь учиться?"
+    },
+    {
+      "id": "c_025",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_025",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Я щас начну ревновать тебя к учебникам."
+    },
+    {
+      "id": "c_026",
+      "type": "choice",
+      "chat_id": "chloe_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_ex_keep_friendship_026",
+          "text": "Хлоя, я занята. Пока."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_027",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_027",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Ну ладно.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_028",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_028",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "ПОКА."
+    },
+    {
+      "id": "c_029",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_029",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Злая женщина.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_030",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_030",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Вот возьму и съем всю шоколадку сама."
+    },
+    {
+      "id": "c_031",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_031",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "Напишу тебе потом."
+    },
+    {
+      "id": "c_032",
+      "type": "message",
+      "message_id": "m_club_ex_keep_friendship_032",
+      "chat_id": "chloe_kat",
+      "sender_id": "chloe",
+      "text": "❤️",
+      "advance_minutes": 1
+    },
+    {
+      "id": "finish",
+      "type": "goto_episode",
+      "target_episode_id": "club_ex_samsara"
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "id": "club_girls_care_together_tbd",
+  "commands": [
+    {
+      "id": "c_001",
+      "type": "message",
+      "message_id": "m_club_girls_care_together_tbd_001",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Погоди.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_002",
+      "type": "message",
+      "message_id": "m_club_girls_care_together_tbd_002",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Это сейчас что было?"
+    },
+    {
+      "id": "c_003",
+      "type": "message",
+      "message_id": "m_club_girls_care_together_tbd_003",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Переманивание кадров?"
+    },
+    {
+      "id": "c_004",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_together_tbd_004",
+          "text": "Возможно."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_005",
+      "type": "message",
+      "message_id": "m_club_girls_care_together_tbd_005",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ахахахахаха.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_006",
+      "type": "message",
+      "message_id": "m_club_girls_care_together_tbd_006",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А Хлоя в курсе того, что ты пытаешься нанять её парня?"
+    },
+    {
+      "id": "c_007",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_together_tbd_007",
+          "text": "Можешь у неё спросить. Вообще-то это была её идея."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_008",
+      "type": "message",
+      "message_id": "m_club_girls_care_together_tbd_008",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Вот же..."
+    },
+    {
+      "id": "c_009",
+      "type": "message",
+      "message_id": "m_club_girls_care_together_tbd_009",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "А я ещё думал, не купить ли ей цветы на выходных.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_010",
+      "type": "message",
+      "message_id": "m_club_girls_care_together_tbd_010",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Ладно. Поговорю с ней."
+    },
+    {
+      "id": "c_011",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_together_tbd_011",
+          "text": "Только не ругайтесь, пожалуйста."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_012",
+      "type": "message",
+      "message_id": "m_club_girls_care_together_tbd_012",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мы не будем."
+    },
+    {
+      "id": "c_013",
+      "type": "message",
+      "message_id": "m_club_girls_care_together_tbd_013",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Мне теперь самому интересно, что она скажет.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_014",
+      "type": "message",
+      "message_id": "m_club_girls_care_together_tbd_014",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Спасибо, Кэт."
+    },
+    {
+      "id": "c_015",
+      "type": "choice",
+      "chat_id": "chris_kat",
+      "options": [
+        {
+          "id": "reply",
+          "message_id": "m_club_girls_care_together_tbd_015",
+          "text": "Не за что. Доброй ночи."
+        }
+      ],
+      "advance_minutes": 1
+    },
+    {
+      "id": "c_016",
+      "type": "message",
+      "message_id": "m_club_girls_care_together_tbd_016",
+      "chat_id": "chris_kat",
+      "sender_id": "chris",
+      "text": "Доброй.",
+      "advance_minutes": 1
+    },
+    {
+      "id": "finish",
+      "type": "goto_episode",
+      "target_episode_id": "club_girls_care_breakup"
+    }
+  ]
+}
