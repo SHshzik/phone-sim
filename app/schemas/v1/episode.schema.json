@@ -162,6 +162,7 @@
         "sender_id": { "$ref": "#/$defs/id" },
         "text": { "type": "string", "pattern": "\\S" },
         "media_id": { "$ref": "#/$defs/id" },
+        "condition": { "$ref": "#/$defs/variable_condition" },
         "delay_ms": { "type": "integer", "minimum": 0 },
         "advance_minutes": { "$ref": "#/$defs/advance_minutes" }
       }

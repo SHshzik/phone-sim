@@ -110,7 +110,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
     const state = readStory();
     const command = getNextStoryCommand(game, state);
     if (failedCursor && (state.status !== "ready" || !sameCursor(failedCursor, state.cursor))) failedCursor = undefined;
-    if (command?.type === "poll" || failedCursor) {
+    if (command?.type === "poll" || (command?.type === "message" && command.condition !== undefined) || failedCursor) {
       replaceWait();
       return;
     }

@@ -92,6 +92,7 @@ export type MessageCommandV1 = {
   message_id: string;
   chat_id: string;
   sender_id: string;
+  condition?: VariableConditionV1;
   delay_ms?: number;
   advance_minutes?: number;
 } & ({ text: string; media_id?: never } | { text?: string; media_id: string });

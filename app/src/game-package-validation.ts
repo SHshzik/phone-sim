@@ -14,6 +14,7 @@ import {
   type SocialCommentV1,
   type SocialPostV1,
   type BranchCommandV1,
+  type VariableConditionV1,
   type VariableEffectV1,
   type VariableV1,
 } from "./game-package.ts";
@@ -310,7 +311,7 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
     }
   }
 
-  function checkCondition(condition: BranchCommandV1["condition"], file: string, path: string) {
+  function checkBranchCondition(condition: BranchCommandV1["condition"], file: string, path: string) {
     if ("type" in condition) {
       const { app_id, post_id } = condition;
       checkSocialTarget(app_id, "post_id", post_id, file, path);
@@ -339,7 +340,10 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
       }
       return;
     }
-    const { variable_id, op, value } = condition;
+    checkVariableCondition(condition, file, path);
+  }
+
+  function checkVariableCondition({ variable_id, op, value }: VariableConditionV1, file: string, path: string) {
     const type = variableTypes.get(variable_id);
     if (type === undefined) {
       errors.push(new GamePackageError("UNKNOWN_VARIABLE", file,
@@ -458,7 +462,7 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
               `Команда «${command.id}» должна завершать эпизод.`, `${path}/type`));
           }
           if (command.type === "branch") {
-            checkCondition(command.condition, file, `${path}/condition`);
+            checkBranchCondition(command.condition, file, `${path}/condition`);
             checkTarget(command.then_episode_id, id, file, `${path}/then_episode_id`);
             checkTarget(command.else_episode_id, id, file, `${path}/else_episode_id`);
           } else if (command.type === "goto_episode") {
@@ -516,6 +520,7 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
             break;
           case "message":
             recordMessage(command, command.message_id, `${path}/message_id`);
+            if (command.condition !== undefined) checkVariableCondition(command.condition, file, `${path}/condition`);
             if (command.media_id !== undefined && !mediaIds.has(command.media_id)) {
               errors.push(new GamePackageError("UNKNOWN_MEDIA", file,
                 `Медиа «${command.media_id}» не объявлено.`, `${path}/media_id`));

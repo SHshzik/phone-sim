@@ -203,6 +203,7 @@ export function GamePhone({ game, session: playback, media, close }: {
     : reason === "MESSAGE_DELETED" ? "Сюжет остановлен. Сообщение уже удалено."
     : reason === "INVALID_MESSAGE_EVENT" ? "Сюжет остановлен. Недопустимое действие с сообщением."
     : reason === "ACTION_WAIT_TARGET_UNAVAILABLE" ? "Сюжет остановлен. Цель обязательного действия недоступна."
+    : reason === "UNSUPPORTED_MESSAGE_CONDITION" ? "Сюжет остановлен. Условные сообщения пока недоступны."
     : reason === "INVALID_LOCAL_STORY_CONDITION" || reason === "INVALID_VARIABLE_CONDITION" ? "Сюжет остановлен. Не удалось проверить условие перехода."
     : reason === "INVALID_STORY_TRANSFER" ? "Сюжет остановлен. Недопустимый переход между эпизодами."
     : reason === "VARIABLE_OVERFLOW" ? "Сюжет остановлен. Превышен допустимый диапазон значения переменной."

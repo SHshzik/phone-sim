@@ -62,7 +62,8 @@ type ReadyRejection = PositionRejection | "EPISODE_COMPLETED" | "STORY_COMPLETED
 type EffectRejection = "INVALID_VARIABLE_EFFECT" | "VARIABLE_OVERFLOW";
 type CommandRejection = ReadyRejection | "TIME_OVERFLOW" | "CHAT_LOCKED" | EffectRejection;
 type TransferRejection = "INVALID_LOCAL_STORY_CONDITION" | "INVALID_VARIABLE_CONDITION" | "INVALID_STORY_TRANSFER";
-type StepRejection = EventRejection | CommandRejection | "POLL_REQUIRED" | "INVALID_CONTACT_COMMAND" | "CHOICE_REQUIRED" | "INVALID_SOCIAL_COMMAND" | "ACTION_WAIT_TARGET_UNAVAILABLE" | TransferRejection;
+type StepRejection = EventRejection | CommandRejection | "POLL_REQUIRED" | "INVALID_CONTACT_COMMAND" | "CHOICE_REQUIRED" |
+  "INVALID_SOCIAL_COMMAND" | "ACTION_WAIT_TARGET_UNAVAILABLE" | "UNSUPPORTED_MESSAGE_CONDITION" | TransferRejection;
 type PollRejection = CommandRejection | "NO_PENDING_POLL" | "INVALID_POLL" | "UNKNOWN_OPTION";
 type ChoiceRejection = CommandRejection | "NO_PENDING_CHOICE" | "UNKNOWN_OPTION";
 type AdvanceRejection = PositionRejection | "EPISODE_NOT_COMPLETED" | "STORY_COMPLETED" | "STALE_EPISODE";
@@ -339,6 +340,7 @@ function locatePosition(
         continue;
       }
 
+      if (command.type === "message" && command.condition !== undefined) return "INVALID_CURSOR";
       storyMinutes += getAdvanceMinutes(command);
       if (!Number.isSafeInteger(storyMinutes)) return "INVALID_CURSOR";
       if (command.type === "advance_time") continue;
@@ -806,6 +808,7 @@ export function stepStory(
       if (!state.availableChatIds.includes(command.chat_id)) return { status: "rejected", reason: "CHAT_LOCKED", state };
       return { status: "rejected", reason: "CHOICE_REQUIRED", state };
     case "message": {
+      if (command.condition !== undefined) return { status: "rejected", reason: "UNSUPPORTED_MESSAGE_CONDITION", state };
       if (!state.availableChatIds.includes(command.chat_id)) return { status: "rejected", reason: "CHAT_LOCKED", state };
       const { message_id, chat_id, sender_id, text, media_id } = command;
       const origin = { message_id, chat_id, sender_id };
