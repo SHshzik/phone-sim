@@ -42,7 +42,7 @@ function followLoadingImage(region: HTMLElement, frame: HTMLElement, image: HTML
 }
 
 export function useChatScroll(
-  session: object, chatId: string | undefined, messages: readonly Message[], viewerOpen: boolean,
+  session: object, chatId: string | undefined, messages: readonly Message[], viewerOpen: boolean, rollbackRevision?: symbol,
 ) {
   const region = useRef<HTMLElement>(null);
   const previous = useRef<readonly Message[] | undefined>(undefined);
@@ -54,7 +54,7 @@ export function useChatScroll(
     return () => {
       for (const stop of images.values()) stop();
     };
-  }, [session, chatId]);
+  }, [session, chatId, rollbackRevision]);
 
   useLayoutEffect(() => {
     const element = region.current;
