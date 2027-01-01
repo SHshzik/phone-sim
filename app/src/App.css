@@ -1002,3 +1002,11 @@ input { accent-color: var(--color-accent); }
 .game-phone[data-theme="compact"] .game-story-replies > button, .game-phone[data-theme="compact"] .game-poll > button { border-radius: .4rem; padding: .45rem .6rem; }
 .game-phone .game-forwarded { border-inline-start-color: var(--color-accent); }
 .game-phone .game-social-banner > button:first-child { border-color: var(--color-border); background: var(--color-surface); }
+
+/* User wallpaper is a decorative, non-interactive layer. Never blur phone controls. */
+.game-phone[data-screen="home"] { position: relative; isolation: isolate; }
+.game-phone[data-screen="home"] > .game-wallpaper-layer { z-index: -1; }
+.game-wallpaper-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.game-wallpaper-layer img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.game-wallpaper-layer img.game-wallpaper-blurred { filter: blur(28px); transform: scale(1.16); }
+.game-viewer .game-wallpaper-action { justify-self: stretch; }

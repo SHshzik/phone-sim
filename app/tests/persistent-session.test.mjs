@@ -1323,3 +1323,29 @@ test("text size persists across slot, new story, and restart independently of th
   assert.equal((await session(storage)).play.getSettings().fontSize, "large");
   assert.equal((await session(storage)).play.getSettings().theme, "compact");
 });
+
+test("home wallpaper persists per game, rejects locked images and does not change story or slots", async () => {
+  const storage = disk();
+  const { play } = await session(storage);
+  assert.equal(play.setHomeWallpaper("park_chat"), false);
+  assert.equal(play.setHomeWallpaper("https://example.test/photo"), false);
+  await play.saveSlot("before");
+  play.activate(park);
+  receive(play); receive(play);
+  const state = JSON.stringify(play.getStory());
+  const slots = JSON.stringify(storage.read("slot", "before"));
+  assert.equal(play.setHomeWallpaper("park_chat"), true);
+  assert.equal(play.getHomeWallpaper().id, "park_chat");
+  assert.equal(JSON.stringify(play.getStory()), state);
+  await play.flush();
+  assert.equal(storage.read("profile").settings.homeWallpaperId, "park_chat");
+  assert.equal(JSON.stringify(storage.read("slot", "before")), slots);
+  const reopened = (await session(storage)).play;
+  assert.equal(reopened.getHomeWallpaper().id, "park_chat");
+  await reopened.loadSlot("before");
+  assert.equal(reopened.getHomeWallpaper().id, "park_chat", "collection remains available after loading old slot");
+  assert.equal(reopened.setHomeWallpaper(), true);
+  await reopened.flush();
+  assert.equal(reopened.getHomeWallpaper(), undefined);
+  assert.equal(storage.read("profile").settings.homeWallpaperId, undefined);
+});

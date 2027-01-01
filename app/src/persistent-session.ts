@@ -132,6 +132,21 @@ function createSession(
     });
   }
 
+  function setSettings(next: ReadingSettings) {
+    assertIdle();
+    const profile = snapshotProfile(next);
+    const updated = profile.settings;
+    const readingChanged = settings.speed !== updated.speed || settings.autoReplies !== updated.autoReplies;
+    if (!readingChanged && settings.blur === updated.blur &&
+        settings.showChoiceConsequences === updated.showChoiceConsequences && settings.language === updated.language &&
+        settings.theme === updated.theme && settings.fontSize === updated.fontSize && settings.homeWallpaperId === updated.homeWallpaperId) return;
+    settings = updated;
+    dirtyProfile = profile;
+    startAutosave();
+    if (readingChanged) playback.updateReading(settings.speed, settings.autoReplies);
+    publish();
+  }
+
   function snapshotProfile(nextSettings: ReadingSettings) {
     return createProfileSave(game, playback.getCollection(), nextSettings, [...readMessageIds]);
   }
@@ -251,7 +266,9 @@ function createSession(
       try {
         if (failure) throw failure.error;
         const nextStory = createInitialStoryState(game, undefined, playerName);
-        const nextProfile = createProfileSave(game, undefined, settings, []);
+        // A full reset clears all receipts; no previously received wallpaper is available.
+        const { homeWallpaperId: _wallpaper, ...retainedSettings } = settings;
+        const nextProfile = createProfileSave(game, undefined, retainedSettings, []);
         const current = createCurrentSave(game, nextStory, savedAt());
         // The repository replaces current, profile, and every slot in one transaction.
         // On failure retain the previous live state.
@@ -259,6 +276,7 @@ function createSession(
         playback.reset();
         story = nextStory;
         needsName = false;
+        settings = nextProfile.settings;
         readMessageIds.clear();
         dirtyProfile = undefined;
         dirtyCurrent = undefined;
@@ -370,6 +388,14 @@ function createSession(
     getMessageAttachment: (chatId: string, messageId: string) => playback.getMessageAttachment(chatId, messageId),
     getGallery: () => playback.getGallery().map(slot=>slot.group===undefined?slot:{...slot,group:localized(slot.group,"media",slot.key,"gallery_group")}),
     getGalleryResource: (id: string) => playback.getGalleryResource(id),
+    getWallpaperResource: (id: string) => playback.getWallpaperResource(id),
+    getHomeWallpaper: () => settings.homeWallpaperId === undefined ? undefined : playback.getWallpaperResource(settings.homeWallpaperId),
+    setHomeWallpaper(id?: string): boolean {
+      if (transitioning || (id !== undefined && !playback.getWallpaperResource(id))) return false;
+      const { homeWallpaperId: _previous, ...rest } = settings;
+      setSettings(id === undefined ? rest : { ...rest, homeWallpaperId: id });
+      return true;
+    },
     getAutosaveStatus(): WriteStatus {
       return failure ?? { status: draining || dirtyProfile || dirtyCurrent ? "pending" : "saved" };
     },
@@ -391,19 +417,7 @@ function createSession(
     send: (...args: Parameters<typeof playback.send>) => !transitioning && playback.send(...args),
     selectChoice: (...args: Parameters<typeof playback.selectChoice>) => !transitioning && playback.selectChoice(...args),
     selectPollOption: (...args: Parameters<typeof playback.selectPollOption>) => !transitioning && playback.selectPollOption(...args),
-    setSettings(next: ReadingSettings) {
-      assertIdle();
-      const profile = snapshotProfile(next);
-      const updated = profile.settings;
-      const readingChanged = settings.speed !== updated.speed || settings.autoReplies !== updated.autoReplies;
-      if (!readingChanged && settings.blur === updated.blur &&
-          settings.showChoiceConsequences === updated.showChoiceConsequences && settings.language === updated.language && settings.theme === updated.theme && settings.fontSize === updated.fontSize) return;
-      settings = updated;
-      dirtyProfile = profile;
-      startAutosave();
-      if (readingChanged) playback.updateReading(settings.speed, settings.autoReplies);
-      publish();
-    },
+    setSettings,
     flush,
     async retryAutosave() {
       assertIdle();

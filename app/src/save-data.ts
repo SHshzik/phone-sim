@@ -5,6 +5,7 @@ import { createInitialStoryState, restoreStoryState, type StoryStateV1 } from ".
 export type GameFontSize = "standard" | "large";
 export type PhoneTheme = "light" | "dark" | "compact";
 export type ReadingSettings = {
+  readonly homeWallpaperId?: string;
   readonly theme?: PhoneTheme;
   readonly fontSize?: GameFontSize;
   readonly language?: string;
@@ -96,8 +97,9 @@ function readSettings(settings: unknown): ReadingSettings {
   if (isRecord(settings) && Object.prototype.hasOwnProperty.call(settings, "language")) fields.push("language");
   if (isRecord(settings) && Object.prototype.hasOwnProperty.call(settings, "theme")) fields.push("theme");
   if (isRecord(settings) && Object.prototype.hasOwnProperty.call(settings, "fontSize")) fields.push("fontSize");
+  if (isRecord(settings) && Object.prototype.hasOwnProperty.call(settings, "homeWallpaperId")) fields.push("homeWallpaperId");
   if (!isRecord(settings) || !hasFields(settings, fields)) invalid("settings", "Неверные поля настроек.");
-  const { speed, autoReplies, blur, language, theme, fontSize, showChoiceConsequences = defaultSettings.showChoiceConsequences } = settings;
+  const { speed, autoReplies, blur, language, theme, fontSize, homeWallpaperId, showChoiceConsequences = defaultSettings.showChoiceConsequences } = settings;
   if (speed !== 0.5 && speed !== 1 && speed !== 2) invalid("settings.speed", "Недопустимая скорость сообщений.");
   if (typeof autoReplies !== "boolean") invalid("settings.autoReplies", "Ожидается логическое значение.");
   if (typeof blur !== "boolean") invalid("settings.blur", "Ожидается логическое значение.");
@@ -108,7 +110,8 @@ function readSettings(settings: unknown): ReadingSettings {
   }
   if (fields.includes("theme") && theme !== "light" && theme !== "dark" && theme !== "compact") invalid("settings.theme", "Недопустимая тема.");
   if (fields.includes("fontSize") && fontSize !== "standard" && fontSize !== "large") invalid("settings.fontSize", "Недопустимый размер текста.");
-  return { speed, autoReplies, blur, showChoiceConsequences, ...(fontSize === "standard" || fontSize === "large" ? { fontSize } : {}), ...(theme === "light" || theme === "dark" || theme === "compact" ? { theme } : {}), ...(typeof language === "string" ? { language } : {}) };
+  if (fields.includes("homeWallpaperId") && (typeof homeWallpaperId !== "string" || !homeWallpaperId.length)) invalid("settings.homeWallpaperId", "Недопустимый ID медиа.");
+  return { speed, autoReplies, blur, showChoiceConsequences, ...(typeof homeWallpaperId === "string" ? { homeWallpaperId } : {}), ...(fontSize === "standard" || fontSize === "large" ? { fontSize } : {}), ...(theme === "light" || theme === "dark" || theme === "compact" ? { theme } : {}), ...(typeof language === "string" ? { language } : {}) };
 }
 
 const messageIdsByGame = new WeakMap<ValidatedGamePackageV1, ReadonlySet<string>>();

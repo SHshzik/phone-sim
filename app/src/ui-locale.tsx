@@ -3,6 +3,8 @@ export type Translate = (key: string, ...args: unknown[]) => string;
 const en: Record<string, string> = {
   "Изображение":"Image",
   "Снять размытие":"Remove blur",
+  "Установить как обои":"Set as wallpaper",
+  "Сбросить обои главного экрана":"Reset home wallpaper",
   "Удалённое сообщение":"Deleted message",
   "Сообщение удалено":"Message deleted",
   "Просмотр медиа":"Media viewer",

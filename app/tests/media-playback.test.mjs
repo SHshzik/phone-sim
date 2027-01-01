@@ -338,3 +338,20 @@ test("replacing a snapshot at the same cursor invalidates its old timer", async 
   s.tick(1);
   assert.deepEqual(opened(s.playback), ["park_chat"]);
 });
+
+test("wallpaper access is limited to received static media, not outgoing-only or locked gallery items", async () => {
+  const s = session(await loadFixture());
+  const p = s.playback;
+  assert.equal(p.getWallpaperResource("park_chat"), undefined);
+  assert.equal(p.getWallpaperResource("bogus"), undefined);
+  reachPhoto(s);
+  assert.equal(p.getWallpaperResource("park_chat").id, "park_chat");
+  assert.equal(p.send(s.state().cursor), true);
+  assert.equal(p.send(s.state().cursor), true);
+  assert.equal(p.getWallpaperResource("bench"), undefined);
+  assert.equal(p.accelerate(s.state().cursor), true);
+  assert.equal(p.accelerate(s.state().cursor), true);
+  assert.equal(p.getWallpaperResource("clouds").id, "clouds");
+  assert.equal(p.getWallpaperResource("fountain"), undefined);
+  assert.equal(p.getWallpaperResource("bridge"), undefined);
+});
