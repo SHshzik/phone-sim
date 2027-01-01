@@ -215,6 +215,13 @@ async function run() {
   });
 
   let session = await open(game, persisted);
+  const appearance = new URLSearchParams(location.search);
+  const theme = appearance.get("theme");
+  const fontSize = appearance.get("font-size");
+  if (theme || fontSize) {
+    session.setSettings({ ...session.getSettings(), ...(theme ? { theme } : {}), ...(fontSize ? { fontSize } : {}) });
+    await session.flush();
+  }
   render(session);
   const avatar = selector => document.querySelector(selector);
   const firstChat = () => document.querySelector(".game-chat-list button");
@@ -294,7 +301,7 @@ async function run() {
     const tile = button("Сообщения").getBoundingClientRect();
     const next = button("Галерея").getBoundingClientRect();
     return tile.top === next.top && tile.right <= next.left &&
-      getComputedStyle(document.querySelector(".game-phone")).backgroundColor === "rgb(232, 238, 241)";
+      getComputedStyle(document.querySelector(".game-phone")).backgroundColor === (theme === "dark" ? "rgb(25, 38, 49)" : "rgb(232, 238, 241)");
   };
   check(homeTiles().join("|") === "Сообщения|Галерея|Контакты|Настройки|Локальная лента|Вторая лента" &&
     homeLayout() && clock() === "09:00День 1" && fitsViewport(document.querySelector(".game-clock")) &&
@@ -564,6 +571,13 @@ async function run() {
   check(count() === 33 && bottom(), "Быстрая доставка двух сообщений");
   const longBubble = region().querySelector("[data-chat-message]:last-child");
   const outgoingBubble = region().querySelector(".message--outgoing");
+  if (fontSize || theme) {
+    check(Math.abs(parseFloat(getComputedStyle(longBubble).fontSize) - (fontSize === "large" ? 19.2 : 16)) < .05 &&
+      parseFloat(getComputedStyle(document.querySelector(".game-clock")).fontSize) === 16, "Масштабируется игровой текст, но не системные часы");
+    check(document.querySelector(".game-phone").dataset.theme === (theme ?? "light") &&
+      document.querySelector(".game-phone").dataset.fontSize === (fontSize ?? "standard"), "Восстановлены независимые настройки темы и шрифта");
+    await checkpoint("long-chat");
+  }
   check(longBubble.textContent.includes(longText) && noHorizontalScroll(region()) && noHorizontalScroll(longBubble) &&
     longBubble.getBoundingClientRect().left < outgoingBubble.getBoundingClientRect().left &&
     getComputedStyle(longBubble).backgroundColor !== getComputedStyle(outgoingBubble).backgroundColor,

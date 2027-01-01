@@ -143,6 +143,9 @@ const en: Record<string, string> = {
   "Светлая":"Light",
   "Тёмная":"Dark",
   "Компактная":"Compact",
+  "Размер текста":"Text size",
+  "Стандартный":"Standard",
+  "Увеличенный":"Large",
 };
 export function uiTranslate(language: string): Translate {
   return (key, ...args) => (language.toLowerCase().split("-")[0] === "ru" ? key : en[key] ?? key)

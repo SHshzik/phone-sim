@@ -7,7 +7,7 @@ import { GameDialog, GameSaves, InitialPlayerName } from "./GameSaves.tsx";
 import { listStoryStartPoints } from "./story-start.ts";
 import { AppTile, Avatar, ContactList, ContactsIcon, ForwardedMessages, MessageBody, PollPrompt, PollResult } from "./PhoneCards.tsx";
 import { GameSocial } from "./GameSocial.tsx";
-import type { PhoneTheme } from "./save-data.ts";
+import type { PhoneTheme, GameFontSize } from "./save-data.ts";
 import type { PersistentSession } from "./persistent-session.ts";
 import type { GallerySlot } from "./phone-playback.ts";
 import { formatStoryMinutes, getMessageConditionResult, getNextStoryCommand, getPendingChoice, getStoryTime, type StoryCursorV1 } from "./story-execution.ts";
@@ -166,7 +166,7 @@ function GamePhoneBody({ game, session: playback, media, close }: {
   const needsName = playback.needsPlayerName();
   const rejection = playback.getRejection();
   const settings = playback.getSettings();
-  const { speed, autoReplies, blur, showChoiceConsequences, theme = "light" } = settings;
+  const { speed, autoReplies, blur, showChoiceConsequences, theme = "light", fontSize = "standard" } = settings;
   useLayoutEffect(() => {
     const root = document.documentElement;
     const previous = root.dataset.phoneTheme;
@@ -329,7 +329,7 @@ function GamePhoneBody({ game, session: playback, media, close }: {
   );
 
   return (
-    <main className="phone game-phone" data-screen={screen.screen} data-theme={theme}
+    <main className="phone game-phone" data-screen={screen.screen} data-theme={theme} data-font-size={fontSize}
       onPointerDownCapture={(event) => {
         // WebKit can carry :focus-visible through the dialog's focus transfers after a pointer click.
         event.currentTarget.dataset.pointerFocus = "";
@@ -508,6 +508,9 @@ function GamePhoneBody({ game, session: playback, media, close }: {
                 <label className="game-settings-row">{t("Тема")}<select aria-label={t("Тема")} value={theme} onChange={event => playback.setSettings({...settings, theme: event.target.value as PhoneTheme})}>
                   <option value="light">{t("Светлая")}</option><option value="dark">{t("Тёмная")}</option><option value="compact">{t("Компактная")}</option>
                 </select></label>
+                <label className="game-settings-row">{t("Размер текста")}<select aria-label={t("Размер текста")} value={fontSize} onChange={event => playback.setSettings({...settings, fontSize: event.target.value as GameFontSize})}>
+                  <option value="standard">{t("Стандартный")}</option><option value="large">{t("Увеличенный")}</option>
+                </select></label>
                 <label className="game-settings-row">{"" + t("Размытие взрослого содержимого") + ""}<input type="checkbox" checked={blur}
                     onChange={(event) => playback.setSettings({ ...settings, blur: event.target.checked })} />
                 </label>
@@ -588,7 +591,7 @@ function GamePhoneBody({ game, session: playback, media, close }: {
             )}
             {!error && !rollback.paused && choice && choice.chat_id === activeChatId && chatContextToken &&
               !choiceSeriesContinuation && !acceleratedChoice && (
-              <footer className="game-replies" aria-label={t("Варианты ответа")}>
+              <footer className="game-replies game-story-replies" aria-label={t("Варианты ответа")}>
                 {choice.options.map((option) => (
                   <button key={option.id} onClick={() => playback.selectChoice(choice.cursor, option.id, chatContextToken)}>
                     {formatText(option.text,"message",option.message_id,"text")}
@@ -601,7 +604,7 @@ function GamePhoneBody({ game, session: playback, media, close }: {
             )}
             {!error && !rollback.paused && chatContextToken && story.status === "ready" && next?.type === "message" && next.chat_id === activeChatId &&
               next.sender_id === game.manifest.player_character_id && (
-              <footer className="game-replies">
+              <footer className="game-replies game-story-replies">
                 <button onClick={() => playback.send(story.cursor, chatContextToken)}>{next.text === undefined ? t("Отправить вложение") : formatText(next.text,"message",next.message_id,"text")}</button>
               </footer>
             )}

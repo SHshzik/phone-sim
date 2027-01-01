@@ -251,3 +251,14 @@ test("theme is optional for existing profiles and validated when specified", asy
   const profile = createProfileSave(game);
   for (const theme of ["system", "Dark", 1, null]) assert.throws(() => parseSave(game, "profile", JSON.stringify({ ...profile, settings: { ...profile.settings, theme } })), error => error.field === "settings.theme");
 });
+
+
+test("font size is an independent optional validated profile setting", async () => {
+  const game = await loadGame();
+  assert.equal(roundTrip(game, createProfileSave(game)).settings.fontSize, undefined);
+  for (const theme of ["light", "dark", "compact"]) for (const fontSize of ["standard", "large"]) {
+    assert.deepEqual(roundTrip(game, createProfileSave(game, undefined, { ...settings, theme, fontSize })).settings, { ...settings, theme, fontSize });
+  }
+  const profile = createProfileSave(game);
+  for (const fontSize of ["huge", 120, null]) assert.throws(() => parseSave(game, "profile", JSON.stringify({ ...profile, settings: { ...profile.settings, fontSize } })), error => error.field === "settings.fontSize");
+});

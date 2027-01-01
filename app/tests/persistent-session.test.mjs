@@ -1300,3 +1300,21 @@ test("theme survives slot load, new story, and restart without altering story", 
   await play.flush();
   assert.equal((await session(storage)).play.getSettings().theme, "compact");
 });
+
+
+test("text size persists across slot, new story, and restart independently of theme", async () => {
+  const storage = disk();
+  const { play } = await session(storage);
+  await play.saveSlot("before-text-size");
+  const initial = play.getStory();
+  play.setSettings({ ...play.getSettings(), theme: "dark", fontSize: "large" });
+  await play.flush();
+  assert.equal(play.getStory(), initial);
+  await play.loadSlot("before-text-size");
+  assert.equal(play.getSettings().fontSize, "large");
+  play.setSettings({ ...play.getSettings(), theme: "compact" });
+  await play.startNewStory();
+  await play.flush();
+  assert.equal((await session(storage)).play.getSettings().fontSize, "large");
+  assert.equal((await session(storage)).play.getSettings().theme, "compact");
+});
