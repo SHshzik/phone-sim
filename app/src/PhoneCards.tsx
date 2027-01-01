@@ -84,31 +84,32 @@ export function ContactList({ contacts, open }: {
   </section>;
 }
 
-export function PollPrompt({ poll, sender, avatar, hints, vote }: {
+export function PollPrompt({ poll, sender, avatar, hints, vote, formatText = (text) => text }: {
+  formatText?: (text: string) => string;
   poll: Poll; sender: string; avatar?: LocalImageResource; hints: boolean; vote: PersistentSession["selectPollOption"];
 }) {
   return <footer className="game-replies game-poll" aria-label="Голосование">
     <small className="game-avatar-label game-poll-author"><Avatar image={avatar} />Голосование · {sender}</small>
-    <strong>{poll.question}</strong>
+    <strong>{formatText(poll.question)}</strong>
     {poll.options.map(option => (
       <button key={option.id} onClick={() => vote({
         cursor: poll.cursor, contextToken: poll.contextToken, chatId: poll.chat_id,
         messageId: poll.message_id, optionId: option.id,
       })}>
-        {option.text}
-        {hints && option.consequence_hint && <small className="game-reply-hint">{option.consequence_hint}</small>}
+        {formatText(option.text)}
+        {hints && option.consequence_hint && <small className="game-reply-hint">{formatText(option.consequence_hint)}</small>}
       </button>
     ))}
   </footer>;
 }
 
-export function PollResult({ result }: { result: PollResultV1 }) {
+export function PollResult({ result, formatText = (text) => text }: { result: PollResultV1; formatText?: (text: string) => string }) {
   return <div className="game-poll">
-    <strong>{result.question}</strong>
+    <strong>{formatText(result.question)}</strong>
     {result.options.map(option => (
       <div className="game-poll-result" key={option.id}>
         <div className="game-poll-tally">
-          <span>{option.text}</span>
+          <span>{formatText(option.text)}</span>
           <strong>{result.counts[option.id]}</strong>
         </div>
         {option.id === result.pollOptionId && <small>Ваш голос</small>}
@@ -120,16 +121,16 @@ export function PollResult({ result }: { result: PollResultV1 }) {
 
 type ChatMessage = ReturnType<PersistentSession["getChatHistory"]>[number];
 
-export function MessageBody({ message, reveal }: { message: ChatMessage; reveal: () => void }) {
+export function MessageBody({ message, reveal, formatText = text => text, characterName }: { message: ChatMessage; reveal: () => void; formatText?: (text: string) => string; characterName?: (id: string) => string | undefined }) {
   return <>
-    {message.text !== undefined && <p className={message.deleted ? "game-deleted-message" : undefined}>{message.text}</p>}
+    {message.text !== undefined && <p className={message.deleted ? "game-deleted-message" : undefined}>{formatText(message.text)}</p>}
     {message.deleted && message.canReveal && (
       <button className="game-reveal" onClick={reveal}>Посмотреть удалённое сообщение</button>
     )}
     {!!message.reactions?.length && (
       <div className="game-reactions">
         {message.reactions.map(({ actorId, displayName, emoji }) =>
-          <span className="game-reaction" key={actorId}>{emoji} {displayName}</span>
+          <span className="game-reaction" key={actorId}>{emoji} {characterName?.(actorId) ?? formatText(displayName)}</span>
         )}
       </div>
     )}

@@ -548,7 +548,7 @@ input { accent-color: var(--color-accent); }
   gap: var(--space-2);
   margin-top: var(--space-3);
 }
-.game-start-points select {
+.game-start-points select, .game-player-name input {
   box-sizing: border-box;
   min-height: var(--size-target);
   width: 100%;
@@ -561,6 +561,9 @@ input { accent-color: var(--color-accent); }
   padding: var(--space-2);
 }
 .game-start-points button { justify-self: start; max-width: 100%; }
+.game-player-name { display: grid; gap: var(--space-2); margin: var(--space-3) 0; }
+.game-player-name small { color: var(--color-muted); }
+.game-dialog .game-player-name input { height: auto; }
 
 .game-dialog h2 { font-size: var(--text-heading); margin: 0; }
 .game-saves .game-dialog {

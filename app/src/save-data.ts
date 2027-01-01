@@ -63,6 +63,7 @@ function readStory(game: ValidatedGamePackageV1, story: unknown): StoryStateV1 {
   const fields = ["gameId", "status", "cursor", "storyMinutes", "availableChatIds", "messages"];
   if (isRecord(story)) {
     if (Object.prototype.hasOwnProperty.call(story, "startPointId")) fields.push("startPointId");
+    if (Object.prototype.hasOwnProperty.call(story, "playerName")) fields.push("playerName");
     if (Object.prototype.hasOwnProperty.call(story, "messageEvents")) fields.push("messageEvents");
     if (Object.prototype.hasOwnProperty.call(story, "contacts")) fields.push("contacts");
     if (Object.prototype.hasOwnProperty.call(story, "social")) fields.push("social");
@@ -227,11 +228,11 @@ export function parseSave<K extends SaveKind>(game: ValidatedGamePackageV1, kind
 }
 
 export function restoreSavedSession(
-  game: ValidatedGamePackageV1, profile: ProfileSave, progress?: CurrentSave | SlotSave, startPointId?: string,
+  game: ValidatedGamePackageV1, profile: ProfileSave, progress?: CurrentSave | SlotSave, startPointId?: string, playerName?: string,
 ): { readonly story: StoryStateV1; readonly profile: ProfileSave } {
   const validatedProfile = validate(game, "profile", profile);
   const story = progress === undefined
-    ? createInitialStoryState(game, startPointId)
+    ? createInitialStoryState(game, startPointId, playerName)
     : validate(game, progress.kind, progress).story;
   const collection = mergeStoryMediaReceipts(
     game, story, validatedProfile.collection, collectibleIds(game),

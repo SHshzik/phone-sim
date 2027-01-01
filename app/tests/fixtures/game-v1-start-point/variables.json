@@ -1,0 +1,17 @@
+[
+  {
+    "id": "trust",
+    "type": "number",
+    "initial_value": 0
+  },
+  {
+    "id": "agreed",
+    "type": "boolean",
+    "initial_value": false
+  },
+  {
+    "id": "place",
+    "type": "string",
+    "initial_value": "Парк"
+  }
+]

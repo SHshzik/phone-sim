@@ -18,6 +18,7 @@ import {
 } from "./story-social.ts";
 import { resolveCommentStory } from "./social-comment-story.ts";
 import { resolveStoryStart } from "./story-start.ts";
+import { resolvePlayerNameOverride, validPlayerNameState } from "./player-name.ts";
 
 export type StoryCursorV1 = { readonly episodeId: string; readonly commandId: string };
 
@@ -49,6 +50,7 @@ type VariableValues = Record<string, VariableValueV1>;
 export type StoryStateV1 = StoryPositionV1 & {
   readonly gameId: string;
   readonly startPointId?: string;
+  readonly playerName?: string;
   readonly storyMinutes: number;
   readonly availableChatIds: readonly string[];
   readonly messageEvents: MessageEventsV1;
@@ -232,6 +234,7 @@ function locatePosition(
   pollResults?: PollResultV1[],
 ): VerifiedPosition | PositionRejection {
   if (state.gameId !== game.manifest.id) return "WRONG_GAME";
+  if (!validPlayerNameState(game, state)) return "INVALID_CURSOR";
   if (Object.prototype.hasOwnProperty.call(state, "startPointId") && typeof state.startPointId !== "string") return "INVALID_CURSOR";
   const baseline = resolveStoryStart(game, state.startPointId);
   if (!baseline) return "INVALID_CURSOR";
@@ -495,14 +498,16 @@ function enterEpisode(state: StoryStateV1, episode: EpisodeV1): StoryStateV1 {
   };
 }
 
-export function createInitialStoryState(game: ValidatedGamePackageV1, startPointId?: string): StoryStateV1 {
+export function createInitialStoryState(game: ValidatedGamePackageV1, startPointId?: string, playerName?: string): StoryStateV1 {
   const baseline = resolveStoryStart(game, startPointId);
   if (!baseline) throw new Error(`Неизвестная точка старта «${startPointId}».`);
   const episode = getStartEpisode(game, startPointId);
+  const playerNameOverride = resolvePlayerNameOverride(game, playerName);
   const storyMinutes = baseline.storyMinutes;
   return {
     gameId: game.manifest.id,
     ...(baseline.startPointId !== undefined ? { startPointId: baseline.startPointId } : {}),
+    ...(playerNameOverride !== undefined ? { playerName: playerNameOverride } : {}),
     storyMinutes,
     contacts: createContactDraft(game.contacts, baseline.unlockContactIds).snapshot(),
     social: createSocialDraft(game.social, storyMinutes, tracksLocalChoices(game) ? createBoundaryIndex() : undefined).snapshot(),

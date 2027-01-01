@@ -1,0 +1,24 @@
+{
+  "id": "discussion",
+  "commands": [
+    {
+      "id": "wait",
+      "type": "advance_time",
+      "minutes": 8
+    },
+    {
+      "id": "reply",
+      "type": "message",
+      "message_id": "discuss_plan",
+      "chat_id": "planning",
+      "sender_id": "mira",
+      "text": "Обсудим маршрут утром.",
+      "delay_ms": 30
+    },
+    {
+      "id": "join",
+      "type": "goto_episode",
+      "target_episode_id": "next_morning"
+    }
+  ]
+}

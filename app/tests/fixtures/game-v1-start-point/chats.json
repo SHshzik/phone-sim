@@ -1,0 +1,18 @@
+[
+  {
+    "id": "planning",
+    "title": "Прогулка",
+    "member_ids": [
+      "player",
+      "mira"
+    ]
+  },
+  {
+    "id": "walk",
+    "title": "Маршрут прогулки",
+    "member_ids": [
+      "player",
+      "mira"
+    ]
+  }
+]

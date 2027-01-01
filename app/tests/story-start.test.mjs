@@ -186,3 +186,55 @@ test("two named baselines at same episode choose different actual route without 
     assert.deepEqual(branched.state.messages.map(m => m.message_id), ["new"]);
   }
 });
+
+import { renderPlayerText, getCharacterDisplayName, getPlayerName } from "../src/player-name.ts";
+
+test("optional name is presentation only, per run, and validated in current and slot", async () => {
+  const game = await storyStartFixture(f => {
+    f["game.json"].allow_player_name = true;
+    f["second.json"].commands[0].text = "Player, привет {player_name}! {player_name}";
+  });
+  const start = createInitialStoryState(game, "agreed", "  Аня $&  ");
+  assert.equal(getPlayerName(game, start), "Аня $&");
+  assert.equal(getCharacterDisplayName(game, start, "player"), "Аня $&");
+  assert.equal(getCharacterDisplayName(game, start, "friend"), "Friend");
+  const delivered = stepStory(game, start, start.cursor).state;
+  assert.equal(delivered.messages[0].text, "Player, привет {player_name}! {player_name}");
+  assert.equal(renderPlayerText(game, delivered, delivered.messages[0].text), "Player, привет Аня $&! Аня $&");
+  assert.ok(isValidStoryState(game, delivered));
+  const saved = createSlotSave(game, "slot-1", delivered, "2027-01-01T00:00:00Z");
+  assert.equal(parseSave(game, "slot", serializeSave(game, saved)).story.playerName, "Аня $&");
+  assert.equal(getPlayerName(game, createInitialStoryState(game)), "Player");
+  for (const value of ["", " ", "a\n", "a".repeat(61), 3]) {
+    assert.equal(restoreStoryState(game, { ...delivered, playerName: value }), undefined);
+  }
+  const fixed = await storyStartFixture();
+  assert.throws(() => createInitialStoryState(fixed, undefined, "New"), /не разрешил/);
+  assert.equal(restoreStoryState(fixed, { ...createInitialStoryState(fixed), playerName: "New" }), undefined);
+});
+
+test("fresh session requests name once; named starts and loaded slots keep independent names", async () => {
+  const game = await storyStartFixture(f => f["game.json"].allow_player_name = true);
+  const records = new Map(), key = address => JSON.stringify(address);
+  const repository = createSaveRepository({
+    read: async address => records.get(key(address)) ?? null,
+    write: async (address, json) => { records.set(key(address), json); },
+    listSlots: async () => ["slot-1"],
+  });
+  const options = { repository, savedAt: () => "2027-01-01T00:00:00Z", now: () => 0, schedule: () => () => {}, media: { resolve: () => undefined } };
+  let { session } = await openPersistentSession(game, options);
+  assert.equal(session.needsPlayerName(), true);
+  await session.startNewStory(undefined, "Алекс");
+  assert.equal(session.needsPlayerName(), false);
+  assert.equal(session.getPlayerName(), "Алекс");
+  await session.saveSlot("slot-1");
+  await session.startNewStory("agreed", "Лев");
+  assert.equal(session.getPlayerName(), "Лев");
+  ({ session } = await openPersistentSession(game, options));
+  assert.equal(session.needsPlayerName(), false);
+  assert.equal(session.getPlayerName(), "Лев");
+  await session.loadSlot("slot-1");
+  assert.equal(session.getPlayerName(), "Алекс");
+  await session.startNewStory(undefined, session.defaultPlayerName());
+  assert.equal(session.getPlayerName(), "Player");
+});

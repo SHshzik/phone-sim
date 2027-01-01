@@ -19,6 +19,7 @@ export type GameManifestV1 = {
   id: string;
   title: string;
   player_character_id: string;
+  allow_player_name?: boolean;
   start_episode_id: string;
   start_time?: string;
   start_date?: string;

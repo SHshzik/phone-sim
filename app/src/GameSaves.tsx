@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { PersistentSession, SlotEntry } from "./persistent-session.ts";
 import { formatStoryMinutes } from "./story-execution.ts";
 import type { listStoryStartPoints } from "./story-start.ts";
+import { isValidPlayerName } from "./player-name.ts";
 
 const slotIds = ["slot-1", "slot-2", "slot-3"];
 type Action = { kind: "new" } | { kind: "start"; pointId: string; title: string } | { kind: "save" | "overwrite" | "load"; slotId: string };
@@ -28,6 +29,47 @@ export function GameDialog({ title, children, cancel }: {
   );
 }
 
+export function PlayerNameField({ value, change, disabled = false, initialName }: {
+  value: string; change: (value: string) => void; disabled?: boolean; initialName: string;
+}) {
+  return <div className="game-player-name">
+    <label htmlFor="player-name">Имя главного героя</label>
+    <input id="player-name" type="text" value={value} onChange={(event) => change(event.target.value)} disabled={disabled}
+      autoComplete="off" />
+    <small>Оставьте имя автора или введите своё (до 60 символов).</small>
+    {value !== initialName && <button type="button" disabled={disabled} onClick={() => change(initialName)}>Имя автора</button>}
+  </div>;
+}
+
+export function acceptsPlayerName(value: string, initialName: string): boolean {
+  return value === initialName || isValidPlayerName(value.trim());
+}
+
+export function InitialPlayerName({ session }: { session: PersistentSession }) {
+  const authorName = session.defaultPlayerName();
+  const [name, setName] = useState(authorName);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const running = useRef(false);
+  async function begin() {
+    if (running.current || !acceptsPlayerName(name, authorName)) return;
+    running.current = true;
+    setBusy(true);
+    setError(undefined);
+    try { await session.startNewStory(undefined, name); }
+    catch (reason) { setError(`Не удалось начать игру. ${String(reason)}`); }
+    finally { running.current = false; setBusy(false); }
+  }
+  return <GameDialog title="Начало игры">
+    <p>Автор разрешил выбрать имя главного героя.</p>
+    <PlayerNameField value={name} change={setName} initialName={authorName} disabled={busy} />
+    {error && <p className="error" role="alert">{error}</p>}
+    <button type="button" onClick={() => { void begin(); }} disabled={busy || !acceptsPlayerName(name, authorName)}>
+      Начать игру
+    </button>
+  </GameDialog>;
+}
+
 export function GameSaves({ session, goHome, busy, setBusy, startPoints }: {
   session: PersistentSession;
   goHome: () => void;
@@ -39,6 +81,9 @@ export function GameSaves({ session, goHome, busy, setBusy, startPoints }: {
   const [confirmation, setConfirmation] = useState<Action>();
   const [error, setError] = useState<string>();
   const [chosenPoint, setChosenPoint] = useState("");
+  const authorName = session.defaultPlayerName();
+  const [name, setName] = useState(authorName);
+  const chooseName = session.canChoosePlayerName() && (confirmation?.kind === "new" || confirmation?.kind === "start");
   const point = startPoints.find(({ id }) => id === chosenPoint);
   const running = useRef(false);
 
@@ -60,7 +105,7 @@ export function GameSaves({ session, goHome, busy, setBusy, startPoints }: {
     setError(undefined);
     try {
       if (action.kind === "new" || action.kind === "start") {
-        await session.startNewStory(action.kind === "start" ? action.pointId : undefined);
+        await session.startNewStory(action.kind === "start" ? action.pointId : undefined, session.canChoosePlayerName() ? name : undefined);
         goHome();
       } else if (action.kind === "load") {
         await session.loadSlot(action.slotId);
@@ -120,7 +165,7 @@ export function GameSaves({ session, goHome, busy, setBusy, startPoints }: {
         );
       })}
       <div className="game-save-new">
-        <button type="button" disabled={busy} onClick={() => setConfirmation({ kind: "new" })}>Новая игра</button>
+        <button type="button" disabled={busy} onClick={() => { setName(authorName); setConfirmation({ kind: "new" }); }}>Новая игра</button>
       </div>
       {startPoints.length > 0 && (
         <fieldset className="game-start-points" disabled={busy}>
@@ -130,16 +175,17 @@ export function GameSaves({ session, goHome, busy, setBusy, startPoints }: {
             {startPoints.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
           </select>
           <button type="button" disabled={busy || !point} onClick={() => {
-            if (point) setConfirmation({ kind: "start", pointId: point.id, title: point.title });
+            if (point) { setName(authorName); setConfirmation({ kind: "start", pointId: point.id, title: point.title }); }
           }}>Начать с точки</button>
         </fieldset>
       )}
       {confirmation && (
         <GameDialog title="Подтверждение" cancel={() => setConfirmation(undefined)}>
           <p>{prompt}</p>
+          {chooseName && <PlayerNameField value={name} change={setName} initialName={authorName} disabled={busy} />}
           <div className="game-save-actions">
             <button type="button" autoFocus onClick={() => setConfirmation(undefined)}>Отмена</button>
-            <button type="button" onClick={() => { void perform(confirmation); }}>Подтвердить</button>
+            <button type="button" disabled={chooseName && !acceptsPlayerName(name, authorName)} onClick={() => { void perform(confirmation); }}>Подтвердить</button>
           </div>
         </GameDialog>
       )}

@@ -3,6 +3,7 @@ import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import type { ContactLinkV1, ContactV1 } from "./game-package.ts";
 import { isValidStoryState, type StoryStateV1 } from "./story-execution.ts";
 import { isAvailableSocialProfile } from "./story-social.ts";
+import { getCharacterDisplayName, renderPlayerText } from "./player-name.ts";
 
 type Destination = Readonly<
   | { type: "chat"; chatId: string }
@@ -24,13 +25,13 @@ function visibleLink(game: ValidatedGamePackageV1, state: StoryStateV1, contact:
   if (link.type === "chat") {
     const chat = game.chats.find(entry => entry.id === link.chat_id);
     if (!chat?.member_ids.includes(contact.character_id) || !state.availableChatIds.includes(chat.id)) return;
-    return Object.freeze({ id, title: chat.title, destination: Object.freeze({ type: "chat", chatId: chat.id }) });
+    return Object.freeze({ id, title: renderPlayerText(game, state, chat.title), destination: Object.freeze({ type: "chat", chatId: chat.id }) });
   }
   if (!isAvailableSocialProfile(game.social, state.social, link.app_id, link.profile_id)) return;
   const profile = game.social?.profiles.find(entry => entry.id === link.profile_id);
   if (!profile || (profile.character_id !== undefined && profile.character_id !== contact.character_id)) return;
   return Object.freeze({
-    id, title: profile.display_name,
+    id, title: renderPlayerText(game, state, profile.display_name),
     destination: Object.freeze({ type: "social_profile", appId: link.app_id, profileId: profile.id }),
   });
 }
@@ -40,7 +41,6 @@ export function getContactView(game: ValidatedGamePackageV1, state: StoryStateV1
   const contacts: PublicContact[] = [];
   if (game.contacts && isValidStoryState(game, state)) {
     const avatars = media?.resolveContactAvatars(state);
-    const names = new Map(game.characters.map(c => [c.id, c.display_name]));
     for (const contact of game.contacts) {
       if (!state.contacts.availableContactIds.includes(contact.id)) continue;
       const links: PublicLink[] = [];
@@ -50,7 +50,7 @@ export function getContactView(game: ValidatedGamePackageV1, state: StoryStateV1
       }
       const avatar = avatars?.get(contact.id);
       contacts.push(Object.freeze({
-        id: contact.id, displayName: names.get(contact.character_id)!, description: contact.description,
+        id: contact.id, displayName: getCharacterDisplayName(game, state, contact.character_id)!, description: renderPlayerText(game, state, contact.description),
         ...(avatar ? { avatar } : {}), links: Object.freeze(links),
       }));
     }
