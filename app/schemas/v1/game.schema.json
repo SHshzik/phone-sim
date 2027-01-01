@@ -8,6 +8,11 @@
     "format_version": { "type": "integer", "const": 1 },
     "id": { "$ref": "#/$defs/id" },
     "title": { "type": "string" },
+    "base_language": { "$ref": "#/$defs/language" },
+    "translations": {
+      "type": "array",
+      "items": { "type": "object", "additionalProperties": false, "required": ["language", "file"], "properties": { "language": { "$ref": "#/$defs/language" }, "file": { "$ref": "#/$defs/local_registry_path" } } }
+    },
     "player_character_id": { "$ref": "#/$defs/id" },
     "allow_player_name": { "type": "boolean" },
     "start_episode_id": { "$ref": "#/$defs/id" },
@@ -47,6 +52,7 @@
   },
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]*$" },
+    "language": { "type": "string", "enum": ["ru", "en"] },
     "package_path": {
       "type": "string",
       "pattern": "^[^/:\\\\\\u0000-\\u001f]+(?:/[^/:\\\\\\u0000-\\u001f]+)*$"
