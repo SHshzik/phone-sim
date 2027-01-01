@@ -1,0 +1,87 @@
+{
+  "format_version": 1,
+  "id": "named_start_fixture",
+  "title": "Проверка точек старта",
+  "player_character_id": "player",
+  "start_episode_id": "start",
+  "start_date": "2024-02-28",
+  "files": {
+    "characters": "characters.json",
+    "chats": "chats.json",
+    "variables": "variables.json",
+    "media": "media.json"
+  },
+  "chapters": [
+    {
+      "id": "evening",
+      "episodes": [
+        {
+          "id": "start",
+          "file": "start.json"
+        },
+        {
+          "id": "agreement",
+          "file": "agreement.json"
+        },
+        {
+          "id": "discussion",
+          "file": "discussion.json"
+        }
+      ]
+    },
+    {
+      "id": "morning",
+      "episodes": [
+        {
+          "id": "next_morning",
+          "file": "next_morning.json"
+        },
+        {
+          "id": "ending_walk",
+          "file": "ending_walk.json"
+        },
+        {
+          "id": "ending_home",
+          "file": "ending_home.json"
+        }
+      ]
+    }
+  ],
+  "initial_chat_ids": [
+    "planning"
+  ],
+  "allow_player_name": true,
+  "start_points": [
+    {
+      "id": "ordinary",
+      "title": "Обычная точка",
+      "chapter_id": "evening",
+      "episode_id": "start"
+    },
+    {
+      "id": "agreed",
+      "title": "Утро — договорились",
+      "chapter_id": "morning",
+      "episode_id": "next_morning",
+      "advance_minutes": 1440,
+      "variable_overrides": [
+        {
+          "variable_id": "agreed",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "disagreed",
+      "title": "Утро — не договорились",
+      "chapter_id": "morning",
+      "episode_id": "next_morning",
+      "variable_overrides": [
+        {
+          "variable_id": "agreed",
+          "value": false
+        }
+      ]
+    }
+  ]
+}

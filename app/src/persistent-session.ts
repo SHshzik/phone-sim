@@ -6,6 +6,7 @@ import {
   type ProfileSave, type ReadingSettings, type SlotSave,
 } from "./save-data.ts";
 import type { StoryStateV1 } from "./story-execution.ts";
+import { canChoosePlayerName, getPlayerName, renderPlayerText, getCharacterDisplayName, defaultPlayerName } from "./player-name.ts";
 
 type Options = Omit<Parameters<typeof createPhonePlayback>[1], "readStory" | "commitStory" | "initialCollection" | "readBlur"> & {
   readonly repository: SaveRepository;
@@ -42,7 +43,7 @@ export async function openPersistentSession(game: ValidatedGamePackageV1, option
     const restored = restoreSavedSession(game, profile, current ?? undefined);
     return {
       status: "ready",
-      session: createSession(game, options, restored, hasNewReceipts(profile, restored.profile)),
+      session: createSession(game, options, restored, hasNewReceipts(profile, restored.profile), current === null && canChoosePlayerName(game)),
     };
   } catch (error) {
     let attempt: Promise<OpenResult> | undefined;
@@ -60,6 +61,7 @@ function createSession(
   options: Options,
   restored: ReturnType<typeof restoreSavedSession>,
   profileNeedsWrite: boolean,
+  initiallyNeedsName: boolean,
 ) {
   const { repository, savedAt, now, schedule, media, reportRejection, defaultDelayMs } = options;
   const gameId = game.manifest.id;
@@ -78,6 +80,7 @@ function createSession(
   const isMessageRead = (messageId: string): boolean => readMessageIds.has(messageId);
   let playback = makePlayback(restored.profile);
   let transitioning = false;
+  let needsName = initiallyNeedsName;
   let tail = Promise.resolve();
   let draining = false;
   let dirtyCurrent: StoryStateV1 | undefined;
@@ -187,7 +190,7 @@ function createSession(
     }
   }
 
-  async function switchStory(target: { kind: "new"; startPointId?: string } | { kind: "slot"; slotId: string }): Promise<void> {
+  async function switchStory(target: { kind: "new"; startPointId?: string; playerName?: string } | { kind: "slot"; slotId: string }): Promise<void> {
     assertIdle();
     const previousContext = playback.getView().context;
     transitioning = true;
@@ -203,7 +206,7 @@ function createSession(
           slot = record;
         }
         const profile = snapshotProfile(settings);
-        const next = restoreSavedSession(game, profile, slot, target.kind === "new" ? target.startPointId : undefined);
+        const next = restoreSavedSession(game, profile, slot, target.kind === "new" ? target.startPointId : undefined, target.kind === "new" ? target.playerName : undefined);
         const current = createCurrentSave(game, next.story, savedAt());
         if (hasNewReceipts(profile, next.profile)) {
           await repository.write(game, profileAddress, next.profile);
@@ -212,6 +215,7 @@ function createSession(
         await repository.write(game, currentAddress, current);
         playback.reset();
         story = next.story;
+        needsName = false;
         rejection = undefined;
         playback = makePlayback(next.profile);
       } catch (error) {
@@ -235,6 +239,12 @@ function createSession(
     getRevision: () => revision,
     getRejection: () => rejection,
     getStory: () => story,
+    canChoosePlayerName: () => canChoosePlayerName(game),
+    needsPlayerName: () => needsName,
+    defaultPlayerName: () => defaultPlayerName(game),
+    getPlayerName: () => getPlayerName(game, story),
+    renderText: (text: string) => renderPlayerText(game, story, text),
+    getCharacterDisplayName: (id: string) => getCharacterDisplayName(game, story, id),
     getSettings: () => settings,
     isMessageRead,
     getView: () => playback.getView(),
@@ -290,7 +300,7 @@ function createSession(
       return failure ?? { status: draining || dirtyProfile || dirtyCurrent ? "pending" : "saved" };
     },
     isSwitchingStory: () => transitioning,
-    activate: (context: PhoneContext) => !transitioning && activate(context),
+    activate: (context: PhoneContext) => !transitioning && activate(needsName ? { screen: "blocked" } : context),
     rewindStep: (token: symbol) => transitioning ? undefined : playback.rewindStep(token),
     rewindChoice: (token: symbol) => transitioning ? undefined : playback.rewindChoice(token),
     resumeRollback(token: symbol): boolean {
@@ -345,7 +355,7 @@ function createSession(
       });
     },
     loadSlot: (slotId: string) => switchStory({ kind: "slot", slotId }),
-    startNewStory: (startPointId?: string) => switchStory({ kind: "new", startPointId }),
+    startNewStory: (startPointId?: string, playerName?: string) => switchStory({ kind: "new", startPointId, playerName }),
   };
 }
 

@@ -1,0 +1,45 @@
+{
+  "id": "start",
+  "commands": [
+    {
+      "id": "reply",
+      "type": "choice",
+      "chat_id": "planning",
+      "options": [
+        {
+          "id": "agree",
+          "message_id": "agree_reply",
+          "text": "Договорились",
+          "effects": [
+            {
+              "variable_id": "trust",
+              "op": "add",
+              "value": 2
+            },
+            {
+              "variable_id": "agreed",
+              "op": "set",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "discuss",
+          "message_id": "discuss_reply",
+          "text": "Давай обсудим"
+        }
+      ]
+    },
+    {
+      "id": "route",
+      "type": "branch",
+      "condition": {
+        "variable_id": "trust",
+        "op": "gte",
+        "value": 2
+      },
+      "then_episode_id": "agreement",
+      "else_episode_id": "discussion"
+    }
+  ]
+}

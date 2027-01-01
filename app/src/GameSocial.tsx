@@ -12,19 +12,20 @@ type Profile = ReturnType<PersistentSession["getSocialView"]>["catalog"][number]
 type ResolveAvatar = GameMediaResolver["resolveSocialAvatar"];
 type PublicIdentity = Pick<Profile, "display_name" | "handle">;
 
-function ProfileName({ profile, image }: { profile?: PublicIdentity; image?: LocalImageResource }) {
+function ProfileName({ profile, image, formatText }: { profile?: PublicIdentity; image?: LocalImageResource; formatText: (text: string) => string }) {
   return (
     <span className="game-social-identity">
       <Avatar image={image} />
       <span className="game-social-name">
-        <strong>{profile?.display_name ?? "Вы"}</strong>
+        <strong>{profile ? formatText(profile.display_name) : "Вы"}</strong>
         {profile && <small>@{profile.handle}</small>}
       </span>
     </span>
   );
 }
 
-function PostCard({ post, author, resolveAvatar, open, like, renderAttachment }: {
+function PostCard({ post, author, resolveAvatar, open, like, renderAttachment, formatText }: {
+  formatText: (text: string) => string;
   post: ReturnType<PersistentSession["getSocialView"]>["feed"][number];
   author: Profile | undefined;
   resolveAvatar: ResolveAvatar;
@@ -40,18 +41,18 @@ function PostCard({ post, author, resolveAvatar, open, like, renderAttachment }:
   return (
     <article className="game-social-card game-social-post">
       <header className="game-social-post-heading">
-        {author && <ProfileName profile={author} image={resolveAvatar(author.id)} />}
+        {author && <ProfileName profile={author} image={resolveAvatar(author.id)} formatText={formatText} />}
         <time dateTime={hhmm}>День {day} · {hhmm}</time>
       </header>
       {attachments.length > 0 && <div className="game-social-media">{attachments}</div>}
-      {post.text !== undefined && <p>{post.text}</p>}
+      {post.text !== undefined && <p>{formatText(post.text)}</p>}
       <div className="game-social-actions">
         <button type="button" className="game-social-like" aria-pressed={post.liked}
           onClick={(event) => { if (event.detail <= 1) like(); }}>
           <span aria-hidden="true">{post.liked ? "♥" : "♡"}</span> Нравится
         </button>
         {open && (
-          <button type="button" onClick={open} aria-label={post.text ? `Открыть публикацию: ${post.text}` : "Открыть публикацию"}>
+          <button type="button" onClick={open} aria-label={post.text ? `Открыть публикацию: ${formatText(post.text)}` : "Открыть публикацию"}>
             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm2 5h10M7 13h6" />
@@ -70,7 +71,7 @@ function SocialBack({ back }: { back: () => void }) {
   </button>;
 }
 
-function PostComments({ post, resolveAvatar, submit }: { post: Post; resolveAvatar: ResolveAvatar; submit: (optionId: string) => boolean }) {
+function PostComments({ post, resolveAvatar, submit, formatText }: { post: Post; resolveAvatar: ResolveAvatar; submit: (optionId: string) => boolean; formatText: (text: string) => string }) {
   const [rejected, setRejected] = useState(false);
   if (!post.comments.length && !post.commentOptions.length) return null;
 
@@ -81,9 +82,9 @@ function PostComments({ post, resolveAvatar, submit }: { post: Post; resolveAvat
         <ol>
           {post.comments.map((comment) => (
             <li key={comment.key} className={comment.kind === "player" ? "game-social-comment-player" : undefined}>
-              <ProfileName profile={comment.kind === "author" ? comment.author : undefined}
+              <ProfileName formatText={formatText} profile={comment.kind === "author" ? comment.author : undefined}
                 image={comment.kind === "author" ? resolveAvatar(comment.author.id) : undefined} />
-              <p>{comment.text}</p>
+              <p>{formatText(comment.text)}</p>
             </li>
           ))}
         </ol>
@@ -93,7 +94,7 @@ function PostComments({ post, resolveAvatar, submit }: { post: Post; resolveAvat
           {post.commentOptions.map(({ id, text }) => (
             <button type="button" key={id} onClick={(event) => {
               if (event.detail <= 1) setRejected(!submit(id));
-            }}>{text}</button>
+            }}>{formatText(text)}</button>
           ))}
         </div>
       )}
@@ -113,6 +114,7 @@ export function GameSocial({ appId, destination = { page: "feed" }, navigate, op
   renderAttachment: (postId: string, mediaId: string) => ReactNode;
 }) {
   const { catalog, feed } = session.getSocialView(appId);
+  const formatText = session.renderText;
   const profile = destination.page === "profile" ? catalog.find(({ id }) => id === destination.id) : undefined;
   const posts = destination.page === "feed" ? feed : profile ? feed.filter(({ profileId }) => profileId === profile.id) : [];
 
@@ -143,9 +145,9 @@ export function GameSocial({ appId, destination = { page: "feed" }, navigate, op
         <section key={destination.id} className="home game-social" aria-label="Публикация">
           {openedPost ? (
             <>
-              <PostCard resolveAvatar={resolveAvatar} post={openedPost} author={catalog.find(({ id }) => id === openedPost.profileId)}
+              <PostCard formatText={formatText} resolveAvatar={resolveAvatar} post={openedPost} author={catalog.find(({ id }) => id === openedPost.profileId)}
                 like={() => like(openedPost)} renderAttachment={renderAttachment} />
-              <PostComments resolveAvatar={resolveAvatar} post={openedPost} submit={(optionId) => submit(openedPost, optionId)}
+              <PostComments formatText={formatText} resolveAvatar={resolveAvatar} post={openedPost} submit={(optionId) => submit(openedPost, optionId)}
                 key={openedPost.commentStory?.status === "waiting" ? openedPost.commentStory.nodeId : openedPost.comments.find(({ kind }) => kind === "player")?.key ?? ""} />
             </>
           ) : <p>Публикация пока недоступна.</p>}
@@ -162,15 +164,15 @@ export function GameSocial({ appId, destination = { page: "feed" }, navigate, op
         <button type="button" aria-pressed={destination.page !== "feed"} onClick={() => navigate({ page: "catalog" })}>Профили</button>
       </nav>
       <section key={profile?.id ?? destination.page} className="home game-social"
-        aria-label={destination.page === "feed" ? "Лента" : profile?.display_name ?? "Профили"}>
+        aria-label={destination.page === "feed" ? "Лента" : (profile ? formatText(profile.display_name) : "Профили")}>
         {destination.page === "catalog" && (
           <>
             {catalog.length === 0 && <p>Пока нет доступных профилей.</p>}
             {catalog.map((entry) => (
               <button type="button" className="game-social-card game-social-profile-row" key={entry.id}
                 onClick={() => navigate({ page: "profile", id: entry.id })}>
-                <ProfileName profile={entry} image={resolveAvatar(entry.id)} />
-                {entry.description && <span className="game-social-profile-description">{entry.description}</span>}
+                <ProfileName formatText={formatText} profile={entry} image={resolveAvatar(entry.id)} />
+                {entry.description && <span className="game-social-profile-description">{formatText(entry.description)}</span>}
                 <small className="game-social-subscription" data-subscribed={entry.subscribed}>
                   {entry.subscribed ? "Вы подписаны" : "Нет подписки"}
                 </small>
@@ -182,8 +184,8 @@ export function GameSocial({ appId, destination = { page: "feed" }, navigate, op
           <>
             {profile ? (
               <div className="game-social-card game-social-profile">
-                <ProfileName profile={profile} image={resolveAvatar(profile.id)} />
-                {profile.description && <p>{profile.description}</p>}
+                <ProfileName formatText={formatText} profile={profile} image={resolveAvatar(profile.id)} />
+                {profile.description && <p>{formatText(profile.description)}</p>}
                 {profile.subscribed
                   ? <small className="game-social-subscription" data-subscribed="true" role="status">Вы подписаны</small>
                   : <button type="button" onClick={() => subscribe(profile.id)}>Подписаться</button>}
@@ -194,7 +196,7 @@ export function GameSocial({ appId, destination = { page: "feed" }, navigate, op
         {posts.length === 0 && destination.page === "feed" && <p>В ленте пока нет публикаций.</p>}
         {posts.length === 0 && profile?.subscribed && <p>Пока нет публикаций.</p>}
         {posts.map((post) => (
-          <PostCard resolveAvatar={resolveAvatar} key={post.postId} post={post} author={catalog.find(({ id }) => id === post.profileId)}
+          <PostCard formatText={formatText} resolveAvatar={resolveAvatar} key={post.postId} post={post} author={catalog.find(({ id }) => id === post.profileId)}
             like={() => like(post)} renderAttachment={renderAttachment}
             open={() => {
               if (session.getSocialPost(appId, post.postId)) navigate({ page: "post", id: post.postId, back: destination });

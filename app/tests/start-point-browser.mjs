@@ -8,7 +8,8 @@ import { openPersistentSession } from "../src/persistent-session.ts";
 import { createSaveRepository } from "../src/platform/save-repository.ts";
 
 // Runtime UI test: inject author entries into the existing neutral transfers fixture.
-const root = new URL("./fixtures/game-v1-transfers/", document.baseURI);
+const withNames = location.search.includes("with-names");
+const root = new URL(withNames ? "./fixtures/game-v1-start-point/" : "./fixtures/game-v1-transfers/", document.baseURI);
 const result = document.querySelector("#result");
 const check = (condition, label) => {
   if (!condition) throw new Error(label);
@@ -29,7 +30,7 @@ async function run() {
     const response = await fetch(new URL(path, root));
     if (!response.ok) throw new Error(path);
     const text = await response.text();
-    if (path !== "game.json") return text;
+    if (path !== "game.json" || withNames) return text;
     const manifest = JSON.parse(text);
     if (!location.search.includes("no-points")) manifest.start_points = [
       { id: "ordinary", title: "Обычная точка", chapter_id: "evening", episode_id: "start" },
@@ -61,6 +62,38 @@ async function run() {
     });
   }
   flushSync(() => createRoot(document.querySelector("#root")).render(createElement(GamePhone, { game, media, session })));
+  if (withNames) {
+    await frames();
+    check(session.needsPlayerName() && !!document.querySelector("#player-name"), "Имя предлагается при первом запуске");
+    function enterName(name) {
+      const field = document.querySelector("#player-name");
+      flushSync(() => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(field, name);
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+    }
+    enterName("Алекс"); click(button("Начать игру")); await frames(); await session.flush(); await frames();
+    check(session.getPlayerName() === "Алекс" && !session.needsPlayerName(), "Первый запуск сохраняет выбранное имя");
+    click(button("Сообщения")); await frames();
+    click([...document.querySelectorAll(".game-chat-list .game-chat-title")].find(node => node.textContent === "Прогулка")?.closest("button"));
+    click(button("Договорились")); tick(); tick(); await frames();
+    click(button("Продолжить в чате «Маршрут прогулки»")); tick(1000); await frames();
+    check(document.querySelector(".game-chat-history").textContent.includes("Привет, Алекс!"), "Шаблон имени виден в тексте реплики");
+    check(session.getStory().messages.some(message => message.text?.includes("{player_name}")), "Снимок хранит исходный шаблон, а не изменённый текст");
+    click(button("Домой")); click(button("Настройки")); await frames();
+    click(button("Сохранить в слот 1")); await frames(); await session.flush(); await frames();
+    const point = document.querySelector("#story-start-point");
+    flushSync(() => { point.value = "agreed"; point.dispatchEvent(new Event("change", { bubbles: true })); });
+    click(button("Начать с точки")); await frames();
+    check(!!document.querySelector("#player-name"), "Начало с авторской точки разрешает другое имя");
+    enterName("Лев"); click(button("Подтвердить")); await frames(); await session.flush(); await frames();
+    check(session.getPlayerName() === "Лев" && session.getStory().startPointId === "agreed", "Новая точка хранит собственное имя");
+    click(button("Настройки")); await frames(); click(button("Загрузить слот 1")); click(button("Подтвердить"));
+    await frames(); await session.flush(); await frames();
+    check(session.getPlayerName() === "Алекс", "Ручной слот восстанавливает прежнее имя");
+    result.dataset.status = "passed";
+    return;
+  }
   click(button("Настройки")); await frames();
   let select = document.querySelector("#story-start-point");
   if (location.search.includes("no-points")) {

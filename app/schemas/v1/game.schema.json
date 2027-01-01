@@ -9,6 +9,7 @@
     "id": { "$ref": "#/$defs/id" },
     "title": { "type": "string" },
     "player_character_id": { "$ref": "#/$defs/id" },
+    "allow_player_name": { "type": "boolean" },
     "start_episode_id": { "$ref": "#/$defs/id" },
     "start_time": {
       "type": "string",
