@@ -622,11 +622,16 @@ test("replays read messages with normal effects and stops at decisions and conte
   play.activate(planning);
   assert.equal(play.getView().accelerateRead, false);
   b.toggle();
-  b.tick();
+  b.tick(99);
+  assert.deepEqual(ids(play.getStory()), []);
+  b.tick(1);
   assert.deepEqual(ids(play.getStory()), ["intro"]);
   assert.equal(play.getView().acceleratedChoice, true);
-  b.tick();
-  b.tick();
+  b.tick(99);
+  assert.deepEqual(ids(play.getStory()), ["intro"]);
+  b.tick(1);
+  assert.deepEqual(ids(play.getStory()), ["intro", "solo"]);
+  b.tick(100);
   b.noTimer();
   assert.equal(play.getView().accelerateRead, false);
   assert.equal(play.toggleReadAcceleration("planning"), false);
@@ -637,12 +642,12 @@ test("replays read messages with normal effects and stops at decisions and conte
   play.activate(walk);
   assert.equal(play.getView().accelerateRead, false);
   assert.equal(play.toggleReadAcceleration("walk"), true);
-  b.tick();
+  b.tick(100);
   b.tick();
   assert.equal(play.getView().accelerateRead, false);
   play.activate(planning);
   b.toggle();
-  for (let i = 0; i < 6; i++) b.tick();
+  for (let i = 0; i < 6; i++) b.tick(100);
   assert.deepEqual(play.getStory(), ordinary);
   assert.equal(play.getSettings().autoReplies, false);
   await play.flush();
@@ -651,7 +656,7 @@ test("replays read messages with normal effects and stops at decisions and conte
   await play.loadSlot("before");
   b.open();
   b.toggle();
-  for (let i = 0; i < 3; i++) b.tick();
+  for (let i = 0; i < 3; i++) b.tick(100);
   b.choose("discuss");
   b.toggle();
   b.tick(); // unlock
@@ -1191,7 +1196,7 @@ test("rollback cancels fast replay, resets on successful load/new story, and kee
   assert.equal(play.getView().rollback.canStep, false);
   play.activate(park);
   assert.equal(play.toggleReadAcceleration("park_chat"), true);
-  time.tick(); // greeting accelerated
+  time.tick(100); // greeting accelerated
   const [oldFast] = time.timers.keys();
   assert.equal(play.getView().accelerateRead, true);
   assert.ok(play.rewindStep(rollbackToken(play)));
