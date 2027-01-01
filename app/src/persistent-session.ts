@@ -139,7 +139,8 @@ function createSession(
     const readingChanged = settings.speed !== updated.speed || settings.autoReplies !== updated.autoReplies;
     if (!readingChanged && settings.blur === updated.blur &&
         settings.showChoiceConsequences === updated.showChoiceConsequences && settings.language === updated.language &&
-        settings.theme === updated.theme && settings.fontSize === updated.fontSize && settings.homeWallpaperId === updated.homeWallpaperId) return;
+        settings.theme === updated.theme && settings.fontSize === updated.fontSize && settings.homeWallpaperId === updated.homeWallpaperId &&
+        JSON.stringify(settings.chatWallpaperIds) === JSON.stringify(updated.chatWallpaperIds)) return;
     settings = updated;
     dirtyProfile = profile;
     startAutosave();
@@ -267,7 +268,7 @@ function createSession(
         if (failure) throw failure.error;
         const nextStory = createInitialStoryState(game, undefined, playerName);
         // A full reset clears all receipts; no previously received wallpaper is available.
-        const { homeWallpaperId: _wallpaper, ...retainedSettings } = settings;
+        const { homeWallpaperId: _wallpaper, chatWallpaperIds: _chatWallpapers, ...retainedSettings } = settings;
         const nextProfile = createProfileSave(game, undefined, retainedSettings, []);
         const current = createCurrentSave(game, nextStory, savedAt());
         // The repository replaces current, profile, and every slot in one transaction.
@@ -390,6 +391,20 @@ function createSession(
     getGalleryResource: (id: string) => playback.getGalleryResource(id),
     getWallpaperResource: (id: string) => playback.getWallpaperResource(id),
     getHomeWallpaper: () => settings.homeWallpaperId === undefined ? undefined : playback.getWallpaperResource(settings.homeWallpaperId),
+    getChatWallpaper(chatId: string) {
+      if (!playback.getView().availableChats.some(chat => chat.id === chatId)) return;
+      const id = Object.prototype.hasOwnProperty.call(settings.chatWallpaperIds ?? {}, chatId) ? settings.chatWallpaperIds?.[chatId] : undefined;
+      return id === undefined ? undefined : playback.getWallpaperResource(id);
+    },
+    setChatWallpaper(chatId: string, id?: string): boolean {
+      if (transitioning || !playback.getView().availableChats.some(chat => chat.id === chatId) ||
+          (id !== undefined && !playback.getWallpaperResource(id))) return false;
+      const { chatWallpaperIds: previous, ...rest } = settings;
+      const entries = Object.entries(previous ?? {}).filter(([key]) => key !== chatId);
+      if (id !== undefined) entries.push([chatId, id]);
+      setSettings(entries.length ? { ...rest, chatWallpaperIds: Object.fromEntries(entries) } : rest);
+      return true;
+    },
     setHomeWallpaper(id?: string): boolean {
       if (transitioning || (id !== undefined && !playback.getWallpaperResource(id))) return false;
       const { homeWallpaperId: _previous, ...rest } = settings;
