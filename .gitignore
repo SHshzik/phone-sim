@@ -13,3 +13,5 @@ target/
 *.local
 .idea/
 .DS_Store
+
+app/dist-author-map/
