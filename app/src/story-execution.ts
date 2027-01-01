@@ -17,6 +17,7 @@ import {
   type StorySocialStateV1,
 } from "./story-social.ts";
 import { resolveCommentStory } from "./social-comment-story.ts";
+import { resolveStoryStart } from "./story-start.ts";
 
 export type StoryCursorV1 = { readonly episodeId: string; readonly commandId: string };
 
@@ -47,6 +48,7 @@ type VariableValues = Record<string, VariableValueV1>;
 
 export type StoryStateV1 = StoryPositionV1 & {
   readonly gameId: string;
+  readonly startPointId?: string;
   readonly storyMinutes: number;
   readonly availableChatIds: readonly string[];
   readonly messageEvents: MessageEventsV1;
@@ -96,11 +98,6 @@ export type EpisodeAdvanceResultV1 = StoryResultV1<AdvanceRejection>;
 
 const MINUTES_PER_DAY = 24 * 60;
 
-function getStartMinutes(game: ValidatedGamePackageV1): number {
-  const [hours, minutes] = (game.manifest.start_time ?? "09:00").split(":").map(Number);
-  return hours * 60 + minutes;
-}
-
 export function getStoryTime(state: StoryStateV1): { day: number; hhmm: string } {
   return formatStoryMinutes(state.storyMinutes);
 }
@@ -112,16 +109,8 @@ export function formatStoryMinutes(storyMinutes: number): { day: number; hhmm: s
   return { day: Math.floor(storyMinutes / MINUTES_PER_DAY) + 1, hhmm: `${hours}:${minutes}` };
 }
 
-function getInitialChatIds(game: ValidatedGamePackageV1): readonly string[] {
-  return game.manifest.initial_chat_ids ?? game.chats.map(({ id }) => id);
-}
-
 function getAdvanceMinutes(command: AdvanceTimeCommandV1 | ChoiceCommandV1 | PollCommandV1 | MessageCommandV1): number {
   return command.type === "advance_time" ? command.minutes : command.advance_minutes ?? 0;
-}
-
-function initialVariables(game: ValidatedGamePackageV1): VariableValues {
-  return Object.fromEntries(game.variables.map(({ id, initial_value }) => [id, initial_value]));
 }
 
 export function getStoryVariable(state: Pick<StoryStateV1, "variables">, id: string): VariableValueV1 | undefined {
@@ -219,8 +208,10 @@ function matchesVariables(actual: unknown, expected: VariableValues): boolean {
     entries.every(([id, value]) => Object.prototype.hasOwnProperty.call(values, id) && values[id] === value);
 }
 
-export function getStartEpisode(game: ValidatedGamePackageV1): EpisodeV1 {
-  const startId = game.manifest.start_episode_id;
+export function getStartEpisode(game: ValidatedGamePackageV1, startPointId?: string): EpisodeV1 {
+  const baseline = resolveStoryStart(game, startPointId);
+  if (!baseline) throw new Error(`Неизвестная точка старта «${startPointId}».`);
+  const startId = baseline.episodeId;
   for (const chapter of game.chapters) {
     const episode = chapter.episodes.find(({ id }) => id === startId);
     if (episode) return episode;
@@ -241,10 +232,15 @@ function locatePosition(
   pollResults?: PollResultV1[],
 ): VerifiedPosition | PositionRejection {
   if (state.gameId !== game.manifest.id) return "WRONG_GAME";
+  if (Object.prototype.hasOwnProperty.call(state, "startPointId") && typeof state.startPointId !== "string") return "INVALID_CURSOR";
+  const baseline = resolveStoryStart(game, state.startPointId);
+  if (!baseline) return "INVALID_CURSOR";
+  // Named starts are new snapshots, never legacy partial snapshots.
+  if (baseline.startPointId !== undefined) allowLegacy = false;
 
   const episodes = game.chapters.flatMap(({ episodes }) => episodes);
   const episodesById = new Map(episodes.map((episode, index) => [episode.id, { episode, index }]));
-  const start = episodesById.get(game.manifest.start_episode_id);
+  const start = episodesById.get(baseline.episodeId);
   const current = episodesById.get(state.cursor?.episodeId);
   if (!start || !current || current.index < start.index) return "INVALID_CURSOR";
 
@@ -267,13 +263,13 @@ function locatePosition(
   }
 
   if (!Array.isArray(state.messages) || !Array.isArray(state.availableChatIds)) return "INVALID_CURSOR";
-  const availableChatIds = new Set(getInitialChatIds(game));
-  const variables = initialVariables(game);
+  const availableChatIds = new Set(baseline.availableChatIds);
+  const variables = { ...baseline.variables };
   const legacy = allowLegacy && !Object.prototype.hasOwnProperty.call(state, "variables");
-  let storyMinutes = getStartMinutes(game);
+  let storyMinutes = baseline.storyMinutes;
   const messageEvents = createMessageEventDraft(game);
   const legacyEvents = allowLegacy && !Object.prototype.hasOwnProperty.call(state, "messageEvents");
-  const contacts = createContactDraft(game.contacts);
+  const contacts = createContactDraft(game.contacts, baseline.unlockContactIds);
   const legacyContacts = allowLegacy && !Object.prototype.hasOwnProperty.call(state, "contacts");
   const boundaries = tracksLocalChoices(game) ? createBoundaryIndex() : undefined;
   const social = createSocialDraft(game.social, storyMinutes, boundaries);
@@ -499,18 +495,21 @@ function enterEpisode(state: StoryStateV1, episode: EpisodeV1): StoryStateV1 {
   };
 }
 
-export function createInitialStoryState(game: ValidatedGamePackageV1): StoryStateV1 {
-  const episode = getStartEpisode(game);
-  const storyMinutes = getStartMinutes(game);
+export function createInitialStoryState(game: ValidatedGamePackageV1, startPointId?: string): StoryStateV1 {
+  const baseline = resolveStoryStart(game, startPointId);
+  if (!baseline) throw new Error(`Неизвестная точка старта «${startPointId}».`);
+  const episode = getStartEpisode(game, startPointId);
+  const storyMinutes = baseline.storyMinutes;
   return {
     gameId: game.manifest.id,
+    ...(baseline.startPointId !== undefined ? { startPointId: baseline.startPointId } : {}),
     storyMinutes,
-    contacts: createContactDraft(game.contacts).snapshot(),
+    contacts: createContactDraft(game.contacts, baseline.unlockContactIds).snapshot(),
     social: createSocialDraft(game.social, storyMinutes, tracksLocalChoices(game) ? createBoundaryIndex() : undefined).snapshot(),
-    availableChatIds: [...getInitialChatIds(game)],
+    availableChatIds: [...baseline.availableChatIds],
     messages: [],
     messageEvents: createMessageEventDraft(game).snapshot(),
-    variables: Object.freeze(initialVariables(game)),
+    variables: baseline.variables,
     visitedEpisodeIds: Object.freeze([episode.id]),
     ...positionAt(episode, 0),
   };

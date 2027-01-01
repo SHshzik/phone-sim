@@ -94,3 +94,95 @@ for (const name of ["chloe_kat_chris", "game-coursework"]) {
     assert.equal(resolveStoryStart(game).episodeId, game.manifest.start_episode_id);
   });
 }
+
+import { createInitialStoryState, advanceEpisode, stepStory, getNextStoryCommand, isValidStoryState, restoreStoryState } from "../src/story-execution.ts";
+import { createCurrentSave, createSlotSave, createProfileSave, parseSave, serializeSave } from "../src/save-data.ts";
+import { openPersistentSession } from "../src/persistent-session.ts";
+import { createSaveRepository } from "../src/platform/save-repository.ts";
+
+test("named start executes only the actual suffix and validates its baseline in current and slot", async () => {
+  const game = await storyStartFixture();
+  let state = createInitialStoryState(game, "agreed");
+  assert.equal(state.startPointId, "agreed");
+  assert.deepEqual(state.visitedEpisodeIds, ["second"]);
+  assert.deepEqual(state.messages, []);
+  assert.equal(state.storyMinutes, 1465);
+  assert.deepEqual(state.contacts.availableContactIds, ["friend"]);
+  assert.ok(isValidStoryState(game, state));
+  assert.equal(getNextStoryCommand(game, state)?.id, "message");
+  const result = stepStory(game, state, state.cursor);
+  assert.equal(result.status, "applied");
+  state = result.state;
+  assert.equal(state.messages.length, 1);
+  assert.equal(state.messages[0].message_id, "new");
+  assert.equal(advanceEpisode(game, state, "second").status, "applied");
+  const savedAt = "2027-01-01T00:00:00Z";
+  for (const save of [createCurrentSave(game, state, savedAt), createSlotSave(game, "slot-1", state, savedAt)]) {
+    const restored = parseSave(game, save.kind, serializeSave(game, save));
+    assert.deepEqual(restored.story, state);
+  }
+  for (const patch of [
+    { startPointId: "unknown" }, { startPointId: "not_agreed" }, { startPointId: 5 },
+    { storyMinutes: 1305 }, { availableChatIds: ["b"] }, { variables: { ...state.variables, score: 2 } },
+    { visitedEpisodeIds: ["first", "second"] }, { contacts: { ...state.contacts, availableContactIds: [] } },
+  ]) assert.equal(restoreStoryState(game, { ...state, ...patch }), undefined, JSON.stringify(patch));
+  const incomplete = { ...state };
+  delete incomplete.visitedEpisodeIds;
+  assert.equal(restoreStoryState(game, incomplete), undefined);
+  const missingId = { ...state };
+  delete missingId.startPointId;
+  assert.equal(restoreStoryState(game, missingId), undefined);
+  assert.throws(() => createInitialStoryState(game, "missing"), /Неизвестная точка/);
+});
+
+test("persistent named start keeps slots, profile and read IDs and resets live history", async () => {
+  const game = await storyStartFixture();
+  const records = new Map();
+  const key = ({ gameId, kind, slotId }) => [gameId, kind, slotId].join("/");
+  const repository = createSaveRepository({
+    read: async address => records.get(key(address)) ?? null,
+    write: async (address, json) => { records.set(key(address), json); },
+    listSlots: async () => ["slot-1"],
+  });
+  const savedAt = () => "2027-01-01T00:00:00Z";
+  const options = { repository, savedAt, now: () => 0, schedule: () => () => {}, media: { resolve: () => undefined } };
+  const initial = createInitialStoryState(game);
+  const delivered = stepStory(game, initial, initial.cursor).state;
+  await repository.write(game, { gameId: game.manifest.id, kind: "profile" },
+    createProfileSave(game, undefined, { speed: 2, blur: true, autoReplies: false, showChoiceConsequences: true }, ["old"]));
+  await repository.write(game, { gameId: game.manifest.id, kind: "slot", slotId: "slot-1" }, createSlotSave(game, "slot-1", delivered, savedAt()));
+  let opened = await openPersistentSession(game, options);
+  assert.equal(opened.status, "ready");
+  await opened.session.startNewStory("agreed");
+  assert.equal(opened.session.getStory().startPointId, "agreed");
+  assert.equal(opened.session.getSettings().speed, 2);
+  assert.ok(opened.session.isMessageRead("old"));
+  assert.ok(!opened.session.isMessageRead("new"));
+  assert.equal(opened.session.getStory().messages.length, 0);
+  assert.equal((await opened.session.inspectSlot("slot-1")).status, "saved");
+  await assert.rejects(opened.session.startNewStory("missing"), /Неизвестная точка/);
+  assert.equal(opened.session.getStory().startPointId, "agreed");
+  opened = await openPersistentSession(game, options);
+  assert.equal(opened.status, "ready");
+  assert.equal(opened.session.getStory().startPointId, "agreed");
+  await opened.session.loadSlot("slot-1");
+  assert.equal(opened.session.getStory().startPointId, undefined);
+  assert.equal(opened.session.getStory().messages[0].message_id, "old");
+});
+
+test("two named baselines at same episode choose different actual route without prior choices", async () => {
+  const game = await storyStartFixture(f => {
+    f["game.json"].chapters.push({ id: "routes", episodes: [{ id: "yes", file: "yes.json" }, { id: "no", file: "no.json" }] });
+    f["second.json"].commands.push({ id: "branch", type: "branch", condition: { variable_id: "agreed", op: "eq", value: true }, then_episode_id: "yes", else_episode_id: "no" });
+    for (const id of ["yes", "no"]) f[`${id}.json`] = { id, commands: [{ id: "stop", type: "end_story" }] };
+  });
+  for (const [point, expected] of [["agreed", "yes"], ["not_agreed", "no"]]) {
+    const start = createInitialStoryState(game, point);
+    const delivered = stepStory(game, start, start.cursor).state;
+    const branched = stepStory(game, delivered, delivered.cursor);
+    assert.equal(branched.status, "applied");
+    assert.deepEqual(branched.state.visitedEpisodeIds, ["second", expected]);
+    assert.ok(isValidStoryState(game, branched.state));
+    assert.deepEqual(branched.state.messages.map(m => m.message_id), ["new"]);
+  }
+});

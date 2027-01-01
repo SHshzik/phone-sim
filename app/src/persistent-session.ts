@@ -187,7 +187,7 @@ function createSession(
     }
   }
 
-  async function switchStory(target: { kind: "new" } | { kind: "slot"; slotId: string }): Promise<void> {
+  async function switchStory(target: { kind: "new"; startPointId?: string } | { kind: "slot"; slotId: string }): Promise<void> {
     assertIdle();
     const previousContext = playback.getView().context;
     transitioning = true;
@@ -203,7 +203,7 @@ function createSession(
           slot = record;
         }
         const profile = snapshotProfile(settings);
-        const next = restoreSavedSession(game, profile, slot);
+        const next = restoreSavedSession(game, profile, slot, target.kind === "new" ? target.startPointId : undefined);
         const current = createCurrentSave(game, next.story, savedAt());
         if (hasNewReceipts(profile, next.profile)) {
           await repository.write(game, profileAddress, next.profile);
@@ -345,7 +345,7 @@ function createSession(
       });
     },
     loadSlot: (slotId: string) => switchStory({ kind: "slot", slotId }),
-    startNewStory: () => switchStory({ kind: "new" }),
+    startNewStory: (startPointId?: string) => switchStory({ kind: "new", startPointId }),
   };
 }
 
