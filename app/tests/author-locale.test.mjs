@@ -27,3 +27,17 @@ test("reject unknown keys, nonstrings, wrong placeholders and duplicate translat
   await assert.rejects(loadValidatedGamePackage(await source({"game/title":"Hi {player_name}"})), error => error.errors?.some(e => e.code === "TRANSLATION_PLACEHOLDER_MISMATCH"));
   await assert.rejects(loadValidatedGamePackage(await source({}, {translations:[{language:"ru",file:"locale/en.json"}]})), error => error.code === "INVALID_TRANSLATION");
 });
+test("content language metadata can grow beyond initial interface languages", async () => {
+  const game = await loadValidatedGamePackage(await source({"game/title":"Titre"}, {translations:[{language:"fr",file:"locale/en.json"}]}));
+  assert.deepEqual(availableLanguages(game), ["ru", "fr"]);
+  assert.equal(translatedText(game,"fr",game.manifest.title,"game","title"),"Titre");
+});
+test("language setting serializes independently and invalid tags are rejected", async () => {
+  const {createProfileSave,serializeSave,parseSave} = await import("../src/save-data.ts");
+  const game = await loadValidatedGamePackage(await source({}));
+  const defaultProfile=createProfileSave(game);
+  assert.equal(defaultProfile.settings.language,undefined);
+  const updated=createProfileSave(game,defaultProfile.collection,{...defaultProfile.settings,language:"en"});
+  assert.equal(parseSave(game,"profile",serializeSave(game,updated)).settings.language,"en");
+  assert.throws(()=>createProfileSave(game,defaultProfile.collection,{...defaultProfile.settings,language:"../x"}));
+});

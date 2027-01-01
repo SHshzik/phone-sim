@@ -1,3 +1,4 @@
+import { useUILocale } from "./ui-locale.tsx";
 import type { ForwardedBlockV1 } from "./game-package.ts";
 import { useState } from "react";
 import type { LocalImageResource } from "./game-media.ts";
@@ -46,8 +47,9 @@ const appIcons = {
 };
 
 export function AppTile({ icon, label, open, unread = false }: { icon: keyof typeof appIcons; label: string; open: () => void; unread?: boolean }) {
+  const { t } = useUILocale();
   return <button type="button" className="game-app-tile" onClick={open}
-    aria-label={unread ? `${label} · Новые публикации` : undefined}>
+    aria-label={unread ? t("{0} · Новые публикации", label) : undefined}>
     <span className="game-app-icon" data-icon={icon} aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" focusable="false">
         {appIcons[icon]}
@@ -59,15 +61,17 @@ export function AppTile({ icon, label, open, unread = false }: { icon: keyof typ
 }
 
 export function ContactsIcon({ configured, open }: { configured: boolean; open: () => void }) {
-  return configured ? <AppTile icon="contacts" label="Контакты" open={open} /> : null;
+  const { t } = useUILocale();
+  return configured ? <AppTile icon="contacts" label={t("Контакты")} open={open} /> : null;
 }
 
 export function ContactList({ contacts, open }: {
   contacts: Contacts["contacts"];
   open: (contactId: string, linkId: string) => void;
 }) {
-  return <section className="home game-contacts" aria-label="Список контактов">
-    {!contacts.length && <p className="game-contacts-empty">Пока нет доступных контактов</p>}
+  const { t } = useUILocale();
+  return <section className="home game-contacts" aria-label={t("Список контактов")}>
+    {!contacts.length && <p className="game-contacts-empty">{"" + t("Пока нет доступных контактов") + ""}</p>}
     {contacts.map(contact => (
       <article key={contact.id}>
         <Avatar image={contact.avatar} />
@@ -77,7 +81,7 @@ export function ContactList({ contacts, open }: {
           {contact.links.length > 0 && <div className="game-contact-actions">
             {contact.links.map(link => (
               <button type="button" key={link.id} onClick={() => open(contact.id, link.id)}>
-                {link.destination.type === "chat" ? "Чат" : "Профиль"} · {link.title}
+                {link.destination.type === "chat" ? t("Чат") : t("Профиль")} · {link.title}
               </button>
             ))}
           </div>}
@@ -91,8 +95,9 @@ export function PollPrompt({ poll, sender, avatar, hints, vote, formatText = (te
   formatText?: (text: string) => string;
   poll: Poll; sender: string; avatar?: LocalImageResource; hints: boolean; vote: PersistentSession["selectPollOption"];
 }) {
-  return <footer className="game-replies game-poll" aria-label="Голосование">
-    <small className="game-avatar-label game-poll-author"><Avatar image={avatar} />Голосование · {sender}</small>
+  const { t } = useUILocale();
+  return <footer className="game-replies game-poll" aria-label={t("Голосование")}>
+    <small className="game-avatar-label game-poll-author"><Avatar image={avatar} />{"" + t("Голосование ·") + " "}{sender}</small>
     <strong>{formatText(poll.question)}</strong>
     {poll.options.map(option => (
       <button key={option.id} onClick={() => vote({
@@ -107,6 +112,7 @@ export function PollPrompt({ poll, sender, avatar, hints, vote, formatText = (te
 }
 
 export function PollResult({ result, formatText = (text) => text }: { result: PollResultV1; formatText?: (text: string) => string }) {
+  const { t } = useUILocale();
   return <div className="game-poll">
     <strong>{formatText(result.question)}</strong>
     {result.options.map(option => (
@@ -115,8 +121,8 @@ export function PollResult({ result, formatText = (text) => text }: { result: Po
           <span>{formatText(option.text)}</span>
           <strong>{result.counts[option.id]}</strong>
         </div>
-        {option.id === result.pollOptionId && <small>Ваш голос</small>}
-        {option.id === result.winnerId && <b>Победитель</b>}
+        {option.id === result.pollOptionId && <small>{"" + t("Ваш голос") + ""}</small>}
+        {option.id === result.winnerId && <b>{"" + t("Победитель") + ""}</b>}
       </div>
     ))}
   </div>;
@@ -125,8 +131,9 @@ export function PollResult({ result, formatText = (text) => text }: { result: Po
 type ChatMessage = ReturnType<PersistentSession["getChatHistory"]>[number];
 
 export function ForwardedMessages({ block, formatText = text => text }: { block: ForwardedBlockV1; formatText?: (text: string) => string }) {
+  const { t } = useUILocale();
   return <div className="game-forwarded">
-    <strong>Пересланные сообщения</strong>
+    <strong>{"" + t("Пересланные сообщения") + ""}</strong>
     {block.source && <small>{formatText(block.source)}</small>}
     {block.messages.map(row => <div className="game-forwarded-row" key={row.id}>
       <strong>{formatText(row.author)}</strong>
@@ -136,11 +143,12 @@ export function ForwardedMessages({ block, formatText = text => text }: { block:
 }
 
 export function MessageBody({ message, reveal, formatText = text => text, characterName }: { message: ChatMessage; reveal: () => void; formatText?: (text: string) => string; characterName?: (id: string) => string | undefined }) {
+  const { t } = useUILocale();
   return <>
     {message.text !== undefined && <p className={message.deleted ? "game-deleted-message" : undefined}>{formatText(message.text)}</p>}
     {!message.deleted && message.forwarded && <ForwardedMessages block={message.forwarded} formatText={formatText} />}
     {message.deleted && message.canReveal && (
-      <button className="game-reveal" onClick={reveal}>Посмотреть удалённое сообщение</button>
+      <button className="game-reveal" onClick={reveal}>{"" + t("Посмотреть удалённое сообщение") + ""}</button>
     )}
     {!!message.reactions?.length && (
       <div className="game-reactions">

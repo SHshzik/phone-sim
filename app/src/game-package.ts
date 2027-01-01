@@ -14,7 +14,7 @@ import { isStoryStartDate } from "./story-calendar.ts";
 export const MANIFEST_FILE = "game.json";
 const FORMAT_VERSION = 1;
 
-export type Language = "ru" | "en";
+export type Language = string;
 export type TranslationDictionary = Readonly<Record<string, string>>;
 
 export type GameManifestV1 = {
@@ -458,11 +458,18 @@ export async function loadGamePackage(source: GamePackageSource): Promise<GamePa
     if (avatar_path !== undefined) checkPathSegments(avatar_path, `/profiles/${index}/avatar_path`, socialFile);
   });
   const translations: Partial<Record<Language, TranslationDictionary>> = {};
+  const languages = new Set<string>();
+  const checkLanguage = (language: string, field: string) => {
+    try {
+      const canonical = Intl.getCanonicalLocales(language)[0];
+      if (!canonical || languages.has(canonical)) throw new Error();
+      languages.add(canonical);
+    } catch { throw new GamePackageError("INVALID_TRANSLATION", MANIFEST_FILE, "Повтор или недопустимый код языка.", field); }
+  };
+  checkLanguage(manifest.base_language ?? "ru", "/base_language");
   for (const [index, entry] of (manifest.translations ?? []).entries()) {
     checkPathSegments(entry.file, `/translations/${index}/file`);
-    if (entry.language === (manifest.base_language ?? "ru") || Object.prototype.hasOwnProperty.call(translations, entry.language)) {
-      throw new GamePackageError("INVALID_TRANSLATION", MANIFEST_FILE, "Повтор языка или перевод базового языка.", `/translations/${index}/language`);
-    }
+    checkLanguage(entry.language, `/translations/${index}/language`);
     const dictionary = await readJson(source, entry.file);
     if (!dictionary || typeof dictionary !== "object" || Array.isArray(dictionary) ||
         Object.values(dictionary).some(value => typeof value !== "string")) {

@@ -8,7 +8,7 @@ export function isStoryStartDate(value: string): boolean {
 }
 
 export function formatStoryDay(startDate: string | undefined, day: number, locale = "ru"): string {
-  if (startDate === undefined) return `День ${day}`;
+  if (startDate === undefined) return `${locale.startsWith("ru") ? "День" : "Day"} ${day}`;
 
   const offset = day - 1;
   // Whole Gregorian cycles preserve month and day and keep even large jumps in Date's range.
