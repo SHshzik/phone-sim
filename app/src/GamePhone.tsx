@@ -7,6 +7,7 @@ import { GameDialog, GameSaves, InitialPlayerName } from "./GameSaves.tsx";
 import { listStoryStartPoints } from "./story-start.ts";
 import { AppTile, Avatar, ContactList, ContactsIcon, ForwardedMessages, MessageBody, PollPrompt, PollResult } from "./PhoneCards.tsx";
 import { GameSocial } from "./GameSocial.tsx";
+import type { PhoneTheme } from "./save-data.ts";
 import type { PersistentSession } from "./persistent-session.ts";
 import type { GallerySlot } from "./phone-playback.ts";
 import { formatStoryMinutes, getMessageConditionResult, getNextStoryCommand, getPendingChoice, getStoryTime, type StoryCursorV1 } from "./story-execution.ts";
@@ -165,7 +166,13 @@ function GamePhoneBody({ game, session: playback, media, close }: {
   const needsName = playback.needsPlayerName();
   const rejection = playback.getRejection();
   const settings = playback.getSettings();
-  const { speed, autoReplies, blur, showChoiceConsequences } = settings;
+  const { speed, autoReplies, blur, showChoiceConsequences, theme = "light" } = settings;
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const previous = root.dataset.phoneTheme;
+    root.dataset.phoneTheme = theme;
+    return () => { if (previous === undefined) delete root.dataset.phoneTheme; else root.dataset.phoneTheme = previous; };
+  }, [theme]);
   const autosave = playback.getAutosaveStatus();
   const [screen, setScreen] = useState<Screen>({ screen: "home" });
   const [contactToken, setContactToken] = useState<symbol>();
@@ -322,7 +329,7 @@ function GamePhoneBody({ game, session: playback, media, close }: {
   );
 
   return (
-    <main className="phone game-phone" data-screen={screen.screen}
+    <main className="phone game-phone" data-screen={screen.screen} data-theme={theme}
       onPointerDownCapture={(event) => {
         // WebKit can carry :focus-visible through the dialog's focus transfers after a pointer click.
         event.currentTarget.dataset.pointerFocus = "";
@@ -498,6 +505,9 @@ function GamePhoneBody({ game, session: playback, media, close }: {
             <fieldset className="game-settings-group" disabled={saveBusy}>
               <legend>{"" + t("Отображение") + ""}</legend>
               <div className="game-settings-panel">
+                <label className="game-settings-row">{t("Тема")}<select aria-label={t("Тема")} value={theme} onChange={event => playback.setSettings({...settings, theme: event.target.value as PhoneTheme})}>
+                  <option value="light">{t("Светлая")}</option><option value="dark">{t("Тёмная")}</option><option value="compact">{t("Компактная")}</option>
+                </select></label>
                 <label className="game-settings-row">{"" + t("Размытие взрослого содержимого") + ""}<input type="checkbox" checked={blur}
                     onChange={(event) => playback.setSettings({ ...settings, blur: event.target.checked })} />
                 </label>

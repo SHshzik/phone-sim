@@ -36,6 +36,11 @@
   --color-error: #842637;
   --color-error-surface: #fbe9ed;
   --color-scrim: rgb(32 42 51 / 65%);
+  --color-wallpaper-text: #202a33;
+  --color-wallpaper-label: rgb(255 255 255 / 84%);
+  --color-icon-text: #fff;
+  --color-viewer: #202a33;
+  --color-viewer-text: #fff;
 
   font: var(--text-base) var(--phone-font);
   color: var(--color-text);
@@ -43,7 +48,55 @@
   color-scheme: light;
 }
 
+/* Shared palette; media and the wallpaper retain their original pixels. */
+:root[data-phone-theme="dark"] {
+  color-scheme: dark;
+  --color-canvas: #101923;
+  --color-home: #192631;
+  --color-surface: #202e3a;
+  --color-text: #eef4fa;
+  --color-muted: #b7c8d6;
+  --color-border: #415462;
+  --color-control-border: #738c9e;
+  --color-accent: #9dccec;
+  --color-control-pressed: #344d60;
+  --color-control-disabled: #293846;
+  --color-bubble-incoming: #202e3a;
+  --color-bubble-outgoing: #264b4b;
+  --color-avatar: #526b79;
+  --color-positive: #98e3be;
+  --color-warning: #ffcd8b;
+  --color-error: #ffb6c1;
+  --color-error-surface: #542f3a;
+  --color-scrim: rgb(0 0 0 / 75%);
+  --color-wallpaper-text: #eef4fa;
+  --color-wallpaper-label: rgb(16 25 35 / 90%);
+  --color-icon-text: #142638;
+}
+:root[data-phone-theme="compact"] {
+  --color-canvas: #f0f3f5;
+  --color-bubble-outgoing: #d6e7fa;
+  --color-accent: #345b91;
+  --radius-panel: .45rem;
+}
 body { margin: 0; }
+.game-phone[data-screen="home"] .game-clock,
+.game-phone[data-screen="home"] .game-app-tile { color: var(--color-wallpaper-text); }
+.game-phone[data-screen="home"] .game-clock,
+.game-phone[data-screen="home"] .game-app-tile > :last-child:not(.game-app-icon) {
+  background: var(--color-wallpaper-label);
+  border-radius: var(--radius-control);
+}
+.game-phone[data-screen="home"] .game-app-tile > :last-child:not(.game-app-icon) { padding: .2rem .35rem; }
+.game-phone[data-theme="compact"] .game-chat-history { padding: var(--space-2); }
+.game-phone[data-theme="compact"] .game-chat-history li[data-chat-message] { margin-bottom: var(--space-1); padding-block: var(--space-1); }
+.game-phone[data-theme="compact"] .game-chat-list button { padding-block: var(--space-2); }
+.game-settings-row select {
+  box-sizing: border-box; min-height: var(--size-target); min-width: 0; max-width: 60%;
+  font: inherit; color: var(--color-text); background: var(--color-surface);
+  border: 1px solid var(--color-control-border); border-radius: var(--radius-control); padding: var(--space-2);
+}
+
 button {
   box-sizing: border-box;
   min-height: var(--size-target);
@@ -402,8 +455,8 @@ input { accent-color: var(--color-accent); }
 .game-viewer {
   overflow: hidden;
   padding: var(--space-3);
-  background: var(--color-text);
-  color: var(--color-surface);
+  background: var(--color-viewer);
+  color: var(--color-viewer-text);
 }
 .game-viewer[open] {
   grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
@@ -427,7 +480,7 @@ input { accent-color: var(--color-accent); }
   padding: 0;
 }
 .game-viewer-close svg { inline-size: var(--space-6); block-size: var(--space-6); }
-.game-viewer-close:focus-visible { outline-color: var(--color-surface); }
+.game-viewer-close:focus-visible { outline-color: var(--color-viewer-text); }
 .game-viewer-reveal {
   position: absolute;
   inset: 0;
@@ -612,15 +665,15 @@ input { accent-color: var(--color-accent); }
   width: var(--size-app-icon);
   height: var(--size-app-icon);
   border-radius: var(--radius-icon);
-  color: var(--color-surface);
+  color: var(--color-icon-text);
   background: var(--color-accent);
 }
 .game-app-icon svg { width: var(--space-6); height: var(--space-6); }
-.game-app-icon[data-icon="gallery"] { background: #427666; }
-.game-app-icon[data-icon="contacts"] { background: #655b83; }
-.game-app-icon[data-icon="settings"] { background: #4c6270; }
-.game-app-icon[data-icon="social"] { background: #895b45; }
-.game-app-icon[data-icon="socialAlt"] { background: #7c5374; }
+.game-app-icon[data-icon="gallery"] { color: #fff; background: #427666; }
+.game-app-icon[data-icon="contacts"] { color: #fff; background: #655b83; }
+.game-app-icon[data-icon="settings"] { color: #fff; background: #4c6270; }
+.game-app-icon[data-icon="social"] { color: #fff; background: #895b45; }
+.game-app-icon[data-icon="socialAlt"] { color: #fff; background: #7c5374; }
 @media (max-width: 260px) {
   .game-home { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

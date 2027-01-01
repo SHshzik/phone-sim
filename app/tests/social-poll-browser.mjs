@@ -71,6 +71,19 @@ async function run() {
   }
   flushSync(() => createRoot(document.querySelector("#root")).render(createElement(GamePhone, { game, media, session })));
   await frames();
+  if(location.search.includes("themes")) {
+    const main = document.querySelector(".game-phone");
+    const original = JSON.stringify(session.getStory());
+    check(main.dataset.theme === "light", "Default light theme");
+    click(button("Настройки")); await frames();
+    const selectTheme = document.querySelector('select[aria-label="Тема"]');
+    flushSync(()=>{selectTheme.value="dark";selectTheme.dispatchEvent(new Event("change",{bubbles:true}));});
+    await frames(); await session.flush();
+    check(main.dataset.theme === "dark" && getComputedStyle(main).colorScheme === "dark", "Dark theme immediately applies");
+    check(JSON.stringify(session.getStory()) === original && session.getSettings().theme === "dark", "Theme persists independently of story");
+    click(button("Домой")); await frames();
+    check(main.dataset.theme === "dark" && getComputedStyle(main).backgroundImage.includes("home-wallpaper"), "Wallpaper retained");
+  }
   const dot = label => !!button(label)?.querySelector(".game-app-unread");
   check(!dot("Первая") && !dot("Вторая") && !dot("Сообщения"), "No unread inaccessible publications");
   click(button("Вторая")); await frames(); click(button("Профили")); await frames();
@@ -123,6 +136,14 @@ async function run() {
     click(button("First")); await frames(); click(button("Open post: Where shall we go?")); await frames();
     check(document.querySelector(".game-social-poll-results [data-selected=true]").textContent.includes("Park"),"Prior social result translated");
     check(document.querySelector(".game-social-poll-results [data-selected=true]").textContent.includes("Your vote"),"Localized system vote status");
+  }
+  if(location.search.includes("themes")) {
+    click(button(withLocale ? "Home" : "Домой")); await frames();
+    click(button(withLocale ? "Settings" : "Настройки")); await frames();
+    const selectTheme = document.querySelector(`select[aria-label="${withLocale ? "Theme" : "Тема"}"]`);
+    flushSync(()=>{selectTheme.value="compact";selectTheme.dispatchEvent(new Event("change",{bubbles:true}));});
+    await frames(); await session.flush();
+    check(document.querySelector(".game-phone").dataset.theme === "compact", "Compact theme selectable after full social and chat navigation");
   }
   result.dataset.done = "true";
 }
