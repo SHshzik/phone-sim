@@ -1,0 +1,17 @@
+{
+  "id": "poll_other",
+  "commands": [
+    {
+      "id": "other",
+      "type": "message",
+      "message_id": "other",
+      "chat_id": "planning",
+      "sender_id": "mira",
+      "text": "Нет публикации о парке."
+    },
+    {
+      "id": "finish",
+      "type": "end_story"
+    }
+  ]
+}

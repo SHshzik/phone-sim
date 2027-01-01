@@ -1,0 +1,23 @@
+{
+  "id": "poll_park",
+  "commands": [
+    {
+      "id": "publish",
+      "type": "publish_social_post",
+      "app_id": "second",
+      "post_id": "later"
+    },
+    {
+      "id": "park",
+      "type": "message",
+      "message_id": "park",
+      "chat_id": "planning",
+      "sender_id": "mira",
+      "text": "Вторая сеть: опубликован результат."
+    },
+    {
+      "id": "finish",
+      "type": "end_story"
+    }
+  ]
+}

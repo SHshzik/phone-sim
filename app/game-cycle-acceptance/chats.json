@@ -1,0 +1,19 @@
+[
+  {
+    "id": "planning",
+    "title": "Проверка",
+    "member_ids": [
+      "player",
+      "mira"
+    ]
+  },
+  {
+    "id": "group",
+    "title": "Группа",
+    "member_ids": [
+      "player",
+      "mira",
+      "friend"
+    ]
+  }
+]

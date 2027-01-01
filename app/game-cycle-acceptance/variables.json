@@ -1,0 +1,7 @@
+[
+  {
+    "id": "agreed",
+    "type": "boolean",
+    "initial_value": false
+  }
+]
