@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { PersistentSession, SlotEntry } from "./persistent-session.ts";
 import { formatStoryMinutes } from "./story-execution.ts";
+import type { listStoryStartPoints } from "./story-start.ts";
 
 const slotIds = ["slot-1", "slot-2", "slot-3"];
-type Action = { kind: "new" } | { kind: "save" | "overwrite" | "load"; slotId: string };
+type Action = { kind: "new" } | { kind: "start"; pointId: string; title: string } | { kind: "save" | "overwrite" | "load"; slotId: string };
 
 export function GameDialog({ title, children, cancel }: {
   title: string;
@@ -27,15 +28,18 @@ export function GameDialog({ title, children, cancel }: {
   );
 }
 
-export function GameSaves({ session, goHome, busy, setBusy }: {
+export function GameSaves({ session, goHome, busy, setBusy, startPoints }: {
   session: PersistentSession;
   goHome: () => void;
   busy: boolean;
   setBusy: (busy: boolean) => void;
+  startPoints: ReturnType<typeof listStoryStartPoints>;
 }) {
   const [slots, setSlots] = useState<SlotEntry[]>();
   const [confirmation, setConfirmation] = useState<Action>();
   const [error, setError] = useState<string>();
+  const [chosenPoint, setChosenPoint] = useState("");
+  const point = startPoints.find(({ id }) => id === chosenPoint);
   const running = useRef(false);
 
   function readSlots() {
@@ -55,8 +59,8 @@ export function GameSaves({ session, goHome, busy, setBusy }: {
     setBusy(true);
     setError(undefined);
     try {
-      if (action.kind === "new") {
-        await session.startNewStory();
+      if (action.kind === "new" || action.kind === "start") {
+        await session.startNewStory(action.kind === "start" ? action.pointId : undefined);
         goHome();
       } else if (action.kind === "load") {
         await session.loadSlot(action.slotId);
@@ -73,8 +77,9 @@ export function GameSaves({ session, goHome, busy, setBusy }: {
     }
   }
 
-  const prompt = confirmation?.kind === "new"
-    ? "Текущее автосохранение будет заменено. Ручные слоты, настройки и открытая галерея сохранятся."
+  const prompt = confirmation?.kind === "start"
+    ? `Начать с точки «${confirmation.title}»? Текущее автосохранение будет заменено. Ручные слоты, настройки и открытая галерея сохранятся.`
+    : confirmation?.kind === "new" ? "Текущее автосохранение будет заменено. Ручные слоты, настройки и открытая галерея сохранятся."
     : confirmation?.kind === "load"
       ? "Снимок из слота заменит текущее прохождение. Настройки и открытая галерея сохранятся."
       : "Текущий прогресс заменит снимок в этом слоте.";
@@ -117,6 +122,18 @@ export function GameSaves({ session, goHome, busy, setBusy }: {
       <div className="game-save-new">
         <button type="button" disabled={busy} onClick={() => setConfirmation({ kind: "new" })}>Новая игра</button>
       </div>
+      {startPoints.length > 0 && (
+        <fieldset className="game-start-points" disabled={busy}>
+          <label htmlFor="story-start-point">Точка старта</label>
+          <select id="story-start-point" value={chosenPoint} onChange={(event) => setChosenPoint(event.target.value)}>
+            <option value="">Выберите точку</option>
+            {startPoints.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
+          </select>
+          <button type="button" disabled={busy || !point} onClick={() => {
+            if (point) setConfirmation({ kind: "start", pointId: point.id, title: point.title });
+          }}>Начать с точки</button>
+        </fieldset>
+      )}
       {confirmation && (
         <GameDialog title="Подтверждение" cancel={() => setConfirmation(undefined)}>
           <p>{prompt}</p>
