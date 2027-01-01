@@ -3,6 +3,7 @@ import { isMessageEvent } from "./game-package.ts";
 import type { GameMediaResolver, GameMediaResource } from "./game-media.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import { GameDialog, GameSaves } from "./GameSaves.tsx";
+import { listStoryStartPoints } from "./story-start.ts";
 import { AppTile, Avatar, ContactList, ContactsIcon, MessageBody, PollPrompt, PollResult } from "./PhoneCards.tsx";
 import { GameSocial } from "./GameSocial.tsx";
 import type { PersistentSession } from "./persistent-session.ts";
@@ -496,7 +497,7 @@ export function GamePhone({ game, session: playback, media, close }: {
                 </label>
               </div>
             </fieldset>
-            <GameSaves session={playback} busy={saveBusy} setBusy={setSaveBusy} goHome={() => navigate({ screen: "home" })} />
+            <GameSaves session={playback} startPoints={listStoryStartPoints(game)} busy={saveBusy} setBusy={setSaveBusy} goHome={() => navigate({ screen: "home" })} />
           </section>
         )}
         {chat && (

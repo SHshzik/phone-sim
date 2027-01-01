@@ -67,7 +67,7 @@ button:disabled {
   border-color: var(--color-border);
   cursor: default;
 }
-button:focus-visible, input:focus-visible {
+button:focus-visible, input:focus-visible, select:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
@@ -543,6 +543,25 @@ input { accent-color: var(--color-accent); }
 }
 .game-save-new button { color: var(--color-error); border-color: var(--color-error); }
 .game-save-new button:disabled { color: var(--color-muted); border-color: var(--color-border); }
+.game-settings .game-start-points {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.game-start-points select {
+  box-sizing: border-box;
+  min-height: var(--size-target);
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+  color: inherit;
+  background: var(--color-surface);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  padding: var(--space-2);
+}
+.game-start-points button { justify-self: start; max-width: 100%; }
+
 .game-dialog h2 { font-size: var(--text-heading); margin: 0; }
 .game-saves .game-dialog {
   width: min(calc(100% - 2 * var(--space-6)), 360px, calc(max(280px, 63vh) - 2 * var(--space-3)));
