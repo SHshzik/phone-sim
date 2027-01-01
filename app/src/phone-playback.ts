@@ -290,6 +290,23 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     if (collection.openedMediaIds.includes(key)) return options.media?.resolve(key);
   }
 
+  /** Only a static received image, or an independently unlocked collection item.
+   * In particular, a deleted-only attachment and an outgoing-only image cannot be chosen.
+   * Resolve after checking access, never trust an ID/URL from persisted preferences. */
+  function getWallpaperResource(id: string): GameMediaResource | undefined {
+    if (!game.media?.some(entry => entry.id === id && entry.kind === "image")) return;
+    if (collection.openedMediaIds.includes(id)) return options.media?.resolve(id);
+    const state = options.readStory();
+    const available = new Set(getAvailableChats(game, state).map(chat => chat.id));
+    if (state.messages.some(message => {
+      if (message.media_id !== id || message.sender_id === game.manifest.player_character_id || !available.has(message.chat_id)) return false;
+      const view = getMessageView(game, state, message.message_id);
+      return view !== undefined && (!("deleted" in view) || !view.deleted);
+    })) {
+      return options.media?.resolve(id);
+    }
+  }
+
   function clearPlayback() {
     rollbackPauseToken = undefined;
     accelerateRead = false;
@@ -575,6 +592,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       });
     },
     getGalleryResource,
+    getWallpaperResource,
     replaceStory(snapshot: unknown): boolean {
       if (!isValidStoryState(game, snapshot)) return false;
       clearPlayback();

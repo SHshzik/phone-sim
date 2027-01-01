@@ -58,12 +58,13 @@ function MediaImage({ resource, blur, decodeError, reveal }: ImageProps & { reve
 
 type MetaContent = NonNullable<ReturnType<PersistentSession["readMetaViewer"]>>;
 
-export function MediaViewer({ close, resource, blur, decodeError, meta, caption, formatText = text => text }: Omit<ImageProps, "resource"> & {
+export function MediaViewer({ close, resource, blur, decodeError, meta, caption, formatText = text => text, setHomeWallpaper }: Omit<ImageProps, "resource"> & {
   resource?: GameMediaResource;
   meta?: MetaContent;
   caption?: string;
   formatText?: (text: string) => string;
   close: () => void;
+  setHomeWallpaper?: () => void;
 }) {
   const { t } = useUILocale();
   const image = meta ? meta.attachment : resource;
@@ -98,6 +99,7 @@ export function MediaViewer({ close, resource, blur, decodeError, meta, caption,
           closeButton.current?.focus();
           setRevealed(true);
         } : undefined} />}
+      {setHomeWallpaper && !meta && <button className="game-wallpaper-action" type="button" onClick={setHomeWallpaper}>{t("Установить как обои")}</button>}
       {(meta || text) && <div className="game-viewer-caption">
         {meta && <strong>{"" + t("Только для игрока · Герой этого не знает") + ""}</strong>}
         {text && <p>{text}</p>}
@@ -105,6 +107,14 @@ export function MediaViewer({ close, resource, blur, decodeError, meta, caption,
       </div>}
     </dialog>
   );
+}
+
+function WallpaperLayer({ resource, blur }: { resource: GameMediaResource; blur: boolean }) {
+  const [failed, setFailed] = useState(false);
+  return failed ? null : <div className="game-wallpaper-layer" aria-hidden="true">
+    <img src={resource.url} alt="" draggable={false} onError={() => setFailed(true)}
+      className={blur && resource.nsfw ? "game-wallpaper-blurred" : undefined} />
+  </div>;
 }
 
 function Gallery({ slots, open, blur, decodeError }: {
@@ -167,6 +177,7 @@ function GamePhoneBody({ game, session: playback, media, close }: {
   const needsName = playback.needsPlayerName();
   const rejection = playback.getRejection();
   const settings = playback.getSettings();
+  const homeWallpaper = playback.getHomeWallpaper();
   const { speed, autoReplies, blur, showChoiceConsequences, theme = "light", fontSize = "standard" } = settings;
   useLayoutEffect(() => {
     const root = document.documentElement;
@@ -341,6 +352,7 @@ function GamePhoneBody({ game, session: playback, media, close }: {
           delete event.currentTarget.dataset.pointerFocus;
         }
       }}>
+      {screen.screen === "home" && homeWallpaper && <WallpaperLayer key={homeWallpaper.id} resource={homeWallpaper} blur={blur} />}
       <div className="game-clock"><time>{time.hhmm}</time><span>{"" + t("День") + " "}{time.day}</span></div>
       <div className="game-app">
         {screen.screen !== "home" && (
@@ -516,6 +528,7 @@ function GamePhoneBody({ game, session: playback, media, close }: {
                 <label className="game-settings-row">{"" + t("Размытие взрослого содержимого") + ""}<input type="checkbox" checked={blur}
                     onChange={(event) => playback.setSettings({ ...settings, blur: event.target.checked })} />
                 </label>
+                <button type="button" disabled={settings.homeWallpaperId === undefined} onClick={() => playback.setHomeWallpaper()}>{t("Сбросить обои главного экрана")}</button>
                 <label className="game-settings-row">{"" + t("Показывать последствия выбора") + ""}<input type="checkbox" checked={showChoiceConsequences}
                     onChange={(event) => playback.setSettings({ ...settings, showChoiceConsequences: event.target.checked })} />
                 </label>
@@ -633,6 +646,9 @@ function GamePhoneBody({ game, session: playback, media, close }: {
         setMetaToken(undefined);
       }} />}
       {viewer && <MediaViewer key={viewer.key} resource={viewer.resource} caption={viewer.caption}
+        setHomeWallpaper={playback.getWallpaperResource(viewer.resource.id) ? () => {
+          if (playback.setHomeWallpaper(viewer.resource.id)) setViewer(undefined);
+        } : undefined}
         blur={blur} decodeError={decodeError} close={() => setViewer(undefined)} />}
       {needsName && !close && <InitialPlayerName session={playback} />}
       {close && (
