@@ -1349,3 +1349,28 @@ test("home wallpaper persists per game, rejects locked images and does not chang
   assert.equal(reopened.getHomeWallpaper(), undefined);
   assert.equal(storage.read("profile").settings.homeWallpaperId, undefined);
 });
+
+test("chat wallpapers are independent and only accessible chat IDs can be set", async () => {
+  const storage = disk();
+  const { play, time } = await session(storage);
+  await play.saveSlot("before");
+  play.activate(park);
+  receive(play); receive(play);
+  assert.equal(play.setChatWallpaper("aux", "park_chat"), false);
+  assert.equal(play.setChatWallpaper("park_chat", "bridge"), false);
+  assert.equal(play.setChatWallpaper("park_chat", "park_chat"), true);
+  assert.equal(play.getChatWallpaper("park_chat").id, "park_chat");
+  send(play); time.tick();
+  assert.equal(play.setChatWallpaper("aux", "park_chat"), true);
+  assert.equal(play.getChatWallpaper("aux").id, "park_chat");
+  await play.flush();
+  assert.deepEqual(storage.read("profile").settings.chatWallpaperIds, { aux: "park_chat", park_chat: "park_chat" });
+  const reopened = (await session(storage)).play;
+  assert.equal(reopened.getChatWallpaper("aux").id, "park_chat");
+  assert.equal(reopened.setChatWallpaper("park_chat"), true);
+  assert.equal(reopened.getChatWallpaper("park_chat"), undefined);
+  assert.equal(reopened.getChatWallpaper("aux").id, "park_chat");
+  await reopened.loadSlot("before");
+  assert.equal(reopened.getChatWallpaper("aux"), undefined, "locked chat never reveals wallpaper");
+  assert.equal(reopened.setChatWallpaper("aux", "park_chat"), false);
+});

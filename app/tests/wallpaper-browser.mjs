@@ -15,6 +15,8 @@ function click(b) { if (!b || b.disabled) throw Error("Unavailable: " + b?.textC
 async function run() {
   const game = await loadValidatedGamePackage({async readText(path) {
     const data = await (await fetch(new URL(path, fixture))).json();
+    if (path === "game.json") data.initial_chat_ids = ["park_chat", "aux"];
+    if (path === "chats.json") data.push({id:"aux",title:"Вторая",member_ids:["player","mira"]},{id:"locked",title:"Закрытая",member_ids:["player","mira"]});
     if (path === "media.json") data.find(m => m.id === "park_chat").nsfw = true;
     return JSON.stringify(data);
   }});
@@ -43,6 +45,30 @@ async function run() {
   click(button("Настройки")); await frames(); click(button("Сбросить обои главного экрана"));await frames();
   click(button("Домой")); await frames();
   check(!document.querySelector(".game-wallpaper-layer"),"reset returns default");
+  if (params.get("chat") === "yes") {
+    function selectChat(id) {
+      const field=document.querySelector('select[aria-label="Выберите переписку"]');
+      flushSync(()=>{field.value=id;field.dispatchEvent(new Event("change",{bubbles:true}));});
+      click(button("Установить фон переписки"));
+    }
+    function openGalleryPhoto() {
+      click(button("Галерея"));
+      click(document.querySelector(".game-gallery-grid button.game-media-button"));
+    }
+    openGalleryPhoto();await frames();
+    const available=[...document.querySelectorAll('select[aria-label="Выберите переписку"] option')].map(o=>o.value);
+    check(available.includes("park_chat")&&available.includes("aux")&&!available.includes("locked"),"only available chats offered");
+    selectChat("park_chat");await frames();click(button("Домой"));await frames();openGalleryPhoto();await frames();selectChat("aux");await frames();
+    click(button("Домой"));await frames();click(button("Сообщения"));await frames();
+    click([...document.querySelectorAll(".game-chat-list button")].find(b=>b.textContent.includes("Мира")));await frames();
+    check(!!document.querySelector(".game-chat-wallpaper-shell .game-wallpaper-layer .game-wallpaper-blurred"),"chat wallpaper masked and behind messages");
+    click(button("Настройки переписки"));await frames();click(button("Сбросить фон переписки"));await frames();
+    check(!document.querySelector(".game-chat-wallpaper-shell .game-wallpaper-layer")&&session.getChatWallpaper("aux")?.id==="park_chat","chat reset independent");
+    click(button("К списку переписок"));await frames();
+    click([...document.querySelectorAll(".game-chat-list button")].find(b=>b.textContent.includes("Вторая")));await frames();
+    check(!!document.querySelector(".game-chat-wallpaper-shell .game-wallpaper-layer"),"other chat retains wallpaper");
+    check(JSON.stringify(session.getStory())===before,"chat wallpapers never advance story");
+  }
   result.dataset.status="passed";
 }
 run().catch(e=>{result.dataset.status="failed";result.textContent += "\n"+e.stack;console.error(e);});

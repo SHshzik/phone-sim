@@ -58,17 +58,20 @@ function MediaImage({ resource, blur, decodeError, reveal }: ImageProps & { reve
 
 type MetaContent = NonNullable<ReturnType<PersistentSession["readMetaViewer"]>>;
 
-export function MediaViewer({ close, resource, blur, decodeError, meta, caption, formatText = text => text, setHomeWallpaper }: Omit<ImageProps, "resource"> & {
+export function MediaViewer({ close, resource, blur, decodeError, meta, caption, formatText = text => text, setHomeWallpaper, wallpaperChats, setChatWallpaper }: Omit<ImageProps, "resource"> & {
   resource?: GameMediaResource;
   meta?: MetaContent;
   caption?: string;
   formatText?: (text: string) => string;
   close: () => void;
   setHomeWallpaper?: () => void;
+  wallpaperChats?: readonly { id: string; title: string }[];
+  setChatWallpaper?: (id: string) => void;
 }) {
   const { t } = useUILocale();
   const image = meta ? meta.attachment : resource;
   const [revealed, setRevealed] = useState(false);
+  const [wallpaperChat, setWallpaperChat] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const blurred = !revealed && Boolean(image?.nsfw && (meta?.attachment?.blur ?? blur));
@@ -100,6 +103,16 @@ export function MediaViewer({ close, resource, blur, decodeError, meta, caption,
           setRevealed(true);
         } : undefined} />}
       {setHomeWallpaper && !meta && <button className="game-wallpaper-action" type="button" onClick={setHomeWallpaper}>{t("Установить как обои")}</button>}
+      {setChatWallpaper && wallpaperChats?.length && !meta ? <form className="game-chat-wallpaper-picker" onSubmit={event => {
+        event.preventDefault();
+        if (wallpaperChats.some(chat => chat.id === wallpaperChat)) setChatWallpaper(wallpaperChat);
+      }}>
+        <label>{t("Фон переписки")}<select aria-label={t("Выберите переписку")} value={wallpaperChat} onChange={event => setWallpaperChat(event.target.value)}>
+          <option value="">{t("Выберите переписку")}</option>
+          {wallpaperChats.map(chat => <option key={chat.id} value={chat.id}>{chat.title}</option>)}
+        </select></label>
+        <button type="submit" disabled={!wallpaperChat}>{t("Установить фон переписки")}</button>
+      </form> : null}
       {(meta || text) && <div className="game-viewer-caption">
         {meta && <strong>{"" + t("Только для игрока · Герой этого не знает") + ""}</strong>}
         {text && <p>{text}</p>}
@@ -192,6 +205,7 @@ function GamePhoneBody({ game, session: playback, media, close }: {
   const [, setChatToken] = useState<symbol>();
   const [socialToken, setSocialToken] = useState<symbol>();
   const [saveBusy, setSaveBusy] = useState(false);
+  const [chatSettings, setChatSettings] = useState<string>();
   const [opening, setViewer] = useState<{
     session: PersistentSession; key: number; resource: GameMediaResource; caption?: string;
   }>();
@@ -216,6 +230,8 @@ function GamePhoneBody({ game, session: playback, media, close }: {
     : undefined;
   const notificationKey = socialNotification?.key;
   const chat = availableChats.find(({ id }) => id === activeChatId);
+  const chatWallpaper = chat ? playback.getChatWallpaper(chat.id) : undefined;
+  const chatSettingsOpen = chatSettings !== undefined && chat?.id === chatSettings;
   function chatAvatar(chat: { member_ids: readonly string[] }) {
     const playerId = game.manifest.player_character_id;
     if (chat.member_ids.length !== 2 || !chat.member_ids.includes(playerId)) return;
@@ -229,7 +245,7 @@ function GamePhoneBody({ game, session: playback, media, close }: {
   // messageIndex refers to the full story, before filtering by chat.
   const results = new Map(chat ? playback.getPollResults(chat.id).map(result =>
     [story.messages[result.messageIndex].message_id, result] as const) : []);
-  const chatRegion = useChatScroll(playback, chat?.id, messages, Boolean(viewer || meta), rollback.resumeToken);
+  const chatRegion = useChatScroll(playback, chat?.id, messages, Boolean(viewer || meta || chatSettingsOpen), rollback.resumeToken);
   useMessageEntrance(chatRegion, playback, chat?.id, messages, rollback.resumeToken, accelerateRead);
   const time = getStoryTime(story);
   const reason = route.status === "blocked" ? route.reason : rejection;
@@ -252,7 +268,7 @@ function GamePhoneBody({ game, session: playback, media, close }: {
     function syncPlayback() {
       // openMetaViewer already paused playback. Activating any screen revokes its token.
       if (metaToken && !close && playback.readMetaViewer(metaToken)) return;
-      const blocked = document.hidden || rejection || viewer || close || needsName;
+      const blocked = document.hidden || rejection || viewer || close || needsName || chatSettingsOpen;
       const applied = playback.activate(blocked ? { screen: "blocked" }
         : socialScreen ? { screen: "social", appId: socialScreen.appId, postId: displayedPostId } : screen);
       const { socialContextToken, contactContextToken, chatContextToken, poll } = playback.getView();
@@ -271,7 +287,7 @@ function GamePhoneBody({ game, session: playback, media, close }: {
     syncPlayback();
     document.addEventListener("visibilitychange", syncPlayback);
     return () => document.removeEventListener("visibilitychange", syncPlayback);
-  }, [close, displayedPostId, playback, rejection, screen, socialScreen, viewer, metaToken, needsName]);
+  }, [close, displayedPostId, playback, rejection, screen, socialScreen, viewer, metaToken, needsName, chatSettingsOpen]);
 
   useEffect(() => {
     if (notificationKey === undefined) return;
@@ -282,6 +298,7 @@ function GamePhoneBody({ game, session: playback, media, close }: {
   function navigate(target: Screen) {
     gesture.current = null;
     setViewer(undefined);
+    setChatSettings(undefined);
     setScreen(target);
   }
 
@@ -389,6 +406,9 @@ function GamePhoneBody({ game, session: playback, media, close }: {
                     <path d="m10 6-6 6 6 6m6-12-6 6 6 6M20 5v14" />
                   </svg>
                 </button>
+                {Object.prototype.hasOwnProperty.call(settings.chatWallpaperIds ?? {}, chat.id) && <button type="button" className="game-chat-wallpaper-settings" title={t("Настройки переписки")} aria-label={t("Настройки переписки")} onClick={() => setChatSettings(chat.id)}>
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="var(--color-surface)"/><circle cx="15" cy="12" r="2" fill="var(--color-surface)"/><circle cx="10" cy="18" r="2" fill="var(--color-surface)"/></svg>
+                </button>}
                 <button type="button" className="game-read-acceleration" aria-label={t("Ускорить прочитанное")}
                   title={t("Ускорить прочитанное")} aria-pressed={accelerateRead}
                   disabled={!canAccelerateRead || Boolean(error)}
@@ -539,6 +559,8 @@ function GamePhoneBody({ game, session: playback, media, close }: {
         )}
         {chat && (
           <>
+            <div className="game-chat-wallpaper-shell" data-wallpaper={chatWallpaper ? "" : undefined}>
+            {chatWallpaper && <WallpaperLayer key={"wallpaper:" + chatWallpaper.id} resource={chatWallpaper} blur={blur} />}
             <section key={chat.id} ref={chatRegion} className="messages game-chat-history" aria-label={t("Переписка")}
               onPointerDown={beginGesture} onPointerMove={trackGesture} onPointerCancel={clearGesture}
               onScroll={clearGesture} onWheel={clearGesture} onClick={accelerate}>
@@ -586,6 +608,7 @@ function GamePhoneBody({ game, session: playback, media, close }: {
                 })}
               </ol>
             </section>
+            </div>
             {rollbackPause}
             {!error && !rollback.paused && requiredAction && (
               <footer className="game-replies" aria-label={t("Обязательное действие")}>
@@ -645,9 +668,17 @@ function GamePhoneBody({ game, session: playback, media, close }: {
         playback.closeMetaViewer(metaToken);
         setMetaToken(undefined);
       }} />}
+      {chatSettingsOpen && chat && <GameDialog title={t("Настройки переписки")} cancel={() => setChatSettings(undefined)}>
+        <button type="button" onClick={() => { if (playback.setChatWallpaper(chat.id)) setChatSettings(undefined); }}>{t("Сбросить фон переписки")}</button>
+        <button type="button" onClick={() => setChatSettings(undefined)}>{t("Закрыть")}</button>
+      </GameDialog>}
       {viewer && <MediaViewer key={viewer.key} resource={viewer.resource} caption={viewer.caption}
         setHomeWallpaper={playback.getWallpaperResource(viewer.resource.id) ? () => {
           if (playback.setHomeWallpaper(viewer.resource.id)) setViewer(undefined);
+        } : undefined}
+        wallpaperChats={availableChats.map(chat => ({ id: chat.id, title: formatText(chat.title,"chat",chat.id,"title") }))}
+        setChatWallpaper={playback.getWallpaperResource(viewer.resource.id) ? chatId => {
+          if (playback.setChatWallpaper(chatId, viewer.resource.id)) setViewer(undefined);
         } : undefined}
         blur={blur} decodeError={decodeError} close={() => setViewer(undefined)} />}
       {needsName && !close && <InitialPlayerName session={playback} />}
