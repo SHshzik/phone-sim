@@ -606,6 +606,7 @@ input { accent-color: var(--color-accent); }
   line-height: 1.25;
 }
 .game-app-icon {
+  position: relative;
   display: grid;
   place-items: center;
   width: var(--size-app-icon);
@@ -857,3 +858,5 @@ input { accent-color: var(--color-accent); }
 .game-social-poll-results li div { display: flex; justify-content: space-between; gap: .4rem; }
 .game-social-poll-results progress { width: 100%; height: .55rem; display: block; margin-top: .2rem; }
 .game-social-poll-results li[data-selected="true"] span { font-weight: 600; }
+
+.game-app-unread { position: absolute; inset-block-start: 2px; inset-inline-end: 2px; width: .65rem; height: .65rem; border-radius: 50%; background: #d04444; border: 2px solid var(--color-surface); box-sizing: content-box; pointer-events: none; }

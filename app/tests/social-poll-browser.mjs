@@ -68,8 +68,17 @@ async function run() {
   }
   flushSync(() => createRoot(document.querySelector("#root")).render(createElement(GamePhone, { game, media, session })));
   await frames();
+  const dot = label => !!button(label)?.querySelector(".game-app-unread");
+  check(!dot("Первая") && !dot("Вторая") && !dot("Сообщения"), "No unread inaccessible publications");
+  click(button("Вторая")); await frames(); click(button("Профили")); await frames();
+  click(document.querySelector(".game-social-profile-row")); await frames(); click(button("Подписаться")); await frames();
+  click(button("Домой")); await frames();
+  check(!dot("Вторая"), "Future post does not create indicator");
   click(button("Первая")); await frames(); click(button("Профили")); await frames();
   click(document.querySelector(".game-social-profile-row")); await frames(); click(button("Подписаться")); await frames();
+  click(button("Домой")); await frames();
+  check(dot("Первая") && !dot("Вторая") && !dot("Сообщения"), "Only subscribed first app has dot");
+  click(button("Первая")); await frames();
   click(button("Открыть публикацию: Куда пойдём?")); await frames();
   check(document.querySelectorAll(".game-social-poll-options button").length === 2, "Two authored poll options");
   check(!document.querySelector(".game-social-poll-results"), "Results hidden before vote");
@@ -79,18 +88,28 @@ async function run() {
   check(document.querySelectorAll(".game-social-poll-results progress")[0].value === 2, "Authored votes plus player");
   check(!document.querySelector(".game-social-poll-options"), "Second vote not offered");
   check(session.getStory().cursor.commandId === original.commandId, "No main advancement in social");
-  click(button("Назад")); await frames(); click(button("Открыть публикацию: Что выберем?")); await frames();
+  click(button("Домой")); await frames();
+  check(dot("Первая"), "Unread second publication retains indicator");
+  click(button("Первая")); await frames(); click(button("Открыть публикацию: Что выберем?")); await frames();
   click(button("Кафе")); await frames();
   check(session.getStory().social.pollVotes.length === 2, "Separate independent second poll");
+  click(button("Домой")); await frames();
+  check(!dot("Первая") && !dot("Вторая"), "Viewed all publications clears dots");
   await session.saveSlot("slot-1"); await session.flush();
-  click(button("Домой")); await frames(); click(button("Настройки")); await frames();
+  click(button("Настройки")); await frames();
   click(button("Загрузить слот 1")); click(button("Подтвердить")); await frames(); await session.flush(); await frames();
   check(session.getStory().social.pollVotes.length === 2, "Both votes survive slot reload");
+  check(!dot("Первая") && !dot("Вторая"), "Restored viewed facts retain cleared dots");
   click(button("Первая")); await frames(); click(button("Открыть публикацию: Куда пойдём?")); await frames();
   check(document.querySelector(".game-social-poll-results"), "Restored visible result");
   click(button("Домой")); await frames(); click(button("Сообщения")); await frames(); click(document.querySelector(".game-chat-list button")); await frames();
   for(let i=0;i<5;i++){tick(1000);await frames();}
   check(session.getStory().social.publications.some(p => p.postId === "later"), "Conditional subsequent publication");
+  click(button("Домой")); await frames();
+  check(!dot("Первая") && dot("Вторая"), "New post only in second network");
+  click(button("Вторая")); await frames(); click(button("Открыть публикацию: Увидимся в парке")); await frames();
+  click(button("Домой")); await frames();
+  check(!dot("Вторая"), "Opening second network post clears its dot");
   result.dataset.done = "true";
 }
 run().catch(error => { result.textContent += "\nFAIL " + error.stack; result.dataset.done = "true"; });

@@ -111,3 +111,36 @@ test("playback requires matching social post context and does not advance main b
   playback.update({screen:"home"},1,false);
   assert.equal(playback.voteSocialPoll({appId:"first",postId:"one",optionId:"cafe",contextToken:token}),false);
 });
+
+test("social unread flags derive individually from available subscribed posts, views and rollback", async () => {
+  const { hasUnreadSocialPosts } = await import("../src/story-social.ts");
+  const { confirmSocialPostView } = await import("../src/story-execution.ts");
+  const game = await load(({social})=>{
+    social.profiles.push({id:"locked",app_id:"second",handle:"locked",display_name:"Закрыто",initially_available:false});
+    social.posts.push({id:"secret",profile_id:"locked",media_ids:[],text:"Не доступно",initially_published:true});
+  });
+  const first=new Set(["first","second"]);
+  const dots=state=>[...first].map(app=>hasUnreadSocialPosts(game.social,state.social,app));
+  let state=createInitialStoryState(game);
+  assert.deepEqual(dots(state),[false,false]);
+  state=subscribeToSocialProfile(game,state,"first","author").state;
+  state=subscribeToSocialProfile(game,state,"second","other").state;
+  assert.deepEqual(dots(state),[true,false]);
+  state=confirmSocialPostView(game,state,"first","one").state;
+  assert.deepEqual(dots(state),[true,false]);
+  const history=createRollbackHistory(game,state);
+  const ticket=history.capture();
+  const result=confirmSocialPostView(game,state,"first","two");
+  history.record(ticket,result); state=result.state;
+  assert.deepEqual(dots(state),[false,false]);
+  const saved=restoreStoryState(game,JSON.parse(JSON.stringify(state)));
+  assert.deepEqual(dots(saved),[false,false]);
+  assert.deepEqual(dots(history.rewindStep().state),[true,false]);
+  state=voteSocialPoll(game,state,"first","one","park").state;
+  state=stepStory(game,state,state.cursor).state;
+  state=stepStory(game,state,state.cursor).state;
+  assert.deepEqual(dots(state),[false,true]);
+  state=confirmSocialPostView(game,state,"second","later").state;
+  assert.deepEqual(dots(state),[false,false]);
+  assert.deepEqual(dots(createInitialStoryState(game)),[false,false]);
+});

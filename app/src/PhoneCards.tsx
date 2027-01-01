@@ -45,12 +45,14 @@ const appIcons = {
   </>,
 };
 
-export function AppTile({ icon, label, open }: { icon: keyof typeof appIcons; label: string; open: () => void }) {
-  return <button type="button" className="game-app-tile" onClick={open}>
+export function AppTile({ icon, label, open, unread = false }: { icon: keyof typeof appIcons; label: string; open: () => void; unread?: boolean }) {
+  return <button type="button" className="game-app-tile" onClick={open}
+    aria-label={unread ? `${label} · Новые публикации` : undefined}>
     <span className="game-app-icon" data-icon={icon} aria-hidden="true">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" focusable="false">
         {appIcons[icon]}
       </svg>
+      {unread && <span className="game-app-unread" />}
     </span>
     <span>{label}</span>
   </button>;
