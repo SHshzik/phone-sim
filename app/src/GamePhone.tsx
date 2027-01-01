@@ -424,7 +424,7 @@ export function GamePhone({ game, session: playback, media, close }: {
               const latest = history[history.length - 1];
               const kind = latest?.media_id === undefined ? undefined :
                 game.media?.find(({ id }) => id === latest.media_id)?.kind;
-              const label = latest?.pollOptionId !== undefined ? "Голосование" : kind === undefined ? undefined : mediaLabel({ kind });
+              const label = latest?.pollOptionId !== undefined ? "Голосование" : latest?.forwarded ? "Пересланные сообщения" : kind === undefined ? undefined : mediaLabel({ kind });
               const preview = [label, latest?.text === undefined ? undefined : formatText(latest.text)].filter(Boolean).join(" · ");
               const sent = latest && formatStoryMinutes(latest.sentAtMinutes);
               return (

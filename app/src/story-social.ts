@@ -326,13 +326,13 @@ type PublishedSocialPost = SocialPublicationV1 & Readonly<{
   text?: string;
   mediaIds: readonly string[];
   liked: boolean;
+  poll?: Readonly<{ question: string; options: readonly Pick<SocialPollV1["options"][number], "id" | "text">[]; result?: NonNullable<ReturnType<typeof socialPollResult>> }>;
 }>;
 type SocialPostComment = Readonly<{ key: string } & (
   | { kind: "author"; id: string; text: string; author: Pick<PublicSocialProfile, "id" | "display_name" | "handle"> }
   | { kind: "player"; optionId: string; text: string }
 )>;
 type SocialPostDetail = PublishedSocialPost & Readonly<{
-  poll?: Readonly<{ question: string; options: readonly Pick<SocialPollV1["options"][number], "id" | "text">[]; result?: NonNullable<ReturnType<typeof socialPollResult>> }>;
   comments: readonly SocialPostComment[];
   commentOptions: readonly Pick<SocialCommentOptionV1, "id" | "text">[];
   commentStory?: Readonly<{ status: "waiting"; nodeId: string } | { status: "completed" }>;
@@ -376,13 +376,18 @@ function projectPosts(entries: ReturnType<typeof publishedPosts>, state: StorySo
   return entries
     // Stable sort preserves registry order for equal timestamps across all profiles.
     .sort((left, right) => right.publishedAtMinutes - left.publishedAtMinutes)
-    .map(({ post, publishedAtMinutes }) => projectPost(post, publishedAtMinutes, liked.has(post.id)));
+    .map(({ post, publishedAtMinutes }) => projectPost(post, publishedAtMinutes, liked.has(post.id), state));
 }
 
-function projectPost(post: SocialRegistryV1["posts"][number], publishedAtMinutes: number, liked: boolean): PublishedSocialPost {
+function projectPost(post: SocialRegistryV1["posts"][number], publishedAtMinutes: number, liked: boolean, state: StorySocialStateV1): PublishedSocialPost {
+  const vote = state.pollVotes?.find(vote => vote.postId === post.id);
   return {
     postId: post.id, profileId: post.profile_id, publishedAtMinutes, mediaIds: [...post.media_ids], liked,
     ...(post.text === undefined ? {} : { text: post.text }),
+    ...(post.poll ? { poll: {
+      question: post.poll.question, options: post.poll.options.map(({ id, text }) => ({ id, text })),
+      ...(vote ? { result: socialPollResult(post.poll, vote.optionId) } : {}),
+    } } : {}),
   };
 }
 
@@ -462,15 +467,8 @@ export function getAccessibleSocialPost(
   }
   const options = route ? route.pendingNode?.options : selected ? [] : post.comment_options;
   return {
-    ...projectPost(post, publication.publishedAtMinutes, state.likedPostIds.includes(postId)),
+    ...projectPost(post, publication.publishedAtMinutes, state.likedPostIds.includes(postId), state),
     comments,
-    ...(post.poll ? { poll: {
-      question: post.poll.question,
-      options: post.poll.options.map(({ id, text }) => ({ id, text })),
-      ...(state.pollVotes?.find(vote => vote.postId === postId) ? {
-        result: socialPollResult(post.poll, state.pollVotes.find(vote => vote.postId === postId)!.optionId),
-      } : {}),
-    } } : {}),
     commentOptions: (options ?? []).map(({ id, text }) => ({ id, text })),
     ...(route ? { commentStory: route.pendingNode
       ? { status: "waiting", nodeId: route.pendingNode.id }
