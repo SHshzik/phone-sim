@@ -24,12 +24,37 @@ function ProfileName({ profile, image, formatText }: { profile?: PublicIdentity;
   );
 }
 
-function PostCard({ post, author, resolveAvatar, open, like, renderAttachment, formatText }: {
+export function SocialPollCard({ poll, vote, formatText }: {
+  poll: NonNullable<Post["poll"]>; vote?: (optionId: string) => boolean; formatText: (text: string) => string;
+}) {
+  const [rejected, setRejected] = useState(false);
+  return <section className="game-social-poll" aria-label="Опрос">
+    <strong>{formatText(poll.question)}</strong>
+    {poll.result ? <>
+      <ul className="game-social-poll-results">
+        {poll.result.options.map(option => <li key={option.id} data-selected={option.id === poll.result!.selectedOptionId}>
+          <div><span>{formatText(option.text)}{option.id === poll.result!.selectedOptionId && <small> · Ваш голос</small>}</span>
+            <strong>{option.votes}</strong></div>
+          <progress value={option.votes} max={poll.result!.total} aria-label={formatText(option.text)} />
+        </li>)}
+      </ul>
+      <small role="status">Всего голосов: {poll.result.total}</small>
+    </> : vote ? <div className="game-social-poll-options">
+      {poll.options.map(({ id, text }) => <button key={id} type="button" onClick={event => {
+        if (event.detail <= 1) setRejected(!vote(id));
+      }}>{formatText(text)}</button>)}
+      {rejected && <small role="status">Не удалось проголосовать.</small>}
+    </div> : <ul className="game-social-poll-preview">{poll.options.map(({ id, text }) => <li key={id}>{formatText(text)}</li>)}</ul>}
+  </section>;
+}
+
+function PostCard({ post, author, resolveAvatar, open, like, renderAttachment, formatText, vote }: {
   formatText: (text: string) => string;
   post: ReturnType<PersistentSession["getSocialView"]>["feed"][number];
   author: Profile | undefined;
   resolveAvatar: ResolveAvatar;
   open?: () => void;
+  vote?: (optionId: string) => boolean;
   like: () => void;
   renderAttachment: (postId: string, mediaId: string) => ReactNode;
 }) {
@@ -46,13 +71,14 @@ function PostCard({ post, author, resolveAvatar, open, like, renderAttachment, f
       </header>
       {attachments.length > 0 && <div className="game-social-media">{attachments}</div>}
       {post.text !== undefined && <p>{formatText(post.text)}</p>}
+      {post.poll && <SocialPollCard poll={post.poll} vote={vote} formatText={formatText} />}
       <div className="game-social-actions">
         <button type="button" className="game-social-like" aria-pressed={post.liked}
           onClick={(event) => { if (event.detail <= 1) like(); }}>
           <span aria-hidden="true">{post.liked ? "♥" : "♡"}</span> Нравится
         </button>
         {open && (
-          <button type="button" onClick={open} aria-label={post.text ? `Открыть публикацию: ${formatText(post.text)}` : "Открыть публикацию"}>
+          <button type="button" onClick={open} aria-label={post.text || post.poll ? `Открыть публикацию: ${formatText(post.text ?? post.poll!.question)}` : "Открыть публикацию"}>
             <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
               <path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm2 5h10M7 13h6" />
@@ -146,7 +172,7 @@ export function GameSocial({ appId, destination = { page: "feed" }, navigate, op
           {openedPost ? (
             <>
               <PostCard formatText={formatText} resolveAvatar={resolveAvatar} post={openedPost} author={catalog.find(({ id }) => id === openedPost.profileId)}
-                like={() => like(openedPost)} renderAttachment={renderAttachment} />
+                like={() => like(openedPost)} renderAttachment={renderAttachment} vote={optionId => !!contextToken && session.voteSocialPoll({ appId, postId: openedPost.postId, optionId, contextToken })} />
               <PostComments formatText={formatText} resolveAvatar={resolveAvatar} post={openedPost} submit={(optionId) => submit(openedPost, optionId)}
                 key={openedPost.commentStory?.status === "waiting" ? openedPost.commentStory.nodeId : openedPost.comments.find(({ kind }) => kind === "player")?.key ?? ""} />
             </>
