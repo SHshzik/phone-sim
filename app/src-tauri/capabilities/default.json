@@ -14,6 +14,7 @@
     "core:window:allow-destroy",
     "allow-read-save",
     "allow-write-save",
-    "allow-list-save-slots"
+    "allow-list-save-slots",
+    "allow-reset-game-progress"
   ]
 }

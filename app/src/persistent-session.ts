@@ -5,7 +5,7 @@ import {
   createCurrentSave, createProfileSave, createSlotSave, getReadableMessageIds, restoreSavedSession,
   type ProfileSave, type ReadingSettings, type SlotSave,
 } from "./save-data.ts";
-import type { StoryStateV1 } from "./story-execution.ts";
+import { createInitialStoryState, type StoryStateV1 } from "./story-execution.ts";
 import { canChoosePlayerName, getPlayerName, renderPlayerText, getCharacterDisplayName, defaultPlayerName } from "./player-name.ts";
 
 type Options = Omit<Parameters<typeof createPhonePlayback>[1], "readStory" | "commitStory" | "initialCollection" | "readBlur"> & {
@@ -230,6 +230,38 @@ function createSession(
     });
   }
 
+  async function resetProgress(playerName?: string): Promise<void> {
+    assertIdle();
+    const previousContext = playback.getView().context;
+    transitioning = true;
+    activate({ screen: "blocked" });
+    return enqueue(async () => {
+      try {
+        if (failure) throw failure.error;
+        const nextStory = createInitialStoryState(game, undefined, playerName);
+        const nextProfile = createProfileSave(game, undefined, settings, []);
+        const current = createCurrentSave(game, nextStory, savedAt());
+        // The repository replaces current, profile, and every slot in one transaction.
+        // On failure retain the previous live state.
+        await repository.resetProgress(game, nextProfile, current);
+        playback.reset();
+        story = nextStory;
+        needsName = false;
+        readMessageIds.clear();
+        dirtyProfile = undefined;
+        dirtyCurrent = undefined;
+        rejection = undefined;
+        playback = makePlayback(nextProfile);
+      } catch (error) {
+        activate(previousContext);
+        throw error;
+      } finally {
+        transitioning = false;
+        publish();
+      }
+    });
+  }
+
   startAutosave();
   return {
     subscribe(listener: () => void) {
@@ -356,6 +388,7 @@ function createSession(
     },
     loadSlot: (slotId: string) => switchStory({ kind: "slot", slotId }),
     startNewStory: (startPointId?: string, playerName?: string) => switchStory({ kind: "new", startPointId, playerName }),
+    resetProgress,
   };
 }
 

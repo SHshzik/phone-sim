@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use std::ffi::CString;
 use std::fs::{self, DirBuilder, File, OpenOptions};
 use std::io::{self, Write};
 use std::os::fd::AsRawFd;
@@ -266,6 +267,81 @@ impl SaveStorage {
             .map_err(|error| StorageError::io("Запись сохранения", error))
     }
 
+    /// Atomically replace one private game namespace. A crash before exchange leaves
+    /// the old game unchanged; after it, the new namespace is complete.
+    pub(crate) fn reset_progress(
+        &self,
+        game_id: &str,
+        profile_json: &str,
+        current_json: &str,
+    ) -> Result<(), StorageError> {
+        check_game(game_id)?;
+        for (kind, json) in [(Kind::Profile, profile_json), (Kind::Current, current_json)] {
+            Address {
+                game_id: game_id.into(),
+                kind,
+                slot_id: None,
+            }
+            .check_json(json)?;
+        }
+        let reset = || -> io::Result<()> {
+            let path = self.app_data.join("saves").join("v1");
+            let parent = open_directory(&self.app_data, &path, true)?;
+            let target = fd_path(&parent).join(game_id);
+            // Reject symlinks/non-directories in the existing game namespace before swapping.
+            let previous = absent(
+                OpenOptions::new()
+                    .read(true)
+                    .custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW)
+                    .open(&target),
+            )?;
+            let (staging_name, staging_path) = loop {
+                let seq = TEMP_SEQUENCE.fetch_add(1, Ordering::Relaxed);
+                let name = format!(".reset-{}-{seq}", std::process::id());
+                let staging = fd_path(&parent).join(&name);
+                match DirBuilder::new().mode(0o700).create(&staging) {
+                    Ok(()) => break (name, staging),
+                    Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
+                    Err(error) => return Err(error),
+                }
+            };
+            let prepared = (|| -> io::Result<()> {
+                let directory = OpenOptions::new()
+                    .read(true)
+                    .custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW)
+                    .open(&staging_path)?;
+                replace_record(&directory, "profile.json", |file| {
+                    file.write_all(profile_json.as_bytes())
+                })?;
+                replace_record(&directory, "current.json", |file| {
+                    file.write_all(current_json.as_bytes())
+                })?;
+                directory.sync_all()?;
+                let flags = if previous.is_some() {
+                    libc::RENAME_EXCHANGE as libc::c_uint
+                } else {
+                    libc::RENAME_NOREPLACE as libc::c_uint
+                };
+                atomic_directory_rename(&parent, &staging_name, game_id, flags)?;
+                Ok(())
+            })();
+            if let Err(error) = prepared {
+                let _ = fs::remove_dir_all(&staging_path);
+                return Err(error);
+            }
+            // Exchange has committed. Do not report a failed transaction after this point,
+            // which would let old in-memory callbacks repopulate the newly cleared namespace.
+            let _ = parent.sync_all();
+            if previous.is_some() {
+                if let Err(error) = fs::remove_dir_all(&staging_path) {
+                    eprintln!("Не удалось удалить скрытый старый каталог сброса: {error}");
+                }
+            }
+            Ok(())
+        };
+        reset().map_err(|error| StorageError::io("Полный сброс прогресса", error))
+    }
+
     pub(crate) fn list_slots(&self, game_id: &str) -> Result<Vec<String>, StorageError> {
         check_game(game_id)?;
         let list = || -> io::Result<Vec<String>> {
@@ -294,6 +370,34 @@ impl SaveStorage {
             Ok(ids)
         };
         list().map_err(|error| StorageError::io("Перечисление слотов", error))
+    }
+}
+
+fn atomic_directory_rename(
+    parent: &File,
+    source: &str,
+    target: &str,
+    flags: libc::c_uint,
+) -> io::Result<()> {
+    let source = CString::new(source)?;
+    let target = CString::new(target)?;
+    // Both names are single checked components relative to the same pinned parent.
+    // Linux and Android expose this syscall; Android flag constants have a signed type.
+    // If renameat2 is blocked by the OS or unavailable on the filesystem, fail before clearing any save.
+    let result = unsafe {
+        libc::syscall(
+            libc::SYS_renameat2,
+            parent.as_raw_fd(),
+            source.as_ptr(),
+            parent.as_raw_fd(),
+            target.as_ptr(),
+            flags,
+        )
+    };
+    if result == 0 {
+        Ok(())
+    } else {
+        Err(io::Error::last_os_error())
     }
 }
 

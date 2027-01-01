@@ -6,5 +6,6 @@ export function createTauriSaveRepository(): SaveRepository {
     read: (address) => invoke("read_save", { address }),
     write: (address, json) => invoke("write_save", { address, json }),
     listSlots: (gameId) => invoke("list_save_slots", { gameId }),
+    resetProgress: (gameId, profileJson, currentJson) => invoke("reset_game_progress", { gameId, profileJson, currentJson }),
   });
 }

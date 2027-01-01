@@ -279,3 +279,55 @@ fn concurrent_replacements_use_distinct_temporary_files() {
     ));
     assert_eq!(fs::read_dir(&temp.0).unwrap().count(), 1);
 }
+
+
+#[test]
+fn reset_replaces_profile_current_and_all_slots_without_touching_other_games() {
+    let temp = TestDirectory::new();
+    let app_data = temp.0.join("app");
+    let store = SaveStorage::new(app_data.clone());
+    let profile = address("first_game", Kind::Profile, None);
+    let current = address("first_game", Kind::Current, None);
+    let slot = address("first_game", Kind::Slot, Some("slot-1"));
+    let other = address("other_game", Kind::Slot, Some("slot-1"));
+    for addr in [&profile, &current, &slot, &other] {
+        store.write(addr, &json(addr, "original")).unwrap();
+    }
+    fs::write(app_data.join("saves/v1/first_game/slots/damaged.json"), "{").unwrap();
+    let reset_profile = json(&profile, "reset");
+    let reset_current = json(&current, "reset");
+    // Invalid envelope must leave every record intact, including slots.
+    assert!(store.reset_progress("first_game", &reset_profile, &json(&other, "bad")).is_err());
+    assert_eq!(store.read(&profile).unwrap(), Some(json(&profile, "original")));
+    assert_eq!(store.read(&slot).unwrap(), Some(json(&slot, "original")));
+    store.reset_progress("first_game", &reset_profile, &reset_current).unwrap();
+    let reopened = SaveStorage::new(app_data.clone());
+    assert_eq!(reopened.read(&profile).unwrap(), Some(reset_profile));
+    assert_eq!(reopened.read(&current).unwrap(), Some(reset_current));
+    assert_eq!(reopened.read(&slot).unwrap(), None);
+    assert!(reopened.list_slots("first_game").unwrap().is_empty());
+    assert_eq!(reopened.read(&other).unwrap(), Some(json(&other, "original")));
+    assert_eq!(fs::read_dir(app_data.join("saves/v1")).unwrap().count(), 2);
+}
+
+#[test]
+fn reset_new_namespace_and_reject_link_or_invalid_game_path() {
+    let temp = TestDirectory::new();
+    let app_data = temp.0.join("app");
+    let store = SaveStorage::new(app_data.clone());
+    let profile = address("first_game", Kind::Profile, None);
+    let current = address("first_game", Kind::Current, None);
+    let profile_json = json(&profile, "reset");
+    let current_json = json(&current, "reset");
+    store.reset_progress("first_game", &profile_json, &current_json).unwrap();
+    assert_eq!(store.read(&current).unwrap(), Some(current_json.clone()));
+    let outside = temp.0.join("outside");
+    fs::create_dir(&outside).unwrap();
+    fs::write(outside.join("keep.txt"), "keep").unwrap();
+    symlink(&outside, app_data.join("saves/v1/linked")).unwrap();
+    let linked_profile = address("linked", Kind::Profile, None);
+    let linked_current = address("linked", Kind::Current, None);
+    assert!(store.reset_progress("linked", &json(&linked_profile, "bad"), &json(&linked_current, "bad")).is_err());
+    assert!(store.reset_progress("../outside", &profile_json, &current_json).is_err());
+    assert_eq!(fs::read_to_string(outside.join("keep.txt")).unwrap(), "keep");
+}
