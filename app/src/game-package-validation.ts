@@ -1,3 +1,4 @@
+import { authorTextCatalog, playerPlaceholderCount } from "./author-locale.ts";
 import {
   GamePackageError,
   isMessageEvent,
@@ -668,6 +669,18 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
     }
   });
 
+  const catalog = authorTextCatalog(game);
+  for (const entry of manifest.translations ?? []) {
+    for (const [key, value] of Object.entries(game.translations?.[entry.language] ?? {})) {
+      const original = catalog.get(key);
+      const pointer = "/" + key.replace(/~/g, "~0").replace(/\//g, "~1");
+      if (original === undefined) {
+        errors.push(new GamePackageError("UNKNOWN_TRANSLATION_KEY", entry.file, `Неизвестный ключ «${key}».`, pointer));
+      } else if (value.trim() && playerPlaceholderCount(value) !== playerPlaceholderCount(original)) {
+        errors.push(new GamePackageError("TRANSLATION_PLACEHOLDER_MISMATCH", entry.file, `Несовпадение {player_name} в «${key}».`, pointer));
+      }
+    }
+  }
   return errors;
 }
 

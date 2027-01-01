@@ -14,10 +14,15 @@ import { isStoryStartDate } from "./story-calendar.ts";
 export const MANIFEST_FILE = "game.json";
 const FORMAT_VERSION = 1;
 
+export type Language = "ru" | "en";
+export type TranslationDictionary = Readonly<Record<string, string>>;
+
 export type GameManifestV1 = {
   format_version: typeof FORMAT_VERSION;
   id: string;
   title: string;
+  base_language?: Language;
+  translations?: { language: Language; file: string }[];
   player_character_id: string;
   allow_player_name?: boolean;
   start_episode_id: string;
@@ -264,6 +269,7 @@ export type EpisodeV1 = { id: string; commands: StoryCommandV1[] };
 
 export type GamePackageV1 = {
   manifest: GameManifestV1;
+  readonly translations?: Readonly<Partial<Record<Language, TranslationDictionary>>>;
   characters: CharacterV1[];
   chats: ChatV1[];
   variables: VariableV1[];
@@ -284,6 +290,9 @@ export type GamePackageErrorCode =
   | "UNSUPPORTED_VERSION"
   | "INVALID_STRUCTURE"
   | "INVALID_PATH"
+  | "INVALID_TRANSLATION"
+  | "UNKNOWN_TRANSLATION_KEY"
+  | "TRANSLATION_PLACEHOLDER_MISMATCH"
   | "DUPLICATE_ID"
   | "DUPLICATE_CHAT_MEMBER"
   | "EPISODE_ID_MISMATCH"
@@ -448,6 +457,19 @@ export async function loadGamePackage(source: GamePackageSource): Promise<GamePa
   social?.profiles.forEach(({ avatar_path }, index) => {
     if (avatar_path !== undefined) checkPathSegments(avatar_path, `/profiles/${index}/avatar_path`, socialFile);
   });
+  const translations: Partial<Record<Language, TranslationDictionary>> = {};
+  for (const [index, entry] of (manifest.translations ?? []).entries()) {
+    checkPathSegments(entry.file, `/translations/${index}/file`);
+    if (entry.language === (manifest.base_language ?? "ru") || Object.prototype.hasOwnProperty.call(translations, entry.language)) {
+      throw new GamePackageError("INVALID_TRANSLATION", MANIFEST_FILE, "Повтор языка или перевод базового языка.", `/translations/${index}/language`);
+    }
+    const dictionary = await readJson(source, entry.file);
+    if (!dictionary || typeof dictionary !== "object" || Array.isArray(dictionary) ||
+        Object.values(dictionary).some(value => typeof value !== "string")) {
+      throw new GamePackageError("INVALID_TRANSLATION", entry.file, "Словарь должен быть объектом строковых значений.");
+    }
+    translations[entry.language] = Object.freeze(dictionary as Record<string, string>);
+  }
   const chapters: GamePackageV1["chapters"] = [];
   for (const chapter of manifest.chapters) {
     const episodes: EpisodeV1[] = [];
@@ -459,6 +481,7 @@ export async function loadGamePackage(source: GamePackageSource): Promise<GamePa
 
   return {
     manifest, characters, chats, variables, chapters,
+    ...(manifest.translations === undefined ? {} : { translations }),
     ...(media === undefined ? {} : { media }),
     ...(contacts === undefined ? {} : { contacts }),
     ...(social === undefined ? {} : { social }),
