@@ -7,6 +7,7 @@ import { prepareGameMedia } from "../src/game-media.ts";
 import { openPersistentSession } from "../src/persistent-session.ts";
 import { createSaveRepository } from "../src/platform/save-repository.ts";
 
+const withLocale=location.search.includes("locale");
 const root = new URL("./fixtures/game-v1/", document.baseURI);
 const result = document.querySelector("#result");
 const check = (condition, label) => { if (!condition) throw new Error(label); result.textContent += "\n✓ " + label; };
@@ -25,11 +26,13 @@ async function run() {
     if (path === "game.json") {
       const manifest = await (await fetch(new URL(path, root))).json();
       manifest.files.social = "social.json";
+      if(withLocale) manifest.translations=[{language:"en",file:"locale/en.json"}];
       manifest.chapters[0].episodes.push({ id: "park", file: "park.json" }, { id: "cafe", file: "cafe.json" });
       return JSON.stringify(manifest);
     }
     const files = {
       "social.json": registry,
+      "locale/en.json":{"app/first/display_name":"First","profile/author/display_name":"Mira","post/one/poll/question":"Where shall we go?","post/one/poll/park/text":"Park"},
       "chapters/chapter_01/introduction.json": { id: "introduction", commands: [
         { id: "intro", type: "message", message_id: "intro", chat_id: "park_chat", sender_id: "mira", text: "Привет!" },
         { id: "branch", type: "branch", condition: { type: "local_poll_selected", app_id: "first", post_id: "one", option_id: "park" }, then_episode_id: "park", else_episode_id: "cafe" }
@@ -110,6 +113,17 @@ async function run() {
   click(button("Вторая")); await frames(); click(button("Открыть публикацию: Увидимся в парке")); await frames();
   click(button("Домой")); await frames();
   check(!dot("Вторая"), "Opening second network post clears its dot");
+  if(withLocale){
+    const canonical=JSON.stringify(session.getStory());
+    click(button("Настройки")); await frames();
+    const locale=document.querySelector('select[aria-label="Язык"]');
+    flushSync(()=>{locale.value="en";locale.dispatchEvent(new Event("change",{bubbles:true}));});
+    await frames(); click(button("Home")); await frames();
+    check(JSON.stringify(session.getStory())===canonical,"Locale switch preserves social state");
+    click(button("First")); await frames(); click(button("Open post: Where shall we go?")); await frames();
+    check(document.querySelector(".game-social-poll-results [data-selected=true]").textContent.includes("Park"),"Prior social result translated");
+    check(document.querySelector(".game-social-poll-results [data-selected=true]").textContent.includes("Your vote"),"Localized system vote status");
+  }
   result.dataset.done = "true";
 }
 run().catch(error => { result.textContent += "\nFAIL " + error.stack; result.dataset.done = "true"; });

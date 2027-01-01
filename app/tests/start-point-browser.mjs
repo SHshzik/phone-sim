@@ -8,6 +8,7 @@ import { openPersistentSession } from "../src/persistent-session.ts";
 import { createSaveRepository } from "../src/platform/save-repository.ts";
 
 // Runtime UI test: inject author entries into the existing neutral transfers fixture.
+const withLocale=location.search.includes("locale");
 const withNames = location.search.includes("with-names");
 const root = new URL(withNames ? "./fixtures/game-v1-start-point/" : "./fixtures/game-v1-transfers/", document.baseURI);
 const result = document.querySelector("#result");
@@ -27,9 +28,14 @@ const frames = () => new Promise(resolve => requestAnimationFrame(() => requestA
 
 async function run() {
   const game = await loadValidatedGamePackage({ async readText(path) {
+    if (withLocale && path==="locale/en.json") return JSON.stringify({
+      "chat/walk/title":"Walking route","message/park_photo/text":"Hello, {player_name}!",
+      "message/agree_reply/text":"Agreed","start/agreed/title":"Morning — agreed","character/mira/display_name":"Mira"
+    });
     const response = await fetch(new URL(path, root));
     if (!response.ok) throw new Error(path);
     const text = await response.text();
+    if (withLocale && path==="game.json") return JSON.stringify({...JSON.parse(text),translations:[{language:"en",file:"locale/en.json"}]});
     if (path !== "game.json" || withNames) return text;
     const manifest = JSON.parse(text);
     if (!location.search.includes("no-points")) manifest.start_points = [
@@ -85,7 +91,27 @@ async function run() {
     click(button("Продолжить в чате «Маршрут прогулки»")); tick(1000); await frames();
     check(document.querySelector(".game-chat-history").textContent.includes("Привет, Алекс!"), "Шаблон имени виден в тексте реплики");
     check(session.getStory().messages.some(message => message.text?.includes("{player_name}")), "Снимок хранит исходный шаблон, а не изменённый текст");
-    click(button("Домой")); click(button("Настройки")); await frames();
+    if(withLocale) {
+      const canonical=JSON.stringify(session.getStory());
+      click(button("Домой")); click(button("Настройки")); await frames();
+      const locale=document.querySelector('select[aria-label="Язык"]');
+      flushSync(()=>{ locale.value="en"; locale.dispatchEvent(new Event("change",{bubbles:true})); });
+      await frames(); await session.flush();
+      check(document.querySelector('h1').textContent==="Settings" && session.getSettings().language==="en","English interface reacts instantly");
+      check([...document.querySelectorAll('#story-start-point option')].some(option=>option.textContent==="Morning — agreed"),"Author start point translated");
+      check(JSON.stringify(session.getStory())===canonical,"Language does not mutate canonical story");
+      click(button("Home")); click(button("Messages")); await frames();
+      click([...document.querySelectorAll(".game-chat-list .game-chat-title")].find(node=>node.textContent==="Walking route").closest("button")); await frames();
+      check(document.querySelector(".game-chat-history").textContent.includes("Hello, Алекс!"),"Previous message is translated and custom name retained");
+      check(document.querySelector(".game-chat-history").textContent.includes("Mira"),"Character display name is translated");
+      click(button("Home")); click(button("Settings")); await frames();
+      const englishLocale=document.querySelector('select[aria-label="Language"]');
+      flushSync(()=>{ englishLocale.value="ru"; englishLocale.dispatchEvent(new Event("change",{bubbles:true})); });
+      await frames(); await session.flush();
+      check(session.getSettings().language==="ru" && document.querySelector("h1").textContent==="Настройки","Return to Russian");
+      click(button("Домой")); await frames();
+    }
+    click(button("Домой") || button("Настройки")); if(document.querySelector("[data-screen=home]")) click(button("Настройки")); await frames();
     click(button("Сохранить в слот 1")); await frames(); await session.flush(); await frames();
     const point = document.querySelector("#story-start-point");
     flushSync(() => { point.value = "agreed"; point.dispatchEvent(new Event("change", { bubbles: true })); });
