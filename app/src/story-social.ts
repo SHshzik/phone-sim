@@ -423,6 +423,15 @@ export function getSocialFeed(
   return projectPosts(publishedPosts(registry, state, new Set(profiles.map(({ id }) => id))), state);
 }
 
+/** Derived only from the current run's genuinely accessible published feed. */
+export function hasUnreadSocialPosts(
+  registry: SocialRegistryV1 | undefined, state: StorySocialStateV1, appId: string,
+): boolean {
+  const viewed = new Set(state.viewedPostIds);
+  const subscribed = new Set(getSocialSubscriptions(registry, state, appId).map(profile => profile.id));
+  return publishedPosts(registry, state, subscribed).some(({ post }) => !viewed.has(post.id));
+}
+
 /** Returns candidate receipts; the global collection enforces collectibility and uniqueness. */
 export function getSubscribedSocialMediaIds(
   registry: SocialRegistryV1 | undefined, state: StorySocialStateV1,

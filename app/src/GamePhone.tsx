@@ -12,7 +12,7 @@ import { formatStoryMinutes, getMessageConditionResult, getNextStoryCommand, get
 import { formatStoryDay } from "./story-calendar.ts";
 import { formatChatPause } from "./story-duration.ts";
 import { openSocialTarget, type SocialScreen } from "./social-navigation.ts";
-import { getSocialApps } from "./story-social.ts";
+import { getSocialApps, hasUnreadSocialPosts } from "./story-social.ts";
 import { useChatScroll } from "./useChatScroll.ts";
 import "./App.css";
 
@@ -401,6 +401,7 @@ export function GamePhone({ game, session: playback, media, close }: {
             <AppTile icon="settings" label="Настройки" open={() => navigate({ screen: "settings" })} />
             {socialApps.map(({ id, display_name }, index) => (
               <AppTile key={id} icon={index === 0 ? "social" : "socialAlt"} label={formatText(display_name)}
+                unread={hasUnreadSocialPosts(game.social, story.social, id)}
                 open={() => navigate({ screen: "social", appId: id })} />
             ))}
           </nav>
