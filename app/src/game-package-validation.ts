@@ -1,5 +1,6 @@
 import {
   GamePackageError,
+  isMessageEvent,
   isSocialCommand,
   isStoryTransfer,
   loadGamePackage,
@@ -18,6 +19,8 @@ import {
   type VariableEffectV1,
   type VariableV1,
 } from "./game-package.ts";
+
+import { manifestStartMinutes } from "./story-start.ts";
 
 // Unicode's RGI set includes flags, keycaps, skin tones and joined sequences.
 // Also accept a single emoji without its optional presentation selector.
@@ -580,6 +583,63 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
   if (!episodeIds.has(startId)) {
     errors.push(new GamePackageError("UNKNOWN_EPISODE", MANIFEST_FILE, `Стартовый эпизод «${startId}» не объявлен.`, "/start_episode_id"));
   }
+
+  const startPointIds = new Map<string, string>();
+  manifest.start_points?.forEach((point, index) => {
+    const path = `/start_points/${index}`;
+    recordId(startPointIds, point.id, "ID точки старта", MANIFEST_FILE, `${path}/id`);
+    const chapterKnown = checkReference(chapterIds, point.chapter_id, "Глава", "UNKNOWN_CHAPTER", MANIFEST_FILE, `${path}/chapter_id`);
+    const episodeKnown = checkReference(episodeIds, point.episode_id, "Эпизод", "UNKNOWN_EPISODE", MANIFEST_FILE, `${path}/episode_id`);
+    const chapter = game.chapters.find(({ id }) => id === point.chapter_id);
+    const episode = chapter?.episodes.find(({ id }) => id === point.episode_id);
+    function invalid(message: string, field: string) {
+      errors.push(new GamePackageError("INVALID_START_POINT", MANIFEST_FILE, message, `${path}/${field}`));
+    }
+    if (chapterKnown && episodeKnown && !episode) invalid("Эпизод не входит в объявленную главу.", "episode_id");
+    else if (episode && episode.commands.length === 0) invalid("Точка старта не может вести в пустой эпизод.", "episode_id");
+    if (!Number.isSafeInteger(manifestStartMinutes(game) + (point.advance_minutes ?? 0))) {
+      invalid("Начальное сюжетное время выходит за допустимый диапазон.", "advance_minutes");
+    }
+    function checkIds(ids: readonly string[] | undefined, field: string, registry: Map<string, string>, code: GamePackageErrorCode, label: string) {
+      const seen = new Map<string, string>();
+      ids?.forEach((id, i) => {
+        const fieldPath = `${path}/${field}/${i}`;
+        if (recordId(seen, id, label, MANIFEST_FILE, fieldPath)) {
+          checkReference(registry, id, label, code, MANIFEST_FILE, fieldPath);
+        }
+      });
+    }
+    checkIds(point.initial_chat_ids, "initial_chat_ids", chatIds, "UNKNOWN_CHAT", "Чат");
+    checkIds(point.unlock_contact_ids, "unlock_contact_ids", contactIds, "UNKNOWN_CONTACT", "Контакт");
+    const overrides = new Map<string, string>();
+    point.variable_overrides?.forEach(({ variable_id, value }, i) => {
+      const field = `variable_overrides/${i}`;
+      if (!recordId(overrides, variable_id, "ID переменной", MANIFEST_FILE, `${path}/${field}/variable_id`)) return;
+      if (checkReference(variableIds, variable_id, "Переменная", "UNKNOWN_VARIABLE", MANIFEST_FILE, `${path}/${field}/variable_id`) &&
+          variableTypes.get(variable_id) !== typeof value) {
+        invalid(`Значение переменной «${variable_id}» должно иметь тип ${variableTypes.get(variable_id)}.`, `${field}/value`);
+      }
+    });
+
+    // Only check definite dependencies in the entry episode. No fictitious history or
+    // assumption about which future branch/conditional message will actually execute.
+    if (episode) {
+      const availableChats = new Set(point.initial_chat_ids ?? manifest.initial_chat_ids ?? game.chats.map(({ id }) => id));
+      const priorMessages = new Set<string>();
+      for (const command of episode.commands) {
+        if (command.type === "unlock_chat") availableChats.add(command.chat_id);
+        else if ("chat_id" in command && !availableChats.has(command.chat_id) &&
+            (command.type !== "message" || !command.condition)) {
+          invalid(`В эпизоде «${episode.id}» команда «${command.id}» требует закрытый чат «${command.chat_id}».`, "episode_id");
+        }
+        if (isMessageEvent(command) && !priorMessages.has(command.target_message_id)) {
+          invalid(`Команда «${command.id}» требует сообщение «${command.target_message_id}», ещё не доставленное в точке старта.`, "episode_id");
+        }
+        if (command.type === "message") priorMessages.add(command.message_id);
+        if (command.type === "choice") command.options.forEach(({ message_id }) => priorMessages.add(message_id));
+      }
+    }
+  });
 
   return errors;
 }

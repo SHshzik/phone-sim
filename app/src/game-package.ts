@@ -23,8 +23,21 @@ export type GameManifestV1 = {
   start_time?: string;
   start_date?: string;
   initial_chat_ids?: string[];
+  start_points?: StartPointV1[];
   files: { characters: string; chats: string; media?: string; variables?: string; social?: string; contacts?: string };
   chapters: { id: string; episodes: { id: string; file: string }[] }[];
+};
+
+/** An author-declared, independent entry. No prior commands are replayed. */
+export type StartPointV1 = {
+  id: string;
+  title: string;
+  chapter_id: string;
+  episode_id: string;
+  advance_minutes?: number;
+  initial_chat_ids?: string[];
+  unlock_contact_ids?: string[];
+  variable_overrides?: { variable_id: string; value: VariableV1["initial_value"] }[];
 };
 
 export type CharacterV1 = { id: string; display_name: string; avatar_path?: string };
@@ -269,6 +282,8 @@ export type GamePackageErrorCode =
   | "EPISODE_ID_MISMATCH"
   | "UNKNOWN_CHARACTER"
   | "UNKNOWN_CHAT"
+  | "UNKNOWN_CHAPTER"
+  | "INVALID_START_POINT"
   | "UNKNOWN_EPISODE"
   | "INVALID_EPISODE_TARGET"
   | "MISPLACED_STORY_TRANSFER"
