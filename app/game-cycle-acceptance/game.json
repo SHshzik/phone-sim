@@ -1,0 +1,74 @@
+{
+  "format_version": 1,
+  "id": "cycle_acceptance_fixture",
+  "title": "PhoneSim — Проверка цикла",
+  "player_character_id": "player",
+  "start_episode_id": "entry",
+  "start_date": "2027-01-01",
+  "start_time": "10:00",
+  "initial_chat_ids": [
+    "planning",
+    "group"
+  ],
+  "allow_player_name": true,
+  "base_language": "ru",
+  "translations": [
+    {
+      "language": "en",
+      "file": "locale/en.json"
+    }
+  ],
+  "files": {
+    "characters": "characters.json",
+    "chats": "chats.json",
+    "media": "media.json",
+    "variables": "variables.json",
+    "social": "social.json"
+  },
+  "chapters": [
+    {
+      "id": "check",
+      "episodes": [
+        {
+          "id": "entry",
+          "file": "entry.json"
+        },
+        {
+          "id": "poll_park",
+          "file": "poll_park.json"
+        },
+        {
+          "id": "poll_other",
+          "file": "poll_other.json"
+        }
+      ]
+    }
+  ],
+  "start_points": [
+    {
+      "id": "agreed",
+      "title": "Проверка — согласовано",
+      "chapter_id": "check",
+      "episode_id": "entry",
+      "advance_minutes": 1440,
+      "variable_overrides": [
+        {
+          "variable_id": "agreed",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "discuss",
+      "title": "Проверка — обсуждение",
+      "chapter_id": "check",
+      "episode_id": "entry",
+      "variable_overrides": [
+        {
+          "variable_id": "agreed",
+          "value": false
+        }
+      ]
+    }
+  ]
+}

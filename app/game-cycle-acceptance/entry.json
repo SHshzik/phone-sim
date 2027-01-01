@@ -1,0 +1,98 @@
+{
+  "id": "entry",
+  "commands": [
+    {
+      "id": "hello",
+      "type": "message",
+      "message_id": "hello",
+      "chat_id": "planning",
+      "sender_id": "mira",
+      "text": "Привет, {player_name}!"
+    },
+    {
+      "id": "agreed",
+      "type": "message",
+      "message_id": "agreed",
+      "chat_id": "planning",
+      "sender_id": "mira",
+      "text": "Состояние: согласовано",
+      "condition": {
+        "variable_id": "agreed",
+        "op": "eq",
+        "value": true
+      }
+    },
+    {
+      "id": "discuss",
+      "type": "message",
+      "message_id": "discuss",
+      "chat_id": "planning",
+      "sender_id": "mira",
+      "text": "Состояние: обсуждение",
+      "condition": {
+        "variable_id": "agreed",
+        "op": "eq",
+        "value": false
+      }
+    },
+    {
+      "id": "forward",
+      "type": "message",
+      "message_id": "forward",
+      "chat_id": "planning",
+      "sender_id": "mira",
+      "forwarded": {
+        "source": "Другой разговор",
+        "messages": [
+          {
+            "id": "first",
+            "author": "Друг",
+            "text": "Добрый день!"
+          },
+          {
+            "id": "second",
+            "author": "Мира",
+            "text": "Спасибо."
+          }
+        ]
+      }
+    },
+    {
+      "id": "photo",
+      "type": "message",
+      "message_id": "photo",
+      "chat_id": "planning",
+      "sender_id": "mira",
+      "media_id": "park"
+    },
+    {
+      "id": "ready",
+      "type": "choice",
+      "chat_id": "planning",
+      "options": [
+        {
+          "id": "ready",
+          "message_id": "ready",
+          "text": "Проверка опросов завершена"
+        },
+        {
+          "id": "continue",
+          "message_id": "continue",
+          "text": "Продолжить сейчас"
+        }
+      ]
+    },
+    {
+      "id": "branch",
+      "type": "branch",
+      "condition": {
+        "type": "local_poll_selected",
+        "app_id": "first",
+        "post_id": "one",
+        "option_id": "park"
+      },
+      "then_episode_id": "poll_park",
+      "else_episode_id": "poll_other"
+    }
+  ]
+}

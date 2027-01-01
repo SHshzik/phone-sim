@@ -1,0 +1,79 @@
+{
+  "apps": [
+    {
+      "id": "first",
+      "display_name": "Первая"
+    },
+    {
+      "id": "second",
+      "display_name": "Вторая"
+    }
+  ],
+  "profiles": [
+    {
+      "id": "author",
+      "app_id": "first",
+      "handle": "mira",
+      "display_name": "Мира",
+      "initially_available": true
+    },
+    {
+      "id": "other",
+      "app_id": "second",
+      "handle": "friend",
+      "display_name": "Друг",
+      "initially_available": true
+    }
+  ],
+  "posts": [
+    {
+      "id": "one",
+      "profile_id": "author",
+      "initially_published": true,
+      "media_ids": [],
+      "poll": {
+        "question": "Куда пойдём?",
+        "options": [
+          {
+            "id": "park",
+            "text": "Парк",
+            "npc_votes": 1
+          },
+          {
+            "id": "cafe",
+            "text": "Кафе",
+            "npc_votes": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "two",
+      "profile_id": "other",
+      "initially_published": true,
+      "media_ids": [],
+      "poll": {
+        "question": "Что выберем?",
+        "options": [
+          {
+            "id": "tea",
+            "text": "Чай",
+            "npc_votes": 2
+          },
+          {
+            "id": "coffee",
+            "text": "Кофе",
+            "npc_votes": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "later",
+      "profile_id": "other",
+      "initially_published": false,
+      "media_ids": [],
+      "text": "Результат: парк"
+    }
+  ]
+}
