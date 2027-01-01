@@ -913,3 +913,10 @@ input { accent-color: var(--color-accent); }
 .game-social-poll-results li[data-selected="true"] span { font-weight: 600; }
 
 .game-app-unread { position: absolute; inset-block-start: 2px; inset-inline-end: 2px; width: .65rem; height: .65rem; border-radius: 50%; background: #d04444; border: 2px solid var(--color-surface); box-sizing: content-box; pointer-events: none; }
+
+/* Scale authored content, not system chrome, controls or phone geometry. */
+.game-phone { --game-font-scale: 1; --game-content-size: calc(var(--text-base) * var(--game-font-scale)); --game-content-small: calc(var(--text-small) * var(--game-font-scale)); }
+.game-phone[data-font-size="large"] { --game-font-scale: 1.2; }
+.game-phone :is(.game-chat-history li[data-chat-message], .game-story-replies button, .game-replies.game-poll button, .game-replies.game-poll > strong, .game-social-post > p, .game-social-poll, .game-social-poll-options button, .game-social-comments li > p, .game-social-comment-options button, .game-social-profile > p, .game-contact-details h2, .game-chat-list .game-chat-title, .game-social-name > strong, .game-gallery h2) { font-size: var(--game-content-size); }
+.game-phone :is(.message-sender, .game-reply-hint, .game-social-profile-description, .game-contact-details p, .game-viewer-caption, .game-contact-actions button, .game-chat-list .game-chat-preview) { font-size: var(--game-content-small); }
+.game-phone .game-chat-history .message-time { font-size: var(--text-small); }

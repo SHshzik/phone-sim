@@ -80,6 +80,12 @@ async function run() {
     flushSync(()=>{selectTheme.value="dark";selectTheme.dispatchEvent(new Event("change",{bubbles:true}));});
     await frames(); await session.flush();
     check(main.dataset.theme === "dark" && getComputedStyle(main).colorScheme === "dark", "Dark theme immediately applies");
+    if (location.search.includes("font")) {
+      const size=document.querySelector('select[aria-label="Размер текста"]');
+      flushSync(()=>{size.value="large";size.dispatchEvent(new Event("change",{bubbles:true}));});
+      await frames(); await session.flush();
+      check(main.dataset.fontSize === "large" && session.getSettings().fontSize === "large", "Large font selected and persisted");
+    }
     check(JSON.stringify(session.getStory()) === original && session.getSettings().theme === "dark", "Theme persists independently of story");
     click(button("Домой")); await frames();
     check(main.dataset.theme === "dark" && getComputedStyle(main).backgroundImage.includes("home-wallpaper"), "Wallpaper retained");
@@ -97,6 +103,7 @@ async function run() {
   click(button("Первая")); await frames();
   click(button("Открыть публикацию: Куда пойдём?")); await frames();
   check(document.querySelectorAll(".game-social-poll-options button").length === 2, "Two authored poll options");
+  if(location.search.includes("font")) check(Math.abs(parseFloat(getComputedStyle(document.querySelector(".game-social-poll-options button")).fontSize)-19.2)<.05,"Authored social poll text scales by 20 percent");
   check(!document.querySelector(".game-social-poll-results"), "Results hidden before vote");
   const original = session.getStory().cursor;
   click(button("Парк")); await frames(); tick(2000); await frames();
