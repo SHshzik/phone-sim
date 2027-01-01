@@ -1282,3 +1282,21 @@ test("local social choices are undoable from the chat without rewinding global r
   assert.equal(play.getView().rollback.paused, true);
   assert.equal(time.timers.size, 0);
 });
+
+
+test("theme survives slot load, new story, and restart without altering story", async () => {
+  const storage = disk();
+  const { play } = await session(storage);
+  await play.saveSlot("before-theme");
+  const initial = play.getStory();
+  play.setSettings({ ...play.getSettings(), theme: "dark" });
+  await play.flush();
+  assert.equal(play.getStory(), initial);
+  assert.equal(storage.read("profile").settings.theme, "dark");
+  await play.loadSlot("before-theme");
+  assert.equal(play.getSettings().theme, "dark");
+  play.setSettings({ ...play.getSettings(), theme: "compact" });
+  await play.startNewStory();
+  await play.flush();
+  assert.equal((await session(storage)).play.getSettings().theme, "compact");
+});

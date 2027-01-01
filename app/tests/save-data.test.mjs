@@ -240,3 +240,14 @@ test("reports invalid records independently and validates against the current pa
   const waiting = createCurrentSave(game, checkpoints(game).waiting, savedAt);
   assert.throws(() => parseSave(changedCursor, "current", serializeSave(game, waiting)), { code: "INCOMPATIBLE_STORY" });
 });
+
+
+test("theme is optional for existing profiles and validated when specified", async () => {
+  const game = await loadGame();
+  assert.equal(roundTrip(game, createProfileSave(game)).settings.theme, undefined);
+  for (const theme of ["light", "dark", "compact"]) {
+    assert.deepEqual(roundTrip(game, createProfileSave(game, undefined, { ...settings, theme })).settings, { ...settings, theme });
+  }
+  const profile = createProfileSave(game);
+  for (const theme of ["system", "Dark", 1, null]) assert.throws(() => parseSave(game, "profile", JSON.stringify({ ...profile, settings: { ...profile.settings, theme } })), error => error.field === "settings.theme");
+});

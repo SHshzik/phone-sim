@@ -2,7 +2,9 @@ import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import { mergeStoryMediaReceipts, restoreMediaCollection, type MediaCollectionStateV1 } from "./media-collection.ts";
 import { createInitialStoryState, restoreStoryState, type StoryStateV1 } from "./story-execution.ts";
 
+export type PhoneTheme = "light" | "dark" | "compact";
 export type ReadingSettings = {
+  readonly theme?: PhoneTheme;
   readonly language?: string;
   readonly speed: 0.5 | 1 | 2;
   readonly autoReplies: boolean;
@@ -90,8 +92,9 @@ function readSettings(settings: unknown): ReadingSettings {
   const fields = ["speed", "autoReplies", "blur"];
   if (isRecord(settings) && Object.prototype.hasOwnProperty.call(settings, "showChoiceConsequences")) fields.push("showChoiceConsequences");
   if (isRecord(settings) && Object.prototype.hasOwnProperty.call(settings, "language")) fields.push("language");
+  if (isRecord(settings) && Object.prototype.hasOwnProperty.call(settings, "theme")) fields.push("theme");
   if (!isRecord(settings) || !hasFields(settings, fields)) invalid("settings", "Неверные поля настроек.");
-  const { speed, autoReplies, blur, language, showChoiceConsequences = defaultSettings.showChoiceConsequences } = settings;
+  const { speed, autoReplies, blur, language, theme, showChoiceConsequences = defaultSettings.showChoiceConsequences } = settings;
   if (speed !== 0.5 && speed !== 1 && speed !== 2) invalid("settings.speed", "Недопустимая скорость сообщений.");
   if (typeof autoReplies !== "boolean") invalid("settings.autoReplies", "Ожидается логическое значение.");
   if (typeof blur !== "boolean") invalid("settings.blur", "Ожидается логическое значение.");
@@ -100,7 +103,8 @@ function readSettings(settings: unknown): ReadingSettings {
     if (typeof language !== "string" || !/^[a-z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(language)) invalid("settings.language", "Недопустимый язык.");
     try { Intl.getCanonicalLocales(language); } catch { invalid("settings.language", "Недопустимый язык."); }
   }
-  return { speed, autoReplies, blur, showChoiceConsequences, ...(typeof language === "string" ? { language } : {}) };
+  if (fields.includes("theme") && theme !== "light" && theme !== "dark" && theme !== "compact") invalid("settings.theme", "Недопустимая тема.");
+  return { speed, autoReplies, blur, showChoiceConsequences, ...(theme === "light" || theme === "dark" || theme === "compact" ? { theme } : {}), ...(typeof language === "string" ? { language } : {}) };
 }
 
 const messageIdsByGame = new WeakMap<ValidatedGamePackageV1, ReadonlySet<string>>();
