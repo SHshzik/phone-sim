@@ -14,19 +14,22 @@ export interface SaveTransport {
   read(address: SaveAddress): Promise<string | null>;
   write(address: SaveAddress, json: string): Promise<void>;
   listSlots(gameId: string): Promise<readonly string[]>;
+  /** Atomic replacement of one game, including removal of all manual slots. */
+  resetProgress?(gameId: string, profileJson: string, currentJson: string): Promise<void>;
 }
 
 export interface SaveRepository {
   read<K extends SaveKind>(game: ValidatedGamePackageV1, address: SaveAddress & { readonly kind: K }): Promise<SaveByKind[K] | null>;
   write<K extends SaveKind>(game: ValidatedGamePackageV1, address: SaveAddress & { readonly kind: K }, record: SaveByKind[NoInfer<K>]): Promise<void>;
   listSlots(gameId: string): Promise<readonly string[]>;
+  resetProgress(game: ValidatedGamePackageV1, profile: ProfileSave, current: CurrentSave): Promise<void>;
 }
 
 export class SaveRepositoryError extends Error {
   readonly cause: unknown;
   readonly code: string;
   readonly field: string | undefined;
-  readonly operation: "read" | "write" | "listSlots";
+  readonly operation: "read" | "write" | "listSlots" | "resetProgress";
   readonly address: SaveAddress | { readonly gameId: string };
 
   constructor(operation: SaveRepositoryError["operation"], address: SaveRepositoryError["address"], cause: unknown) {
@@ -84,6 +87,19 @@ export function createSaveRepository(transport: SaveTransport): SaveRepository {
         await transport.write(address, serializeSave(game, record));
       } catch (error) {
         throw new SaveRepositoryError("write", address, error);
+      }
+    },
+    async resetProgress(game, profile, current) {
+      const gameId = game.manifest.id;
+      try {
+        if (!transport.resetProgress) throw new Error("Платформа не поддерживает атомарный сброс прогресса.");
+        checkRecord({ gameId, kind: "profile" }, profile);
+        checkRecord({ gameId, kind: "current" }, current);
+        const profileJson = serializeSave(game, profile);
+        const currentJson = serializeSave(game, current);
+        await transport.resetProgress(gameId, profileJson, currentJson);
+      } catch (error) {
+        throw new SaveRepositoryError("resetProgress", { gameId }, error);
       }
     },
     async listSlots(gameId) {

@@ -32,3 +32,13 @@ pub(crate) async fn list_save_slots(
 ) -> Result<Vec<String>, StorageError> {
     storage(&app)?.list_slots(&game_id)
 }
+
+#[tauri::command]
+pub(crate) async fn reset_game_progress(
+    app: AppHandle,
+    game_id: String,
+    profile_json: String,
+    current_json: String,
+) -> Result<(), StorageError> {
+    storage(&app)?.reset_progress(&game_id, &profile_json, &current_json)
+}

@@ -5,7 +5,7 @@ import type { listStoryStartPoints } from "./story-start.ts";
 import { isValidPlayerName } from "./player-name.ts";
 
 const slotIds = ["slot-1", "slot-2", "slot-3"];
-type Action = { kind: "new" } | { kind: "start"; pointId: string; title: string } | { kind: "save" | "overwrite" | "load"; slotId: string };
+type Action = { kind: "new" } | { kind: "reset" } | { kind: "start"; pointId: string; title: string } | { kind: "save" | "overwrite" | "load"; slotId: string };
 
 export function GameDialog({ title, children, cancel }: {
   title: string;
@@ -83,7 +83,7 @@ export function GameSaves({ session, goHome, busy, setBusy, startPoints }: {
   const [chosenPoint, setChosenPoint] = useState("");
   const authorName = session.defaultPlayerName();
   const [name, setName] = useState(authorName);
-  const chooseName = session.canChoosePlayerName() && (confirmation?.kind === "new" || confirmation?.kind === "start");
+  const chooseName = session.canChoosePlayerName() && (confirmation?.kind === "new" || confirmation?.kind === "start" || confirmation?.kind === "reset");
   const point = startPoints.find(({ id }) => id === chosenPoint);
   const running = useRef(false);
 
@@ -104,7 +104,10 @@ export function GameSaves({ session, goHome, busy, setBusy, startPoints }: {
     setBusy(true);
     setError(undefined);
     try {
-      if (action.kind === "new" || action.kind === "start") {
+      if (action.kind === "reset") {
+        await session.resetProgress(session.canChoosePlayerName() ? name : undefined);
+        goHome();
+      } else if (action.kind === "new" || action.kind === "start") {
         await session.startNewStory(action.kind === "start" ? action.pointId : undefined, session.canChoosePlayerName() ? name : undefined);
         goHome();
       } else if (action.kind === "load") {
@@ -122,7 +125,9 @@ export function GameSaves({ session, goHome, busy, setBusy, startPoints }: {
     }
   }
 
-  const prompt = confirmation?.kind === "start"
+  const prompt = confirmation?.kind === "reset"
+    ? `Это действие необратимо: текущее прохождение, открытая коллекция, отметки прочитанных сообщений и все ручные сохранения этой игры будут удалены. ${session.canChoosePlayerName() ? "Имя героя можно выбрать заново. " : ""}Все настройки сохранятся. Другие игры не затрагиваются.`
+    : confirmation?.kind === "start"
     ? `Начать с точки «${confirmation.title}»? Текущее автосохранение будет заменено. Ручные слоты, настройки и открытая галерея сохранятся.`
     : confirmation?.kind === "new" ? "Текущее автосохранение будет заменено. Ручные слоты, настройки и открытая галерея сохранятся."
     : confirmation?.kind === "load"
@@ -179,8 +184,11 @@ export function GameSaves({ session, goHome, busy, setBusy, startPoints }: {
           }}>Начать с точки</button>
         </fieldset>
       )}
+      <div className="game-save-new">
+        <button type="button" disabled={busy} onClick={() => { setName(authorName); setConfirmation({ kind: "reset" }); }}>Полный сброс прогресса</button>
+      </div>
       {confirmation && (
-        <GameDialog title="Подтверждение" cancel={() => setConfirmation(undefined)}>
+        <GameDialog title={confirmation.kind === "reset" ? "Полный сброс прогресса" : "Подтверждение"} cancel={() => setConfirmation(undefined)}>
           <p>{prompt}</p>
           {chooseName && <PlayerNameField value={name} change={setName} initialName={authorName} disabled={busy} />}
           <div className="game-save-actions">

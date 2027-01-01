@@ -238,3 +238,62 @@ test("fresh session requests name once; named starts and loaded slots keep indep
   await session.startNewStory(undefined, session.defaultPlayerName());
   assert.equal(session.getPlayerName(), "Player");
 });
+
+
+test("full progress reset clears every slot, current, media and read IDs atomically but preserves settings", async () => {
+  const root = new URL("./fixtures/game-v1-start-point/", import.meta.url);
+  const game = await loadValidatedGamePackage({ readText: path => readFile(new URL(path, root), "utf8") });
+  const records = new Map(), key = ({ gameId, kind, slotId }) => JSON.stringify([gameId, kind, slotId]);
+  let resetFails = true;
+  const unrelated = { gameId: "other_game", kind: "slot", slotId: "slot-1" };
+  records.set(key(unrelated), "untouched");
+  const repository = createSaveRepository({
+    read: async address => records.get(key(address)) ?? null,
+    write: async (address, json) => { records.set(key(address), json); },
+    listSlots: async gameId => [...records.keys()].map(JSON.parse).filter(([id, kind]) => id === gameId && kind === "slot").map(([, , slotId]) => slotId),
+    resetProgress: async (gameId, profileJson, currentJson) => {
+      if (resetFails) throw new Error("Injected transaction failure");
+      for (const address of [...records.keys()]) if (JSON.parse(address)[0] === gameId) records.delete(address);
+      records.set(key({ gameId, kind: "profile" }), profileJson);
+      records.set(key({ gameId, kind: "current" }), currentJson);
+    },
+  });
+  const gameId = game.manifest.id;
+  const settings = { speed: 2, blur: false, autoReplies: true, showChoiceConsequences: true };
+  const old = createInitialStoryState(game, "agreed", "Алекс");
+  const time = () => "2027-01-01T00:00:00Z";
+  await repository.write(game, { gameId, kind: "profile" },
+    createProfileSave(game, { gameId, openedMediaIds: ["park"] }, settings, ["agree_reply", "park_photo"]));
+  await repository.write(game, { gameId, kind: "current" }, createCurrentSave(game, old, time()));
+  for (const slotId of ["slot-1", "extra-slot"]) await repository.write(game, { gameId, kind: "slot", slotId }, createSlotSave(game, slotId, old, time()));
+  const callbacks = [];
+  const options = { repository, savedAt: time, now: () => 0, schedule: (_delay, cb) => { callbacks.push(cb); return () => {}; }, media: { resolve: () => undefined } };
+  let { session } = await openPersistentSession(game, options);
+  session.activate({ screen: "messenger" });
+  assert.equal(session.getPlayerName(), "Алекс");
+  const before = [...records];
+  await assert.rejects(session.resetProgress("Лев"), /Injected transaction failure/);
+  assert.deepEqual([...records], before);
+  assert.equal(session.getStory().startPointId, "agreed");
+  assert.ok(session.isMessageRead("park_photo"));
+  assert.deepEqual(session.getCollection().openedMediaIds, ["park"]);
+  resetFails = false;
+  await session.resetProgress("Лев");
+  for (const callback of callbacks) callback();
+  await session.flush();
+  assert.equal(session.getPlayerName(), "Лев");
+  assert.equal(session.getStory().startPointId, undefined);
+  assert.equal(session.getStory().cursor.episodeId, "start");
+  assert.deepEqual(session.getStory().messages, []);
+  assert.deepEqual(session.getSettings(), settings);
+  assert.deepEqual(session.getCollection().openedMediaIds, []);
+  assert.equal(session.isMessageRead("agree_reply"), false);
+  assert.deepEqual(await session.listSlots(), []);
+  assert.equal(records.get(key(unrelated)), "untouched");
+  ({ session } = await openPersistentSession(game, options));
+  assert.equal(session.getPlayerName(), "Лев");
+  assert.deepEqual(session.getCollection().openedMediaIds, []);
+  assert.deepEqual(session.getSettings(), settings);
+  assert.equal(session.isMessageRead("park_photo"), false);
+  assert.deepEqual(await session.listSlots(), []);
+});

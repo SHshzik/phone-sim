@@ -11,6 +11,7 @@ pub fn run() {
         save_commands::read_save,
         save_commands::write_save,
         save_commands::list_save_slots,
+        save_commands::reset_game_progress,
     ]);
     builder
         .run(tauri::generate_context!())

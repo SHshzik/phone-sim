@@ -47,7 +47,12 @@ async function run() {
   const repository = createSaveRepository({
     read: async address => saves.get(JSON.stringify(address)) ?? null,
     write: async (address, json) => { saves.set(JSON.stringify(address), json); },
-    listSlots: async () => [],
+    listSlots: async gameId => [...saves.keys()].map(JSON.parse).filter(x => x.gameId === gameId && x.kind === "slot").map(x => x.slotId),
+    resetProgress: async (gameId, profileJson, currentJson) => {
+      for (const key of [...saves.keys()]) if (JSON.parse(key).gameId === gameId) saves.delete(key);
+      saves.set(JSON.stringify({ gameId, kind: "profile" }), profileJson);
+      saves.set(JSON.stringify({ gameId, kind: "current" }), currentJson);
+    },
   });
   const opened = await openPersistentSession(game, { media, repository, now: () => now,
     savedAt: () => "2027-01-01T00:00:00Z",
@@ -91,6 +96,22 @@ async function run() {
     click(button("Настройки")); await frames(); click(button("Загрузить слот 1")); click(button("Подтвердить"));
     await frames(); await session.flush(); await frames();
     check(session.getPlayerName() === "Алекс", "Ручной слот восстанавливает прежнее имя");
+    check(session.getCollection().openedMediaIds.includes("park"), "Медиа сохранено до сброса");
+    click(button("Настройки")); await frames();
+    const settings = { ...session.getSettings(), speed: 2 };
+    flushSync(() => session.setSettings(settings));
+    await session.flush(); await frames();
+    click(button("Полный сброс прогресса")); await frames();
+    check(document.querySelector("dialog").textContent.includes("необратимо") && document.querySelector("dialog").textContent.includes("ручные сохранения"), "Сброс отдельно предупреждает об удалении");
+    click(button("Отмена")); await frames();
+    check(session.getCollection().openedMediaIds.includes("park") && (await session.inspectSlot("slot-1")).status === "saved", "Отмена сброса сохраняет коллекцию и слоты");
+    click(button("Полный сброс прогресса")); await frames();
+    enterName("Мира"); click(button("Подтвердить")); await frames(); await session.flush(); await frames();
+    check(session.getPlayerName() === "Мира" && session.getStory().messages.length === 0, "После сброса новое чистое прохождение");
+    check(session.getCollection().openedMediaIds.length === 0 && !session.isMessageRead("agree_reply"), "Сброс очищает коллекцию и отметки прочтения");
+    check((await session.inspectSlot("slot-1")).status === "empty" && session.getSettings().speed === 2, "Слот удалён, параметры сохранены");
+    click(button("Галерея")); await frames();
+    check(document.querySelector(".game-gallery-progress").textContent === "Открыто 0 / 1", "Галерея вновь закрыта");
     result.dataset.status = "passed";
     return;
   }
