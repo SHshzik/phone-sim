@@ -168,7 +168,7 @@ export function GamePhone({ game, session: playback, media, close }: {
   const meta = metaToken && playback.readMetaViewer(metaToken);
   const gesture = useRef<ChatGesture | null>(null);
   const { availableChats, route, actionWait, socialNotification, poll, chatContextToken, choiceSeriesContinuation,
-    acceleratedChoice, accelerateRead, canAccelerateRead } = playback.getView();
+    acceleratedChoice, accelerateRead, canAccelerateRead, rollback } = playback.getView();
   const socialApps = getSocialApps(game.social);
   const socialApp = screen.screen === "social" ? socialApps.find(({ id }) => id === screen.appId) : undefined;
   const socialScreen = screen.screen === "social" ? screen : undefined;
@@ -196,7 +196,7 @@ export function GamePhone({ game, session: playback, media, close }: {
   // messageIndex refers to the full story, before filtering by chat.
   const results = new Map(chat ? playback.getPollResults(chat.id).map(result =>
     [story.messages[result.messageIndex].message_id, result] as const) : []);
-  const chatRegion = useChatScroll(playback, chat?.id, messages, Boolean(viewer || meta));
+  const chatRegion = useChatScroll(playback, chat?.id, messages, Boolean(viewer || meta), rollback.resumeToken);
   const time = getStoryTime(story);
   const reason = route.status === "blocked" ? route.reason : rejection;
   const error = reason === "CHAT_LOCKED" ? "Сюжет остановлен. Нужная переписка ещё недоступна."
@@ -261,7 +261,7 @@ export function GamePhone({ game, session: playback, media, close }: {
     const region = event.currentTarget;
     const contentRight = region.getBoundingClientRect().left + region.clientWidth;
     if ((event.target instanceof Element && event.target.closest("button, .game-avatar")) || !event.isPrimary || event.button !== 0 || event.clientX >= contentRight ||
-        error || story.status !== "ready" || (!isMessageEvent(next) && next?.type !== "message") ||
+        error || rollback.paused || story.status !== "ready" || (!isMessageEvent(next) && next?.type !== "message") ||
         next.chat_id !== activeChatId || next.sender_id === game.manifest.player_character_id) return;
     const token = playback.getView().chatContextToken;
     if (!token) return;
@@ -278,12 +278,34 @@ export function GamePhone({ game, session: playback, media, close }: {
     gesture.current = null;
     if (!start || Math.hypot(event.clientX - start.x, event.clientY - start.y) > 5 ||
         start.scrollTop !== event.currentTarget.scrollTop || window.getSelection()?.isCollapsed === false) return;
-    if (playback.getView().chatContextToken === start.token) playback.accelerate(start.cursor);
+    if (playback.getView().chatContextToken === start.token) playback.accelerate(start.cursor, start.token);
   }
 
   function clearGesture() {
     gesture.current = null;
   }
+
+  function rewind(kind: "step" | "choice") {
+    if (!chatContextToken || saveBusy || viewer || meta || close) return;
+    clearGesture();
+    const target = kind === "step" ? playback.rewindStep(chatContextToken) : playback.rewindChoice(chatContextToken);
+    if (target) {
+      setMetaToken(undefined);
+      navigate(target);
+    }
+  }
+
+  const rollbackControlsBlocked = !chatContextToken || saveBusy || Boolean(viewer || meta || close);
+  const rollbackPause = rollback.paused && (
+    <footer className="game-rollback-pause" aria-label="Пауза после отката">
+      <span role="status">{rollback.canResume ? "История на паузе после отката." : "Для продолжения откройте нужную переписку."}</span>
+      <button type="button" disabled={!rollback.canResume || !rollback.resumeToken || saveBusy || Boolean(viewer || meta || close)}
+        aria-label="Продолжить историю после отката" onClick={() => {
+          clearGesture();
+          if (rollback.resumeToken) playback.resumeRollback(rollback.resumeToken);
+        }}>Продолжить</button>
+    </footer>
+  );
 
   return (
     <main className="phone game-phone" data-screen={screen.screen}
@@ -317,15 +339,31 @@ export function GamePhone({ game, session: playback, media, close }: {
                 : screen.screen === "gallery" ? "Галерея" : undefined)}
             </h1>
             {chat && (
-              <button type="button" className="game-read-acceleration" aria-label="Ускорить прочитанное"
-                title="Ускорить прочитанное" aria-pressed={accelerateRead}
-                disabled={!canAccelerateRead || Boolean(error)}
-                onClick={() => playback.toggleReadAcceleration(chat.id)}>
-                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                  strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="m6 6 6 6-6 6m7-12 6 6-6 6" />
-                </svg>
-              </button>
+              <div className="game-chat-controls" role="group" aria-label="Управление перепиской">
+                <button type="button" className="game-rollback-control" aria-label="Шаг назад" title="Шаг назад"
+                  disabled={rollbackControlsBlocked || !rollback.canStep} onClick={() => rewind("step")}>
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m10 5-6 6 6 6M4 11h10a5 5 0 0 1 5 5v3" />
+                  </svg>
+                </button>
+                <button type="button" className="game-rollback-control" aria-label="К предыдущему выбору" title="К предыдущему выбору"
+                  disabled={rollbackControlsBlocked || !rollback.canChoice} onClick={() => rewind("choice")}>
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m10 6-6 6 6 6m6-12-6 6 6 6M20 5v14" />
+                  </svg>
+                </button>
+                <button type="button" className="game-read-acceleration" aria-label="Ускорить прочитанное"
+                  title="Ускорить прочитанное" aria-pressed={accelerateRead}
+                  disabled={!canAccelerateRead || Boolean(error)}
+                  onClick={() => playback.toggleReadAcceleration(chat.id)}>
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="m6 6 6 6-6 6m7-12 6 6-6 6" />
+                  </svg>
+                </button>
+              </div>
             )}
           </header>
         )}
@@ -400,6 +438,7 @@ export function GamePhone({ game, session: playback, media, close }: {
             })}
           </section>
         )}
+        {screen.screen === "messenger" && rollbackPause}
         {screen.screen === "gallery" && (
           <Gallery slots={playback.getGallery()} blur={blur} decodeError={decodeError}
             open={(key) => openViewer(playback.getGalleryResource(key))} />
@@ -509,7 +548,8 @@ export function GamePhone({ game, session: playback, media, close }: {
                 })}
               </ol>
             </section>
-            {!error && requiredAction && (
+            {rollbackPause}
+            {!error && !rollback.paused && requiredAction && (
               <footer className="game-replies" aria-label="Обязательное действие">
                 <button onClick={() => {
                   const contextToken = playback.getView().actionWait?.contextToken;
@@ -522,11 +562,11 @@ export function GamePhone({ game, session: playback, media, close }: {
                 </button>
               </footer>
             )}
-            {!error && poll && poll.chat_id === activeChatId && (
+            {!error && !rollback.paused && poll && poll.chat_id === activeChatId && (
               <PollPrompt poll={poll} avatar={resolveCharacterAvatar(poll.sender_id)} hints={showChoiceConsequences} vote={playback.selectPollOption}
                 sender={game.characters.find(({ id }) => id === poll.sender_id)!.display_name} />
             )}
-            {!error && choice && choice.chat_id === activeChatId && chatContextToken &&
+            {!error && !rollback.paused && choice && choice.chat_id === activeChatId && chatContextToken &&
               !choiceSeriesContinuation && !acceleratedChoice && (
               <footer className="game-replies" aria-label="Варианты ответа">
                 {choice.options.map((option) => (
@@ -539,10 +579,10 @@ export function GamePhone({ game, session: playback, media, close }: {
                 ))}
               </footer>
             )}
-            {!error && story.status === "ready" && next?.type === "message" && next.chat_id === activeChatId &&
+            {!error && !rollback.paused && chatContextToken && story.status === "ready" && next?.type === "message" && next.chat_id === activeChatId &&
               next.sender_id === game.manifest.player_character_id && (
               <footer className="game-replies">
-                <button onClick={() => playback.send(story.cursor)}>{next.text ?? "Отправить вложение"}</button>
+                <button onClick={() => playback.send(story.cursor, chatContextToken)}>{next.text ?? "Отправить вложение"}</button>
               </footer>
             )}
             {!error && route.status === "chat" && route.chat.id !== chat.id && (
