@@ -100,12 +100,12 @@ function createSession(
       readBlur: () => settings.blur,
       initialCollection: profile.collection,
       readStory: () => story,
-      commitStory(next, collectionChanged) {
-        if (next.cursor.episodeId !== story.cursor.episodeId || next.cursor.commandId !== story.cursor.commandId) {
+      commitStory(next, collectionChanged, kind) {
+        if (kind === "rollback" || kind === "replace" || next.cursor.episodeId !== story.cursor.episodeId || next.cursor.commandId !== story.cursor.commandId) {
           rejection = undefined;
         }
         // A successful delivery appends one history entry. Poll results are outside the readable ID index.
-        const deliveredId = next.messages[story.messages.length]?.message_id;
+        const deliveredId = kind === undefined ? next.messages[story.messages.length]?.message_id : undefined;
         const newlyRead = deliveredId !== undefined && knownMessageIds.has(deliveredId) && !readMessageIds.has(deliveredId);
         if (newlyRead) readMessageIds.add(deliveredId);
         story = next;
@@ -216,10 +216,7 @@ function createSession(
         playback = makePlayback(next.profile);
       } catch (error) {
         // Profile may already have reached disk even though switching current failed.
-        if (committedProfile) {
-          playback.reset();
-          playback = makePlayback(committedProfile);
-        }
+        if (committedProfile) playback.mergeCollectionSnapshot(committedProfile.collection);
         activate(previousContext);
         throw error;
       } finally {
@@ -294,6 +291,13 @@ function createSession(
     },
     isSwitchingStory: () => transitioning,
     activate: (context: PhoneContext) => !transitioning && activate(context),
+    rewindStep: (token: symbol) => transitioning ? undefined : playback.rewindStep(token),
+    rewindChoice: (token: symbol) => transitioning ? undefined : playback.rewindChoice(token),
+    resumeRollback(token: symbol): boolean {
+      if (transitioning || !playback.resumeRollback(token)) return false;
+      publish();
+      return true;
+    },
     toggleReadAcceleration(chatId: string): boolean {
       if (transitioning || rejection || !playback.toggleReadAcceleration(chatId)) return false;
       publish();
