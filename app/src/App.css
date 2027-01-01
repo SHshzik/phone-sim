@@ -492,7 +492,7 @@ input { accent-color: var(--color-accent); }
   background: transparent;
 }
 .game-viewer-reveal:active:not(:disabled) { background: transparent; }
-.game-viewer-reveal:focus-visible { outline: 2px solid var(--color-surface); outline-offset: -2px; }
+.game-viewer-reveal:focus-visible { outline: 2px solid var(--color-viewer-text); outline-offset: -2px; }
 .game-viewer-reveal span {
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-control);
@@ -920,3 +920,85 @@ input { accent-color: var(--color-accent); }
 .game-phone :is(.game-chat-history li[data-chat-message], .game-story-replies button, .game-replies.game-poll button, .game-replies.game-poll > strong, .game-social-post > p, .game-social-poll, .game-social-poll-options button, .game-social-comments li > p, .game-social-comment-options button, .game-social-profile > p, .game-contact-details h2, .game-chat-list .game-chat-title, .game-social-name > strong, .game-gallery h2) { font-size: var(--game-content-size); }
 .game-phone :is(.message-sender, .game-reply-hint, .game-social-profile-description, .game-contact-details p, .game-viewer-caption, .game-contact-actions button, .game-chat-list .game-chat-preview) { font-size: var(--game-content-small); }
 .game-phone .game-chat-history .message-time { font-size: var(--text-small); }
+
+/* Messenger surfaces: one layout, three coherent visual treatments. */
+.game-phone {
+  --chat-surface: #edf3f5;
+  --chat-bubble-border: #d8e2e8;
+  --chat-outgoing-border: #c6dfd8;
+  --chat-bubble-in: #fff;
+  --chat-bubble-out: #d9eee8;
+  --chat-bubble-radius: 1.05rem;
+  --chat-bubble-corner: .32rem;
+  --chat-bubble-shadow: 0 1px 2px rgb(24 43 54 / 8%);
+}
+.game-phone[data-theme="dark"] {
+  --chat-surface: #111b26;
+  --chat-bubble-border: #334858;
+  --chat-outgoing-border: #365f60;
+  --chat-bubble-in: #23323f;
+  --chat-bubble-out: #285151;
+  --chat-bubble-shadow: none;
+}
+.game-phone[data-theme="compact"] {
+  --chat-surface: #edf2f7;
+  --chat-bubble-border: #d5e0eb;
+  --chat-outgoing-border: #bed4ec;
+  --chat-bubble-in: #fff;
+  --chat-bubble-out: #d9e8fb;
+  --chat-bubble-radius: .45rem;
+  --chat-bubble-corner: .18rem;
+  --chat-bubble-shadow: none;
+}
+@media (min-width: 440px) and (min-height: 560px) {
+  .game-phone { box-shadow: 0 14px 40px rgb(24 40 56 / 14%), 0 2px 7px rgb(24 40 56 / 10%); }
+  .game-phone[data-theme="dark"] { box-shadow: 0 14px 40px rgb(0 0 0 / 48%); }
+}
+.game-phone[data-screen="chat"] .game-clock,
+.game-phone[data-screen="chat"] .game-system-bar { background: var(--color-surface); }
+.game-phone .game-chat-header { box-shadow: 0 1px 0 var(--color-border); z-index: 1; }
+.game-phone .game-chat-header h1 { font-size: 1rem; letter-spacing: -.015em; gap: .38rem; }
+.game-phone .game-chat-controls { gap: .12rem; }
+.game-phone .game-chat-controls button {
+  border-color: transparent; background: transparent; color: var(--color-accent); border-radius: .7rem;
+}
+.game-phone .game-chat-controls button:disabled { background: transparent; color: var(--color-muted); opacity: .58; }
+.game-phone .game-chat-controls button:not(:disabled):hover { background: var(--color-control-pressed); }
+.game-phone .game-chat-controls button[aria-pressed="true"] { background: var(--color-control-pressed); border-color: var(--color-accent); }
+.game-phone .game-chat-header .game-chat-back { border-radius: .7rem; }
+.game-phone[data-theme="compact"] .game-chat-header { padding-block: 0; }
+.game-phone .game-chat-list { background: var(--color-surface); }
+.game-phone .game-chat-list > button { position: relative; gap: .75rem; padding-block: .7rem; }
+.game-phone .game-chat-list > button:hover { background: var(--color-control-pressed); }
+.game-phone .game-chat-list > button > .game-avatar { width: 2.7rem; height: 2.7rem; }
+.game-phone .game-chat-list small { color: var(--color-accent); font-weight: 600; justify-self: start; }
+.game-phone .game-chat-summary { gap: .2rem; }
+.game-phone .game-chat-list .game-chat-title { letter-spacing: -.015em; }
+.game-phone[data-theme="compact"] .game-chat-list > button { padding-block: .38rem; gap: .55rem; }
+.game-phone[data-theme="compact"] .game-chat-list > button > .game-avatar { width: 2.15rem; height: 2.15rem; }
+.game-phone .game-chat-history { background: var(--chat-surface); }
+.game-phone .game-chat-history li[data-chat-message] {
+  border-radius: var(--chat-bubble-radius) var(--chat-bubble-radius) var(--chat-bubble-radius) var(--chat-bubble-corner);
+  background: var(--chat-bubble-in); border-color: var(--chat-bubble-border); box-shadow: var(--chat-bubble-shadow);
+  margin-block-end: .5rem; padding: .5rem .7rem .35rem;
+}
+.game-phone .game-chat-history li.message--outgoing {
+  border-radius: var(--chat-bubble-radius) var(--chat-bubble-radius) var(--chat-bubble-corner) var(--chat-bubble-radius);
+  background: var(--chat-bubble-out); border-color: var(--chat-outgoing-border);
+}
+.game-phone[data-theme="compact"] .game-chat-history li[data-chat-message] { margin-block-end: .26rem; padding: .24rem .55rem .18rem; line-height: 1.35; }
+.game-phone .message-sender { font-weight: 600; gap: .35rem; }
+.game-phone .message-time { font-size: .72rem; margin-block-start: .2rem; }
+.game-phone .game-day { color: var(--color-muted); font-weight: 600; margin-block: .45rem; }
+.game-phone .game-pause { border-radius: 1rem; opacity: .95; }
+.game-phone .game-replies { background: var(--color-surface); padding-block: .55rem .65rem; }
+.game-phone .game-story-replies > button, .game-phone .game-poll > button {
+  padding: .65rem .85rem; border: 1px solid var(--color-control-border); border-color: var(--chat-outgoing-border);
+  background: var(--chat-bubble-out); border-radius: .9rem; color: var(--color-text);
+}
+.game-phone .game-story-replies > button:active, .game-phone .game-poll > button:active { background: var(--color-control-pressed); }
+.game-phone .game-story-replies > button:focus-visible, .game-phone .game-poll > button:focus-visible { outline-offset: -2px; }
+.game-phone[data-theme="compact"] .game-replies { gap: .25rem; padding-block: .3rem; }
+.game-phone[data-theme="compact"] .game-story-replies > button, .game-phone[data-theme="compact"] .game-poll > button { border-radius: .4rem; padding: .45rem .6rem; }
+.game-phone .game-forwarded { border-inline-start-color: var(--color-accent); }
+.game-phone .game-social-banner > button:first-child { border-color: var(--color-border); background: var(--color-surface); }

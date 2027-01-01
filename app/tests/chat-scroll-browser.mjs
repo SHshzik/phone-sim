@@ -46,6 +46,17 @@ const region = () => document.querySelector(".game-phone .messages");
 const frames = () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 const bottom = () => Math.abs(region().scrollHeight - region().clientHeight - region().scrollTop) <= 1;
 const count = () => region().querySelectorAll("[data-chat-message]").length;
+const testAnimations = new URLSearchParams(location.search).has("animations");
+function checkEntrance(duration, label) {
+  if (!testAnimations) return;
+  const row = region().querySelector("li[data-chat-message]:last-child");
+  const animations = row.getAnimations();
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  check(reduced ? animations.length === 0 : animations.length === 1 && animations[0].effect.getTiming().duration === duration, label);
+}
+function checkNoEntrance(label) {
+  if (testAnimations) check([...region().querySelectorAll("li[data-chat-message]")].every(row => row.getAnimations().length === 0), label);
+}
 const viewer = () => document.querySelector(".game-viewer:modal");
 const revealButton = () => viewer()?.querySelector(".game-viewer-reveal");
 
@@ -530,6 +541,7 @@ async function run() {
   const barBefore = systemBar();
   deliver(28);
   check(count() === 28 && bottom(), "Пакет доставок заканчивается внизу");
+  checkEntrance(144, "Входящая реплика: короткий эффект или reduced motion");
   check(uses(avatar("[data-chat-message] .game-avatar"),
     "media/bridge.JPG"), "В истории группы показаны аватары разных отправителей");
   const incomingAvatar = avatar("[data-chat-message]:last-child .game-avatar");
@@ -558,6 +570,7 @@ async function run() {
   region().scrollTop = 0;
   click(button("manual"));
   check(count() === 30 && bottom(), "Ручной ответ при прокрутке далеко вверх");
+  checkEntrance(144, "Исходящая реплика появляется тем же эффектом");
   check(fallback(avatar(".message--outgoing:last-child .game-avatar")) &&
     region().querySelector(".message--outgoing:last-child .message-sender").textContent.includes("Саша"),
     "Исходящая реплика группы показывает автора без инициалов в круге");
@@ -586,6 +599,7 @@ async function run() {
   deliver();
   const photo = region().querySelector(`img[src="${pendingMedia.href}"]`);
   check(count() === 34 && bottom() && photo && !photo.complete, "Фото прокручивает чат ещё до загрузки");
+  checkEntrance(144, "Вложение получает эффект без ожидания декодирования");
   // Exercise late layout even though production thumbnails reserve their height.
   photo.addEventListener("load", () => { photo.parentElement.style.height = "340px"; }, { once: true });
   await photo.decode();
@@ -625,8 +639,10 @@ async function run() {
   check(preview()?.textContent === "Изображение · Подпись к фото" &&
     firstChat().querySelector("time").dateTime === "09:00", "Превью использует доставленные фото, подпись и время");
   click(firstChat());
+  checkNoEntrance("Повторное открытие переписки не запускает анимаций истории");
   region().scrollTop = 60;
   deliver();
+  checkNoEntrance("Удаление и изменение уже доставленной реплики не запускают эффект");
   check(region().scrollTop === 60 && count() === 34 && region().textContent.includes("Сообщение удалено"), "Удаление сохраняет позицию");
   click(button("Посмотреть удалённое сообщение"));
   check(document.querySelector(".game-viewer:modal")?.textContent.includes("Только для игрока") &&
@@ -1028,6 +1044,7 @@ async function runChoiceSeries() {
   await session.saveSlot("slot-1");
   await session.loadSlot("slot-1");
   openChat();
+  checkNoEntrance("Загрузка слота не анимирует старую историю");
   check(!panel() && timers.size === 1, "Загрузка внутри серии возобновляет продолжение при входе в чат");
   [...timers][0]();
   check(replies() === 2 && timers.size === 0 && button("midnight"), "На полуночи снова требуется ручной выбор");
@@ -1057,6 +1074,7 @@ async function runChoiceSeries() {
   check(pressed(), "Кнопка показывает включённое ускорение");
   [...timers][0]();
   check(count() === 1 && !panel() && timers.size === 1, "Прочитанный одиночный ответ ждёт автоматический тик");
+  checkEntrance(80, "Ускоренная прочитанная реплика получает эффект 80 мс");
   click(toggle);
   check(!pressed() && button("Первый") && timers.size === 0, "Отключение возвращает кнопку ручного ответа");
   click(toggle);
@@ -1068,6 +1086,7 @@ async function runChoiceSeries() {
   check(!pressed() && button("Первый") && timers.size === 0, "После просмотра ускорение нужно включить явно");
   click(toggle);
   for (let i = 0; i < 5; i++) [...timers][0]();
+  checkEntrance(80, "Последний ускоренный ответ сохраняет быстрый эффект при остановке режима");
   check(!pressed() && toggle.disabled && replies() === 5 && timers.size === 0 &&
     panel().querySelectorAll("button").length === 2, "Ускорение сохраняет отдельные ответы и останавливается перед выбором");
   check(!session.isMessageRead("yes") && session.isMessageRead("no"), "Отмечен только ранее выбранный вариант");

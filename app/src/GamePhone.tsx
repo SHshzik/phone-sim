@@ -16,6 +16,7 @@ import { formatChatPause } from "./story-duration.ts";
 import { openSocialTarget, type SocialScreen } from "./social-navigation.ts";
 import { getSocialApps, hasUnreadSocialPosts } from "./story-social.ts";
 import { useChatScroll } from "./useChatScroll.ts";
+import { useMessageEntrance } from "./useMessageEntrance.ts";
 import "./App.css";
 
 type Screen = { screen: "home" | "messenger" | "settings" | "gallery" | "contacts" }
@@ -218,6 +219,7 @@ function GamePhoneBody({ game, session: playback, media, close }: {
   const results = new Map(chat ? playback.getPollResults(chat.id).map(result =>
     [story.messages[result.messageIndex].message_id, result] as const) : []);
   const chatRegion = useChatScroll(playback, chat?.id, messages, Boolean(viewer || meta), rollback.resumeToken);
+  useMessageEntrance(chatRegion, playback, chat?.id, messages, rollback.resumeToken, accelerateRead);
   const time = getStoryTime(story);
   const reason = route.status === "blocked" ? route.reason : rejection;
   const error = reason === "CHAT_LOCKED" ? t("Сюжет остановлен. Нужная переписка ещё недоступна.")

@@ -74,6 +74,7 @@ async function run() {
   check(!button("Шаг назад").disabled && !button("К предыдущему выбору").disabled, "Два отдельных действия доступного отката");
   const [oldControl] = timers.keys();
   click(button("Шаг назад")); await frames();
+  if (location.search.includes("animations")) check([...document.querySelectorAll("li[data-chat-message]")].every(row => row.getAnimations().length === 0), "Откат не переанимирует сохранённую историю");
   check(idList() === "agree_reply" && !document.querySelector(".game-chat-history img[alt='Изображение']"), "Видимое вложение исчезло после отката");
   check(!!button("Продолжить историю после отката") && timers.size === 0, "Появилась явная пауза без таймера");
   flushSync(() => { oldIncoming(); oldControl(); }); tick(10000);
