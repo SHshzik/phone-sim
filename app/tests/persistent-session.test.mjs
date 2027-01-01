@@ -1078,3 +1078,207 @@ test("meta access follows global blur and stays paused on reading changes", asyn
   assert.equal(play.getStory().cursor.commandId, "route");
   await play.flush();
 });
+
+// PHO-124 — real controller/session integration, including stale work and the durable current save.
+const rollbackToken = play => play.getView().chatContextToken;
+function resumeAfterRollback(play) {
+  const { rollback } = play.getView();
+  assert.equal(rollback.paused, true);
+  assert.equal(rollback.canResume, true);
+  assert.equal(play.resumeRollback(rollback.resumeToken), true);
+  assert.equal(play.getView().rollback.paused, false);
+}
+
+test("rollback rewinds a delivered attachment and cancels stale callbacks until an explicit resume", async () => {
+  const storage = disk();
+  const { play, time } = await session(storage);
+  play.activate(park);
+  assert.equal(play.getView().rollback.canStep, false);
+  assert.equal(play.rewindStep(rollbackToken(play)), undefined);
+  assert.equal(time.timers.size, 1, "unavailable point does not cancel the current wait");
+  receive(play);
+  const beforePhoto = play.getStory();
+  const [oldIncoming] = time.timers.keys();
+  const oldGesture = rollbackToken(play);
+  receive(play);
+  await play.saveSlot("after-photo");
+  play.setSettings(settings);
+  await play.flush();
+  const slot = storage.read("slot", "after-photo");
+  const profile = storage.read("profile");
+  assert.deepEqual(opened(play), ["park_chat"]);
+  assert.equal(play.isMessageRead("park_photo"), true);
+  const before = storage.writes.length;
+  assert.equal(play.rewindStep(rollbackToken(play)).chatId, "park_chat");
+  assert.strictEqual(play.getStory(), beforePhoto);
+  assert.equal(play.getView().rollback.paused, true);
+  assert.equal(play.getView().accelerateRead, false);
+  assert.equal(time.timers.size, 0);
+  oldIncoming();
+  assert.equal(play.accelerate(beforePhoto.cursor, oldGesture), false);
+  assert.equal(play.accelerate(beforePhoto.cursor), false, "pause rejects manual direct delivery until resume");
+  assert.equal(play.toggleReadAcceleration("park_chat"), false);
+  time.tick(100000);
+  play.activate(home); play.activate(park);
+  assert.equal(time.timers.size, 0);
+  assert.strictEqual(play.getStory(), beforePhoto);
+  await play.flush();
+  assert.deepEqual(storage.writes.slice(before).map(w => w.kind), ["current"]);
+  assert.deepEqual(storage.read("current").story, beforePhoto);
+  assert.deepEqual(storage.read("slot", "after-photo"), slot);
+  assert.deepEqual(storage.read("profile"), profile);
+
+  const oldResume = play.getView().rollback.resumeToken;
+  resumeAfterRollback(play);
+  assert.equal(time.timers.size, 1);
+  assert.equal(play.resumeRollback(oldResume), false);
+  oldIncoming();
+  assert.strictEqual(play.getStory(), beforePhoto);
+  receive(play);
+  assert.deepEqual(ids(play.getStory()), ["greeting", "park_photo"]);
+  assert.equal(play.getCollection().openedMediaIds.length, 1);
+});
+
+test("rollback to true choice restores previous chat and accepts an alternate route, ignoring old controls", async () => {
+  const root = new URL("./fixtures/game-v1-transfers/", import.meta.url);
+  const { storage, start } = await sessionFixture(undefined, root, root);
+  const { play, time } = await start();
+  const planning = { screen: "chat", chatId: "planning" }, walk = { screen: "chat", chatId: "walk" };
+  play.activate(planning);
+  const initial = play.getStory();
+  const oldChoice = play.getView().choice;
+  const oldContext = rollbackToken(play);
+  assert.equal(play.selectChoice(oldChoice.cursor, "agree", oldContext), true);
+  time.tick(); // branch into agreement
+  time.tick(); // unlock walk
+  assert.equal(play.getView().route.chat.id, "walk");
+  play.activate(walk);
+  receive(play); // delivered attachment
+  const [oldControl] = time.timers.keys();
+  assert.deepEqual(play.getStory().availableChatIds, ["planning", "walk"]);
+  assert.ok(play.isMessageRead("park_photo"));
+  await play.saveSlot("agreement");
+  const slot = storage.read("slot", "agreement");
+  const result = play.rewindChoice(rollbackToken(play));
+  assert.deepEqual(result, planning);
+  assert.strictEqual(play.getStory(), initial);
+  assert.equal(play.getView().rollback.canChoice, false);
+  assert.equal(play.getView().choice, undefined, "paused choice is not interactive until resume");
+  oldControl();
+  assert.equal(time.timers.size, 0);
+  assert.equal(play.selectChoice(oldChoice.cursor, "agree", oldContext), false);
+  resumeAfterRollback(play);
+  assert.equal(play.selectChoice(oldChoice.cursor, "agree", oldContext), false, "old context rejected even at identical cursor");
+  const { choice, chatContextToken } = play.getView();
+  assert.equal(play.selectChoice(choice.cursor, "discuss", chatContextToken), true);
+  time.tick(); time.tick(); receive(play);
+  assert.deepEqual(ids(play.getStory()), ["discuss_reply", "discuss_plan"]);
+  assert.deepEqual(play.getStory().availableChatIds, ["planning"]);
+  assert.deepEqual(play.getStory().variables, initial.variables);
+  assert.equal(play.isMessageRead("park_photo"), true);
+  assert.equal(opened(play).includes("park"), true);
+  await play.flush();
+  assert.deepEqual(storage.read("slot", "agreement"), slot);
+  assert.deepEqual(storage.read("current").story, play.getStory());
+});
+
+test("rollback cancels fast replay, resets on successful load/new story, and keeps history on failed load", async () => {
+  const storage = disk();
+  const { play, time } = await session(storage);
+  await play.saveSlot("start");
+  play.activate(park); receive(play); receive(play);
+  await play.loadSlot("start");
+  assert.equal(play.getView().rollback.canStep, false);
+  play.activate(park);
+  assert.equal(play.toggleReadAcceleration("park_chat"), true);
+  time.tick(); // greeting accelerated
+  const [oldFast] = time.timers.keys();
+  assert.equal(play.getView().accelerateRead, true);
+  assert.ok(play.rewindStep(rollbackToken(play)));
+  assert.equal(play.getView().accelerateRead, false);
+  const pause = play.getView().rollback.resumeToken;
+  await assert.rejects(play.loadSlot("missing"), /пуст/);
+  assert.equal(play.getView().rollback.paused, true);
+  oldFast(); time.tick(9999);
+  assert.deepEqual(ids(play.getStory()), []);
+  assert.equal(time.timers.size, 0);
+  resumeAfterRollback(play);
+  assert.equal(play.resumeRollback(pause), false);
+  receive(play);
+  assert.equal(play.getView().rollback.canStep, true);
+  await play.startNewStory();
+  play.activate(park);
+  assert.equal(play.getView().rollback.canStep, false);
+  assert.equal(play.getView().rollback.paused, false);
+  assert.equal(time.timers.size, 1);
+});
+
+test("rollback during a current write preserves the newest restored save and retries failures safely", async () => {
+  const storage = disk();
+  const { play } = await session(storage);
+  play.activate(park); receive(play);
+  await play.flush();
+  const early = play.getStory();
+  await play.saveSlot("early");
+  const slot = storage.read("slot", "early");
+  const forward = storage.hold("current");
+  receive(play);
+  await forward.started;
+  assert.ok(play.rewindStep(rollbackToken(play)));
+  assert.strictEqual(play.getStory(), early);
+  const rollbackWrite = storage.hold("current");
+  const flushed = assert.rejects(play.flush(), /rollback write failed/);
+  forward.finish();
+  const attempted = await rollbackWrite.started;
+  assert.deepEqual(attempted.story, early);
+  rollbackWrite.fail(new Error("rollback write failed"));
+  await flushed;
+  assert.equal(play.getAutosaveStatus().status, "error");
+  assert.ok(play.rewindStep(rollbackToken(play)));
+  assert.deepEqual(ids(play.getStory()), []);
+  const newest = play.getStory();
+  await play.retryAutosave();
+  assert.deepEqual(storage.read("current").story, newest);
+  assert.equal(play.getAutosaveStatus().status, "saved");
+  assert.deepEqual(storage.read("slot", "early"), slot);
+  assert.ok(play.isMessageRead("park_photo"));
+  assert.deepEqual(opened(play), ["park_chat"]);
+  const { play: reopened } = await session(storage);
+  assert.deepEqual(reopened.getStory(), newest);
+  reopened.activate(park);
+  assert.equal(reopened.getView().rollback.canStep, false);
+  assert.deepEqual(opened(reopened), ["park_chat"]);
+});
+
+test("local social choices are undoable from the chat without rewinding global receipts", async () => {
+  const root = new URL("./fixtures/game-v1-social/", import.meta.url);
+  const { start } = await sessionFixture(undefined, root, fixture);
+  const { play, time } = await start();
+  play.activate({ screen: "messenger" }); time.tick(); // publish before first message
+  play.activate(park); receive(play); // attachment
+  for (let i = 0; i < 4; i++) time.tick(); // time, unlock, duplicates
+  assert.equal(play.getStory().cursor.commandId, "reply");
+  const social = { screen: "social", appId: "lantern" };
+  play.activate(social);
+  assert.equal(play.subscribeToSocialProfile({ appId: "lantern", profileId: "lantern_editor", contextToken: play.getView().socialContextToken }), true);
+  play.activate({ ...social, postId: "notice" });
+  const token = play.getView().socialContextToken;
+  const action = { appId: "lantern", postId: "notice", contextToken: token };
+  assert.equal(play.confirmSocialPostView(action), true);
+  assert.equal(play.submitSocialComment({ ...action, optionId: "see_you" }).status, "applied");
+  const previous = play.getStory();
+  assert.equal(play.continueSocialCommentStory({ ...action, nodeId: "meeting", optionId: "park" }).status, "applied");
+  play.activate(park);
+  assert.ok(play.rewindChoice(rollbackToken(play)));
+  assert.strictEqual(play.getStory(), previous);
+  assert.ok(opened(play).includes("park"));
+  assert.equal(play.getView().socialNotification, undefined);
+  assert.equal(play.getView().rollback.paused, true);
+  play.activate({ ...social, postId: "notice" });
+  assert.equal(play.continueSocialCommentStory({ ...action, nodeId: "meeting", optionId: "bridge" }).status, "rejected");
+  assert.equal(play.continueSocialCommentStory({ ...action, contextToken: play.getView().socialContextToken, nodeId: "meeting", optionId: "bridge" }).status, "applied");
+  play.activate(park);
+  assert.equal(play.getStory().social.commentStories[0].choices[0].optionId, "bridge");
+  assert.equal(play.getView().rollback.paused, true);
+  assert.equal(time.timers.size, 0);
+});

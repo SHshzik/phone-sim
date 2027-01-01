@@ -4,6 +4,7 @@ import { isMessageEvent, isSocialCommand, isStoryTransfer } from "./game-package
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import { mergeStoryMediaReceipts, restoreMediaCollection } from "./media-collection.ts";
 import { createMessageScheduler } from "./message-scheduler.ts";
+import { createRollbackHistory, type RollbackTicket } from "./rollback-history.ts";
 import {
   advanceEpisode, confirmSocialPostView, continueSocialCommentStory, getAvailableChats, getChatMessageViews,
   getDeletedMessageOriginal, getMessageConditionResult, getMessageView, getNextStoryCommand, getPendingChoice,
@@ -15,8 +16,8 @@ import {
   findSubscribedPublication, getAccessibleSocialPost, getSocialCatalog, getSocialFeed, getSocialSubscriptions, getSubscribedSocialPublication,
 } from "./story-social.ts";
 
-type PlaybackOptions = Omit<Parameters<typeof createMessageScheduler>[1], "commitStory"> & {
-  readonly commitStory: (state: StoryStateV1, collectionChanged: boolean) => void;
+type PlaybackOptions = Omit<Parameters<typeof createMessageScheduler>[1], "commitStory" | "captureCommit"> & {
+  readonly commitStory: (state: StoryStateV1, collectionChanged: boolean, kind?: "rollback" | "replace") => void;
   readonly media?: Pick<GameMediaResolver, "resolve" | "resolveContactAvatars">;
   readonly initialCollection?: unknown;
   readonly readBlur?: () => boolean;
@@ -70,6 +71,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   const collectibleIds = new Set(collectible.map(({ id }) => id));
   const initialStory = options.readStory();
   if (!isValidStoryState(game, initialStory)) throw new Error("Некорректное состояние прохождения.");
+  const history = createRollbackHistory(game, initialStory);
   let collection = restoreMediaCollection(game.manifest.id, collectibleIds, options.initialCollection);
   collect(initialStory);
 
@@ -83,10 +85,15 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   let autoReplies = false;
   let accelerateRead = false;
   let pendingControl: PendingControl | undefined;
+  let rollbackPauseToken: symbol | undefined;
 
   const scheduler = createMessageScheduler(game, {
     ...options,
-    commitStory: publish,
+    commitStory: (state) => publish(capture(), state),
+    captureCommit: () => {
+      const ticket = capture();
+      return (state) => publish(ticket, state);
+    },
     reportRejection,
   });
 
@@ -112,10 +119,27 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     return hasSocialContext(appId, contextToken) && context.screen === "social" && context.postId === postId;
   }
 
-  function commitComment(result: ReturnType<typeof submitSocialComment>): SocialCommentSubmission {
+  function capture(): RollbackTicket {
+    const state = options.readStory();
+    // The standalone controller may be given an externally replaced validated snapshot.
+    // Do not mix its history with that of the previous state. PersistentSession uses explicit replacement.
+    if (history.capture().state !== state) history.reset(state);
+    return history.capture();
+  }
+
+  function record(ticket: RollbackTicket, state: StoryStateV1): boolean {
+    return ticket.state === options.readStory() && history.record(ticket, { status: "applied", state }) !== "ignored";
+  }
+
+  function commitLocal(ticket: RollbackTicket, state: StoryStateV1): boolean {
+    if (!record(ticket, state)) return false;
+    options.commitStory(state, false);
+    return true;
+  }
+
+  function commitComment(ticket: RollbackTicket, result: ReturnType<typeof submitSocialComment>): SocialCommentSubmission {
     if (result.status === "rejected") return { status: "rejected", reason: result.reason };
-    options.commitStory(result.state, false);
-    return { status: "applied" };
+    return commitLocal(ticket, result.state) ? { status: "applied" } : { status: "rejected", reason: "INVALID_SOCIAL_CONTEXT" };
   }
 
   function getChatToken(cursor: ControlStep): symbol {
@@ -125,12 +149,13 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     return chatAccess.contextToken;
   }
 
-  function hasChatAccess(cursor: StoryCursorV1, contextToken: symbol): boolean {
+  function hasChatAccess(cursor: ControlStep, contextToken: symbol): boolean {
     return chatAccess !== undefined && chatAccess.contextToken === contextToken &&
       cursor?.episodeId === chatAccess.cursor.episodeId && cursor.commandId === chatAccess.cursor.commandId;
   }
 
-  function publish(state: StoryStateV1) {
+  function publish(ticket: RollbackTicket, state: StoryStateV1): boolean {
+    if (!record(ticket, state)) return false;
     chatAccess = undefined;
     if (accelerateRead && !canAccelerateRead(state)) accelerateRead = false;
     // A successful step appends at most one message. Merging the last receipt is idempotent.
@@ -138,6 +163,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     collect(state, state.messages.slice(-1));
     options.commitStory(state, collection !== previousCollection);
     refresh();
+    return true;
   }
 
   function collect(state: StoryStateV1, messages?: readonly StoryMessageV1[]) {
@@ -167,6 +193,12 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   }
 
   function refresh() {
+    // Navigation, settings or rerenders must not silently resume an undone message.
+    if (rollbackPauseToken !== undefined) {
+      stopControl();
+      scheduler.reset();
+      return;
+    }
     const state = options.readStory();
     if (accelerateRead && !canAccelerateRead(state)) accelerateRead = false;
     const step = controlStep(state);
@@ -186,6 +218,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       const current = controlStep(state);
       if (current?.episodeId !== episodeId || current.commandId !== commandId) return;
 
+      const ticket = capture();
       const command = getNextStoryCommand(game, state);
       const result = commandId === null
         ? advanceEpisode(game, state, episodeId)
@@ -199,7 +232,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
         const publication = getSubscribedSocialPublication(game.social, result.state.social, command.app_id, command.post_id);
         if (publication) socialNotification = Object.freeze({ ...publication, key: Symbol() });
       }
-      publish(result.state);
+      publish(ticket, result.state);
     });
     const pending: PendingControl = { episodeId, commandId, cancel };
     pendingControl = pending;
@@ -230,7 +263,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   }
 
   function allowsReadAcceleration(route: StoryRoute, command: ReturnType<typeof getNextStoryCommand>): boolean {
-    return route.status === "chat" && !route.waitingForChat &&
+    return rollbackPauseToken === undefined && route.status === "chat" && !route.waitingForChat &&
       command?.type !== "poll" && command?.type !== "wait_for_action" &&
       !(command?.type === "choice" && command.options.length > 1);
   }
@@ -257,7 +290,8 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     if (collection.openedMediaIds.includes(key)) return options.media?.resolve(key);
   }
 
-  function reset() {
+  function clearPlayback() {
+    rollbackPauseToken = undefined;
     accelerateRead = false;
     metaViewer = undefined;
     context = { screen: "home" };
@@ -267,6 +301,41 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     socialNotification = undefined;
     stopControl();
     scheduler.reset();
+  }
+
+  function reset() {
+    clearPlayback();
+    history.reset(options.readStory());
+  }
+
+  function pausedRoute(state: StoryStateV1) {
+    const command = getNextStoryCommand(game, state);
+    const wait = command?.type === "wait_for_action" ? inspectActionWait(game, state, command) : undefined;
+    return getRoute(state, getAvailableChats(game, state), command, wait);
+  }
+
+  function canResumeRollback(route: StoryRoute): boolean {
+    return rollbackPauseToken !== undefined &&
+      ((route.status === "chat" && !route.waitingForChat) || (route.status === "idle" && context.screen === "messenger"));
+  }
+
+  function rewind(kind: "step" | "choice", token: symbol): ({ screen: "chat"; chatId: string } | { screen: "messenger" }) | undefined {
+    const state = options.readStory();
+    if (openChatId() === null || !hasChatAccess(state.cursor, token)) return;
+    capture();
+    const point = kind === "step" ? history.previousStep() : history.previousChoice();
+    if (!point) return;
+    // Resolve the target against the restored state before revoking the old UI and all timers.
+    const route = pausedRoute(point.state);
+    const next = route.status === "chat" ? { screen: "chat" as const, chatId: route.chat.id }
+      : { screen: "messenger" as const };
+    clearPlayback();
+    const restored = kind === "step" ? history.rewindStep() : history.rewindChoice();
+    if (!restored) throw new Error("Контрольная точка отката недоступна.");
+    context = next;
+    rollbackPauseToken = Symbol();
+    options.commitStory(restored.state, false, "rollback");
+    return next;
   }
 
   function checkSpeed(messageSpeed: number) {
@@ -283,6 +352,28 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   }
 
   return {
+    rewindStep: (token: symbol) => rewind("step", token),
+    rewindChoice: (token: symbol) => rewind("choice", token),
+    resumeRollback(token: symbol): boolean {
+      if (token !== rollbackPauseToken || !canResumeRollback(pausedRoute(options.readStory()))) return false;
+      rollbackPauseToken = undefined;
+      chatAccess = undefined;
+      refresh();
+      return true;
+    },
+    // A failed slot switch can have committed a monotonically expanded collection already.
+    // Keep the existing playback/history and pause in that case, rather than recreating the controller.
+    mergeCollectionSnapshot(snapshot: unknown) {
+      const incoming = restoreMediaCollection(game.manifest.id, collectibleIds, snapshot);
+      collection = restoreMediaCollection(game.manifest.id, collectibleIds, {
+        gameId: game.manifest.id,
+        openedMediaIds: [...new Set([...collection.openedMediaIds, ...incoming.openedMediaIds])],
+      });
+      // Match the former controller-recreation behavior (fresh timers/context) without losing history.
+      const wasPaused = rollbackPauseToken !== undefined;
+      clearPlayback();
+      if (wasPaused) rollbackPauseToken = Symbol();
+    },
     toggleReadAcceleration(chatId: string): boolean {
       if (openChatId() !== chatId || (!accelerateRead && !canAccelerateRead(options.readStory()))) return false;
       accelerateRead = !accelerateRead;
@@ -339,6 +430,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       return true;
     },
     getView() {
+      capture();
       const state = options.readStory();
       const availableChats = getAvailableChats(game, state);
       const command = getNextStoryCommand(game, state);
@@ -352,21 +444,28 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
         availableChats,
         route,
         socialNotification,
+        rollback: {
+          canStep: openChatId() !== null && history.previousStep() !== undefined,
+          canChoice: openChatId() !== null && history.previousChoice() !== undefined,
+          paused: rollbackPauseToken !== undefined,
+          resumeToken: rollbackPauseToken,
+          canResume: canResumeRollback(route),
+        },
         accelerateRead,
         canAccelerateRead: allowsReadAcceleration(route, command),
-        actionWait: wait && wait.status !== "blocked" && command?.type === "wait_for_action" && state.status === "ready" ? {
+        actionWait: rollbackPauseToken === undefined && wait && wait.status !== "blocked" && command?.type === "wait_for_action" && state.status === "ready" ? {
           ...wait,
           action: { ...command.action } as Readonly<typeof command.action>,
           chatId: command.chat_id,
           cursor: { ...state.cursor },
           ...(openChatId() === command.chat_id ? { contextToken: getChatToken(state.cursor) } : {}),
         } as const : undefined,
-        choice: command?.type === "choice" && route.status === "chat" && !route.waitingForChat
+        choice: rollbackPauseToken === undefined && command?.type === "choice" && route.status === "chat" && !route.waitingForChat
           ? getPendingChoice(game, state) : undefined,
         choiceSeriesContinuation: scheduler.isChoiceSeriesContinuation(state),
         acceleratedChoice: accelerateRead && command?.type === "choice" &&
           scheduler.isAcceleratedChoice(getPendingChoice(game, state)),
-        poll: command?.type === "poll" && route.status === "chat" && !route.waitingForChat && state.status === "ready"
+        poll: rollbackPauseToken === undefined && command?.type === "poll" && route.status === "chat" && !route.waitingForChat && state.status === "ready"
           ? Object.freeze({ ...command, cursor: Object.freeze({ ...state.cursor }), contextToken: getChatToken(state.cursor) })
           : undefined,
       } as const;
@@ -377,7 +476,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       return getContactDestination(game, options.readStory(), contactId, linkId);
     },
     getActionWaitDestination({ cursor, contextToken }: ActionWaitNavigation) {
-      if (!hasChatAccess(cursor, contextToken)) return undefined;
+      if (rollbackPauseToken !== undefined || !hasChatAccess(cursor, contextToken)) return undefined;
       const state = options.readStory();
       if (state.cursor.episodeId !== cursor.episodeId || state.cursor.commandId !== cursor.commandId) return undefined;
       const command = getNextStoryCommand(game, state);
@@ -416,41 +515,40 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     },
     confirmSocialPostView({ appId, postId, contextToken }: SocialPostViewAction): boolean {
       if (!hasSocialContext(appId, contextToken)) return false;
-      const result = confirmSocialPostView(game, options.readStory(), appId, postId);
-      if (result.status !== "applied") return false;
-      options.commitStory(result.state, false);
-      return true;
+      const ticket = capture();
+      const result = confirmSocialPostView(game, ticket.state, appId, postId);
+      return result.status === "applied" && commitLocal(ticket, result.state);
     },
     setSocialPostLiked({ appId, postId, liked, contextToken }: SocialPostLikeAction): boolean {
       if (!hasSocialContext(appId, contextToken) || context.screen !== "social" ||
           (context.postId !== undefined && context.postId !== postId)) return false;
-      const result = setSocialPostLiked(game, options.readStory(), appId, postId, liked);
-      if (result.status !== "applied") return false;
-      options.commitStory(result.state, false);
-      return true;
+      const ticket = capture();
+      const result = setSocialPostLiked(game, ticket.state, appId, postId, liked);
+      return result.status === "applied" && commitLocal(ticket, result.state);
     },
     submitSocialComment(action: SocialCommentAction): SocialCommentSubmission {
       if (!hasCommentContext(action)) return { status: "rejected", reason: "INVALID_SOCIAL_CONTEXT" };
-      return commitComment(submitSocialComment(game, options.readStory(), action.appId, action.postId, action.optionId));
+      const ticket = capture();
+      return commitComment(ticket, submitSocialComment(game, ticket.state, action.appId, action.postId, action.optionId));
     },
     continueSocialCommentStory(action: SocialCommentStoryAction): SocialCommentSubmission {
       if (!hasCommentContext(action)) return { status: "rejected", reason: "INVALID_SOCIAL_CONTEXT" };
       const { appId, postId, nodeId, optionId } = action;
-      return commitComment(continueSocialCommentStory(game, options.readStory(), appId, postId, nodeId, optionId));
+      const ticket = capture();
+      return commitComment(ticket, continueSocialCommentStory(game, ticket.state, appId, postId, nodeId, optionId));
     },
     subscribeToSocialProfile({ appId, profileId, contextToken }: SocialSubscriptionAction): boolean {
       if (!hasSocialContext(appId, contextToken)) return false;
-      const result = subscribeToSocialProfile(game, options.readStory(), appId, profileId);
-      if (result.status !== "applied") return false;
-      publish(result.state);
-      return true;
+      const ticket = capture();
+      const result = subscribeToSocialProfile(game, ticket.state, appId, profileId);
+      return result.status === "applied" && publish(ticket, result.state);
     },
     getChatHistory,
     getPollResults(chatId: string) {
       return Object.freeze(getPollResults(game, options.readStory()).filter(result => result.chat_id === chatId));
     },
     selectPollOption({ cursor, contextToken, chatId, messageId, optionId }: PollAction): boolean {
-      if (openChatId() !== chatId || !hasChatAccess(cursor, contextToken)) return false;
+      if (rollbackPauseToken !== undefined || openChatId() !== chatId || !hasChatAccess(cursor, contextToken)) return false;
       return scheduler.selectPollOption(cursor, chatId, messageId, optionId);
     },
     getMessageAttachment(chatId: string, messageId: string): GameMediaResource | undefined {
@@ -473,16 +571,23 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     getGalleryResource,
     replaceStory(snapshot: unknown): boolean {
       if (!isValidStoryState(game, snapshot)) return false;
-      reset();
+      clearPlayback();
+      history.reset(snapshot);
       const previousCollection = collection;
       collect(snapshot);
-      options.commitStory(snapshot, collection !== previousCollection);
+      options.commitStory(snapshot, collection !== previousCollection, "replace");
       return true;
     },
-    accelerate: scheduler.accelerate,
-    send: scheduler.send,
+    accelerate(cursor: StoryCursorV1, contextToken?: symbol) {
+      if (rollbackPauseToken !== undefined || (contextToken !== undefined && !hasChatAccess(cursor, contextToken))) return false;
+      return scheduler.accelerate(cursor);
+    },
+    send(cursor: StoryCursorV1, contextToken?: symbol) {
+      if (rollbackPauseToken !== undefined || (contextToken !== undefined && !hasChatAccess(cursor, contextToken))) return false;
+      return scheduler.send(cursor);
+    },
     selectChoice(cursor: StoryCursorV1, optionId: string, contextToken?: symbol) {
-      if (contextToken !== undefined && !hasChatAccess(cursor, contextToken)) return false;
+      if (rollbackPauseToken !== undefined || (contextToken !== undefined && !hasChatAccess(cursor, contextToken))) return false;
       return scheduler.selectChoice(cursor, optionId);
     },
     reset,

@@ -11,7 +11,9 @@ type SchedulerOptions = {
   readonly schedule: (delayMs: number, callback: () => void) => () => void;
   readonly readStory: () => StoryStateV1;
   readonly isMessageRead?: (messageId: string) => boolean;
-  readonly commitStory: (state: StoryStateV1) => void;
+  readonly commitStory: (state: StoryStateV1) => boolean | void;
+  // Capture an accepted-publication callback immediately before a synchronous engine call.
+  readonly captureCommit?: () => (state: StoryStateV1) => boolean | void;
   readonly reportRejection?: (reason: string) => void;
   readonly defaultDelayMs?: number;
 };
@@ -158,12 +160,14 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
     startWait({ kind: "incoming", cursor, remainingMs: wait?.remainingMs ?? delayMs }, accelerated);
   }
 
-  function commit(state: StoryStateV1): true {
+  function commit(state: StoryStateV1, publish: typeof commitStory): boolean {
     replaceWait();
-    commitStory(state);
+    const accepted = publish(state) !== false;
     refresh();
-    return true;
+    return accepted;
   }
+
+  function captureCommit() { return options.captureCommit?.() ?? commitStory; }
 
   function applyStep(expectedCursor: StoryCursorV1, direction: "incoming" | "outgoing"): boolean {
     const state = readStory();
@@ -175,6 +179,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
     if (isOutgoing !== (direction === "outgoing")) return false;
     if (command.type === "message" && getMessageConditionResult(command, state) !== true) return false;
 
+    const publish = captureCommit();
     const result = stepStory(game, state, expectedCursor);
     if (result.status !== "applied") {
       if (isMessageEvent(command) || direction === "incoming") {
@@ -184,7 +189,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
       if (result.status === "rejected") options.reportRejection?.(result.reason);
       return false;
     }
-    return commit(result.state);
+    return commit(result.state, publish);
   }
 
   function applyChoice(expectedCursor: StoryCursorV1, optionId: string, automatic: boolean): boolean {
@@ -194,13 +199,14 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
     if (automatic && (choice.options.length !== 1 || (failedCursor && sameCursor(failedCursor, choice.cursor)) ||
         (!autoReplies && !isChoiceSeriesContinuation(state) && !isAcceleratedChoice(choice)))) return false;
 
+    const publish = captureCommit();
     const result = selectChoice(game, state, expectedCursor, optionId);
     if (result.status !== "applied") {
       if (automatic) failedCursor = choice.cursor;
       options.reportRejection?.(result.reason);
       return false;
     }
-    return commit(result.state);
+    return commit(result.state, publish);
   }
 
   return {
@@ -242,12 +248,13 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
       const poll = getPendingPoll(game, state);
       if (!poll || poll.chat_id !== chatId ||
           poll.message_id !== messageId || !poll.options.some(option => option.id === optionId)) return false;
+      const publish = captureCommit();
       const result = selectPollOption(game, state, expectedCursor, chatId, messageId, optionId);
       if (result.status === "rejected") {
         options.reportRejection?.(result.reason);
         return false;
       }
-      return commit(result.state);
+      return commit(result.state, publish);
     },
     reset() {
       failedCursor = undefined;
