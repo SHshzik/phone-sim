@@ -1,9 +1,10 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
 export type Translate = (key: string, ...args: unknown[]) => string;
 const en: Record<string, string> = {
   "Изображение":"Image",
   "Снять размытие":"Remove blur",
   "Удалённое сообщение":"Deleted message",
+  "Сообщение удалено":"Message deleted",
   "Просмотр медиа":"Media viewer",
   "Закрыть":"Close",
   "Только для игрока · Герой этого не знает":"Player only · Your character does not know this",
@@ -140,11 +141,12 @@ const en: Record<string, string> = {
   "Язык":"Language",
 };
 export function uiTranslate(language: string): Translate {
-  return (key, ...args) => (language.toLowerCase().startsWith("ru") ? key : en[key] ?? key)
+  return (key, ...args) => (language.toLowerCase().split("-")[0] === "ru" ? key : en[key] ?? key)
     .replace(/\{(\d+)\}/g, (_, index: string) => String(args[Number(index)] ?? ""));
 }
 const Locale = createContext("ru");
 export function UILocaleProvider({ language, children }: { language: string; children: ReactNode }) {
+  useEffect(() => { const prior=document.documentElement.lang; document.documentElement.lang=language; return ()=>{document.documentElement.lang=prior;}; },[language]);
   return <Locale.Provider value={language}>{children}</Locale.Provider>;
 }
 export function useUILocale() {

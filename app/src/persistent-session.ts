@@ -1,3 +1,5 @@
+import { baseLanguage, translatedText } from "./author-locale.ts";
+import { localizeForwarded, localizePoll, localizeProfile, localizePost, localizePostDetail } from "./localized-view.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import type { SaveRepository } from "./platform/save-repository.ts";
 import { createPhonePlayback, type PhoneContext } from "./phone-playback.ts";
@@ -6,7 +8,7 @@ import {
   type ProfileSave, type ReadingSettings, type SlotSave,
 } from "./save-data.ts";
 import { createInitialStoryState, type StoryStateV1 } from "./story-execution.ts";
-import { canChoosePlayerName, getPlayerName, renderPlayerText, getCharacterDisplayName, defaultPlayerName } from "./player-name.ts";
+import { canChoosePlayerName, getPlayerName, renderPlayerText, defaultPlayerName } from "./player-name.ts";
 
 type Options = Omit<Parameters<typeof createPhonePlayback>[1], "readStory" | "commitStory" | "initialCollection" | "readBlur"> & {
   readonly repository: SaveRepository;
@@ -75,6 +77,16 @@ function createSession(
   let rejection: string | undefined;
   let story = restored.story;
   let settings = restored.profile.settings;
+  const language = () => settings.language ?? baseLanguage(game);
+  const localized = (text: string, ...key: string[]) => translatedText(game, language(), text, ...key);
+  const playerDefault = () => localized(defaultPlayerName(game),"character",game.manifest.player_character_id,"display_name");
+  const renderLocalized = (text: string) => renderPlayerText(game, story.playerName === undefined ? { playerName:playerDefault() } : story, text);
+  const displayName = (id: string) => {
+    const character = game.characters.find(entry => entry.id === id);
+    if (!character) return;
+    if (id === game.manifest.player_character_id && story.playerName !== undefined) return story.playerName;
+    return renderLocalized(localized(character.display_name,"character",id,"display_name"));
+  };
   const knownMessageIds = getReadableMessageIds(game);
   const readMessageIds = new Set(restored.profile.readMessageIds);
   const isMessageRead = (messageId: string): boolean => readMessageIds.has(messageId);
@@ -275,11 +287,14 @@ function createSession(
     needsPlayerName: () => needsName,
     defaultPlayerName: () => defaultPlayerName(game),
     getPlayerName: () => getPlayerName(game, story),
-    renderText: (text: string) => renderPlayerText(game, story, text),
-    getCharacterDisplayName: (id: string) => getCharacterDisplayName(game, story, id),
+    renderText: (text: string, ...key: string[]) => renderLocalized(key.length ? localized(text,...key) : text),
+    getCharacterDisplayName: displayName,
     getSettings: () => settings,
     isMessageRead,
-    getView: () => playback.getView(),
+    getView: () => {
+      const view = playback.getView();
+      return { ...view, ...(view.poll ? { poll: localizePoll(game,language(),view.poll) } : {}) };
+    },
     dismissSocialNotification(key: symbol): boolean {
       if (transitioning || !playback.dismissSocialNotification(key)) return false;
       publish();
@@ -291,11 +306,31 @@ function createSession(
       if (target) publish();
       return target;
     },
-    getContactView: () => playback.getContactView(),
+    getContactView: () => {
+      const view = playback.getContactView();
+      const contacts = view.contacts.map(contact => {
+        const source = game.contacts?.find(entry => entry.id === contact.id);
+        return source ? { ...contact, displayName: displayName(source.character_id)!, description: renderLocalized(localized(source.description,"contact",source.id,"description")),
+          links: contact.links.map(link => {
+            const dest = link.destination;
+            const source = dest.type === "chat" ? game.chats.find(entry=>entry.id===dest.chatId)?.title : game.social?.profiles.find(entry=>entry.id===dest.profileId)?.display_name;
+            return source === undefined ? link : { ...link, title:renderLocalized(localized(source,...(dest.type==="chat"?["chat",dest.chatId,"title"]:["profile",dest.profileId,"display_name"]))) };
+          }) } : contact;
+      });
+      return { ...view, contacts };
+    },
     getContactDestination: (...args: Parameters<typeof playback.getContactDestination>) =>
       transitioning ? undefined : playback.getContactDestination(...args),
-    getSocialView: (appId: string) => playback.getSocialView(appId),
-    getSocialPost: (...args: Parameters<typeof playback.getSocialPost>) => playback.getSocialPost(...args),
+    getSocialView: (appId: string) => {
+      const view = playback.getSocialView(appId);
+      return { ...view, catalog: view.catalog.map(profile=>localizeProfile(game,language(),profile)),
+        subscriptions: view.subscriptions.map(profile=>localizeProfile(game,language(),profile)),
+        feed:view.feed.map(post=>localizePost(game,language(),post)) };
+    },
+    getSocialPost: (...args: Parameters<typeof playback.getSocialPost>) => {
+      const post=playback.getSocialPost(...args);
+      return post && localizePostDetail(game,language(),post);
+    },
     getActionWaitDestination: (...args: Parameters<typeof playback.getActionWaitDestination>) =>
       transitioning ? undefined : playback.getActionWaitDestination(...args),
     confirmSocialPostView: (...args: Parameters<typeof playback.confirmSocialPostView>) =>
@@ -318,16 +353,22 @@ function createSession(
       if (token) publish();
       return token;
     },
-    readMetaViewer: (token: symbol) => transitioning ? undefined : playback.readMetaViewer(token),
+    readMetaViewer: (token: symbol) => {
+      const meta=transitioning ? undefined : playback.readMetaViewer(token);
+      return meta && { ...meta, text:meta.text===undefined?undefined:localized(meta.text,"message",meta.messageId,"text"),
+        ...(meta.forwarded ? {forwarded:localizeForwarded(game,language(),meta.messageId,meta.forwarded)} : {}) };
+    },
     closeMetaViewer(token: symbol) {
       if (transitioning || !playback.closeMetaViewer(token)) return false;
       publish();
       return true;
     },
-    getChatHistory: (chatId: string) => playback.getChatHistory(chatId),
-    getPollResults: (chatId: string) => playback.getPollResults(chatId),
+    getChatHistory: (chatId: string) => playback.getChatHistory(chatId).map(message=>({ ...message,
+      ...(message.text===undefined || message.deleted ? {} : {text:localized(message.text,"message",message.message_id,"text")}),
+      ...(message.forwarded ? {forwarded:localizeForwarded(game,language(),message.message_id,message.forwarded)} : {}) })),
+    getPollResults: (chatId: string) => playback.getPollResults(chatId).map(poll=>localizePoll(game,language(),poll)),
     getMessageAttachment: (chatId: string, messageId: string) => playback.getMessageAttachment(chatId, messageId),
-    getGallery: () => playback.getGallery(),
+    getGallery: () => playback.getGallery().map(slot=>slot.group===undefined?slot:{...slot,group:localized(slot.group,"media",slot.key,"gallery_group")}),
     getGalleryResource: (id: string) => playback.getGalleryResource(id),
     getAutosaveStatus(): WriteStatus {
       return failure ?? { status: draining || dirtyProfile || dirtyCurrent ? "pending" : "saved" };

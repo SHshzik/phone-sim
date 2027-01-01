@@ -145,7 +145,7 @@ export function ForwardedMessages({ block, formatText = text => text }: { block:
 export function MessageBody({ message, reveal, formatText = text => text, characterName }: { message: ChatMessage; reveal: () => void; formatText?: (text: string) => string; characterName?: (id: string) => string | undefined }) {
   const { t } = useUILocale();
   return <>
-    {message.text !== undefined && <p className={message.deleted ? "game-deleted-message" : undefined}>{formatText(message.text)}</p>}
+    {message.text !== undefined && <p className={message.deleted ? "game-deleted-message" : undefined}>{message.deleted ? t("Сообщение удалено") : formatText(message.text)}</p>}
     {!message.deleted && message.forwarded && <ForwardedMessages block={message.forwarded} formatText={formatText} />}
     {message.deleted && message.canReveal && (
       <button className="game-reveal" onClick={reveal}>{"" + t("Посмотреть удалённое сообщение") + ""}</button>

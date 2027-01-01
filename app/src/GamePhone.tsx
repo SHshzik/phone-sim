@@ -347,7 +347,7 @@ function GamePhoneBody({ game, session: playback, media, close }: {
             )}
             <h1 className={chat ? "game-avatar-label" : undefined}>
               {chat && <Avatar image={chatAvatar(chat)} />}
-              {chat ? <span className="game-chat-title">{formatText(chat.title)}</span> : (socialApp ? formatText(socialApp.display_name) : undefined) ?? (screen.screen === "settings" ? t("Настройки")
+              {chat ? <span className="game-chat-title">{formatText(chat.title,"chat",chat.id,"title")}</span> : (socialApp ? formatText(socialApp.display_name,"app",socialApp.id,"display_name") : undefined) ?? (screen.screen === "settings" ? t("Настройки")
                 : screen.screen === "messenger" ? t("Сообщения")
                 : screen.screen === "contacts" ? t("Контакты")
                 : screen.screen === "gallery" ? t("Галерея") : undefined)}
@@ -387,7 +387,7 @@ function GamePhoneBody({ game, session: playback, media, close }: {
               const target = playback.activateSocialNotification(socialNotification.key);
               if (target) navigate(openSocialTarget({ kind: "post", ...target }, socialScreen));
             }}>
-              <strong>{formatText(socialNotification.title)}</strong>
+              <strong>{formatText(socialApps.find(app=>app.id===socialNotification.appId)?.display_name ?? socialNotification.title,"app",socialNotification.appId,"display_name") + " · @" + (game.social?.profiles.find(profile=>profile.id===socialNotification.profileId)?.handle ?? "")}</strong>
               <span>{"" + t("Новая публикация") + ""}</span>
             </button>
             <button type="button" aria-label={t("Закрыть уведомление")}
@@ -409,7 +409,7 @@ function GamePhoneBody({ game, session: playback, media, close }: {
             <ContactsIcon configured={game.contacts !== undefined} open={() => navigate({ screen: "contacts" })} />
             <AppTile icon="settings" label={t("Настройки")} open={() => navigate({ screen: "settings" })} />
             {socialApps.map(({ id, display_name }, index) => (
-              <AppTile key={id} icon={index === 0 ? "social" : "socialAlt"} label={formatText(display_name)}
+              <AppTile key={id} icon={index === 0 ? "social" : "socialAlt"} label={formatText(display_name,"app",id,"display_name")}
                 unread={hasUnreadSocialPosts(game.social, story.social, id)}
                 open={() => navigate({ screen: "social", appId: id })} />
             ))}
@@ -435,14 +435,14 @@ function GamePhoneBody({ game, session: playback, media, close }: {
               const kind = latest?.media_id === undefined ? undefined :
                 game.media?.find(({ id }) => id === latest.media_id)?.kind;
               const label = latest?.pollOptionId !== undefined ? t("Голосование") : latest?.forwarded ? t("Пересланные сообщения") : kind === undefined ? undefined : mediaLabel({ kind }, t);
-              const preview = [label, latest?.text === undefined ? undefined : formatText(latest.text)].filter(Boolean).join(" · ");
+              const preview = [label, latest?.text === undefined ? undefined : latest.deleted ? t("Сообщение удалено") : formatText(latest.text)].filter(Boolean).join(" · ");
               const sent = latest && formatStoryMinutes(latest.sentAtMinutes);
               return (
                 <button type="button" key={id} onClick={() => navigate({ screen: "chat", chatId: id })}>
                   <Avatar image={chatAvatar(entry)} />
                   <span className="game-chat-summary">
                     <span className="game-chat-heading">
-                      <strong className="game-chat-title">{formatText(title)}</strong>
+                      <strong className="game-chat-title">{formatText(title,"chat",id,"title")}</strong>
                       {sent && <time dateTime={sent.hhmm}>{sent.hhmm}</time>}
                     </span>
                     {preview && <span className="game-chat-preview">{preview}</span>}
@@ -506,7 +506,7 @@ function GamePhoneBody({ game, session: playback, media, close }: {
                 </label>
               </div>
             </fieldset>
-            <GameSaves session={playback} startPoints={listStoryStartPoints(game)} busy={saveBusy} setBusy={setSaveBusy} goHome={() => navigate({ screen: "home" })} />
+            <GameSaves session={playback} startPoints={listStoryStartPoints(game).map(point=>({...point,title:formatText(point.title,"start",point.id,"title")}))} busy={saveBusy} setBusy={setSaveBusy} goHome={() => navigate({ screen: "home" })} />
           </section>
         )}
         {chat && (
@@ -581,9 +581,9 @@ function GamePhoneBody({ game, session: playback, media, close }: {
               <footer className="game-replies" aria-label={t("Варианты ответа")}>
                 {choice.options.map((option) => (
                   <button key={option.id} onClick={() => playback.selectChoice(choice.cursor, option.id, chatContextToken)}>
-                    {formatText(option.text)}
+                    {formatText(option.text,"message",option.message_id,"text")}
                     {showChoiceConsequences && option.consequence_hint && (
-                      <small className="game-reply-hint">{formatText(option.consequence_hint)}</small>
+                      <small className="game-reply-hint">{formatText(option.consequence_hint,"message",option.message_id,"consequence_hint")}</small>
                     )}
                   </button>
                 ))}
@@ -592,12 +592,12 @@ function GamePhoneBody({ game, session: playback, media, close }: {
             {!error && !rollback.paused && chatContextToken && story.status === "ready" && next?.type === "message" && next.chat_id === activeChatId &&
               next.sender_id === game.manifest.player_character_id && (
               <footer className="game-replies">
-                <button onClick={() => playback.send(story.cursor, chatContextToken)}>{next.text === undefined ? t("Отправить вложение") : formatText(next.text)}</button>
+                <button onClick={() => playback.send(story.cursor, chatContextToken)}>{next.text === undefined ? t("Отправить вложение") : formatText(next.text,"message",next.message_id,"text")}</button>
               </footer>
             )}
             {!error && route.status === "chat" && route.chat.id !== chat.id && (
               <footer className="game-replies">
-                <button onClick={() => navigate({ screen: "chat", chatId: route.chat.id })}>{"" + t("Продолжить в чате «{0}»", formatText(route.chat.title)) + ""}
+                <button onClick={() => navigate({ screen: "chat", chatId: route.chat.id })}>{"" + t("Продолжить в чате «{0}»", formatText(route.chat.title,"chat",route.chat.id,"title")) + ""}
                 </button>
               </footer>
             )}
