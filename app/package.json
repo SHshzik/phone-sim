@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "author:map:build": "node scripts/build-author-map.mjs",
+    "author:map": "vite --host 127.0.0.1 --open /author-map.html",
     "build": "tsc && vite build",
     "build:identity": "node scripts/resolve-build-identity.mjs",
     "android:build": "flock --nonblock . node scripts/build-android.mjs",
