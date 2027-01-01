@@ -842,3 +842,10 @@ input { accent-color: var(--color-accent); }
   text-align: left;
   overflow-wrap: anywhere;
 }
+
+.game-forwarded { border-inline-start: 3px solid currentColor; padding-inline-start: .6rem; margin-block: .35rem; min-width: 0; overflow-wrap: anywhere; }
+.game-forwarded > strong { display: block; font-size: .82em; opacity: .8; }
+.game-forwarded > small { display: block; opacity: .75; }
+.game-forwarded-row { margin-top: .5rem; }
+.game-forwarded-row strong { font-size: .85em; }
+.game-forwarded-row p { margin: .15rem 0 0; white-space: pre-wrap; }

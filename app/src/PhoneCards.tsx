@@ -1,3 +1,4 @@
+import type { ForwardedBlockV1 } from "./game-package.ts";
 import { useState } from "react";
 import type { LocalImageResource } from "./game-media.ts";
 import type { PersistentSession } from "./persistent-session.ts";
@@ -121,9 +122,21 @@ export function PollResult({ result, formatText = (text) => text }: { result: Po
 
 type ChatMessage = ReturnType<PersistentSession["getChatHistory"]>[number];
 
+export function ForwardedMessages({ block, formatText = text => text }: { block: ForwardedBlockV1; formatText?: (text: string) => string }) {
+  return <div className="game-forwarded">
+    <strong>Пересланные сообщения</strong>
+    {block.source && <small>{formatText(block.source)}</small>}
+    {block.messages.map(row => <div className="game-forwarded-row" key={row.id}>
+      <strong>{formatText(row.author)}</strong>
+      <p>{formatText(row.text)}</p>
+    </div>)}
+  </div>;
+}
+
 export function MessageBody({ message, reveal, formatText = text => text, characterName }: { message: ChatMessage; reveal: () => void; formatText?: (text: string) => string; characterName?: (id: string) => string | undefined }) {
   return <>
     {message.text !== undefined && <p className={message.deleted ? "game-deleted-message" : undefined}>{formatText(message.text)}</p>}
+    {!message.deleted && message.forwarded && <ForwardedMessages block={message.forwarded} formatText={formatText} />}
     {message.deleted && message.canReveal && (
       <button className="game-reveal" onClick={reveal}>Посмотреть удалённое сообщение</button>
     )}

@@ -11,6 +11,7 @@ import {
   type MessageEventCommandV1,
   type StoryCommandV1,
   type PollCommandV1,
+  type ForwardedBlockV1,
   type SocialCommentOptionV1,
   type SocialCommentV1,
   type SocialPostV1,
@@ -65,6 +66,12 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
     }
     ids.set(id, `${file}#${fieldPath}`);
     return true;
+  }
+
+  function checkForwarded(block: ForwardedBlockV1 | undefined, file: string, path: string) {
+    const ids = new Map<string, string>();
+    block?.messages.forEach(({ id }, index) =>
+      recordId(ids, id, "ID пересланной реплики", file, `${path}/messages/${index}/id`));
   }
 
   const characterIds = new Map<string, string>();
@@ -523,6 +530,7 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
             break;
           case "message":
             recordMessage(command, command.message_id, `${path}/message_id`);
+            checkForwarded(command.forwarded, file, `${path}/forwarded`);
             if (command.condition !== undefined) checkVariableCondition(command.condition, file, `${path}/condition`);
             if (command.media_id !== undefined && !mediaIds.has(command.media_id)) {
               errors.push(new GamePackageError("UNKNOWN_MEDIA", file,
@@ -535,6 +543,7 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
               const optionPath = `${path}/options/${index}`;
               recordId(optionIds, option.id, "ID варианта", file, `${optionPath}/id`);
               recordMessage(command, option.message_id, `${optionPath}/message_id`);
+              checkForwarded(option.forwarded, file, `${optionPath}/forwarded`);
               if (option.effects) checkEffects(option.effects, file, `${optionPath}/effects`);
             });
             break;
