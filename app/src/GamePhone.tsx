@@ -167,8 +167,8 @@ export function GamePhone({ game, session: playback, media, close }: {
   const [metaToken, setMetaToken] = useState<symbol>();
   const meta = metaToken && playback.readMetaViewer(metaToken);
   const gesture = useRef<ChatGesture | null>(null);
-  const { availableChats, route, actionWait, socialNotification, poll, chatContextToken, choiceSeriesContinuation } =
-    playback.getView();
+  const { availableChats, route, actionWait, socialNotification, poll, chatContextToken, choiceSeriesContinuation,
+    acceleratedChoice, accelerateRead, canAccelerateRead } = playback.getView();
   const socialApps = getSocialApps(game.social);
   const socialApp = screen.screen === "social" ? socialApps.find(({ id }) => id === screen.appId) : undefined;
   const socialScreen = screen.screen === "social" ? screen : undefined;
@@ -316,6 +316,17 @@ export function GamePhone({ game, session: playback, media, close }: {
                 : screen.screen === "contacts" ? "Контакты"
                 : screen.screen === "gallery" ? "Галерея" : undefined)}
             </h1>
+            {chat && (
+              <button type="button" className="game-read-acceleration" aria-label="Ускорить прочитанное"
+                title="Ускорить прочитанное" aria-pressed={accelerateRead}
+                disabled={!canAccelerateRead || Boolean(error)}
+                onClick={() => playback.toggleReadAcceleration(chat.id)}>
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="m6 6 6 6-6 6m7-12 6 6-6 6" />
+                </svg>
+              </button>
+            )}
           </header>
         )}
         {socialNotification && (
@@ -515,7 +526,8 @@ export function GamePhone({ game, session: playback, media, close }: {
               <PollPrompt poll={poll} avatar={resolveCharacterAvatar(poll.sender_id)} hints={showChoiceConsequences} vote={playback.selectPollOption}
                 sender={game.characters.find(({ id }) => id === poll.sender_id)!.display_name} />
             )}
-            {!error && choice && choice.chat_id === activeChatId && chatContextToken && !choiceSeriesContinuation && (
+            {!error && choice && choice.chat_id === activeChatId && chatContextToken &&
+              !choiceSeriesContinuation && !acceleratedChoice && (
               <footer className="game-replies" aria-label="Варианты ответа">
                 {choice.options.map((option) => (
                   <button key={option.id} onClick={() => playback.selectChoice(choice.cursor, option.id, chatContextToken)}>

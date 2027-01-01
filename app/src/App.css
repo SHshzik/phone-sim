@@ -259,6 +259,15 @@ input { accent-color: var(--color-accent); }
   color: var(--color-accent);
 }
 .game-chat-back svg { width: var(--space-6); height: var(--space-6); }
+.game-read-acceleration {
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin-inline-start: auto;
+  padding: var(--space-1);
+}
+.game-read-acceleration svg { width: var(--space-5); height: var(--space-5); }
+.game-read-acceleration[aria-pressed="true"] { color: var(--color-accent); border-color: currentColor; }
 .game-phone .messages .game-day {
   display: flex;
   align-items: center;

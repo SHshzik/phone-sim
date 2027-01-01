@@ -507,7 +507,7 @@ const group = { screen: "chat", chatId: "group" };
 const direct = { screen: "chat", chatId: "private" };
 const pollsRoot = new URL("./fixtures/game-v1-polls/", import.meta.url);
 
-async function sessionFixture(edit = () => {}, root = pollsRoot) {
+async function sessionFixture(edit = () => {}, root = pollsRoot, mediaRoot = fixture) {
   const game = await loadValidatedGamePackage({
     async readText(path) {
       const data = JSON.parse(await readFile(new URL(path, root), "utf8"));
@@ -516,7 +516,7 @@ async function sessionFixture(edit = () => {}, root = pollsRoot) {
     },
   });
   const media = await prepareGameMedia(game, {
-    find: path => ({ url: "/fixture/" + path, readBytes: () => readFile(new URL(path, fixture)) }),
+    find: path => ({ url: "/fixture/" + path, readBytes: () => readFile(new URL(path, mediaRoot)) }),
   });
   const storage = disk(game.manifest.id);
   return {
@@ -529,6 +529,144 @@ async function sessionFixture(edit = () => {}, root = pollsRoot) {
     },
   };
 }
+
+test("replays read messages with normal effects and stops at decisions and context changes", async () => {
+  const root = new URL("./fixtures/game-v1-transfers/", import.meta.url);
+  const scene = JSON.parse(await readFile(new URL("conditional-scene.json", root), "utf8"));
+  const planning = { screen: "chat", chatId: "planning" };
+  const walk = { screen: "chat", chatId: "walk" };
+  const { start, storage } = await sessionFixture((path, data) => {
+    if (path === "game.json") data.chapters = [{ id: "evening", episodes: [data.chapters[0].episodes[0]] }];
+    if (path === "start.json") {
+      data.commands = scene.commands;
+      data.commands[1].delay_ms = 5000;
+      data.commands.splice(2, 0, ...["solo", "continuation"].map(id => ({
+        id, type: "choice", chat_id: "planning", advance_minutes: 1,
+        options: [{ id, message_id: id, text: id, effects: [{ op: "add", variable_id: "trust", value: 1 }] }],
+      })));
+      // The unvisited branch has deliberately identical text and a different stable ID.
+      data.commands.find(({ id }) => id === "greet_undecided").text = data.commands[1].text;
+      data.commands.find(({ id }) => id === "common").delay_ms = 5000;
+    }
+  }, root, root);
+  const first = await start();
+  await first.play.saveSlot("before");
+
+  function controls({ play, time }) {
+    return {
+      open() {
+        play.activate({ screen: "messenger" });
+        time.tick(); // false bootstrap condition
+        play.activate(planning);
+      },
+      toggle: () => assert.equal(play.toggleReadAcceleration("planning"), true),
+      choose(id) {
+        const { choice, chatContextToken } = play.getView();
+        assert.equal(play.selectChoice(choice.cursor, id, chatContextToken), true);
+      },
+      tick(delay = 0) {
+        assert.equal(time.timers.size, 1);
+        time.tick(delay);
+      },
+      noTimer() { assert.equal(time.timers.size, 0); },
+    };
+  }
+  const a = controls(first);
+  a.open();
+  a.toggle();
+  a.tick(4999);
+  assert.deepEqual(ids(first.play.getStory()), []);
+  a.tick(1);
+  a.noTimer();
+  assert.equal(first.play.getView().acceleratedChoice, false);
+  a.choose("solo");
+  a.tick(); // normal series continuation
+  assert.equal(first.play.getView().accelerateRead, false);
+  a.noTimer();
+  a.choose("agree");
+  a.tick(); // unlock
+  first.play.activate(walk);
+  a.tick(450);
+  a.tick(); // false alternative
+  first.play.activate(planning);
+  for (let i = 0; i < 3; i++) a.tick(); // two conditions and variable effects
+  a.tick(5000);
+  a.tick(); // last false condition
+  a.tick(); // episode completion
+  const ordinary = first.play.getStory();
+  assert.equal(ordinary.status, "story-completed");
+  assert.deepEqual(opened(first.play), ["park"]);
+  await first.play.saveSlot("after");
+  await first.play.flush();
+
+  const second = await start();
+  const { play, time } = second;
+  const b = controls(second);
+  await play.loadSlot("before");
+  b.open();
+  assert.equal(play.getView().accelerateRead, false);
+  b.tick(1250);
+  const [normal] = time.timers.keys();
+  b.toggle();
+  const [fast] = time.timers.keys();
+  normal();
+  b.toggle();
+  fast();
+  b.tick(3749);
+  assert.deepEqual(ids(play.getStory()), []);
+  b.toggle();
+  const [away] = time.timers.keys();
+  play.activate({ screen: "gallery" });
+  away();
+  b.noTimer();
+  play.activate(planning);
+  assert.equal(play.getView().accelerateRead, false);
+  b.toggle();
+  b.tick();
+  assert.deepEqual(ids(play.getStory()), ["intro"]);
+  assert.equal(play.getView().acceleratedChoice, true);
+  b.tick();
+  b.tick();
+  b.noTimer();
+  assert.equal(play.getView().accelerateRead, false);
+  assert.equal(play.toggleReadAcceleration("planning"), false);
+  assert.equal(play.isMessageRead("discuss_reply"), false);
+  b.choose("agree");
+  b.tick();
+  assert.equal(play.toggleReadAcceleration("planning"), false);
+  play.activate(walk);
+  assert.equal(play.getView().accelerateRead, false);
+  assert.equal(play.toggleReadAcceleration("walk"), true);
+  b.tick();
+  b.tick();
+  assert.equal(play.getView().accelerateRead, false);
+  play.activate(planning);
+  b.toggle();
+  for (let i = 0; i < 6; i++) b.tick();
+  assert.deepEqual(play.getStory(), ordinary);
+  assert.equal(play.getSettings().autoReplies, false);
+  await play.flush();
+  assert.deepEqual(storage.read("current").story, storage.read("slot", "after").story);
+
+  await play.loadSlot("before");
+  b.open();
+  b.toggle();
+  for (let i = 0; i < 3; i++) b.tick();
+  b.choose("discuss");
+  b.toggle();
+  b.tick(); // unlock
+  b.tick(); // false media alternative
+  b.tick(349);
+  assert.equal(play.isMessageRead("greet_undecided"), false);
+  b.tick(1);
+  assert.equal(play.isMessageRead("greet_undecided"), true);
+  assert.equal(play.getView().accelerateRead, true);
+  await play.loadSlot("after");
+  b.noTimer();
+  assert.deepEqual(play.getStory(), ordinary);
+  assert.equal(play.getView().accelerateRead, false);
+  assert.equal(play.isMessageRead("greet_undecided"), true);
+});
 
 function pollAction(play, optionId) {
   const { cursor, contextToken, chat_id, message_id } = play.getView().poll;

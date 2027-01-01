@@ -75,6 +75,7 @@ function createSession(
   let settings = restored.profile.settings;
   const knownMessageIds = getReadableMessageIds(game);
   const readMessageIds = new Set(restored.profile.readMessageIds);
+  const isMessageRead = (messageId: string): boolean => readMessageIds.has(messageId);
   let playback = makePlayback(restored.profile);
   let transitioning = false;
   let tail = Promise.resolve();
@@ -90,7 +91,7 @@ function createSession(
 
   function makePlayback(profile: ProfileSave) {
     return createPhonePlayback(game, {
-      now, schedule, media, defaultDelayMs,
+      now, schedule, media, defaultDelayMs, isMessageRead,
       reportRejection(reason) {
         rejection = reason;
         publish();
@@ -238,7 +239,7 @@ function createSession(
     getRejection: () => rejection,
     getStory: () => story,
     getSettings: () => settings,
-    isMessageRead: (messageId: string): boolean => readMessageIds.has(messageId),
+    isMessageRead,
     getView: () => playback.getView(),
     dismissSocialNotification(key: symbol): boolean {
       if (transitioning || !playback.dismissSocialNotification(key)) return false;
@@ -293,6 +294,11 @@ function createSession(
     },
     isSwitchingStory: () => transitioning,
     activate: (context: PhoneContext) => !transitioning && activate(context),
+    toggleReadAcceleration(chatId: string): boolean {
+      if (transitioning || rejection || !playback.toggleReadAcceleration(chatId)) return false;
+      publish();
+      return true;
+    },
     accelerate: (...args: Parameters<typeof playback.accelerate>) => !transitioning && playback.accelerate(...args),
     send: (...args: Parameters<typeof playback.send>) => !transitioning && playback.send(...args),
     selectChoice: (...args: Parameters<typeof playback.selectChoice>) => !transitioning && playback.selectChoice(...args),

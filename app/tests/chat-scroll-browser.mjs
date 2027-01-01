@@ -626,10 +626,13 @@ async function run() {
   click(button("Посмотреть удалённое сообщение"));
   check(revealButton(), "Повторный мета-просмотр снова размыт");
   click(button("Закрыть"));
+  click(button("Ускорить прочитанное"));
   deliver();
   check(region().scrollTop === 60 && count() === 34 && document.querySelector(".game-clock time").textContent === "09:01",
     "Смена времени сохраняет позицию");
   check(uses(avatar(".game-poll .game-avatar"), "media/clouds.jpeg"), "Опрос показывает аватар организатора");
+  check(button("Ускорить прочитанное").disabled && !session.getView().accelerateRead,
+    "Опрос выключает ускорение и ждёт голос");
   click(button("К списку переписок"));
   check(preview()?.textContent === "Сообщение удалено" && firstChat().querySelector("time").dateTime === "09:00" &&
     !firstChat().textContent.includes("Где встречаемся"), "Список скрывает оригинал и будущий опрос, оставляет прежнее время");
@@ -665,10 +668,13 @@ async function run() {
   check(count() === 0 && region().scrollTop === 0, "Загрузка GIF после смены чата не меняет чужую историю");
   click(button("К списку переписок"));
   click(document.querySelector(".game-chat-list button"));
+  click(button("Ускорить прочитанное"));
   deliver(2);
   const notification = document.querySelector(".game-social-banner button");
   check(notification?.textContent.includes("Новая публикация") && session.getView().actionWait?.status === "required",
     "Публикация создаёт уведомление, пока обязательное действие ждёт в чате");
+  check(button("Ускорить прочитанное").disabled && !session.getView().accelerateRead,
+    "Обязательное внешнее действие выключает ускорение");
   click(button("Домой"));
   click(notification);
   check(document.querySelector("header h1").textContent === "Локальная лента" &&
@@ -981,6 +987,7 @@ async function runChoiceSeries() {
   });
   if (opened.status !== "ready") throw opened.error;
   const { session } = opened;
+  await session.saveSlot("before-series");
   flushSync(() => root.render(createElement(GamePhone, { game, session, media })));
   const openChat = () => {
     click(button("Сообщения"));
@@ -1024,6 +1031,32 @@ async function runChoiceSeries() {
     "Несколько вариантов и подсказка видны при включённом автоответе и клике по истории");
   click(button("no"));
   check(replies() === 6, "Многовариантный выбор отправляется только по своей кнопке");
+
+  session.setSettings({ ...session.getSettings(), autoReplies: false });
+  await session.loadSlot("before-series");
+  click(button("Домой"));
+  openChat();
+  const toggle = button("Ускорить прочитанное");
+  const pressed = () => toggle.getAttribute("aria-pressed") === "true";
+  check(!pressed() && !toggle.disabled, "После загрузки ускорение доступно и выключено");
+  click(toggle);
+  check(pressed(), "Кнопка показывает включённое ускорение");
+  [...timers][0]();
+  check(count() === 1 && !panel() && timers.size === 1, "Прочитанный одиночный ответ ждёт автоматический тик");
+  click(toggle);
+  check(!pressed() && button("Первый") && timers.size === 0, "Отключение возвращает кнопку ручного ответа");
+  click(toggle);
+  const [fastCancelled] = timers;
+  click(region().querySelector(".game-media-button"));
+  fastCancelled();
+  check(viewer() && count() === 1 && timers.size === 0, "Просмотрщик отменяет быстрый ответ");
+  click(button("Закрыть"));
+  check(!pressed() && button("Первый") && timers.size === 0, "После просмотра ускорение нужно включить явно");
+  click(toggle);
+  for (let i = 0; i < 5; i++) [...timers][0]();
+  check(!pressed() && toggle.disabled && replies() === 5 && timers.size === 0 &&
+    panel().querySelectorAll("button").length === 2, "Ускорение сохраняет отдельные ответы и останавливается перед выбором");
+  check(!session.isMessageRead("yes") && session.isMessageRead("no"), "Отмечен только ранее выбранный вариант");
   result.dataset.status = "passed";
 }
 

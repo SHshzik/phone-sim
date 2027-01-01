@@ -10,6 +10,7 @@ type SchedulerOptions = {
   readonly now: () => number;
   readonly schedule: (delayMs: number, callback: () => void) => () => void;
   readonly readStory: () => StoryStateV1;
+  readonly isMessageRead?: (messageId: string) => boolean;
   readonly commitStory: (state: StoryStateV1) => void;
   readonly reportRejection?: (reason: string) => void;
   readonly defaultDelayMs?: number;
@@ -26,6 +27,7 @@ type Wait = {
 type RunningWait = Wait & {
   readonly startedAt: number;
   readonly cancel: () => void;
+  readonly accelerated?: boolean;
 };
 
 const MAX_TIMER_DELAY_MS = 2 ** 31 - 1;
@@ -62,6 +64,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
   let activeChatId: string | null = null;
   let speed = 1;
   let autoReplies = false;
+  let accelerateRead = false;
   let failedCursor: StoryCursorV1 | undefined;
   let wait: Wait | RunningWait | undefined;
 
@@ -72,6 +75,12 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
       state.availableChatIds.includes(series.chatId) && getChoiceSeriesContinuation(series, state) !== undefined;
   }
 
+  function isAcceleratedChoice(choice: ReturnType<typeof getPendingChoice>): boolean {
+    return !!(accelerateRead && choice && choice.chat_id === activeChatId && choice.options.length === 1 &&
+      !(failedCursor && sameCursor(failedCursor, choice.cursor)) &&
+      options.isMessageRead?.(choice.options[0].message_id));
+  }
+
   function replaceWait(next?: Wait) {
     const previous = wait;
     wait = next;
@@ -79,15 +88,16 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
   }
 
   function timeLeft(running: RunningWait): number {
+    if (running.accelerated) return running.remainingMs;
     return Math.max(0, running.remainingMs - (now() - running.startedAt));
   }
 
-  function startWait(pending: Wait) {
+  function startWait(pending: Wait, accelerated = false) {
     const startedAt = now();
-    const cancel = schedule(Math.min(pending.remainingMs, MAX_TIMER_DELAY_MS), () => {
+    const cancel = schedule(accelerated ? 0 : Math.min(pending.remainingMs, MAX_TIMER_DELAY_MS), () => {
       if (wait !== running) return;
       const remainingMs = timeLeft(running);
-      if (remainingMs > 0) {
+      if (!accelerated && remainingMs > 0) {
         wait = { ...pending, remainingMs };
         refresh();
         return;
@@ -102,7 +112,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
           break;
       }
     });
-    const running: RunningWait = { ...pending, startedAt, cancel };
+    const running: RunningWait = { ...pending, startedAt, cancel, accelerated };
     wait = running;
   }
 
@@ -120,7 +130,8 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
       return;
     }
     if (state.status === "ready" && command?.type === "choice" && command.chat_id === activeChatId &&
-        command.options.length === 1 && (autoReplies || isChoiceSeriesContinuation(state))) {
+        command.options.length === 1 &&
+        (autoReplies || isChoiceSeriesContinuation(state) || isAcceleratedChoice(getPendingChoice(game, state)))) {
       const optionId = command.options[0].id;
       if (wait?.kind === "choice" && wait.optionId === optionId && sameCursor(wait.cursor, state.cursor)) return;
       replaceWait();
@@ -143,7 +154,8 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
     if (wait && "startedAt" in wait) return;
 
     const delayMs = Math.min((command.delay_ms ?? defaultDelayMs) / speed, Number.MAX_VALUE);
-    startWait({ kind: "incoming", cursor, remainingMs: wait?.remainingMs ?? delayMs });
+    const accelerated = !!(accelerateRead && command.type === "message" && options.isMessageRead?.(command.message_id));
+    startWait({ kind: "incoming", cursor, remainingMs: wait?.remainingMs ?? delayMs }, accelerated);
   }
 
   function commit(state: StoryStateV1): true {
@@ -165,7 +177,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
 
     const result = stepStory(game, state, expectedCursor);
     if (result.status !== "applied") {
-      if (isMessageEvent(command)) {
+      if (isMessageEvent(command) || direction === "incoming") {
         failedCursor = state.cursor;
         replaceWait();
       }
@@ -180,7 +192,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
     const choice = getPendingChoice(game, state);
     if (!choice || choice.chat_id !== activeChatId || !sameCursor(choice.cursor, expectedCursor)) return false;
     if (automatic && (choice.options.length !== 1 || (failedCursor && sameCursor(failedCursor, choice.cursor)) ||
-        (!autoReplies && !isChoiceSeriesContinuation(state)))) return false;
+        (!autoReplies && !isChoiceSeriesContinuation(state) && !isAcceleratedChoice(choice)))) return false;
 
     const result = selectChoice(game, state, expectedCursor, optionId);
     if (result.status !== "applied") {
@@ -193,18 +205,25 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
 
   return {
     isChoiceSeriesContinuation,
-    update(chatId: string | null, messageSpeed = 1, settings?: { readonly autoReplies: boolean }) {
+    isAcceleratedChoice,
+    update(chatId: string | null, messageSpeed = 1,
+      settings?: { readonly autoReplies: boolean; readonly accelerateRead?: boolean }) {
       if (!Number.isFinite(messageSpeed) || messageSpeed <= 0) {
         throw new RangeError("Скорость сообщений должна быть конечной и положительной.");
       }
-      // Invalidate the old callback, preserving the already scaled interval.
+      const nextAccelerateRead = settings?.accelerateRead ?? false;
+      const modeChanged = accelerateRead !== nextAccelerateRead;
+      // Preserve the ordinary interval if acceleration is cancelled before delivery.
       if (wait?.kind === "incoming" && "startedAt" in wait &&
-          (speed !== messageSpeed || (settings && settings.autoReplies !== autoReplies))) {
+          (modeChanged || speed !== messageSpeed || (settings && settings.autoReplies !== autoReplies))) {
         replaceWait({ kind: "incoming", cursor: wait.cursor, remainingMs: timeLeft(wait) });
+      } else if (modeChanged && wait?.kind === "choice") {
+        replaceWait();
       }
       activeChatId = chatId;
       speed = messageSpeed;
       autoReplies = settings?.autoReplies ?? autoReplies;
+      accelerateRead = nextAccelerateRead;
       refresh();
     },
     accelerate(expectedCursor: StoryCursorV1) {
@@ -233,6 +252,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
     reset() {
       failedCursor = undefined;
       activeChatId = null;
+      accelerateRead = false;
       replaceWait();
     },
   };

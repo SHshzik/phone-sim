@@ -81,12 +81,23 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   let socialNotification: SocialPublicationNotification | undefined;
   let speed = 1;
   let autoReplies = false;
+  let accelerateRead = false;
   let pendingControl: PendingControl | undefined;
 
   const scheduler = createMessageScheduler(game, {
     ...options,
     commitStory: publish,
+    reportRejection,
   });
+
+  function reportRejection(reason: string) {
+    if (accelerateRead) {
+      accelerateRead = false;
+      stopControl();
+      scheduler.update(null, speed, { autoReplies });
+    }
+    options.reportRejection?.(reason);
+  }
 
   function openChatId(): string | null {
     return context.screen === "chat" ? context.chatId : null;
@@ -121,6 +132,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
 
   function publish(state: StoryStateV1) {
     chatAccess = undefined;
+    if (accelerateRead && !canAccelerateRead(state)) accelerateRead = false;
     // A successful step appends at most one message. Merging the last receipt is idempotent.
     const previousCollection = collection;
     collect(state, state.messages.slice(-1));
@@ -155,11 +167,13 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   }
 
   function refresh() {
-    const step = controlStep(options.readStory());
+    const state = options.readStory();
+    if (accelerateRead && !canAccelerateRead(state)) accelerateRead = false;
+    const step = controlStep(state);
     if (!step || pendingControl?.episodeId !== step.episodeId || pendingControl.commandId !== step.commandId) {
       stopControl();
     }
-    scheduler.update(openChatId(), speed, { autoReplies });
+    scheduler.update(openChatId(), speed, { autoReplies, accelerateRead });
     if (step && !pendingControl) queueControl(step);
   }
 
@@ -177,7 +191,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
         ? advanceEpisode(game, state, episodeId)
         : stepStory(game, state, { episodeId, commandId });
       if (result.status !== "applied") {
-        if (result.status === "rejected") options.reportRejection?.(result.reason);
+        if (result.status === "rejected") reportRejection(result.reason);
         return;
       }
       if (command?.type === "publish_social_post" &&
@@ -215,6 +229,18 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
     return getChatMessageViews(game, options.readStory(), chatId);
   }
 
+  function allowsReadAcceleration(route: StoryRoute, command: ReturnType<typeof getNextStoryCommand>): boolean {
+    return route.status === "chat" && !route.waitingForChat &&
+      command?.type !== "poll" && command?.type !== "wait_for_action" &&
+      !(command?.type === "choice" && command.options.length > 1);
+  }
+
+  function canAccelerateRead(state: StoryStateV1): boolean {
+    if (openChatId() === null) return false;
+    const command = getNextStoryCommand(game, state);
+    return allowsReadAcceleration(getRoute(state, getAvailableChats(game, state), command, undefined), command);
+  }
+
   function metaContent(chatId: string, messageId: string) {
     const original = getDeletedMessageOriginal(game, options.readStory(), messageId);
     if (!original || original.chat_id !== chatId) return;
@@ -232,6 +258,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   }
 
   function reset() {
+    accelerateRead = false;
     metaViewer = undefined;
     context = { screen: "home" };
     contactContextToken = undefined;
@@ -256,6 +283,13 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
   }
 
   return {
+    toggleReadAcceleration(chatId: string): boolean {
+      if (openChatId() !== chatId || (!accelerateRead && !canAccelerateRead(options.readStory()))) return false;
+      accelerateRead = !accelerateRead;
+      stopControl();
+      refresh();
+      return true;
+    },
     updateReading(messageSpeed: number, enableAutoReplies: boolean) {
       checkSpeed(messageSpeed);
       applyReadingSettings(messageSpeed, enableAutoReplies);
@@ -276,7 +310,10 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       else if (context.screen !== "social" || context.appId !== next.appId || context.postId !== next.postId) {
         socialContextToken = Symbol();
       }
-      if (next.screen !== "chat" || openChatId() !== next.chatId) chatAccess = undefined;
+      if (next.screen !== "chat" || openChatId() !== next.chatId) {
+        chatAccess = undefined;
+        accelerateRead = false;
+      }
       metaViewer = undefined;
       context = { ...next };
       applyReadingSettings(messageSpeed, enableAutoReplies);
@@ -315,6 +352,8 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
         availableChats,
         route,
         socialNotification,
+        accelerateRead,
+        canAccelerateRead: allowsReadAcceleration(route, command),
         actionWait: wait && wait.status !== "blocked" && command?.type === "wait_for_action" && state.status === "ready" ? {
           ...wait,
           action: { ...command.action } as Readonly<typeof command.action>,
@@ -325,6 +364,8 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
         choice: command?.type === "choice" && route.status === "chat" && !route.waitingForChat
           ? getPendingChoice(game, state) : undefined,
         choiceSeriesContinuation: scheduler.isChoiceSeriesContinuation(state),
+        acceleratedChoice: accelerateRead && command?.type === "choice" &&
+          scheduler.isAcceleratedChoice(getPendingChoice(game, state)),
         poll: command?.type === "poll" && route.status === "chat" && !route.waitingForChat && state.status === "ready"
           ? Object.freeze({ ...command, cursor: Object.freeze({ ...state.cursor }), contextToken: getChatToken(state.cursor) })
           : undefined,
