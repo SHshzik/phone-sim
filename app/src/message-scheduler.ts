@@ -33,6 +33,7 @@ type RunningWait = Wait & {
 };
 
 const MAX_TIMER_DELAY_MS = 2 ** 31 - 1;
+const READ_REPLAY_DELAY_MS = 100;
 const choiceSeriesByGame = new WeakMap<ValidatedGamePackageV1, Map<string, Map<string, ChoiceSeriesV1>>>();
 
 function indexChoiceSeries(game: ValidatedGamePackageV1) {
@@ -96,7 +97,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
 
   function startWait(pending: Wait, accelerated = false) {
     const startedAt = now();
-    const cancel = schedule(accelerated ? 0 : Math.min(pending.remainingMs, MAX_TIMER_DELAY_MS), () => {
+    const cancel = schedule(accelerated ? READ_REPLAY_DELAY_MS : Math.min(pending.remainingMs, MAX_TIMER_DELAY_MS), () => {
       if (wait !== running) return;
       const remainingMs = timeLeft(running);
       if (!accelerated && remainingMs > 0) {
@@ -137,7 +138,7 @@ export function createMessageScheduler(game: ValidatedGamePackageV1, options: Sc
       const optionId = command.options[0].id;
       if (wait?.kind === "choice" && wait.optionId === optionId && sameCursor(wait.cursor, state.cursor)) return;
       replaceWait();
-      startWait({ kind: "choice", cursor: state.cursor, optionId, remainingMs: 0 });
+      startWait({ kind: "choice", cursor: state.cursor, optionId, remainingMs: 0 }, isAcceleratedChoice(getPendingChoice(game, state)));
       return;
     }
 

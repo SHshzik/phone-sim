@@ -1009,8 +1009,9 @@ async function runChoiceSeries() {
   });
   const opened = await openPersistentSession(game, {
     media, repository, savedAt: () => "2026-12-30T00:00:00Z", now: () => 0, defaultDelayMs: 0,
-    schedule(_, callback) {
+    schedule(delay, callback) {
       const tick = () => { timers.delete(tick); flushSync(callback); };
+      tick.delayMs = delay;
       timers.add(tick);
       return () => timers.delete(tick);
     },
@@ -1072,9 +1073,11 @@ async function runChoiceSeries() {
   check(!pressed() && !toggle.disabled, "После загрузки ускорение доступно и выключено");
   click(toggle);
   check(pressed(), "Кнопка показывает включённое ускорение");
+  check([...timers][0].delayMs === 100, "Прочитанное вложение ждёт 100 мс");
   [...timers][0]();
   check(count() === 1 && !panel() && timers.size === 1, "Прочитанный одиночный ответ ждёт автоматический тик");
   checkEntrance(80, "Ускоренная прочитанная реплика получает эффект 80 мс");
+  check([...timers][0].delayMs === 100, "Прочитанный одиночный ответ ждёт 100 мс");
   click(toggle);
   check(!pressed() && button("Первый") && timers.size === 0, "Отключение возвращает кнопку ручного ответа");
   click(toggle);
@@ -1085,7 +1088,9 @@ async function runChoiceSeries() {
   click(button("Закрыть"));
   check(!pressed() && button("Первый") && timers.size === 0, "После просмотра ускорение нужно включить явно");
   click(toggle);
-  for (let i = 0; i < 5; i++) [...timers][0]();
+  const delays = [];
+  for (let i = 0; i < 5; i++) { const next = [...timers][0]; delays.push(next.delayMs); next(); }
+  check(delays.every(delay => delay === 100), "Каждый из пяти повторных ответов имеет собственный интервал 100 мс");
   checkEntrance(80, "Последний ускоренный ответ сохраняет быстрый эффект при остановке режима");
   check(!pressed() && toggle.disabled && replies() === 5 && timers.size === 0 &&
     panel().querySelectorAll("button").length === 2, "Ускорение сохраняет отдельные ответы и останавливается перед выбором");

@@ -255,3 +255,38 @@ test("rejected event cancels its pending wait and cannot loop on refresh", async
   assert.deepEqual(errors, ["TIME_OVERFLOW"]);
   assert.equal(clock.pending.size, 0);
 });
+
+
+test("read replay waits 100ms per incoming and previously selected single reply, while unread timing remains unchanged", async () => {
+  const game = await loadGame(commands => {
+    commands[0].delay_ms = 600;
+    commands[1] = { id: "answer", type: "choice", chat_id: chat, options: [{ id: "yes", message_id: "read_answer", text: "Да" }] };
+    commands.push({ id: "follow", type: "message", message_id: "read_follow", chat_id: chat, sender_id: "mira", text: "Договорились", delay_ms: 5000 },
+      { id: "new", type: "message", message_id: "unread", chat_id: chat, sender_id: "mira", text: "Новая реплика", delay_ms: 350 });
+  });
+  const reads = new Set(["park_invitation", "read_answer", "read_follow"]);
+  const { clock, scheduler, readStory } = setup(game, { isMessageRead: id => reads.has(id) });
+  scheduler.update(chat, 1, { autoReplies: false });
+  clock.tick(200);
+  scheduler.update(chat, 1, { autoReplies: false, accelerateRead: true });
+  const [cancelled] = clock.pending;
+  clock.tick(50);
+  scheduler.update(chat, 1, { autoReplies: false, accelerateRead: false });
+  cancelled.callback();
+  clock.tick(399);
+  assert.equal(readStory().messages.length, 0, "cancelling preserves the 400ms ordinary remainder");
+  scheduler.update(chat, 1, { autoReplies: false, accelerateRead: true });
+  for (const id of ["park_invitation", "read_answer", "read_follow"]) {
+    const count = readStory().messages.length;
+    clock.tick(99);
+    assert.equal(readStory().messages.length, count);
+    clock.tick(1);
+    assert.equal(readStory().messages.length, count + 1);
+    assert.equal(readStory().messages.at(-1).message_id, id);
+  }
+  clock.tick(349);
+  assert.equal(readStory().messages.length, 3);
+  clock.tick(1);
+  assert.equal(readStory().messages.at(-1).message_id, "unread");
+  assert.equal(clock.pending.size, 0);
+});
