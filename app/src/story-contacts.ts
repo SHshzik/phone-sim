@@ -7,7 +7,7 @@ export type StoryContactsV1 = Readonly<{
 }>;
 
 // Keep first-discovery order for snapshots, independently of display order.
-export function createContactDraft(contacts: readonly ContactV1[] = []) {
+export function createContactDraft(contacts: readonly ContactV1[] = [], unlockContactIds: readonly string[] = []) {
   const available = new Set<string>();
   const revealed = new Map<string, RevealedLink>();
   const byId = new Map(contacts.map(contact => [contact.id, contact]));
@@ -24,6 +24,8 @@ export function createContactDraft(contacts: readonly ContactV1[] = []) {
       if (link.initially_revealed) reveal(contact.id, link.id);
     }
   }
+
+  for (const id of unlockContactIds) if (byId.has(id)) available.add(id);
 
   return {
     apply(command: ContactCommandV1): boolean {
