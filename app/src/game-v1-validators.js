@@ -1808,7 +1808,7 @@ return errors === 0;
 validate30.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
 export const validateEpisode = validate31;
-const schema60 = {"$schema":"https://json-schema.org/draft/2020-12/schema","title":"PhoneSim episode v1","type":"object","additionalProperties":false,"required":["id","commands"],"properties":{"id":{"$ref":"#/$defs/id"},"commands":{"type":"array","items":{"$ref":"#/$defs/command"}}},"$defs":{"id":{"type":"string","pattern":"^[a-z][a-z0-9_-]*$"},"command":{"type":"object","required":["type"],"properties":{"type":{"enum":["message","delete_message","set_message_reaction","choice","poll","advance_time","unlock_chat","unlock_contact","reveal_contact_link","update_variables","branch","goto_episode","end_story","unlock_social_profile","publish_social_post","wait_for_action"]}},"allOf":[{"if":{"properties":{"type":{"const":"message"}}},"then":{"allOf":[{"$ref":"#/$defs/message"},{"if":{"properties":{"media_id":false,"forwarded":false}},"then":{"properties":{"text":true},"required":["text"]}}]}},{"if":{"properties":{"type":{"const":"delete_message"}}},"then":{"$ref":"#/$defs/delete_message"}},{"if":{"properties":{"type":{"const":"set_message_reaction"}}},"then":{"$ref":"#/$defs/set_message_reaction"}},{"if":{"properties":{"type":{"const":"choice"}}},"then":{"$ref":"#/$defs/choice"}},{"if":{"properties":{"type":{"const":"poll"}}},"then":{"$ref":"#/$defs/poll"}},{"if":{"properties":{"type":{"const":"advance_time"}}},"then":{"$ref":"#/$defs/advance_time"}},{"if":{"properties":{"type":{"const":"unlock_chat"}}},"then":{"$ref":"#/$defs/unlock_chat"}},{"if":{"properties":{"type":{"const":"unlock_contact"}}},"then":{"$ref":"#/$defs/unlock_contact"}},{"if":{"properties":{"type":{"const":"reveal_contact_link"}}},"then":{"$ref":"#/$defs/reveal_contact_link"}},{"if":{"properties":{"type":{"const":"update_variables"}}},"then":{"$ref":"#/$defs/update_variables"}},{"if":{"properties":{"type":{"const":"branch"}}},"then":{"$ref":"#/$defs/branch"}},{"if":{"properties":{"type":{"const":"goto_episode"}}},"then":{"$ref":"#/$defs/goto_episode"}},{"if":{"properties":{"type":{"const":"end_story"}}},"then":{"$ref":"#/$defs/end_story"}},{"if":{"properties":{"type":{"const":"unlock_social_profile"}}},"then":{"$ref":"#/$defs/unlock_social_profile"}},{"if":{"properties":{"type":{"const":"publish_social_post"}}},"then":{"$ref":"#/$defs/publish_social_post"}},{"if":{"properties":{"type":{"const":"wait_for_action"}}},"then":{"$ref":"#/$defs/wait_for_action"}}]},"unlock_social_profile":{"type":"object","additionalProperties":false,"required":["id","type","app_id","profile_id"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"unlock_social_profile"},"app_id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"}}},"publish_social_post":{"type":"object","additionalProperties":false,"required":["id","type","app_id","post_id"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"publish_social_post"},"app_id":{"$ref":"#/$defs/id"},"post_id":{"$ref":"#/$defs/id"}}},"wait_for_action":{"type":"object","additionalProperties":false,"required":["id","type","chat_id","action"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"wait_for_action"},"chat_id":{"$ref":"#/$defs/id"},"action":{"oneOf":[{"type":"object","additionalProperties":false,"required":["type","app_id","profile_id"],"properties":{"type":{"const":"subscribe_social_profile"},"app_id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"}}},{"type":"object","additionalProperties":false,"required":["type","app_id","post_id"],"properties":{"type":{"const":"view_social_post"},"app_id":{"$ref":"#/$defs/id"},"post_id":{"$ref":"#/$defs/id"}}}]}}},"message":{"type":"object","additionalProperties":false,"required":["id","type","message_id","chat_id","sender_id"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"message"},"message_id":{"$ref":"#/$defs/id"},"chat_id":{"$ref":"#/$defs/id"},"sender_id":{"$ref":"#/$defs/id"},"text":{"type":"string","pattern":"\\S"},"media_id":{"$ref":"#/$defs/id"},"forwarded":{"$ref":"#/$defs/forwarded"},"condition":{"$ref":"#/$defs/variable_condition"},"delay_ms":{"type":"integer","minimum":0},"advance_minutes":{"$ref":"#/$defs/advance_minutes"}}},"delete_message":{"type":"object","additionalProperties":false,"required":["id","type","chat_id","target_message_id","sender_id"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"delete_message"},"chat_id":{"$ref":"#/$defs/id"},"target_message_id":{"$ref":"#/$defs/id"},"sender_id":{"$ref":"#/$defs/id"},"reveal_to_player":{"type":"boolean"},"delay_ms":{"type":"integer","minimum":0},"advance_minutes":{"$ref":"#/$defs/advance_minutes"}}},"set_message_reaction":{"type":"object","additionalProperties":false,"required":["id","type","chat_id","target_message_id","sender_id","emoji"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"set_message_reaction"},"chat_id":{"$ref":"#/$defs/id"},"target_message_id":{"$ref":"#/$defs/id"},"sender_id":{"$ref":"#/$defs/id"},"emoji":{"type":"string","pattern":"^(?:[0-9#*]\\uFE0F?\\u20E3|\\p{Regional_Indicator}{2}|\\p{Extended_Pictographic}(?:\\uFE0F|\\p{Emoji_Modifier})?(?:\\u200D\\p{Extended_Pictographic}(?:\\uFE0F|\\p{Emoji_Modifier})?)*|🏴[\\u{E0020}-\\u{E007E}]+\\u{E007F})$"},"delay_ms":{"type":"integer","minimum":0},"advance_minutes":{"$ref":"#/$defs/advance_minutes"}}},"poll":{"type":"object","additionalProperties":false,"required":["id","type","message_id","chat_id","sender_id","question","options","npc_votes","tie_break_order"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"poll"},"message_id":{"$ref":"#/$defs/id"},"chat_id":{"$ref":"#/$defs/id"},"sender_id":{"$ref":"#/$defs/id"},"question":{"type":"string","pattern":"\\S"},"advance_minutes":{"$ref":"#/$defs/advance_minutes"},"options":{"type":"array","minItems":2,"items":{"type":"object","additionalProperties":false,"required":["id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"text":{"type":"string","pattern":"\\S"},"consequence_hint":{"type":"string","pattern":"\\S"},"vote_effects":{"$ref":"#/$defs/effects"},"winner_effects":{"$ref":"#/$defs/effects"}}}},"npc_votes":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["character_id","option_id"],"properties":{"character_id":{"$ref":"#/$defs/id"},"option_id":{"$ref":"#/$defs/id"}}}},"tie_break_order":{"type":"array","minItems":2,"items":{"$ref":"#/$defs/id"}}}},"choice":{"type":"object","additionalProperties":false,"required":["id","type","chat_id","options"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"choice"},"chat_id":{"$ref":"#/$defs/id"},"advance_minutes":{"$ref":"#/$defs/advance_minutes"},"options":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/choice_option"}}}},"advance_minutes":{"type":"integer","minimum":0,"maximum":9007199254740991},"advance_time":{"type":"object","additionalProperties":false,"required":["id","type","minutes"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"advance_time"},"minutes":{"type":"integer","minimum":1,"maximum":9007199254740991}}},"unlock_chat":{"type":"object","additionalProperties":false,"required":["id","type","chat_id"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"unlock_chat"},"chat_id":{"$ref":"#/$defs/id"}}},"unlock_contact":{"type":"object","additionalProperties":false,"required":["id","type","contact_id"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"unlock_contact"},"contact_id":{"$ref":"#/$defs/id"}}},"reveal_contact_link":{"type":"object","additionalProperties":false,"required":["id","type","contact_id","link_id"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"reveal_contact_link"},"link_id":{"$ref":"#/$defs/id"},"contact_id":{"$ref":"#/$defs/id"}}},"update_variables":{"type":"object","additionalProperties":false,"required":["id","type","effects"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"update_variables"},"effects":{"$ref":"#/$defs/effects","type":"array","minItems":1}}},"branch":{"type":"object","additionalProperties":false,"required":["id","type","condition","then_episode_id","else_episode_id"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"branch"},"condition":{"$ref":"#/$defs/branch_condition"},"then_episode_id":{"$ref":"#/$defs/id"},"else_episode_id":{"$ref":"#/$defs/id"}}},"goto_episode":{"type":"object","additionalProperties":false,"required":["id","type","target_episode_id"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"goto_episode"},"target_episode_id":{"$ref":"#/$defs/id"}}},"end_story":{"type":"object","additionalProperties":false,"required":["id","type"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"end_story"}}},"branch_condition":{"type":"object","if":{"properties":{"type":true},"required":["type"]},"then":{"additionalProperties":false,"required":["app_id","post_id"],"properties":{"type":{"enum":["local_comment_selected","local_story_completed"]},"app_id":{"$ref":"#/$defs/id"},"post_id":{"$ref":"#/$defs/id"},"node_id":{"$ref":"#/$defs/id"},"option_id":{"$ref":"#/$defs/id"}},"allOf":[{"if":{"properties":{"type":{"const":"local_comment_selected"}}},"then":{"properties":{"option_id":true},"required":["option_id"]}},{"if":{"properties":{"type":{"const":"local_story_completed"}}},"then":{"properties":{"node_id":false,"option_id":false}}}]},"else":{"$ref":"#/$defs/variable_condition"}},"variable_condition":{"type":"object","additionalProperties":false,"required":["variable_id","op","value"],"properties":{"variable_id":{"$ref":"#/$defs/id"},"op":{"enum":["eq","ne","lt","lte","gt","gte"]},"value":{"anyOf":[{"type":"boolean"},{"type":"string"},{"$ref":"#/$defs/variable_integer"}]}},"if":{"properties":{"op":{"enum":["lt","lte","gt","gte"]}}},"then":{"properties":{"value":{"$ref":"#/$defs/variable_integer"}}}},"effects":{"type":"array","items":{"$ref":"#/$defs/variable_effect"}},"variable_effect":{"type":"object","additionalProperties":false,"required":["op","variable_id","value"],"properties":{"op":{"enum":["set","add"]},"variable_id":{"$ref":"#/$defs/id"},"value":{"anyOf":[{"type":"boolean"},{"type":"string"},{"$ref":"#/$defs/variable_integer"}]}},"if":{"properties":{"op":{"const":"add"}}},"then":{"properties":{"value":{"$ref":"#/$defs/variable_integer"}}}},"variable_integer":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"forwarded":{"type":"object","additionalProperties":false,"required":["messages"],"properties":{"source":{"type":"string","pattern":"\\S"},"messages":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["id","author","text"],"properties":{"id":{"$ref":"#/$defs/id"},"author":{"type":"string","pattern":"\\S"},"text":{"type":"string","pattern":"\\S"}}}}}},"choice_option":{"type":"object","additionalProperties":false,"required":["id","message_id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"message_id":{"$ref":"#/$defs/id"},"text":{"type":"string"},"forwarded":{"$ref":"#/$defs/forwarded"},"effects":{"$ref":"#/$defs/effects"},"consequence_hint":{"type":"string","pattern":"\\S"}}}}};
+const schema60 = {"$schema":"https://json-schema.org/draft/2020-12/schema","title":"PhoneSim episode v1","type":"object","additionalProperties":false,"required":["id","commands"],"properties":{"id":{"$ref":"#/$defs/id"},"commands":{"type":"array","items":{"$ref":"#/$defs/command"}}},"$defs":{"id":{"type":"string","pattern":"^[a-z][a-z0-9_-]*$"},"command":{"type":"object","required":["type"],"properties":{"type":{"enum":["message","delete_message","set_message_reaction","choice","poll","advance_time","unlock_chat","unlock_contact","reveal_contact_link","update_variables","branch","goto_episode","end_story","unlock_social_profile","publish_social_post","wait_for_action"]}},"allOf":[{"if":{"properties":{"type":{"const":"message"}}},"then":{"allOf":[{"$ref":"#/$defs/message"},{"if":{"properties":{"media_id":false,"forwarded":false}},"then":{"properties":{"text":true},"required":["text"]}}]}},{"if":{"properties":{"type":{"const":"delete_message"}}},"then":{"$ref":"#/$defs/delete_message"}},{"if":{"properties":{"type":{"const":"set_message_reaction"}}},"then":{"$ref":"#/$defs/set_message_reaction"}},{"if":{"properties":{"type":{"const":"choice"}}},"then":{"$ref":"#/$defs/choice"}},{"if":{"properties":{"type":{"const":"poll"}}},"then":{"$ref":"#/$defs/poll"}},{"if":{"properties":{"type":{"const":"advance_time"}}},"then":{"$ref":"#/$defs/advance_time"}},{"if":{"properties":{"type":{"const":"unlock_chat"}}},"then":{"$ref":"#/$defs/unlock_chat"}},{"if":{"properties":{"type":{"const":"unlock_contact"}}},"then":{"$ref":"#/$defs/unlock_contact"}},{"if":{"properties":{"type":{"const":"reveal_contact_link"}}},"then":{"$ref":"#/$defs/reveal_contact_link"}},{"if":{"properties":{"type":{"const":"update_variables"}}},"then":{"$ref":"#/$defs/update_variables"}},{"if":{"properties":{"type":{"const":"branch"}}},"then":{"$ref":"#/$defs/branch"}},{"if":{"properties":{"type":{"const":"goto_episode"}}},"then":{"$ref":"#/$defs/goto_episode"}},{"if":{"properties":{"type":{"const":"end_story"}}},"then":{"$ref":"#/$defs/end_story"}},{"if":{"properties":{"type":{"const":"unlock_social_profile"}}},"then":{"$ref":"#/$defs/unlock_social_profile"}},{"if":{"properties":{"type":{"const":"publish_social_post"}}},"then":{"$ref":"#/$defs/publish_social_post"}},{"if":{"properties":{"type":{"const":"wait_for_action"}}},"then":{"$ref":"#/$defs/wait_for_action"}}]},"unlock_social_profile":{"type":"object","additionalProperties":false,"required":["id","type","app_id","profile_id"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"unlock_social_profile"},"app_id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"}}},"publish_social_post":{"type":"object","additionalProperties":false,"required":["id","type","app_id","post_id"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"publish_social_post"},"app_id":{"$ref":"#/$defs/id"},"post_id":{"$ref":"#/$defs/id"}}},"wait_for_action":{"type":"object","additionalProperties":false,"required":["id","type","chat_id","action"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"wait_for_action"},"chat_id":{"$ref":"#/$defs/id"},"action":{"oneOf":[{"type":"object","additionalProperties":false,"required":["type","app_id","profile_id"],"properties":{"type":{"const":"subscribe_social_profile"},"app_id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"}}},{"type":"object","additionalProperties":false,"required":["type","app_id","post_id"],"properties":{"type":{"const":"view_social_post"},"app_id":{"$ref":"#/$defs/id"},"post_id":{"$ref":"#/$defs/id"}}}]}}},"message":{"type":"object","additionalProperties":false,"required":["id","type","message_id","chat_id","sender_id"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"message"},"message_id":{"$ref":"#/$defs/id"},"chat_id":{"$ref":"#/$defs/id"},"sender_id":{"$ref":"#/$defs/id"},"text":{"type":"string","pattern":"\\S"},"media_id":{"$ref":"#/$defs/id"},"forwarded":{"$ref":"#/$defs/forwarded"},"condition":{"$ref":"#/$defs/variable_condition"},"delay_ms":{"type":"integer","minimum":0},"advance_minutes":{"$ref":"#/$defs/advance_minutes"}}},"delete_message":{"type":"object","additionalProperties":false,"required":["id","type","chat_id","target_message_id","sender_id"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"delete_message"},"chat_id":{"$ref":"#/$defs/id"},"target_message_id":{"$ref":"#/$defs/id"},"sender_id":{"$ref":"#/$defs/id"},"reveal_to_player":{"type":"boolean"},"delay_ms":{"type":"integer","minimum":0},"advance_minutes":{"$ref":"#/$defs/advance_minutes"}}},"set_message_reaction":{"type":"object","additionalProperties":false,"required":["id","type","chat_id","target_message_id","sender_id","emoji"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"set_message_reaction"},"chat_id":{"$ref":"#/$defs/id"},"target_message_id":{"$ref":"#/$defs/id"},"sender_id":{"$ref":"#/$defs/id"},"emoji":{"type":"string","pattern":"^(?:[0-9#*]\\uFE0F?\\u20E3|\\p{Regional_Indicator}{2}|\\p{Extended_Pictographic}(?:\\uFE0F|\\p{Emoji_Modifier})?(?:\\u200D\\p{Extended_Pictographic}(?:\\uFE0F|\\p{Emoji_Modifier})?)*|🏴[\\u{E0020}-\\u{E007E}]+\\u{E007F})$"},"delay_ms":{"type":"integer","minimum":0},"advance_minutes":{"$ref":"#/$defs/advance_minutes"}}},"poll":{"type":"object","additionalProperties":false,"required":["id","type","message_id","chat_id","sender_id","question","options","npc_votes","tie_break_order"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"poll"},"message_id":{"$ref":"#/$defs/id"},"chat_id":{"$ref":"#/$defs/id"},"sender_id":{"$ref":"#/$defs/id"},"question":{"type":"string","pattern":"\\S"},"advance_minutes":{"$ref":"#/$defs/advance_minutes"},"options":{"type":"array","minItems":2,"items":{"type":"object","additionalProperties":false,"required":["id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"text":{"type":"string","pattern":"\\S"},"consequence_hint":{"type":"string","pattern":"\\S"},"vote_effects":{"$ref":"#/$defs/effects"},"winner_effects":{"$ref":"#/$defs/effects"}}}},"npc_votes":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["character_id","option_id"],"properties":{"character_id":{"$ref":"#/$defs/id"},"option_id":{"$ref":"#/$defs/id"}}}},"tie_break_order":{"type":"array","minItems":2,"items":{"$ref":"#/$defs/id"}}}},"choice":{"type":"object","additionalProperties":false,"required":["id","type","chat_id","options"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"choice"},"chat_id":{"$ref":"#/$defs/id"},"advance_minutes":{"$ref":"#/$defs/advance_minutes"},"options":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/choice_option"}}}},"advance_minutes":{"type":"integer","minimum":0,"maximum":9007199254740991},"advance_time":{"type":"object","additionalProperties":false,"required":["id","type","minutes"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"advance_time"},"minutes":{"type":"integer","minimum":1,"maximum":9007199254740991}}},"unlock_chat":{"type":"object","additionalProperties":false,"required":["id","type","chat_id"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"unlock_chat"},"chat_id":{"$ref":"#/$defs/id"}}},"unlock_contact":{"type":"object","additionalProperties":false,"required":["id","type","contact_id"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"unlock_contact"},"contact_id":{"$ref":"#/$defs/id"}}},"reveal_contact_link":{"type":"object","additionalProperties":false,"required":["id","type","contact_id","link_id"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"reveal_contact_link"},"link_id":{"$ref":"#/$defs/id"},"contact_id":{"$ref":"#/$defs/id"}}},"update_variables":{"type":"object","additionalProperties":false,"required":["id","type","effects"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"update_variables"},"effects":{"$ref":"#/$defs/effects","type":"array","minItems":1}}},"branch":{"type":"object","additionalProperties":false,"required":["id","type","condition","then_episode_id","else_episode_id"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"branch"},"condition":{"$ref":"#/$defs/branch_condition"},"then_episode_id":{"$ref":"#/$defs/id"},"else_episode_id":{"$ref":"#/$defs/id"}}},"goto_episode":{"type":"object","additionalProperties":false,"required":["id","type","target_episode_id"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"goto_episode"},"target_episode_id":{"$ref":"#/$defs/id"}}},"end_story":{"type":"object","additionalProperties":false,"required":["id","type"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"end_story"}}},"branch_condition":{"type":"object","if":{"properties":{"type":true},"required":["type"]},"then":{"additionalProperties":false,"required":["app_id","post_id"],"properties":{"type":{"enum":["local_comment_selected","local_story_completed","local_poll_selected","local_poll_winner"]},"app_id":{"$ref":"#/$defs/id"},"post_id":{"$ref":"#/$defs/id"},"node_id":{"$ref":"#/$defs/id"},"option_id":{"$ref":"#/$defs/id"}},"allOf":[{"if":{"properties":{"type":{"const":"local_comment_selected"}}},"then":{"properties":{"option_id":true},"required":["option_id"]}},{"if":{"properties":{"type":{"enum":["local_poll_selected","local_poll_winner"]}}},"then":{"properties":{"node_id":false,"option_id":true},"required":["option_id"]}},{"if":{"properties":{"type":{"const":"local_story_completed"}}},"then":{"properties":{"node_id":false,"option_id":false}}}]},"else":{"$ref":"#/$defs/variable_condition"}},"variable_condition":{"type":"object","additionalProperties":false,"required":["variable_id","op","value"],"properties":{"variable_id":{"$ref":"#/$defs/id"},"op":{"enum":["eq","ne","lt","lte","gt","gte"]},"value":{"anyOf":[{"type":"boolean"},{"type":"string"},{"$ref":"#/$defs/variable_integer"}]}},"if":{"properties":{"op":{"enum":["lt","lte","gt","gte"]}}},"then":{"properties":{"value":{"$ref":"#/$defs/variable_integer"}}}},"effects":{"type":"array","items":{"$ref":"#/$defs/variable_effect"}},"variable_effect":{"type":"object","additionalProperties":false,"required":["op","variable_id","value"],"properties":{"op":{"enum":["set","add"]},"variable_id":{"$ref":"#/$defs/id"},"value":{"anyOf":[{"type":"boolean"},{"type":"string"},{"$ref":"#/$defs/variable_integer"}]}},"if":{"properties":{"op":{"const":"add"}}},"then":{"properties":{"value":{"$ref":"#/$defs/variable_integer"}}}},"variable_integer":{"type":"integer","minimum":-9007199254740991,"maximum":9007199254740991},"forwarded":{"type":"object","additionalProperties":false,"required":["messages"],"properties":{"source":{"type":"string","pattern":"\\S"},"messages":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["id","author","text"],"properties":{"id":{"$ref":"#/$defs/id"},"author":{"type":"string","pattern":"\\S"},"text":{"type":"string","pattern":"\\S"}}}}}},"choice_option":{"type":"object","additionalProperties":false,"required":["id","message_id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"message_id":{"$ref":"#/$defs/id"},"text":{"type":"string"},"forwarded":{"$ref":"#/$defs/forwarded"},"effects":{"$ref":"#/$defs/effects"},"consequence_hint":{"type":"string","pattern":"\\S"}}}}};
 const schema61 = {"type":"string","pattern":"^[a-z][a-z0-9_-]*$"};
 const schema62 = {"type":"object","required":["type"],"properties":{"type":{"enum":["message","delete_message","set_message_reaction","choice","poll","advance_time","unlock_chat","unlock_contact","reveal_contact_link","update_variables","branch","goto_episode","end_story","unlock_social_profile","publish_social_post","wait_for_action"]}},"allOf":[{"if":{"properties":{"type":{"const":"message"}}},"then":{"allOf":[{"$ref":"#/$defs/message"},{"if":{"properties":{"media_id":false,"forwarded":false}},"then":{"properties":{"text":true},"required":["text"]}}]}},{"if":{"properties":{"type":{"const":"delete_message"}}},"then":{"$ref":"#/$defs/delete_message"}},{"if":{"properties":{"type":{"const":"set_message_reaction"}}},"then":{"$ref":"#/$defs/set_message_reaction"}},{"if":{"properties":{"type":{"const":"choice"}}},"then":{"$ref":"#/$defs/choice"}},{"if":{"properties":{"type":{"const":"poll"}}},"then":{"$ref":"#/$defs/poll"}},{"if":{"properties":{"type":{"const":"advance_time"}}},"then":{"$ref":"#/$defs/advance_time"}},{"if":{"properties":{"type":{"const":"unlock_chat"}}},"then":{"$ref":"#/$defs/unlock_chat"}},{"if":{"properties":{"type":{"const":"unlock_contact"}}},"then":{"$ref":"#/$defs/unlock_contact"}},{"if":{"properties":{"type":{"const":"reveal_contact_link"}}},"then":{"$ref":"#/$defs/reveal_contact_link"}},{"if":{"properties":{"type":{"const":"update_variables"}}},"then":{"$ref":"#/$defs/update_variables"}},{"if":{"properties":{"type":{"const":"branch"}}},"then":{"$ref":"#/$defs/branch"}},{"if":{"properties":{"type":{"const":"goto_episode"}}},"then":{"$ref":"#/$defs/goto_episode"}},{"if":{"properties":{"type":{"const":"end_story"}}},"then":{"$ref":"#/$defs/end_story"}},{"if":{"properties":{"type":{"const":"unlock_social_profile"}}},"then":{"$ref":"#/$defs/unlock_social_profile"}},{"if":{"properties":{"type":{"const":"publish_social_post"}}},"then":{"$ref":"#/$defs/publish_social_post"}},{"if":{"properties":{"type":{"const":"wait_for_action"}}},"then":{"$ref":"#/$defs/wait_for_action"}}]};
 const schema63 = {"type":"object","additionalProperties":false,"required":["id","type","message_id","chat_id","sender_id"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"message"},"message_id":{"$ref":"#/$defs/id"},"chat_id":{"$ref":"#/$defs/id"},"sender_id":{"$ref":"#/$defs/id"},"text":{"type":"string","pattern":"\\S"},"media_id":{"$ref":"#/$defs/id"},"forwarded":{"$ref":"#/$defs/forwarded"},"condition":{"$ref":"#/$defs/variable_condition"},"delay_ms":{"type":"integer","minimum":0},"advance_minutes":{"$ref":"#/$defs/advance_minutes"}}};
@@ -4564,7 +4564,7 @@ return errors === 0;
 validate64.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
 const schema124 = {"type":"object","additionalProperties":false,"required":["id","type","condition","then_episode_id","else_episode_id"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"branch"},"condition":{"$ref":"#/$defs/branch_condition"},"then_episode_id":{"$ref":"#/$defs/id"},"else_episode_id":{"$ref":"#/$defs/id"}}};
-const schema126 = {"type":"object","if":{"properties":{"type":true},"required":["type"]},"then":{"additionalProperties":false,"required":["app_id","post_id"],"properties":{"type":{"enum":["local_comment_selected","local_story_completed"]},"app_id":{"$ref":"#/$defs/id"},"post_id":{"$ref":"#/$defs/id"},"node_id":{"$ref":"#/$defs/id"},"option_id":{"$ref":"#/$defs/id"}},"allOf":[{"if":{"properties":{"type":{"const":"local_comment_selected"}}},"then":{"properties":{"option_id":true},"required":["option_id"]}},{"if":{"properties":{"type":{"const":"local_story_completed"}}},"then":{"properties":{"node_id":false,"option_id":false}}}]},"else":{"$ref":"#/$defs/variable_condition"}};
+const schema126 = {"type":"object","if":{"properties":{"type":true},"required":["type"]},"then":{"additionalProperties":false,"required":["app_id","post_id"],"properties":{"type":{"enum":["local_comment_selected","local_story_completed","local_poll_selected","local_poll_winner"]},"app_id":{"$ref":"#/$defs/id"},"post_id":{"$ref":"#/$defs/id"},"node_id":{"$ref":"#/$defs/id"},"option_id":{"$ref":"#/$defs/id"}},"allOf":[{"if":{"properties":{"type":{"const":"local_comment_selected"}}},"then":{"properties":{"option_id":true},"required":["option_id"]}},{"if":{"properties":{"type":{"enum":["local_poll_selected","local_poll_winner"]}}},"then":{"properties":{"node_id":false,"option_id":true},"required":["option_id"]}},{"if":{"properties":{"type":{"const":"local_story_completed"}}},"then":{"properties":{"node_id":false,"option_id":false}}}]},"else":{"$ref":"#/$defs/variable_condition"}};
 
 function validate68(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -4674,7 +4674,8 @@ let valid4 = true;
 const _errs11 = errors;
 if(data && typeof data == "object" && !Array.isArray(data)){
 if(data.type !== undefined && func0.call(data, "type")){
-if("local_story_completed" !== data.type){
+let data1 = data.type;
+if(!((data1 === "local_poll_selected") || (data1 === "local_poll_winner"))){
 const err3 = {};
 if(vErrors === null){
 vErrors = [err3];
@@ -4699,22 +4700,15 @@ vErrors = null;
 if(_valid2){
 const _errs13 = errors;
 if(data && typeof data == "object" && !Array.isArray(data)){
+let missing2;
+if(((data.option_id === undefined) || (!(func0.call(data, "option_id")))) && (missing2 = "option_id")){
+validate68.errors = [{instancePath,schemaPath:"#/then/allOf/1/then/required",keyword:"required",params:{missingProperty: missing2},message:"must have required property '"+missing2+"'"}];
+return false;
+}
+else {
 if(data.node_id !== undefined && func0.call(data, "node_id")){
-var valid6 = false;
 validate68.errors = [{instancePath:instancePath+"/node_id",schemaPath:"#/then/allOf/1/then/properties/node_id/false schema",keyword:"false schema",params:{},message:"boolean schema is false"}];
 return false;
-}
-else {
-var valid6 = true;
-}
-if(valid6){
-if(data.option_id !== undefined && func0.call(data, "option_id")){
-var valid6 = false;
-validate68.errors = [{instancePath:instancePath+"/option_id",schemaPath:"#/then/allOf/1/then/properties/option_id/false schema",keyword:"false schema",params:{},message:"boolean schema is false"}];
-return false;
-}
-else {
-var valid6 = true;
 }
 }
 }
@@ -4750,17 +4744,100 @@ props0 = props0 || {};
 Object.assign(props0, props1);
 }
 }
+const _errs14 = errors;
+const _errs15 = errors;
+let valid7 = true;
+const _errs16 = errors;
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.type !== undefined && func0.call(data, "type")){
+if("local_story_completed" !== data.type){
+const err5 = {};
+if(vErrors === null){
+vErrors = [err5];
+}
+else {
+vErrors.push(err5);
+}
+errors++;
+}
+}
+}
+var _valid3 = _errs16 === errors;
+errors = _errs15;
+if(vErrors !== null){
+if(_errs15){
+vErrors.length = _errs15;
+}
+else {
+vErrors = null;
+}
+}
+if(_valid3){
+const _errs18 = errors;
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.node_id !== undefined && func0.call(data, "node_id")){
+var valid9 = false;
+validate68.errors = [{instancePath:instancePath+"/node_id",schemaPath:"#/then/allOf/2/then/properties/node_id/false schema",keyword:"false schema",params:{},message:"boolean schema is false"}];
+return false;
+}
+else {
+var valid9 = true;
+}
+if(valid9){
+if(data.option_id !== undefined && func0.call(data, "option_id")){
+var valid9 = false;
+validate68.errors = [{instancePath:instancePath+"/option_id",schemaPath:"#/then/allOf/2/then/properties/option_id/false schema",keyword:"false schema",params:{},message:"boolean schema is false"}];
+return false;
+}
+else {
+var valid9 = true;
+}
+}
+}
+var _valid3 = _errs18 === errors;
+valid7 = _valid3;
+if(valid7){
+var props2 = {};
+props2.node_id = true;
+props2.option_id = true;
+props2.type = true;
+}
+}
+if(!valid7){
+const err6 = {instancePath,schemaPath:"#/then/allOf/2/if",keyword:"if",params:{failingKeyword: "then"},message:"must match \"then\" schema"};
+if(vErrors === null){
+vErrors = [err6];
+}
+else {
+vErrors.push(err6);
+}
+errors++;
+validate68.errors = vErrors;
+return false;
+}
+var valid1 = _errs14 === errors;
+if(valid1){
+if(props0 !== true && props2 !== undefined){
+if(props2 === true){
+props0 = true;
+}
+else {
+props0 = props0 || {};
+Object.assign(props0, props2);
+}
+}
+}
 }
 }
 if(errors === _errs3){
 if(data && typeof data == "object" && !Array.isArray(data)){
-let missing2;
-if((((data.app_id === undefined) || (!(func0.call(data, "app_id")))) && (missing2 = "app_id")) || (((data.post_id === undefined) || (!(func0.call(data, "post_id")))) && (missing2 = "post_id"))){
-validate68.errors = [{instancePath,schemaPath:"#/then/required",keyword:"required",params:{missingProperty: missing2},message:"must have required property '"+missing2+"'"}];
+let missing3;
+if((((data.app_id === undefined) || (!(func0.call(data, "app_id")))) && (missing3 = "app_id")) || (((data.post_id === undefined) || (!(func0.call(data, "post_id")))) && (missing3 = "post_id"))){
+validate68.errors = [{instancePath,schemaPath:"#/then/required",keyword:"required",params:{missingProperty: missing3},message:"must have required property '"+missing3+"'"}];
 return false;
 }
 else {
-const _errs14 = errors;
+const _errs19 = errors;
 for(const key0 of Object.keys(data)){
 if(!(((((key0 === "type") || (key0 === "app_id")) || (key0 === "post_id")) || (key0 === "node_id")) || (key0 === "option_id"))){
 validate68.errors = [{instancePath,schemaPath:"#/then/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"}];
@@ -4768,27 +4845,27 @@ return false;
 break;
 }
 }
-if(_errs14 === errors){
+if(_errs19 === errors){
 if(data.type !== undefined && func0.call(data, "type")){
-let data4 = data.type;
-const _errs15 = errors;
-if(!((data4 === "local_comment_selected") || (data4 === "local_story_completed"))){
+let data6 = data.type;
+const _errs20 = errors;
+if(!((((data6 === "local_comment_selected") || (data6 === "local_story_completed")) || (data6 === "local_poll_selected")) || (data6 === "local_poll_winner"))){
 validate68.errors = [{instancePath:instancePath+"/type",schemaPath:"#/then/properties/type/enum",keyword:"enum",params:{allowedValues: schema126.then.properties.type.enum},message:"must be equal to one of the allowed values"}];
 return false;
 }
-var valid7 = _errs15 === errors;
+var valid10 = _errs20 === errors;
 }
 else {
-var valid7 = true;
+var valid10 = true;
 }
-if(valid7){
+if(valid10){
 if(data.app_id !== undefined && func0.call(data, "app_id")){
-let data5 = data.app_id;
-const _errs16 = errors;
-const _errs17 = errors;
-if(errors === _errs17){
-if(typeof data5 === "string"){
-if(!pattern4.test(data5)){
+let data7 = data.app_id;
+const _errs21 = errors;
+const _errs22 = errors;
+if(errors === _errs22){
+if(typeof data7 === "string"){
+if(!pattern4.test(data7)){
 validate68.errors = [{instancePath:instancePath+"/app_id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9_-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9_-]*$"+"\""}];
 return false;
 }
@@ -4798,19 +4875,19 @@ validate68.errors = [{instancePath:instancePath+"/app_id",schemaPath:"#/$defs/id
 return false;
 }
 }
-var valid7 = _errs16 === errors;
+var valid10 = _errs21 === errors;
 }
 else {
-var valid7 = true;
+var valid10 = true;
 }
-if(valid7){
+if(valid10){
 if(data.post_id !== undefined && func0.call(data, "post_id")){
-let data6 = data.post_id;
-const _errs19 = errors;
-const _errs20 = errors;
-if(errors === _errs20){
-if(typeof data6 === "string"){
-if(!pattern4.test(data6)){
+let data8 = data.post_id;
+const _errs24 = errors;
+const _errs25 = errors;
+if(errors === _errs25){
+if(typeof data8 === "string"){
+if(!pattern4.test(data8)){
 validate68.errors = [{instancePath:instancePath+"/post_id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9_-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9_-]*$"+"\""}];
 return false;
 }
@@ -4820,19 +4897,19 @@ validate68.errors = [{instancePath:instancePath+"/post_id",schemaPath:"#/$defs/i
 return false;
 }
 }
-var valid7 = _errs19 === errors;
+var valid10 = _errs24 === errors;
 }
 else {
-var valid7 = true;
+var valid10 = true;
 }
-if(valid7){
+if(valid10){
 if(data.node_id !== undefined && func0.call(data, "node_id")){
-let data7 = data.node_id;
-const _errs22 = errors;
-const _errs23 = errors;
-if(errors === _errs23){
-if(typeof data7 === "string"){
-if(!pattern4.test(data7)){
+let data9 = data.node_id;
+const _errs27 = errors;
+const _errs28 = errors;
+if(errors === _errs28){
+if(typeof data9 === "string"){
+if(!pattern4.test(data9)){
 validate68.errors = [{instancePath:instancePath+"/node_id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9_-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9_-]*$"+"\""}];
 return false;
 }
@@ -4842,19 +4919,19 @@ validate68.errors = [{instancePath:instancePath+"/node_id",schemaPath:"#/$defs/i
 return false;
 }
 }
-var valid7 = _errs22 === errors;
+var valid10 = _errs27 === errors;
 }
 else {
-var valid7 = true;
+var valid10 = true;
 }
-if(valid7){
+if(valid10){
 if(data.option_id !== undefined && func0.call(data, "option_id")){
-let data8 = data.option_id;
-const _errs25 = errors;
-const _errs26 = errors;
-if(errors === _errs26){
-if(typeof data8 === "string"){
-if(!pattern4.test(data8)){
+let data10 = data.option_id;
+const _errs30 = errors;
+const _errs31 = errors;
+if(errors === _errs31){
+if(typeof data10 === "string"){
+if(!pattern4.test(data10)){
 validate68.errors = [{instancePath:instancePath+"/option_id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9_-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9_-]*$"+"\""}];
 return false;
 }
@@ -4864,10 +4941,10 @@ validate68.errors = [{instancePath:instancePath+"/option_id",schemaPath:"#/$defs
 return false;
 }
 }
-var valid7 = _errs25 === errors;
+var valid10 = _errs30 === errors;
 }
 else {
-var valid7 = true;
+var valid10 = true;
 }
 }
 }
@@ -4880,39 +4957,39 @@ var valid7 = true;
 var _valid0 = _errs3 === errors;
 valid0 = _valid0;
 if(valid0){
-var props2 = true;
+var props3 = true;
 }
 ifClause0 = "then";
 }
 else {
-const _errs28 = errors;
+const _errs33 = errors;
 if(!(validate36(data, {instancePath,parentData,parentDataProperty,rootData,dynamicAnchors}))){
 vErrors = vErrors === null ? validate36.errors : vErrors.concat(validate36.errors);
 errors = vErrors.length;
 }
-var _valid0 = _errs28 === errors;
+var _valid0 = _errs33 === errors;
 valid0 = _valid0;
 if(valid0){
-if(props2 !== true){
-props2 = true;
+if(props3 !== true){
+props3 = true;
 }
 }
 ifClause0 = "else";
 }
 if(!valid0){
-const err5 = {instancePath,schemaPath:"#/if",keyword:"if",params:{failingKeyword: ifClause0},message:"must match \""+ifClause0+"\" schema"};
+const err7 = {instancePath,schemaPath:"#/if",keyword:"if",params:{failingKeyword: ifClause0},message:"must match \""+ifClause0+"\" schema"};
 if(vErrors === null){
-vErrors = [err5];
+vErrors = [err7];
 }
 else {
-vErrors.push(err5);
+vErrors.push(err7);
 }
 errors++;
 validate68.errors = vErrors;
 return false;
 }
 validate68.errors = vErrors;
-evaluated0.props = props2;
+evaluated0.props = props3;
 return errors === 0;
 }
 validate68.evaluated = {"dynamicProps":true,"dynamicItems":false};
@@ -7553,7 +7630,7 @@ return errors === 0;
 validate83.evaluated = {"items":true,"dynamicProps":false,"dynamicItems":false};
 
 export const validateSocial = validate86;
-const schema161 = {"$schema":"https://json-schema.org/draft/2020-12/schema","title":"PhoneSim social registry v1","type":"object","additionalProperties":false,"required":["apps","profiles","posts"],"properties":{"apps":{"type":"array","maxItems":2,"items":{"$ref":"#/$defs/app"}},"profiles":{"type":"array","items":{"$ref":"#/$defs/profile"}},"posts":{"type":"array","items":{"$ref":"#/$defs/post"}}},"$defs":{"id":{"type":"string","pattern":"^[a-z][a-z0-9_-]*$"},"text":{"type":"string","pattern":"\\S"},"app":{"type":"object","additionalProperties":false,"required":["id","display_name"],"properties":{"id":{"$ref":"#/$defs/id"},"display_name":{"$ref":"#/$defs/text"}}},"profile":{"type":"object","additionalProperties":false,"required":["id","app_id","handle","display_name","initially_available"],"properties":{"id":{"$ref":"#/$defs/id"},"app_id":{"$ref":"#/$defs/id"},"handle":{"$ref":"#/$defs/text"},"display_name":{"$ref":"#/$defs/text"},"description":{"$ref":"#/$defs/text"},"character_id":{"$ref":"#/$defs/id"},"avatar_path":{"type":"string","pattern":"^[^/:\\\\?#%\\u0000-\\u001f\\u007f]+(?:/[^/:\\\\?#%\\u0000-\\u001f\\u007f]+)*$(?![\\s\\S])"},"initially_available":{"type":"boolean"}}},"comment":{"type":"object","additionalProperties":false,"required":["id","profile_id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"}}},"comment_option":{"type":"object","additionalProperties":false,"required":["id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"},"next_node_id":{"$ref":"#/$defs/id"}}},"comment_story_node":{"type":"object","additionalProperties":false,"required":["id","replies"],"properties":{"id":{"$ref":"#/$defs/id"},"replies":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/comment"}},"options":{"type":"array","items":{"$ref":"#/$defs/comment_option"}}}},"comment_story":{"type":"object","additionalProperties":false,"required":["nodes"],"properties":{"nodes":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/comment_story_node"}}}},"post":{"type":"object","additionalProperties":false,"required":["id","profile_id","media_ids","initially_published"],"properties":{"id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"},"media_ids":{"type":"array","items":{"$ref":"#/$defs/id"}},"initially_published":{"type":"boolean"},"comments":{"type":"array","items":{"$ref":"#/$defs/comment"}},"comment_options":{"type":"array","items":{"$ref":"#/$defs/comment_option"}},"comment_story":{"$ref":"#/$defs/comment_story"}},"if":{"properties":{"media_ids":{"type":"array","maxItems":0}}},"then":{"properties":{"text":true},"required":["text"]}}}};
+const schema161 = {"$schema":"https://json-schema.org/draft/2020-12/schema","title":"PhoneSim social registry v1","type":"object","additionalProperties":false,"required":["apps","profiles","posts"],"properties":{"apps":{"type":"array","maxItems":2,"items":{"$ref":"#/$defs/app"}},"profiles":{"type":"array","items":{"$ref":"#/$defs/profile"}},"posts":{"type":"array","items":{"$ref":"#/$defs/post"}}},"$defs":{"id":{"type":"string","pattern":"^[a-z][a-z0-9_-]*$"},"text":{"type":"string","pattern":"\\S"},"app":{"type":"object","additionalProperties":false,"required":["id","display_name"],"properties":{"id":{"$ref":"#/$defs/id"},"display_name":{"$ref":"#/$defs/text"}}},"profile":{"type":"object","additionalProperties":false,"required":["id","app_id","handle","display_name","initially_available"],"properties":{"id":{"$ref":"#/$defs/id"},"app_id":{"$ref":"#/$defs/id"},"handle":{"$ref":"#/$defs/text"},"display_name":{"$ref":"#/$defs/text"},"description":{"$ref":"#/$defs/text"},"character_id":{"$ref":"#/$defs/id"},"avatar_path":{"type":"string","pattern":"^[^/:\\\\?#%\\u0000-\\u001f\\u007f]+(?:/[^/:\\\\?#%\\u0000-\\u001f\\u007f]+)*$(?![\\s\\S])"},"initially_available":{"type":"boolean"}}},"comment":{"type":"object","additionalProperties":false,"required":["id","profile_id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"}}},"comment_option":{"type":"object","additionalProperties":false,"required":["id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"},"next_node_id":{"$ref":"#/$defs/id"}}},"comment_story_node":{"type":"object","additionalProperties":false,"required":["id","replies"],"properties":{"id":{"$ref":"#/$defs/id"},"replies":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/comment"}},"options":{"type":"array","items":{"$ref":"#/$defs/comment_option"}}}},"comment_story":{"type":"object","additionalProperties":false,"required":["nodes"],"properties":{"nodes":{"type":"array","minItems":1,"items":{"$ref":"#/$defs/comment_story_node"}}}},"poll":{"type":"object","additionalProperties":false,"required":["question","options"],"properties":{"question":{"$ref":"#/$defs/text"},"options":{"type":"array","minItems":2,"items":{"type":"object","additionalProperties":false,"required":["id","text","npc_votes"],"properties":{"id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"},"npc_votes":{"type":"integer","minimum":0,"maximum":9007199254740990}}}}}},"post":{"type":"object","additionalProperties":false,"required":["id","profile_id","media_ids","initially_published"],"properties":{"id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"},"media_ids":{"type":"array","items":{"$ref":"#/$defs/id"}},"initially_published":{"type":"boolean"},"comments":{"type":"array","items":{"$ref":"#/$defs/comment"}},"comment_options":{"type":"array","items":{"$ref":"#/$defs/comment_option"}},"comment_story":{"$ref":"#/$defs/comment_story"},"poll":{"$ref":"#/$defs/poll"}},"if":{"properties":{"media_ids":{"type":"array","maxItems":0},"poll":false}},"then":{"properties":{"text":true},"required":["text"]}}}};
 const schema162 = {"type":"object","additionalProperties":false,"required":["id","display_name"],"properties":{"id":{"$ref":"#/$defs/id"},"display_name":{"$ref":"#/$defs/text"}}};
 const schema163 = {"type":"string","pattern":"^[a-z][a-z0-9_-]*$"};
 const schema164 = {"type":"string","pattern":"\\S"};
@@ -7855,7 +7932,7 @@ return errors === 0;
 }
 validate89.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema172 = {"type":"object","additionalProperties":false,"required":["id","profile_id","media_ids","initially_published"],"properties":{"id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"},"media_ids":{"type":"array","items":{"$ref":"#/$defs/id"}},"initially_published":{"type":"boolean"},"comments":{"type":"array","items":{"$ref":"#/$defs/comment"}},"comment_options":{"type":"array","items":{"$ref":"#/$defs/comment_option"}},"comment_story":{"$ref":"#/$defs/comment_story"}},"if":{"properties":{"media_ids":{"type":"array","maxItems":0}}},"then":{"properties":{"text":true},"required":["text"]}};
+const schema172 = {"type":"object","additionalProperties":false,"required":["id","profile_id","media_ids","initially_published"],"properties":{"id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"},"media_ids":{"type":"array","items":{"$ref":"#/$defs/id"}},"initially_published":{"type":"boolean"},"comments":{"type":"array","items":{"$ref":"#/$defs/comment"}},"comment_options":{"type":"array","items":{"$ref":"#/$defs/comment_option"}},"comment_story":{"$ref":"#/$defs/comment_story"},"poll":{"$ref":"#/$defs/poll"}},"if":{"properties":{"media_ids":{"type":"array","maxItems":0},"poll":false}},"then":{"properties":{"text":true},"required":["text"]}};
 const schema177 = {"type":"object","additionalProperties":false,"required":["id","profile_id","text"],"properties":{"id":{"$ref":"#/$defs/id"},"profile_id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"}}};
 
 function validate92(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
@@ -8278,6 +8355,200 @@ return errors === 0;
 }
 validate96.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
+const schema188 = {"type":"object","additionalProperties":false,"required":["question","options"],"properties":{"question":{"$ref":"#/$defs/text"},"options":{"type":"array","minItems":2,"items":{"type":"object","additionalProperties":false,"required":["id","text","npc_votes"],"properties":{"id":{"$ref":"#/$defs/id"},"text":{"$ref":"#/$defs/text"},"npc_votes":{"type":"integer","minimum":0,"maximum":9007199254740990}}}}}};
+
+function validate102(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
+let vErrors = null;
+let errors = 0;
+const evaluated0 = validate102.evaluated;
+if(evaluated0.dynamicProps){
+evaluated0.props = undefined;
+}
+if(evaluated0.dynamicItems){
+evaluated0.items = undefined;
+}
+if(errors === 0){
+if(data && typeof data == "object" && !Array.isArray(data)){
+let missing0;
+if((((data.question === undefined) || (!(func0.call(data, "question")))) && (missing0 = "question")) || (((data.options === undefined) || (!(func0.call(data, "options")))) && (missing0 = "options"))){
+validate102.errors = [{instancePath,schemaPath:"#/required",keyword:"required",params:{missingProperty: missing0},message:"must have required property '"+missing0+"'"}];
+return false;
+}
+else {
+const _errs1 = errors;
+for(const key0 of Object.keys(data)){
+if(!((key0 === "question") || (key0 === "options"))){
+validate102.errors = [{instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"}];
+return false;
+break;
+}
+}
+if(_errs1 === errors){
+if(data.question !== undefined && func0.call(data, "question")){
+let data0 = data.question;
+const _errs2 = errors;
+const _errs3 = errors;
+if(errors === _errs3){
+if(typeof data0 === "string"){
+if(!pattern11.test(data0)){
+validate102.errors = [{instancePath:instancePath+"/question",schemaPath:"#/$defs/text/pattern",keyword:"pattern",params:{pattern: "\\S"},message:"must match pattern \""+"\\S"+"\""}];
+return false;
+}
+}
+else {
+validate102.errors = [{instancePath:instancePath+"/question",schemaPath:"#/$defs/text/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+}
+var valid0 = _errs2 === errors;
+}
+else {
+var valid0 = true;
+}
+if(valid0){
+if(data.options !== undefined && func0.call(data, "options")){
+let data1 = data.options;
+const _errs5 = errors;
+if(errors === _errs5){
+if(Array.isArray(data1)){
+if(data1.length < 2){
+validate102.errors = [{instancePath:instancePath+"/options",schemaPath:"#/properties/options/minItems",keyword:"minItems",params:{limit: 2},message:"must NOT have fewer than 2 items"}];
+return false;
+}
+else {
+var valid2 = true;
+const len0 = data1.length;
+for(let i0=0; i0<len0; i0++){
+let data2 = data1[i0];
+const _errs7 = errors;
+if(errors === _errs7){
+if(data2 && typeof data2 == "object" && !Array.isArray(data2)){
+let missing1;
+if(((((data2.id === undefined) || (!(func0.call(data2, "id")))) && (missing1 = "id")) || (((data2.text === undefined) || (!(func0.call(data2, "text")))) && (missing1 = "text"))) || (((data2.npc_votes === undefined) || (!(func0.call(data2, "npc_votes")))) && (missing1 = "npc_votes"))){
+validate102.errors = [{instancePath:instancePath+"/options/" + i0,schemaPath:"#/properties/options/items/required",keyword:"required",params:{missingProperty: missing1},message:"must have required property '"+missing1+"'"}];
+return false;
+}
+else {
+const _errs9 = errors;
+for(const key1 of Object.keys(data2)){
+if(!(((key1 === "id") || (key1 === "text")) || (key1 === "npc_votes"))){
+validate102.errors = [{instancePath:instancePath+"/options/" + i0,schemaPath:"#/properties/options/items/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key1},message:"must NOT have additional properties"}];
+return false;
+break;
+}
+}
+if(_errs9 === errors){
+if(data2.id !== undefined && func0.call(data2, "id")){
+let data3 = data2.id;
+const _errs10 = errors;
+const _errs11 = errors;
+if(errors === _errs11){
+if(typeof data3 === "string"){
+if(!pattern4.test(data3)){
+validate102.errors = [{instancePath:instancePath+"/options/" + i0+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9_-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9_-]*$"+"\""}];
+return false;
+}
+}
+else {
+validate102.errors = [{instancePath:instancePath+"/options/" + i0+"/id",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+}
+var valid3 = _errs10 === errors;
+}
+else {
+var valid3 = true;
+}
+if(valid3){
+if(data2.text !== undefined && func0.call(data2, "text")){
+let data4 = data2.text;
+const _errs13 = errors;
+const _errs14 = errors;
+if(errors === _errs14){
+if(typeof data4 === "string"){
+if(!pattern11.test(data4)){
+validate102.errors = [{instancePath:instancePath+"/options/" + i0+"/text",schemaPath:"#/$defs/text/pattern",keyword:"pattern",params:{pattern: "\\S"},message:"must match pattern \""+"\\S"+"\""}];
+return false;
+}
+}
+else {
+validate102.errors = [{instancePath:instancePath+"/options/" + i0+"/text",schemaPath:"#/$defs/text/type",keyword:"type",params:{type: "string"},message:"must be string"}];
+return false;
+}
+}
+var valid3 = _errs13 === errors;
+}
+else {
+var valid3 = true;
+}
+if(valid3){
+if(data2.npc_votes !== undefined && func0.call(data2, "npc_votes")){
+let data5 = data2.npc_votes;
+const _errs16 = errors;
+if(!(((typeof data5 == "number") && (!(data5 % 1) && !isNaN(data5))) && (isFinite(data5)))){
+validate102.errors = [{instancePath:instancePath+"/options/" + i0+"/npc_votes",schemaPath:"#/properties/options/items/properties/npc_votes/type",keyword:"type",params:{type: "integer"},message:"must be integer"}];
+return false;
+}
+if(errors === _errs16){
+if((typeof data5 == "number") && (isFinite(data5))){
+if(data5 > 9007199254740990 || isNaN(data5)){
+validate102.errors = [{instancePath:instancePath+"/options/" + i0+"/npc_votes",schemaPath:"#/properties/options/items/properties/npc_votes/maximum",keyword:"maximum",params:{comparison: "<=", limit: 9007199254740990},message:"must be <= 9007199254740990"}];
+return false;
+}
+else {
+if(data5 < 0 || isNaN(data5)){
+validate102.errors = [{instancePath:instancePath+"/options/" + i0+"/npc_votes",schemaPath:"#/properties/options/items/properties/npc_votes/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"}];
+return false;
+}
+}
+}
+}
+var valid3 = _errs16 === errors;
+}
+else {
+var valid3 = true;
+}
+}
+}
+}
+}
+}
+else {
+validate102.errors = [{instancePath:instancePath+"/options/" + i0,schemaPath:"#/properties/options/items/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+var valid2 = _errs7 === errors;
+if(!valid2){
+break;
+}
+}
+}
+}
+else {
+validate102.errors = [{instancePath:instancePath+"/options",schemaPath:"#/properties/options/type",keyword:"type",params:{type: "array"},message:"must be array"}];
+return false;
+}
+}
+var valid0 = _errs5 === errors;
+}
+else {
+var valid0 = true;
+}
+}
+}
+}
+}
+else {
+validate102.errors = [{instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"}];
+return false;
+}
+}
+validate102.errors = vErrors;
+return errors === 0;
+}
+validate102.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
+
 
 function validate91(data, {instancePath="", parentData, parentDataProperty, rootData=data, dynamicAnchors={}}={}){
 let vErrors = null;
@@ -8320,6 +8591,26 @@ vErrors.push(err1);
 errors++;
 }
 }
+var valid1 = _errs3 === errors;
+}
+else {
+var valid1 = true;
+}
+if(valid1){
+if(data.poll !== undefined && func0.call(data, "poll")){
+var valid1 = false;
+const err2 = {};
+if(vErrors === null){
+vErrors = [err2];
+}
+else {
+vErrors.push(err2);
+}
+errors++;
+}
+else {
+var valid1 = true;
+}
 }
 }
 var _valid0 = _errs2 === errors;
@@ -8347,15 +8638,16 @@ if(valid0){
 var props0 = {};
 props0.text = true;
 props0.media_ids = true;
+props0.poll = true;
 }
 }
 if(!valid0){
-const err2 = {instancePath,schemaPath:"#/if",keyword:"if",params:{failingKeyword: "then"},message:"must match \"then\" schema"};
+const err3 = {instancePath,schemaPath:"#/if",keyword:"if",params:{failingKeyword: "then"},message:"must match \"then\" schema"};
 if(vErrors === null){
-vErrors = [err2];
+vErrors = [err3];
 }
 else {
-vErrors.push(err2);
+vErrors.push(err3);
 }
 errors++;
 validate91.errors = vErrors;
@@ -8371,7 +8663,7 @@ return false;
 else {
 const _errs6 = errors;
 for(const key0 of Object.keys(data)){
-if(!((((((((key0 === "id") || (key0 === "profile_id")) || (key0 === "text")) || (key0 === "media_ids")) || (key0 === "initially_published")) || (key0 === "comments")) || (key0 === "comment_options")) || (key0 === "comment_story"))){
+if(!(func0.call(schema172.properties, key0))){
 validate91.errors = [{instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"}];
 return false;
 break;
@@ -8379,12 +8671,12 @@ break;
 }
 if(_errs6 === errors){
 if(data.id !== undefined && func0.call(data, "id")){
-let data1 = data.id;
+let data2 = data.id;
 const _errs7 = errors;
 const _errs8 = errors;
 if(errors === _errs8){
-if(typeof data1 === "string"){
-if(!pattern4.test(data1)){
+if(typeof data2 === "string"){
+if(!pattern4.test(data2)){
 validate91.errors = [{instancePath:instancePath+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9_-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9_-]*$"+"\""}];
 return false;
 }
@@ -8401,12 +8693,12 @@ var valid2 = true;
 }
 if(valid2){
 if(data.profile_id !== undefined && func0.call(data, "profile_id")){
-let data2 = data.profile_id;
+let data3 = data.profile_id;
 const _errs10 = errors;
 const _errs11 = errors;
 if(errors === _errs11){
-if(typeof data2 === "string"){
-if(!pattern4.test(data2)){
+if(typeof data3 === "string"){
+if(!pattern4.test(data3)){
 validate91.errors = [{instancePath:instancePath+"/profile_id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9_-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9_-]*$"+"\""}];
 return false;
 }
@@ -8423,12 +8715,12 @@ var valid2 = true;
 }
 if(valid2){
 if(data.text !== undefined && func0.call(data, "text")){
-let data3 = data.text;
+let data4 = data.text;
 const _errs13 = errors;
 const _errs14 = errors;
 if(errors === _errs14){
-if(typeof data3 === "string"){
-if(!pattern11.test(data3)){
+if(typeof data4 === "string"){
+if(!pattern11.test(data4)){
 validate91.errors = [{instancePath:instancePath+"/text",schemaPath:"#/$defs/text/pattern",keyword:"pattern",params:{pattern: "\\S"},message:"must match pattern \""+"\\S"+"\""}];
 return false;
 }
@@ -8445,19 +8737,19 @@ var valid2 = true;
 }
 if(valid2){
 if(data.media_ids !== undefined && func0.call(data, "media_ids")){
-let data4 = data.media_ids;
+let data5 = data.media_ids;
 const _errs16 = errors;
 if(errors === _errs16){
-if(Array.isArray(data4)){
+if(Array.isArray(data5)){
 var valid6 = true;
-const len0 = data4.length;
+const len0 = data5.length;
 for(let i0=0; i0<len0; i0++){
-let data5 = data4[i0];
+let data6 = data5[i0];
 const _errs18 = errors;
 const _errs19 = errors;
 if(errors === _errs19){
-if(typeof data5 === "string"){
-if(!pattern4.test(data5)){
+if(typeof data6 === "string"){
+if(!pattern4.test(data6)){
 validate91.errors = [{instancePath:instancePath+"/media_ids/" + i0,schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[a-z][a-z0-9_-]*$"},message:"must match pattern \""+"^[a-z][a-z0-9_-]*$"+"\""}];
 return false;
 }
@@ -8497,15 +8789,15 @@ var valid2 = true;
 }
 if(valid2){
 if(data.comments !== undefined && func0.call(data, "comments")){
-let data7 = data.comments;
+let data8 = data.comments;
 const _errs23 = errors;
 if(errors === _errs23){
-if(Array.isArray(data7)){
+if(Array.isArray(data8)){
 var valid8 = true;
-const len1 = data7.length;
+const len1 = data8.length;
 for(let i1=0; i1<len1; i1++){
 const _errs25 = errors;
-if(!(validate92(data7[i1], {instancePath:instancePath+"/comments/" + i1,parentData:data7,parentDataProperty:i1,rootData,dynamicAnchors}))){
+if(!(validate92(data8[i1], {instancePath:instancePath+"/comments/" + i1,parentData:data8,parentDataProperty:i1,rootData,dynamicAnchors}))){
 vErrors = vErrors === null ? validate92.errors : vErrors.concat(validate92.errors);
 errors = vErrors.length;
 }
@@ -8527,15 +8819,15 @@ var valid2 = true;
 }
 if(valid2){
 if(data.comment_options !== undefined && func0.call(data, "comment_options")){
-let data9 = data.comment_options;
+let data10 = data.comment_options;
 const _errs26 = errors;
 if(errors === _errs26){
-if(Array.isArray(data9)){
+if(Array.isArray(data10)){
 var valid9 = true;
-const len2 = data9.length;
+const len2 = data10.length;
 for(let i2=0; i2<len2; i2++){
 const _errs28 = errors;
-if(!(validate94(data9[i2], {instancePath:instancePath+"/comment_options/" + i2,parentData:data9,parentDataProperty:i2,rootData,dynamicAnchors}))){
+if(!(validate94(data10[i2], {instancePath:instancePath+"/comment_options/" + i2,parentData:data10,parentDataProperty:i2,rootData,dynamicAnchors}))){
 vErrors = vErrors === null ? validate94.errors : vErrors.concat(validate94.errors);
 errors = vErrors.length;
 }
@@ -8566,6 +8858,19 @@ var valid2 = _errs29 === errors;
 }
 else {
 var valid2 = true;
+}
+if(valid2){
+if(data.poll !== undefined && func0.call(data, "poll")){
+const _errs30 = errors;
+if(!(validate102(data.poll, {instancePath:instancePath+"/poll",parentData:data,parentDataProperty:"poll",rootData,dynamicAnchors}))){
+vErrors = vErrors === null ? validate102.errors : vErrors.concat(validate102.errors);
+errors = vErrors.length;
+}
+var valid2 = _errs30 === errors;
+}
+else {
+var valid2 = true;
+}
 }
 }
 }

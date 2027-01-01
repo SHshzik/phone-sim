@@ -1,6 +1,6 @@
 import type { LocalStoryConditionV1, SocialRegistryV1 } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
-import type { StorySocialStateV1 } from "./story-social.ts";
+import { socialPollResult, type StorySocialStateV1 } from "./story-social.ts";
 import type { StoryStateV1 } from "./story-execution.ts";
 import { resolveCommentStory } from "./social-comment-story.ts";
 
@@ -14,7 +14,7 @@ export type CommentPositions = readonly Readonly<{ postId: string; positions: re
 
 export function tracksLocalChoices(game: ValidatedGamePackageV1) {
   // A validated transfer can only be the last command of its episode.
-  return game.chapters.some(chapter => chapter.episodes.some(({ commands }) => {
+  return !!game.social?.posts.some(post => post.poll) || game.chapters.some(chapter => chapter.episodes.some(({ commands }) => {
     const last = commands[commands.length - 1];
     return last?.type === "branch" && !!last.condition && typeof last.condition === "object" && "type" in last.condition;
   }));
@@ -57,7 +57,7 @@ export type BoundaryIndex = ReturnType<typeof createBoundaryIndex>;
 // rank during replay belongs to a later action or an invalid save (checked at the end).
 export function selectedBy(
   registry: SocialRegistryV1 | undefined,
-  facts: Pick<StorySocialStateV1, "commentPositions" | "submittedComments" | "commentStories">,
+  facts: Pick<StorySocialStateV1, "commentPositions" | "submittedComments" | "commentStories" | "pollVotes">,
   index: BoundaryIndex,
   condition: LocalStoryConditionV1, boundary: StoryBoundary,
 ): boolean | undefined {
@@ -66,6 +66,14 @@ export function selectedBy(
   const post = registry?.posts.find(p => p.id === post_id);
   if (limit === undefined || !post ||
       !registry?.profiles.some(p => p.id === post.profile_id && p.app_id === app_id)) return undefined;
+  if (condition.type === "local_poll_selected" || condition.type === "local_poll_winner") {
+    if (!post.poll?.options.some(option => option.id === condition.option_id)) return undefined;
+    const vote = facts.pollVotes?.find(row => row.postId === post_id);
+    const rank = vote && index.rank(vote.boundary);
+    if (!vote || rank === undefined || rank > limit) return false;
+    return condition.type === "local_poll_selected" ? vote.optionId === condition.option_id :
+      socialPollResult(post.poll, vote.optionId)?.winnerIds.includes(condition.option_id);
+  }
   if (condition.type === "local_comment_selected") {
     const options = condition.node_id === undefined ? post.comment_options
       : post.comment_story?.nodes.find(node => node.id === condition.node_id)?.options;

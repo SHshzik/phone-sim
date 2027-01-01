@@ -698,6 +698,23 @@ export function setSocialPostLiked(
   return { status: "applied", state: { ...state, social: Object.freeze({ ...state.social, likedPostIds }) } };
 }
 
+export function voteSocialPoll(
+  game: ValidatedGamePackageV1, state: StoryStateV1, appId: string, postId: string, optionId: string,
+): StoryResultV1<PositionRejection | "SOCIAL_POST_UNAVAILABLE" | "UNKNOWN_POLL_OPTION" | "ALREADY_VOTED"> {
+  const position = locatePosition(game, state);
+  if (typeof position === "string") return { status: "rejected", reason: position, state };
+  const entry = findSubscribedPublication(game.social, state.social, appId, postId);
+  if (!entry) return { status: "rejected", reason: "SOCIAL_POST_UNAVAILABLE", state };
+  if (!entry.post.poll?.options.some(option => option.id === optionId)) {
+    return { status: "rejected", reason: "UNKNOWN_POLL_OPTION", state };
+  }
+  const votes = state.social.pollVotes ?? [];
+  if (votes.some(vote => vote.postId === postId)) return { status: "rejected", reason: "ALREADY_VOTED", state };
+  return { status: "applied", state: { ...state, social: Object.freeze({
+    ...state.social, pollVotes: Object.freeze([...votes, Object.freeze({ postId, optionId, boundary: storyBoundary(state) })]),
+  }) } };
+}
+
 export type SocialCommentRejection = PositionRejection | "SOCIAL_POST_UNAVAILABLE" | "UNKNOWN_COMMENT_OPTION" |
   "ALREADY_COMMENTED" | "COMMENT_STORY_TARGET_UNAVAILABLE" | "COMMENT_STORY_NOT_STARTED" |
   "COMMENT_STORY_COMPLETED" | "STALE_COMMENT_STORY_NODE";

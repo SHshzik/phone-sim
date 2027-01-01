@@ -230,6 +230,16 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
           checkReference(mediaIds, mediaId, "Медиа", "UNKNOWN_MEDIA", socialFile, fieldPath);
         }
       });
+      if (post.poll) {
+        const ids = new Map<string, string>();
+        let total = 1;
+        post.poll.options.forEach((option, i) => {
+          recordId(ids, option.id, "ID варианта опроса", socialFile, `${path}/poll/options/${i}/id`);
+          total += option.npc_votes;
+        });
+        if (!Number.isSafeInteger(total)) errors.push(new GamePackageError("INVALID_POLL_VOTER", socialFile,
+          "Сумма голосов опроса с голосом игрока должна быть безопасным целым числом.", `${path}/poll/options`));
+      }
       if (comments) checkSocialComments(comments, `${path}/comments`, id, postApp);
       if (post.comment_options || post.comment_story) checkCommentStory(post, path, postApp);
     });
@@ -332,6 +342,14 @@ export function validateGamePackage(game: GamePackageV1): GamePackageError[] {
           `У публикации «${post_id}» нет локальной истории.`, `${path}/post_id`));
         return;
       }
+      if (condition.type === "local_poll_selected" || condition.type === "local_poll_winner") {
+        if (!post.poll?.options.some(({ id }) => id === condition.option_id)) {
+          errors.push(new GamePackageError("UNKNOWN_POLL_OPTION", file,
+            `У публикации «${post_id}» нет варианта опроса «${condition.option_id}».`, `${path}/option_id`));
+        }
+        return;
+      }
+      if (condition.type !== "local_comment_selected") return;
       const { node_id, option_id } = condition;
       let options = post.comment_options;
       if (node_id !== undefined) {

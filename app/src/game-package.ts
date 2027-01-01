@@ -84,6 +84,7 @@ export type SocialCommentStoryNodeV1 = Readonly<{
   options?: readonly SocialCommentOptionV1[];
 }>;
 export type SocialCommentStoryV1 = Readonly<{ nodes: readonly SocialCommentStoryNodeV1[] }>;
+export type SocialPollV1 = Readonly<{ question: string; options: readonly Readonly<{ id: string; text: string; npc_votes: number }>[] }>;
 export type SocialPostV1 = Readonly<{
   id: string;
   profile_id: string;
@@ -93,6 +94,7 @@ export type SocialPostV1 = Readonly<{
   comments?: readonly SocialCommentV1[];
   comment_options?: readonly SocialCommentOptionV1[];
   comment_story?: SocialCommentStoryV1;
+  poll?: SocialPollV1;
 }>;
 export type SocialRegistryV1 = Readonly<{
   apps: readonly SocialAppV1[];
@@ -188,6 +190,7 @@ export type VariableConditionV1 = { variable_id: string } & (
 export type LocalStoryConditionV1 = { app_id: string; post_id: string } & (
   | { type: "local_comment_selected"; node_id?: string; option_id: string }
   | { type: "local_story_completed" }
+  | { type: "local_poll_selected" | "local_poll_winner"; option_id: string }
 );
 
 export type BranchCommandV1 = {

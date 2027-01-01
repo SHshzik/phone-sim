@@ -1,10 +1,12 @@
 import type { BoundaryIndex, CommentPositions, StoryBoundary } from "./local-impact.ts";
-import type { SocialAppV1, SocialCommandV1, SocialCommentOptionV1, SocialProfileV1, SocialRegistryV1, WaitForActionCommandV1 } from "./game-package.ts";
+import type { SocialAppV1, SocialCommandV1, SocialCommentOptionV1, SocialProfileV1, SocialRegistryV1, SocialPollV1, WaitForActionCommandV1 } from "./game-package.ts";
 import { resolveCommentStory, type CommentStoryChoice, type CommentStoryProgress } from "./social-comment-story.ts";
 
 export type SocialPublicationV1 = Readonly<{ postId: string; publishedAtMinutes: number }>;
 type SubmittedSocialComment = Readonly<{ postId: string; commentOptionId: string }>;
+export type SocialPollVote = Readonly<{ postId: string; optionId: string; boundary: StoryBoundary }>;
 type SocialFacts = Readonly<{
+  pollVotes?: readonly SocialPollVote[];
   commentPositions?: CommentPositions;
   subscribedProfileIds: readonly string[];
   viewedPostIds: readonly string[];
@@ -106,6 +108,10 @@ export function readSocialFacts(actual: unknown, allowLegacy: boolean, boundary?
   }
   const stamped = Object.prototype.hasOwnProperty.call(record, "commentPositions");
   if (stamped && boundary) fields.push("commentPositions");
+  const hasPollVotes = Object.prototype.hasOwnProperty.call(record, "pollVotes");
+  if (hasPollVotes) fields.push("pollVotes");
+  const pollVotes = hasPollVotes ? readPollVotes(record.pollVotes) : undefined;
+  if (hasPollVotes && (!pollVotes || !boundary)) return undefined;
   const likes = readIds("likedPostIds");
   const commentStories = readCommentStories(record, allowLegacy);
   if (Object.prototype.hasOwnProperty.call(record, "commentStories")) fields.push("commentStories");
@@ -120,7 +126,7 @@ export function readSocialFacts(actual: unknown, allowLegacy: boolean, boundary?
     commentedPostIds.add(entry.postId);
     submittedComments.push({ postId: entry.postId, commentOptionId: entry.commentOptionId });
   }
-  const facts = { subscribedProfileIds: subscriptions, viewedPostIds: views, likedPostIds: likes, submittedComments, commentStories };
+  const facts = { subscribedProfileIds: subscriptions, viewedPostIds: views, likedPostIds: likes, submittedComments, commentStories, ...(pollVotes === undefined ? {} : { pollVotes }) };
   if (!boundary) return facts;
   if (!stamped && !allowLegacy) return undefined;
   const commentPositions = stamped ? readPositions(record.commentPositions) : submittedComments.map(({ postId }) => {
@@ -142,6 +148,31 @@ export function readSocialFacts(actual: unknown, allowLegacy: boolean, boundary?
     }
     return [...ids];
   }
+}
+
+function readPollVotes(actual: unknown): readonly SocialPollVote[] | undefined {
+  if (!Array.isArray(actual)) return undefined;
+  const ids = new Set<string>(), votes: SocialPollVote[] = [];
+  for (const vote of actual) {
+    if (!isRecord(vote) || !hasFields(vote, "postId", "optionId", "boundary") ||
+        typeof vote.postId !== "string" || typeof vote.optionId !== "string" || ids.has(vote.postId) ||
+        !isRecord(vote.boundary) || !hasFields(vote.boundary, "episodeId", "commandId", "status")) return;
+    const { episodeId, commandId, status } = vote.boundary;
+    if (typeof episodeId !== "string" || (typeof commandId !== "string" && commandId !== null) ||
+        (status !== "ready" && status !== "episode-completed" && status !== "story-completed") ||
+        (status === "ready") !== (commandId !== null)) return;
+    ids.add(vote.postId);
+    votes.push(Object.freeze({ postId: vote.postId, optionId: vote.optionId, boundary: Object.freeze({ episodeId, commandId, status }) }));
+  }
+  return Object.freeze(votes);
+}
+
+export function socialPollResult(poll: SocialPollV1, optionId: string) {
+  if (!poll.options.some(option => option.id === optionId)) return undefined;
+  const options = poll.options.map(({ id, text, npc_votes }) => ({ id, text, votes: npc_votes + Number(id === optionId) }));
+  const total = options.reduce((sum, option) => sum + option.votes, 0);
+  const max = options.reduce((highest, option) => Math.max(highest, option.votes), 0);
+  return { selectedOptionId: optionId, options, total, winnerIds: options.filter(option => option.votes === max).map(({ id }) => id) };
 }
 
 function readCommentStories(record: Record<string, unknown>, allowLegacy: boolean): readonly CommentStoryProgress[] | undefined {
@@ -250,12 +281,20 @@ export function createSocialDraft(registry: SocialRegistryV1 | undefined, startM
         return !!route && (!boundaries || route.turns.every(({ node }, i) =>
           node.replies.every(reply => boundaries.profileStart(reply.profile_id) <= ranks[i])));
       });
+      const votes = facts.pollVotes ?? [];
+      if (votes.some(({ postId, optionId, boundary }) => {
+        const post = posts.get(postId);
+        const rank = boundaries?.rank(boundary);
+        return !post?.poll || !post.poll.options.some(option => option.id === optionId) || !isAccessible(postId) ||
+          rank === undefined || !boundaries || rank < Math.max(boundaries.postStart(postId), boundaries.profileStart(post.profile_id));
+      })) return false;
       return facts.subscribedProfileIds.every((id) => availableProfileIds.has(id) && apps.has(profiles.get(id)?.app_id ?? "")) &&
         facts.viewedPostIds.every(isAccessible) && facts.likedPostIds.every(isAccessible) &&
         commentsMatch && routes.size === 0;
     },
     snapshot(facts: SocialFacts = emptySocialFacts): StorySocialStateV1 {
       return Object.freeze({
+        ...(facts.pollVotes ? { pollVotes: facts.pollVotes } : {}),
         ...(boundaries ? { commentPositions: facts.commentPositions ?? Object.freeze([]) } : {}),
         subscribedProfileIds: Object.freeze([...facts.subscribedProfileIds]),
         viewedPostIds: Object.freeze([...facts.viewedPostIds]),
@@ -293,6 +332,7 @@ type SocialPostComment = Readonly<{ key: string } & (
   | { kind: "player"; optionId: string; text: string }
 )>;
 type SocialPostDetail = PublishedSocialPost & Readonly<{
+  poll?: Readonly<{ question: string; options: readonly Pick<SocialPollV1["options"][number], "id" | "text">[]; result?: NonNullable<ReturnType<typeof socialPollResult>> }>;
   comments: readonly SocialPostComment[];
   commentOptions: readonly Pick<SocialCommentOptionV1, "id" | "text">[];
   commentStory?: Readonly<{ status: "waiting"; nodeId: string } | { status: "completed" }>;
@@ -424,6 +464,13 @@ export function getAccessibleSocialPost(
   return {
     ...projectPost(post, publication.publishedAtMinutes, state.likedPostIds.includes(postId)),
     comments,
+    ...(post.poll ? { poll: {
+      question: post.poll.question,
+      options: post.poll.options.map(({ id, text }) => ({ id, text })),
+      ...(state.pollVotes?.find(vote => vote.postId === postId) ? {
+        result: socialPollResult(post.poll, state.pollVotes.find(vote => vote.postId === postId)!.optionId),
+      } : {}),
+    } } : {}),
     commentOptions: (options ?? []).map(({ id, text }) => ({ id, text })),
     ...(route ? { commentStory: route.pendingNode
       ? { status: "waiting", nodeId: route.pendingNode.id }

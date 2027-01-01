@@ -74,6 +74,26 @@
         "nodes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/comment_story_node" } }
       }
     },
+    "poll": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["question", "options"],
+      "properties": {
+        "question": { "$ref": "#/$defs/text" },
+        "options": {
+          "type": "array", "minItems": 2,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["id", "text", "npc_votes"],
+            "properties": {
+              "id": { "$ref": "#/$defs/id" },
+              "text": { "$ref": "#/$defs/text" },
+              "npc_votes": { "type": "integer", "minimum": 0, "maximum": 9007199254740990 }
+            }
+          }
+        }
+      }
+    },
     "post": {
       "type": "object",
       "additionalProperties": false,
@@ -89,9 +109,10 @@
         "initially_published": { "type": "boolean" },
         "comments": { "type": "array", "items": { "$ref": "#/$defs/comment" } },
         "comment_options": { "type": "array", "items": { "$ref": "#/$defs/comment_option" } },
-        "comment_story": { "$ref": "#/$defs/comment_story" }
+        "comment_story": { "$ref": "#/$defs/comment_story" },
+        "poll": { "$ref": "#/$defs/poll" }
       },
-      "if": { "properties": { "media_ids": { "type": "array", "maxItems": 0 } } },
+      "if": { "properties": { "media_ids": { "type": "array", "maxItems": 0 }, "poll": false } },
       "then": { "properties": { "text": true }, "required": ["text"] }
     }
   }
