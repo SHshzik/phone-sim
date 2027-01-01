@@ -55,6 +55,7 @@ export function createRollbackHistory(game: ValidatedGamePackageV1, initial: Sto
     // The local comment actions keep the main cursor but can affect future main-story branches.
     const previous = before.social;
     const next = after.social;
+    if ((next.pollVotes?.length ?? 0) > (previous.pollVotes?.length ?? 0)) return true;
     if (next.submittedComments.length > previous.submittedComments.length) {
       const post = posts.get(next.submittedComments[next.submittedComments.length - 1].postId);
       return (post?.comment_options?.length ?? 0) > 1;

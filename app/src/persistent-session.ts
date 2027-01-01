@@ -302,6 +302,7 @@ function createSession(
       !transitioning && playback.confirmSocialPostView(...args),
     setSocialPostLiked: (...args: Parameters<typeof playback.setSocialPostLiked>) =>
       !transitioning && playback.setSocialPostLiked(...args),
+    voteSocialPoll: (...args: Parameters<typeof playback.voteSocialPoll>) => !transitioning && playback.voteSocialPoll(...args),
     submitSocialComment: (...args: Parameters<typeof playback.submitSocialComment>): ReturnType<typeof playback.submitSocialComment> =>
       transitioning ? { status: "rejected", reason: "INVALID_SOCIAL_CONTEXT" } : playback.submitSocialComment(...args),
     continueSocialCommentStory: (...args: Parameters<typeof playback.continueSocialCommentStory>): ReturnType<typeof playback.continueSocialCommentStory> =>

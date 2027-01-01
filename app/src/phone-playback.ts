@@ -9,7 +9,7 @@ import {
   advanceEpisode, confirmSocialPostView, continueSocialCommentStory, getAvailableChats, getChatMessageViews,
   getDeletedMessageOriginal, getMessageConditionResult, getMessageView, getNextStoryCommand, getPendingChoice,
   getPollResults, getStoryControlChatId,
-  inspectActionWait, isValidStoryState, setSocialPostLiked, stepStory, submitSocialComment, subscribeToSocialProfile,
+  inspectActionWait, isValidStoryState, setSocialPostLiked, stepStory, submitSocialComment, subscribeToSocialProfile, voteSocialPoll,
   type SocialCommentRejection, type StoryCursorV1, type StoryMessageV1, type StoryStateV1,
 } from "./story-execution.ts";
 import {
@@ -524,6 +524,12 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
           (context.postId !== undefined && context.postId !== postId)) return false;
       const ticket = capture();
       const result = setSocialPostLiked(game, ticket.state, appId, postId, liked);
+      return result.status === "applied" && commitLocal(ticket, result.state);
+    },
+    voteSocialPoll(action: SocialCommentAction): boolean {
+      if (!hasCommentContext(action)) return false;
+      const ticket = capture();
+      const result = voteSocialPoll(game, ticket.state, action.appId, action.postId, action.optionId);
       return result.status === "applied" && commitLocal(ticket, result.state);
     },
     submitSocialComment(action: SocialCommentAction): SocialCommentSubmission {

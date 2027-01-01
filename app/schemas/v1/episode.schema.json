@@ -351,7 +351,7 @@
         "additionalProperties": false,
         "required": ["app_id", "post_id"],
         "properties": {
-          "type": { "enum": ["local_comment_selected", "local_story_completed"] },
+          "type": { "enum": ["local_comment_selected", "local_story_completed", "local_poll_selected", "local_poll_winner"] },
           "app_id": { "$ref": "#/$defs/id" },
           "post_id": { "$ref": "#/$defs/id" },
           "node_id": { "$ref": "#/$defs/id" },
@@ -361,6 +361,10 @@
           {
             "if": { "properties": { "type": { "const": "local_comment_selected" } } },
             "then": { "properties": { "option_id": true }, "required": ["option_id"] }
+          },
+          {
+            "if": { "properties": { "type": { "enum": ["local_poll_selected", "local_poll_winner"] } } },
+            "then": { "properties": { "node_id": false, "option_id": true }, "required": ["option_id"] }
           },
           {
             "if": { "properties": { "type": { "const": "local_story_completed" } } },
