@@ -356,7 +356,7 @@ function createSession(
       const updated = profile.settings;
       const readingChanged = settings.speed !== updated.speed || settings.autoReplies !== updated.autoReplies;
       if (!readingChanged && settings.blur === updated.blur &&
-          settings.showChoiceConsequences === updated.showChoiceConsequences) return;
+          settings.showChoiceConsequences === updated.showChoiceConsequences && settings.language === updated.language) return;
       settings = updated;
       dirtyProfile = profile;
       startAutosave();

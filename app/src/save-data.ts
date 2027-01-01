@@ -3,6 +3,7 @@ import { mergeStoryMediaReceipts, restoreMediaCollection, type MediaCollectionSt
 import { createInitialStoryState, restoreStoryState, type StoryStateV1 } from "./story-execution.ts";
 
 export type ReadingSettings = {
+  readonly language?: string;
   readonly speed: 0.5 | 1 | 2;
   readonly autoReplies: boolean;
   readonly blur: boolean;
@@ -88,13 +89,18 @@ function readStory(game: ValidatedGamePackageV1, story: unknown): StoryStateV1 {
 function readSettings(settings: unknown): ReadingSettings {
   const fields = ["speed", "autoReplies", "blur"];
   if (isRecord(settings) && Object.prototype.hasOwnProperty.call(settings, "showChoiceConsequences")) fields.push("showChoiceConsequences");
+  if (isRecord(settings) && Object.prototype.hasOwnProperty.call(settings, "language")) fields.push("language");
   if (!isRecord(settings) || !hasFields(settings, fields)) invalid("settings", "Неверные поля настроек.");
-  const { speed, autoReplies, blur, showChoiceConsequences = defaultSettings.showChoiceConsequences } = settings;
+  const { speed, autoReplies, blur, language, showChoiceConsequences = defaultSettings.showChoiceConsequences } = settings;
   if (speed !== 0.5 && speed !== 1 && speed !== 2) invalid("settings.speed", "Недопустимая скорость сообщений.");
   if (typeof autoReplies !== "boolean") invalid("settings.autoReplies", "Ожидается логическое значение.");
   if (typeof blur !== "boolean") invalid("settings.blur", "Ожидается логическое значение.");
   if (typeof showChoiceConsequences !== "boolean") invalid("settings.showChoiceConsequences", "Ожидается логическое значение.");
-  return { speed, autoReplies, blur, showChoiceConsequences };
+  if (fields.includes("language")) {
+    if (typeof language !== "string" || !/^[a-z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/.test(language)) invalid("settings.language", "Недопустимый язык.");
+    try { Intl.getCanonicalLocales(language); } catch { invalid("settings.language", "Недопустимый язык."); }
+  }
+  return { speed, autoReplies, blur, showChoiceConsequences, ...(typeof language === "string" ? { language } : {}) };
 }
 
 const messageIdsByGame = new WeakMap<ValidatedGamePackageV1, ReadonlySet<string>>();

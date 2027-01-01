@@ -77,7 +77,7 @@ export function translatedText(game: GamePackageV1, language: Language, original
 export function localeCoverage(game: GamePackageV1, language: Language) {
   const catalog = authorTextCatalog(game), dictionary = game.translations?.[language] ?? {};
   const missing = [...catalog.keys()].filter(key => language !== baseLanguage(game) &&
-    (!Object.prototype.hasOwnProperty.call(dictionary, key) || !dictionary[key].trim()));
+    (!Object.prototype.hasOwnProperty.call(dictionary, key) || !dictionary[key]?.trim()));
   return { total: catalog.size, translated: catalog.size - missing.length, missing };
 }
 

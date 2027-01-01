@@ -1,3 +1,4 @@
+import { useUILocale, UILocaleProvider, type Translate } from "./ui-locale.tsx";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type PointerEvent } from "react";
 import { isMessageEvent } from "./game-package.ts";
 import type { GameMediaResolver, GameMediaResource } from "./game-media.ts";
@@ -32,20 +33,21 @@ type ImageProps = {
   decodeError: GameMediaResolver["decodeError"];
 };
 
-function mediaLabel(resource: Pick<ImageProps["resource"], "kind">) {
-  return resource.kind === "gif" ? "GIF" : "Изображение";
+function mediaLabel(resource: Pick<ImageProps["resource"], "kind">, t: Translate) {
+  return resource.kind === "gif" ? "GIF" : t("Изображение");
 }
 
 function MediaImage({ resource, blur, decodeError, reveal }: ImageProps & { reveal?: () => void }) {
+  const { t } = useUILocale();
   const [failed, setFailed] = useState(false);
   return (
     <div className="game-media-frame">
       {failed ? <span className="game-media-error" role="alert">{decodeError(resource.id).message}</span> :
-        <><img src={resource.url} alt={mediaLabel(resource)}
+        <><img src={resource.url} alt={mediaLabel(resource, t)}
           className={blur && resource.nsfw ? "game-media-blurred" : undefined}
           draggable={false} onError={() => setFailed(true)} />
           {reveal && <button type="button" className="game-viewer-reveal" onClick={reveal}>
-            <span>Снять размытие</span>
+            <span>{"" + t("Снять размытие") + ""}</span>
           </button>}
         </>}
     </div>
@@ -61,6 +63,7 @@ export function MediaViewer({ close, resource, blur, decodeError, meta, caption,
   formatText?: (text: string) => string;
   close: () => void;
 }) {
+  const { t } = useUILocale();
   const image = meta ? meta.attachment : resource;
   const [revealed, setRevealed] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -75,13 +78,13 @@ export function MediaViewer({ close, resource, blur, decodeError, meta, caption,
   }, []);
 
   return (
-    <dialog className="viewer game-viewer" ref={dialog} aria-label={meta ? "Удалённое сообщение" : "Просмотр медиа"}
+    <dialog className="viewer game-viewer" ref={dialog} aria-label={meta ? t("Удалённое сообщение") : t("Просмотр медиа")}
       onCancel={(event) => {
         event.preventDefault();
         close();
       }}>
       <div className="game-viewer-header">
-        <button type="button" className="game-viewer-close" aria-label="Закрыть" ref={closeButton} onClick={close}>
+        <button type="button" className="game-viewer-close" aria-label={t("Закрыть")} ref={closeButton} onClick={close}>
           <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="2" strokeLinecap="round">
             <path d="m6 6 12 12M18 6 6 18" />
@@ -94,7 +97,7 @@ export function MediaViewer({ close, resource, blur, decodeError, meta, caption,
           setRevealed(true);
         } : undefined} />}
       {(meta || text) && <div className="game-viewer-caption">
-        {meta && <strong>Только для игрока · Герой этого не знает</strong>}
+        {meta && <strong>{"" + t("Только для игрока · Герой этого не знает") + ""}</strong>}
         {text && <p>{text}</p>}
         {meta?.forwarded && <ForwardedMessages block={meta.forwarded} formatText={formatText} />}
       </div>}
@@ -106,6 +109,7 @@ function Gallery({ slots, open, blur, decodeError }: {
   slots: readonly GallerySlot[];
   open: (key: string) => void;
 } & Omit<ImageProps, "resource">) {
+  const { t } = useUILocale();
   const groups = new Map<string | undefined, GallerySlot[]>();
   for (const slot of slots) {
     const group = groups.get(slot.group);
@@ -113,9 +117,9 @@ function Gallery({ slots, open, blur, decodeError }: {
     else groups.set(slot.group, [slot]);
   }
   return (
-    <section className="home game-gallery" aria-label="Коллекция">
-      <p className="game-gallery-progress">Открыто {slots.filter(({ status }) => status === "opened").length} / {slots.length}</p>
-      {slots.length === 0 && <p className="game-gallery-empty">В коллекции пока нет медиа.</p>}
+    <section className="home game-gallery" aria-label={t("Коллекция")}>
+      <p className="game-gallery-progress">{"" + t("Открыто") + " "}{slots.filter(({ status }) => status === "opened").length} / {slots.length}</p>
+      {slots.length === 0 && <p className="game-gallery-empty">{"" + t("В коллекции пока нет медиа.") + ""}</p>}
       {[...groups].map(([group, entries]) => (
         <section key={group ?? ""}>
           {group && <h2>{group}</h2>}
@@ -123,11 +127,11 @@ function Gallery({ slots, open, blur, decodeError }: {
             {entries.map((slot) => (
               <li key={slot.key}>
                 {slot.status === "opened" ? (
-                  <button type="button" className="game-media-button" aria-label={`Открыть: ${mediaLabel(slot.resource)}`}
+                  <button type="button" className="game-media-button" aria-label={t("Открыть: {0}", mediaLabel(slot.resource, t))}
                     onClick={() => open(slot.key)}>
                     <MediaImage resource={slot.resource} blur={blur} decodeError={decodeError} />
                   </button>
-                ) : <div className="game-gallery-lock" role="img" aria-label="Закрытый слот">
+                ) : <div className="game-gallery-lock" role="img" aria-label={t("Закрытый слот")}>
                   <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
                     <rect x="6" y="10" width="12" height="10" rx="2" />
@@ -143,12 +147,17 @@ function Gallery({ slots, open, blur, decodeError }: {
   );
 }
 
-export function GamePhone({ game, session: playback, media, close }: {
+export function GamePhone(props: Parameters<typeof GamePhoneBody>[0]) {
+  useSyncExternalStore(props.session.subscribe, props.session.getRevision);
+  return <UILocaleProvider language={props.session.getSettings().language ?? props.game.manifest.base_language ?? "ru"}><GamePhoneBody {...props}/></UILocaleProvider>;
+}
+function GamePhoneBody({ game, session: playback, media, close }: {
   game: ValidatedGamePackageV1;
   session: PersistentSession;
   media: GameMediaResolver;
   close?: CloseState;
 }) {
+  const { language, t } = useUILocale();
   const { decodeError, resolveCharacterAvatar } = media;
   useSyncExternalStore(playback.subscribe, playback.getRevision);
   const story = playback.getStory();
@@ -204,17 +213,17 @@ export function GamePhone({ game, session: playback, media, close }: {
   const chatRegion = useChatScroll(playback, chat?.id, messages, Boolean(viewer || meta), rollback.resumeToken);
   const time = getStoryTime(story);
   const reason = route.status === "blocked" ? route.reason : rejection;
-  const error = reason === "CHAT_LOCKED" ? "Сюжет остановлен. Нужная переписка ещё недоступна."
-    : reason === "MESSAGE_NOT_DELIVERED" ? "Сюжет остановлен. Нужное сообщение не доставлено в эту переписку."
-    : reason === "MESSAGE_DELETED" ? "Сюжет остановлен. Сообщение уже удалено."
-    : reason === "INVALID_MESSAGE_EVENT" ? "Сюжет остановлен. Недопустимое действие с сообщением."
-    : reason === "ACTION_WAIT_TARGET_UNAVAILABLE" ? "Сюжет остановлен. Цель обязательного действия недоступна."
-    : reason === "INVALID_LOCAL_STORY_CONDITION" || reason === "INVALID_VARIABLE_CONDITION" ? "Сюжет остановлен. Не удалось проверить условие сценария."
-    : reason === "INVALID_STORY_TRANSFER" ? "Сюжет остановлен. Недопустимый переход между эпизодами."
-    : reason === "VARIABLE_OVERFLOW" ? "Сюжет остановлен. Превышен допустимый диапазон значения переменной."
-    : reason === "INVALID_VARIABLE_EFFECT" ? "Сюжет остановлен. Не удалось изменить переменную."
-    : reason === "TIME_OVERFLOW" ? "Сюжет остановлен. Превышен допустимый диапазон сюжетного времени."
-    : reason ? "Сюжет остановлен. Не удалось выполнить сценарный шаг."
+  const error = reason === "CHAT_LOCKED" ? t("Сюжет остановлен. Нужная переписка ещё недоступна.")
+    : reason === "MESSAGE_NOT_DELIVERED" ? t("Сюжет остановлен. Нужное сообщение не доставлено в эту переписку.")
+    : reason === "MESSAGE_DELETED" ? t("Сюжет остановлен. Сообщение уже удалено.")
+    : reason === "INVALID_MESSAGE_EVENT" ? t("Сюжет остановлен. Недопустимое действие с сообщением.")
+    : reason === "ACTION_WAIT_TARGET_UNAVAILABLE" ? t("Сюжет остановлен. Цель обязательного действия недоступна.")
+    : reason === "INVALID_LOCAL_STORY_CONDITION" || reason === "INVALID_VARIABLE_CONDITION" ? t("Сюжет остановлен. Не удалось проверить условие сценария.")
+    : reason === "INVALID_STORY_TRANSFER" ? t("Сюжет остановлен. Недопустимый переход между эпизодами.")
+    : reason === "VARIABLE_OVERFLOW" ? t("Сюжет остановлен. Превышен допустимый диапазон значения переменной.")
+    : reason === "INVALID_VARIABLE_EFFECT" ? t("Сюжет остановлен. Не удалось изменить переменную.")
+    : reason === "TIME_OVERFLOW" ? t("Сюжет остановлен. Превышен допустимый диапазон сюжетного времени.")
+    : reason ? t("Сюжет остановлен. Не удалось выполнить сценарный шаг.")
     : null;
 
   useLayoutEffect(() => () => { playback.activate({ screen: "blocked" }); }, [playback]);
@@ -302,13 +311,13 @@ export function GamePhone({ game, session: playback, media, close }: {
 
   const rollbackControlsBlocked = !chatContextToken || saveBusy || Boolean(viewer || meta || close);
   const rollbackPause = rollback.paused && (
-    <footer className="game-rollback-pause" aria-label="Пауза после отката">
-      <span role="status">{rollback.canResume ? "История на паузе после отката." : "Для продолжения откройте нужную переписку."}</span>
+    <footer className="game-rollback-pause" aria-label={t("Пауза после отката")}>
+      <span role="status">{rollback.canResume ? t("История на паузе после отката.") : t("Для продолжения откройте нужную переписку.")}</span>
       <button type="button" disabled={!rollback.canResume || !rollback.resumeToken || saveBusy || Boolean(viewer || meta || close)}
-        aria-label="Продолжить историю после отката" onClick={() => {
+        aria-label={t("Продолжить историю после отката")} onClick={() => {
           clearGesture();
           if (rollback.resumeToken) playback.resumeRollback(rollback.resumeToken);
-        }}>Продолжить</button>
+        }}>{"" + t("Продолжить") + ""}</button>
     </footer>
   );
 
@@ -323,12 +332,12 @@ export function GamePhone({ game, session: playback, media, close }: {
           delete event.currentTarget.dataset.pointerFocus;
         }
       }}>
-      <div className="game-clock"><time>{time.hhmm}</time><span>День {time.day}</span></div>
+      <div className="game-clock"><time>{time.hhmm}</time><span>{"" + t("День") + " "}{time.day}</span></div>
       <div className="game-app">
         {screen.screen !== "home" && (
           <header className={chat ? "game-chat-header" : undefined}>
             {chat && (
-              <button type="button" className="game-chat-back" aria-label="К списку переписок"
+              <button type="button" className="game-chat-back" aria-label={t("К списку переписок")}
                 onClick={() => navigate({ screen: "messenger" })}>
                 <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -338,29 +347,29 @@ export function GamePhone({ game, session: playback, media, close }: {
             )}
             <h1 className={chat ? "game-avatar-label" : undefined}>
               {chat && <Avatar image={chatAvatar(chat)} />}
-              {chat ? <span className="game-chat-title">{formatText(chat.title)}</span> : (socialApp ? formatText(socialApp.display_name) : undefined) ?? (screen.screen === "settings" ? "Настройки"
-                : screen.screen === "messenger" ? "Сообщения"
-                : screen.screen === "contacts" ? "Контакты"
-                : screen.screen === "gallery" ? "Галерея" : undefined)}
+              {chat ? <span className="game-chat-title">{formatText(chat.title)}</span> : (socialApp ? formatText(socialApp.display_name) : undefined) ?? (screen.screen === "settings" ? t("Настройки")
+                : screen.screen === "messenger" ? t("Сообщения")
+                : screen.screen === "contacts" ? t("Контакты")
+                : screen.screen === "gallery" ? t("Галерея") : undefined)}
             </h1>
             {chat && (
-              <div className="game-chat-controls" role="group" aria-label="Управление перепиской">
-                <button type="button" className="game-rollback-control" aria-label="Шаг назад" title="Шаг назад"
+              <div className="game-chat-controls" role="group" aria-label={t("Управление перепиской")}>
+                <button type="button" className="game-rollback-control" aria-label={t("Шаг назад")} title={t("Шаг назад")}
                   disabled={rollbackControlsBlocked || !rollback.canStep} onClick={() => rewind("step")}>
                   <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
                     <path d="m10 5-6 6 6 6M4 11h10a5 5 0 0 1 5 5v3" />
                   </svg>
                 </button>
-                <button type="button" className="game-rollback-control" aria-label="К предыдущему выбору" title="К предыдущему выбору"
+                <button type="button" className="game-rollback-control" aria-label={t("К предыдущему выбору")} title={t("К предыдущему выбору")}
                   disabled={rollbackControlsBlocked || !rollback.canChoice} onClick={() => rewind("choice")}>
                   <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                     strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
                     <path d="m10 6-6 6 6 6m6-12-6 6 6 6M20 5v14" />
                   </svg>
                 </button>
-                <button type="button" className="game-read-acceleration" aria-label="Ускорить прочитанное"
-                  title="Ускорить прочитанное" aria-pressed={accelerateRead}
+                <button type="button" className="game-read-acceleration" aria-label={t("Ускорить прочитанное")}
+                  title={t("Ускорить прочитанное")} aria-pressed={accelerateRead}
                   disabled={!canAccelerateRead || Boolean(error)}
                   onClick={() => playback.toggleReadAcceleration(chat.id)}>
                   <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -373,32 +382,32 @@ export function GamePhone({ game, session: playback, media, close }: {
           </header>
         )}
         {socialNotification && (
-          <aside className="game-social-banner" aria-label="Уведомление соцсети">
+          <aside className="game-social-banner" aria-label={t("Уведомление соцсети")}>
             <button type="button" disabled={saveBusy || Boolean(close)} onClick={() => {
               const target = playback.activateSocialNotification(socialNotification.key);
               if (target) navigate(openSocialTarget({ kind: "post", ...target }, socialScreen));
             }}>
               <strong>{formatText(socialNotification.title)}</strong>
-              <span>Новая публикация</span>
+              <span>{"" + t("Новая публикация") + ""}</span>
             </button>
-            <button type="button" aria-label="Закрыть уведомление"
+            <button type="button" aria-label={t("Закрыть уведомление")}
               onClick={() => playback.dismissSocialNotification(socialNotification.key)}>×</button>
           </aside>
         )}
         {error && <p className="error" role="alert">{error}</p>}
         {autosave.status === "error" && (
           <div className="error" role="alert">
-            <p>Есть несохранённые изменения. {String(autosave.error)}</p>
+            <p>{"" + t("Есть несохранённые изменения.") + " "}{String(autosave.error)}</p>
             <button disabled={Boolean(close) || saveBusy}
-              onClick={() => { void playback.retryAutosave().catch(() => undefined); }}>Повторить запись</button>
+              onClick={() => { void playback.retryAutosave().catch(() => undefined); }}>{"" + t("Повторить запись") + ""}</button>
           </div>
         )}
         {screen.screen === "home" && (
-          <nav className="home game-home" aria-label="Приложения">
-            <AppTile icon="messenger" label="Сообщения" open={() => navigate({ screen: "messenger" })} />
-            <AppTile icon="gallery" label="Галерея" open={() => navigate({ screen: "gallery" })} />
+          <nav className="home game-home" aria-label={t("Приложения")}>
+            <AppTile icon="messenger" label={t("Сообщения")} open={() => navigate({ screen: "messenger" })} />
+            <AppTile icon="gallery" label={t("Галерея")} open={() => navigate({ screen: "gallery" })} />
             <ContactsIcon configured={game.contacts !== undefined} open={() => navigate({ screen: "contacts" })} />
-            <AppTile icon="settings" label="Настройки" open={() => navigate({ screen: "settings" })} />
+            <AppTile icon="settings" label={t("Настройки")} open={() => navigate({ screen: "settings" })} />
             {socialApps.map(({ id, display_name }, index) => (
               <AppTile key={id} icon={index === 0 ? "social" : "socialAlt"} label={formatText(display_name)}
                 unread={hasUnreadSocialPosts(game.social, story.social, id)}
@@ -417,15 +426,15 @@ export function GamePhone({ game, session: playback, media, close }: {
           }} />
         )}
         {screen.screen === "messenger" && (
-          <section className="home game-chat-list" aria-label="Список переписок">
-            {availableChats.length === 0 && <p>Пока нет доступных переписок</p>}
+          <section className="home game-chat-list" aria-label={t("Список переписок")}>
+            {availableChats.length === 0 && <p>{"" + t("Пока нет доступных переписок") + ""}</p>}
             {availableChats.map(entry => {
               const { id, title } = entry;
               const history = playback.getChatHistory(id);
               const latest = history[history.length - 1];
               const kind = latest?.media_id === undefined ? undefined :
                 game.media?.find(({ id }) => id === latest.media_id)?.kind;
-              const label = latest?.pollOptionId !== undefined ? "Голосование" : latest?.forwarded ? "Пересланные сообщения" : kind === undefined ? undefined : mediaLabel({ kind });
+              const label = latest?.pollOptionId !== undefined ? t("Голосование") : latest?.forwarded ? t("Пересланные сообщения") : kind === undefined ? undefined : mediaLabel({ kind }, t);
               const preview = [label, latest?.text === undefined ? undefined : formatText(latest.text)].filter(Boolean).join(" · ");
               const sent = latest && formatStoryMinutes(latest.sentAtMinutes);
               return (
@@ -437,7 +446,7 @@ export function GamePhone({ game, session: playback, media, close }: {
                       {sent && <time dateTime={sent.hhmm}>{sent.hhmm}</time>}
                     </span>
                     {preview && <span className="game-chat-preview">{preview}</span>}
-                    {route.status === "chat" && route.chat.id === id && <small>Продолжить историю</small>}
+                    {route.status === "chat" && route.chat.id === id && <small>{"" + t("Продолжить историю") + ""}</small>}
                   </span>
                 </button>
               );
@@ -456,7 +465,7 @@ export function GamePhone({ game, session: playback, media, close }: {
             renderAttachment={(postId, mediaId) => {
               const resource = playback.getSocialAttachment(socialApp.id, postId, mediaId);
               return resource && (
-                <button className="game-media-button" aria-label={`Открыть: ${mediaLabel(resource)}`}
+                <button className="game-media-button" aria-label={t("Открыть: {0}", mediaLabel(resource, t))}
                   onClick={() => openViewer(playback.getSocialAttachment(socialApp.id, postId, mediaId))}>
                   <MediaImage resource={resource} blur={blur} decodeError={decodeError} />
                 </button>
@@ -464,40 +473,35 @@ export function GamePhone({ game, session: playback, media, close }: {
             }} />
         )}
         {screen.screen === "settings" && (
-          <section className="home game-settings" aria-label="Параметры игры">
+          <section className="home game-settings" aria-label={t("Параметры игры")}>
+            <label className="game-settings-row">{t("Язык")}<select aria-label={t("Язык")} value={language} disabled={saveBusy} onChange={event => playback.setSettings({...settings, language:event.target.value})}>{[...new Set(["ru","en",game.manifest.base_language ?? "ru",...(game.manifest.translations ?? []).map(item=>item.language),language])].map(code=><option key={code} value={code}>{code === "ru" ? "Русский" : code === "en" ? "English" : code}</option>)}</select></label>
             <fieldset className="game-settings-group" disabled={saveBusy}>
-              <legend>Воспроизведение</legend>
+              <legend>{"" + t("Воспроизведение") + ""}</legend>
               <div className="game-settings-panel">
                 <fieldset className="game-settings-speed">
-                  <legend>Скорость сообщений</legend>
+                  <legend>{"" + t("Скорость сообщений") + ""}</legend>
                   <div className="game-settings-rates">
                     {([0.5, 1, 2] as const).map((value) => (
                       <label key={value}>
                         <input type="radio" name="message-speed" checked={speed === value}
                           onChange={() => playback.setSettings({ ...settings, speed: value })} />
-                        {value.toLocaleString("ru-RU")}×
+                        {value.toLocaleString(language)}×
                       </label>
                     ))}
                   </div>
                 </fieldset>
-                <label className="game-settings-row">
-                  Автоотправка единственного ответа
-                  <input type="checkbox" checked={autoReplies}
+                <label className="game-settings-row">{"" + t("Автоотправка единственного ответа") + ""}<input type="checkbox" checked={autoReplies}
                     onChange={(event) => playback.setSettings({ ...settings, autoReplies: event.target.checked })} />
                 </label>
               </div>
             </fieldset>
             <fieldset className="game-settings-group" disabled={saveBusy}>
-              <legend>Отображение</legend>
+              <legend>{"" + t("Отображение") + ""}</legend>
               <div className="game-settings-panel">
-                <label className="game-settings-row">
-                  Размытие взрослого содержимого
-                  <input type="checkbox" checked={blur}
+                <label className="game-settings-row">{"" + t("Размытие взрослого содержимого") + ""}<input type="checkbox" checked={blur}
                     onChange={(event) => playback.setSettings({ ...settings, blur: event.target.checked })} />
                 </label>
-                <label className="game-settings-row">
-                  Показывать последствия выбора
-                  <input type="checkbox" checked={showChoiceConsequences}
+                <label className="game-settings-row">{"" + t("Показывать последствия выбора") + ""}<input type="checkbox" checked={showChoiceConsequences}
                     onChange={(event) => playback.setSettings({ ...settings, showChoiceConsequences: event.target.checked })} />
                 </label>
               </div>
@@ -507,7 +511,7 @@ export function GamePhone({ game, session: playback, media, close }: {
         )}
         {chat && (
           <>
-            <section key={chat.id} ref={chatRegion} className="messages game-chat-history" aria-label="Переписка"
+            <section key={chat.id} ref={chatRegion} className="messages game-chat-history" aria-label={t("Переписка")}
               onPointerDown={beginGesture} onPointerMove={trackGesture} onPointerCancel={clearGesture}
               onScroll={clearGesture} onWheel={clearGesture} onClick={accelerate}>
               <ol>
@@ -516,14 +520,14 @@ export function GamePhone({ game, session: playback, media, close }: {
                   const sent = formatStoryMinutes(message.sentAtMinutes);
                   const previous = messages[index - 1];
                   const dayChanged = !previous || sent.day !== formatStoryMinutes(previous.sentAtMinutes).day;
-                  const pause = formatChatPause(previous?.sentAtMinutes, message.sentAtMinutes);
+                  const pause = formatChatPause(previous?.sentAtMinutes, message.sentAtMinutes, language);
                   const outgoing = message.sender_id === game.manifest.player_character_id;
                   const resource = message.media_id === undefined ? undefined :
                     playback.getMessageAttachment(chat.id, message.message_id);
                   return (
                     <Fragment key={message.message_id}>
-                      {dayChanged && <li className="game-day">{formatStoryDay(game.manifest.start_date, sent.day)}</li>}
-                      {pause && <li className="game-pause">Прошло {pause}</li>}
+                      {dayChanged && <li className="game-day">{formatStoryDay(game.manifest.start_date, sent.day, language)}</li>}
+                      {pause && <li className="game-pause">{"" + t("Прошло") + " "}{pause}</li>}
                       <li data-chat-message="" className={outgoing ? "message--outgoing" : undefined}>
                         {(message.deleted || !outgoing || chat.member_ids.length > 2) && (
                           <p className="message-sender game-avatar-label">
@@ -532,7 +536,7 @@ export function GamePhone({ game, session: playback, media, close }: {
                           </p>
                         )}
                         {resource && (
-                          <button className="game-media-button" aria-label={`Открыть: ${mediaLabel(resource)}`}
+                          <button className="game-media-button" aria-label={t("Открыть: {0}", mediaLabel(resource, t))}
                             onClick={(event) => {
                               event.stopPropagation();
                               openViewer(playback.getMessageAttachment(chat.id, message.message_id), message.text === undefined ? undefined : formatText(message.text));
@@ -556,7 +560,7 @@ export function GamePhone({ game, session: playback, media, close }: {
             </section>
             {rollbackPause}
             {!error && !rollback.paused && requiredAction && (
-              <footer className="game-replies" aria-label="Обязательное действие">
+              <footer className="game-replies" aria-label={t("Обязательное действие")}>
                 <button onClick={() => {
                   const contextToken = playback.getView().actionWait?.contextToken;
                   if (!contextToken) return;
@@ -564,7 +568,7 @@ export function GamePhone({ game, session: playback, media, close }: {
                   if (target) navigate(openSocialTarget(target));
                 }}>
                   {requiredAction.action.type === "subscribe_social_profile"
-                    ? `Подписаться${subscriptionHandle ? ` на @${subscriptionHandle}` : ""}` : "Открыть публикацию"}
+                    ? t("Подписаться{0}", subscriptionHandle ? t(" на @{0}", subscriptionHandle) : "") : t("Открыть публикацию")}
                 </button>
               </footer>
             )}
@@ -574,7 +578,7 @@ export function GamePhone({ game, session: playback, media, close }: {
             )}
             {!error && !rollback.paused && choice && choice.chat_id === activeChatId && chatContextToken &&
               !choiceSeriesContinuation && !acceleratedChoice && (
-              <footer className="game-replies" aria-label="Варианты ответа">
+              <footer className="game-replies" aria-label={t("Варианты ответа")}>
                 {choice.options.map((option) => (
                   <button key={option.id} onClick={() => playback.selectChoice(choice.cursor, option.id, chatContextToken)}>
                     {formatText(option.text)}
@@ -588,25 +592,24 @@ export function GamePhone({ game, session: playback, media, close }: {
             {!error && !rollback.paused && chatContextToken && story.status === "ready" && next?.type === "message" && next.chat_id === activeChatId &&
               next.sender_id === game.manifest.player_character_id && (
               <footer className="game-replies">
-                <button onClick={() => playback.send(story.cursor, chatContextToken)}>{next.text === undefined ? "Отправить вложение" : formatText(next.text)}</button>
+                <button onClick={() => playback.send(story.cursor, chatContextToken)}>{next.text === undefined ? t("Отправить вложение") : formatText(next.text)}</button>
               </footer>
             )}
             {!error && route.status === "chat" && route.chat.id !== chat.id && (
               <footer className="game-replies">
-                <button onClick={() => navigate({ screen: "chat", chatId: route.chat.id })}>
-                  Продолжить в чате «{formatText(route.chat.title)}»
+                <button onClick={() => navigate({ screen: "chat", chatId: route.chat.id })}>{"" + t("Продолжить в чате «{0}»", formatText(route.chat.title)) + ""}
                 </button>
               </footer>
             )}
             {story.status === "story-completed" && (
-              <footer><p className="episode-end" role="status">История завершена</p></footer>
+              <footer><p className="episode-end" role="status">{"" + t("История завершена") + ""}</p></footer>
             )}
           </>
         )}
       </div>
       <div className="game-system-bar">
         {screen.screen !== "home" && (
-          <button type="button" className="game-home-button" aria-label="Домой" disabled={saveBusy}
+          <button type="button" className="game-home-button" aria-label={t("Домой")} disabled={saveBusy}
             onClick={() => navigate({ screen: "home" })} />
         )}
       </div>
@@ -618,13 +621,13 @@ export function GamePhone({ game, session: playback, media, close }: {
         blur={blur} decodeError={decodeError} close={() => setViewer(undefined)} />}
       {needsName && !close && <InitialPlayerName session={playback} />}
       {close && (
-        <GameDialog title="Закрытие игры" cancel={close.status === "error" ? close.cancel : undefined}>
-          {close.status === "pending" ? <p role="status">Ожидание записи сохранений…</p> : (
+        <GameDialog title={t("Закрытие игры")} cancel={close.status === "error" ? close.cancel : undefined}>
+          {close.status === "pending" ? <p role="status">{"" + t("Ожидание записи сохранений…") + ""}</p> : (
             <>
-              <p role="alert">Не удалось закрыть игру. {String(close.error)}</p>
-              <button autoFocus onClick={close.cancel}>Отменить закрытие</button>
+              <p role="alert">{"" + t("Не удалось закрыть игру.") + " "}{String(close.error)}</p>
+              <button autoFocus onClick={close.cancel}>{"" + t("Отменить закрытие") + ""}</button>
               {" "}
-              <button onClick={close.retry}>Повторить закрытие</button>
+              <button onClick={close.retry}>{"" + t("Повторить закрытие") + ""}</button>
             </>
           )}
         </GameDialog>

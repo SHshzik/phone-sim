@@ -1,3 +1,4 @@
+import { useUILocale } from "./ui-locale.tsx";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { PersistentSession, SlotEntry } from "./persistent-session.ts";
 import { formatStoryMinutes } from "./story-execution.ts";
@@ -32,12 +33,13 @@ export function GameDialog({ title, children, cancel }: {
 export function PlayerNameField({ value, change, disabled = false, initialName }: {
   value: string; change: (value: string) => void; disabled?: boolean; initialName: string;
 }) {
+  const { t } = useUILocale();
   return <div className="game-player-name">
-    <label htmlFor="player-name">Имя главного героя</label>
+    <label htmlFor="player-name">{"" + t("Имя главного героя") + ""}</label>
     <input id="player-name" type="text" value={value} onChange={(event) => change(event.target.value)} disabled={disabled}
       autoComplete="off" />
-    <small>Оставьте имя автора или введите своё (до 60 символов).</small>
-    {value !== initialName && <button type="button" disabled={disabled} onClick={() => change(initialName)}>Имя автора</button>}
+    <small>{"" + t("Оставьте имя автора или введите своё (до 60 символов).") + ""}</small>
+    {value !== initialName && <button type="button" disabled={disabled} onClick={() => change(initialName)}>{"" + t("Имя автора") + ""}</button>}
   </div>;
 }
 
@@ -46,6 +48,7 @@ export function acceptsPlayerName(value: string, initialName: string): boolean {
 }
 
 export function InitialPlayerName({ session }: { session: PersistentSession }) {
+  const { t } = useUILocale();
   const authorName = session.defaultPlayerName();
   const [name, setName] = useState(authorName);
   const [busy, setBusy] = useState(false);
@@ -57,16 +60,14 @@ export function InitialPlayerName({ session }: { session: PersistentSession }) {
     setBusy(true);
     setError(undefined);
     try { await session.startNewStory(undefined, name); }
-    catch (reason) { setError(`Не удалось начать игру. ${String(reason)}`); }
+    catch (reason) { setError(t("Не удалось начать игру. {0}", String(reason))); }
     finally { running.current = false; setBusy(false); }
   }
-  return <GameDialog title="Начало игры">
-    <p>Автор разрешил выбрать имя главного героя.</p>
+  return <GameDialog title={t("Начало игры")}>
+    <p>{"" + t("Автор разрешил выбрать имя главного героя.") + ""}</p>
     <PlayerNameField value={name} change={setName} initialName={authorName} disabled={busy} />
     {error && <p className="error" role="alert">{error}</p>}
-    <button type="button" onClick={() => { void begin(); }} disabled={busy || !acceptsPlayerName(name, authorName)}>
-      Начать игру
-    </button>
+    <button type="button" onClick={() => { void begin(); }} disabled={busy || !acceptsPlayerName(name, authorName)}>{"" + t("Начать игру") + ""}</button>
   </GameDialog>;
 }
 
@@ -77,6 +78,7 @@ export function GameSaves({ session, goHome, busy, setBusy, startPoints }: {
   setBusy: (busy: boolean) => void;
   startPoints: ReturnType<typeof listStoryStartPoints>;
 }) {
+  const { language, t } = useUILocale();
   const [slots, setSlots] = useState<SlotEntry[]>();
   const [confirmation, setConfirmation] = useState<Action>();
   const [error, setError] = useState<string>();
@@ -117,7 +119,7 @@ export function GameSaves({ session, goHome, busy, setBusy, startPoints }: {
         await session.saveSlot(action.slotId, { overwrite: action.kind === "overwrite" });
       }
     } catch (reason) {
-      setError(`Не удалось выполнить операцию. ${String(reason)}`);
+      setError(t("Не удалось выполнить операцию. {0}", String(reason)));
     } finally {
       if (action.kind === "save" || action.kind === "overwrite") setSlots(await readSlots());
       running.current = false;
@@ -126,43 +128,43 @@ export function GameSaves({ session, goHome, busy, setBusy, startPoints }: {
   }
 
   const prompt = confirmation?.kind === "reset"
-    ? `Это действие необратимо: текущее прохождение, открытая коллекция, отметки прочитанных сообщений и все ручные сохранения этой игры будут удалены. ${session.canChoosePlayerName() ? "Имя героя можно выбрать заново. " : ""}Все настройки сохранятся. Другие игры не затрагиваются.`
+    ? t("Это действие необратимо: текущее прохождение, открытая коллекция, отметки прочитанных сообщений и все ручные сохранения этой игры будут удалены. {0}Все настройки сохранятся. Другие игры не затрагиваются.", session.canChoosePlayerName() ? t("Имя героя можно выбрать заново. ") : "")
     : confirmation?.kind === "start"
-    ? `Начать с точки «${confirmation.title}»? Текущее автосохранение будет заменено. Ручные слоты, настройки и открытая галерея сохранятся.`
-    : confirmation?.kind === "new" ? "Текущее автосохранение будет заменено. Ручные слоты, настройки и открытая галерея сохранятся."
+    ? t("Начать с точки «{0}»? Текущее автосохранение будет заменено. Ручные слоты, настройки и открытая галерея сохранятся.", confirmation.title)
+    : confirmation?.kind === "new" ? t("Текущее автосохранение будет заменено. Ручные слоты, настройки и открытая галерея сохранятся.")
     : confirmation?.kind === "load"
-      ? "Снимок из слота заменит текущее прохождение. Настройки и открытая галерея сохранятся."
-      : "Текущий прогресс заменит снимок в этом слоте.";
+      ? t("Снимок из слота заменит текущее прохождение. Настройки и открытая галерея сохранятся.")
+      : t("Текущий прогресс заменит снимок в этом слоте.");
 
   return (
-    <section className="game-saves" aria-label="Сохранения">
-      <h2>Сохранения</h2>
+    <section className="game-saves" aria-label={t("Сохранения")}>
+      <h2>{"" + t("Сохранения") + ""}</h2>
       {error && <p className="error" role="alert">{error}</p>}
-      {busy && <p role="status">Обработка сохранения…</p>}
-      {!slots && <p role="status">Чтение слотов…</p>}
+      {busy && <p role="status">{"" + t("Обработка сохранения…") + ""}</p>}
+      {!slots && <p role="status">{"" + t("Чтение слотов…") + ""}</p>}
       {slots?.map((slot, index) => {
-        const label = `Слот ${index + 1}`;
+        const label = t("Слот {0}", index + 1);
         const time = slot.status === "saved" ? formatStoryMinutes(slot.storyMinutes) : undefined;
         return (
           <section className="game-save-slot" key={slot.slotId} aria-label={label} data-state={slot.status}>
             <div className="game-save-slot-heading">
               <h3>{label}</h3>
-              {slot.status !== "error" && <span>{slot.status === "empty" ? "Пусто" : "Сохранено"}</span>}
+              {slot.status !== "error" && <span>{slot.status === "empty" ? t("Пусто") : t("Сохранено")}</span>}
             </div>
-            {slot.status === "error" ? <p role="alert">Слот недоступен. {String(slot.error)}</p> : (
+            {slot.status === "error" ? <p role="alert">{"" + t("Слот недоступен.") + " "}{String(slot.error)}</p> : (
               <>
                 {slot.status === "saved" && <div className="game-save-slot-details">
-                  <p>День {time?.day} · {time?.hhmm}</p>
+                  <p>{"" + t("День") + " "}{time?.day} · {time?.hhmm}</p>
                   <p>{slot.chapterId} / {slot.episodeId}</p>
-                  <time dateTime={slot.savedAt}>{new Date(slot.savedAt).toLocaleString("ru-RU")}</time>
+                  <time dateTime={slot.savedAt}>{new Date(slot.savedAt).toLocaleString(language)}</time>
                 </div>}
                 <div className="game-save-actions">
-                  <button type="button" disabled={busy} aria-label={`Сохранить в слот ${index + 1}`} onClick={() => {
+                  <button type="button" disabled={busy} aria-label={t("Сохранить в слот {0}", index + 1)} onClick={() => {
                     if (slot.status === "saved") setConfirmation({ kind: "overwrite", slotId: slot.slotId });
                     else void perform({ kind: "save", slotId: slot.slotId });
-                  }}>Сохранить</button>
-                  <button type="button" disabled={busy || slot.status === "empty"} aria-label={`Загрузить слот ${index + 1}`}
-                    onClick={() => setConfirmation({ kind: "load", slotId: slot.slotId })}>Загрузить</button>
+                  }}>{"" + t("Сохранить") + ""}</button>
+                  <button type="button" disabled={busy || slot.status === "empty"} aria-label={t("Загрузить слот {0}", index + 1)}
+                    onClick={() => setConfirmation({ kind: "load", slotId: slot.slotId })}>{"" + t("Загрузить") + ""}</button>
                 </div>
               </>
             )}
@@ -170,30 +172,30 @@ export function GameSaves({ session, goHome, busy, setBusy, startPoints }: {
         );
       })}
       <div className="game-save-new">
-        <button type="button" disabled={busy} onClick={() => { setName(authorName); setConfirmation({ kind: "new" }); }}>Новая игра</button>
+        <button type="button" disabled={busy} onClick={() => { setName(authorName); setConfirmation({ kind: "new" }); }}>{"" + t("Новая игра") + ""}</button>
       </div>
       {startPoints.length > 0 && (
         <fieldset className="game-start-points" disabled={busy}>
-          <label htmlFor="story-start-point">Точка старта</label>
+          <label htmlFor="story-start-point">{"" + t("Точка старта") + ""}</label>
           <select id="story-start-point" value={chosenPoint} onChange={(event) => setChosenPoint(event.target.value)}>
-            <option value="">Выберите точку</option>
+            <option value="">{"" + t("Выберите точку") + ""}</option>
             {startPoints.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
           </select>
           <button type="button" disabled={busy || !point} onClick={() => {
             if (point) { setName(authorName); setConfirmation({ kind: "start", pointId: point.id, title: point.title }); }
-          }}>Начать с точки</button>
+          }}>{"" + t("Начать с точки") + ""}</button>
         </fieldset>
       )}
       <div className="game-save-new">
-        <button type="button" disabled={busy} onClick={() => { setName(authorName); setConfirmation({ kind: "reset" }); }}>Полный сброс прогресса</button>
+        <button type="button" disabled={busy} onClick={() => { setName(authorName); setConfirmation({ kind: "reset" }); }}>{"" + t("Полный сброс прогресса") + ""}</button>
       </div>
       {confirmation && (
-        <GameDialog title={confirmation.kind === "reset" ? "Полный сброс прогресса" : "Подтверждение"} cancel={() => setConfirmation(undefined)}>
+        <GameDialog title={confirmation.kind === "reset" ? t("Полный сброс прогресса") : t("Подтверждение")} cancel={() => setConfirmation(undefined)}>
           <p>{prompt}</p>
           {chooseName && <PlayerNameField value={name} change={setName} initialName={authorName} disabled={busy} />}
           <div className="game-save-actions">
-            <button type="button" autoFocus onClick={() => setConfirmation(undefined)}>Отмена</button>
-            <button type="button" disabled={chooseName && !acceptsPlayerName(name, authorName)} onClick={() => { void perform(confirmation); }}>Подтвердить</button>
+            <button type="button" autoFocus onClick={() => setConfirmation(undefined)}>{"" + t("Отмена") + ""}</button>
+            <button type="button" disabled={chooseName && !acceptsPlayerName(name, authorName)} onClick={() => { void perform(confirmation); }}>{"" + t("Подтвердить") + ""}</button>
           </div>
         </GameDialog>
       )}
