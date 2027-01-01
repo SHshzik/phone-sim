@@ -4,7 +4,7 @@ import type { GameMediaResolver, GameMediaResource } from "./game-media.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
 import { GameDialog, GameSaves, InitialPlayerName } from "./GameSaves.tsx";
 import { listStoryStartPoints } from "./story-start.ts";
-import { AppTile, Avatar, ContactList, ContactsIcon, MessageBody, PollPrompt, PollResult } from "./PhoneCards.tsx";
+import { AppTile, Avatar, ContactList, ContactsIcon, ForwardedMessages, MessageBody, PollPrompt, PollResult } from "./PhoneCards.tsx";
 import { GameSocial } from "./GameSocial.tsx";
 import type { PersistentSession } from "./persistent-session.ts";
 import type { GallerySlot } from "./phone-playback.ts";
@@ -54,10 +54,11 @@ function MediaImage({ resource, blur, decodeError, reveal }: ImageProps & { reve
 
 type MetaContent = NonNullable<ReturnType<PersistentSession["readMetaViewer"]>>;
 
-export function MediaViewer({ close, resource, blur, decodeError, meta, caption }: Omit<ImageProps, "resource"> & {
+export function MediaViewer({ close, resource, blur, decodeError, meta, caption, formatText = text => text }: Omit<ImageProps, "resource"> & {
   resource?: GameMediaResource;
   meta?: MetaContent;
   caption?: string;
+  formatText?: (text: string) => string;
   close: () => void;
 }) {
   const image = meta ? meta.attachment : resource;
@@ -95,6 +96,7 @@ export function MediaViewer({ close, resource, blur, decodeError, meta, caption 
       {(meta || text) && <div className="game-viewer-caption">
         {meta && <strong>Только для игрока · Герой этого не знает</strong>}
         {text && <p>{text}</p>}
+        {meta?.forwarded && <ForwardedMessages block={meta.forwarded} formatText={formatText} />}
       </div>}
     </dialog>
   );
@@ -607,7 +609,7 @@ export function GamePhone({ game, session: playback, media, close }: {
             onClick={() => navigate({ screen: "home" })} />
         )}
       </div>
-      {meta && metaToken && <MediaViewer meta={meta.text === undefined ? meta : { ...meta, text: formatText(meta.text) }} blur={blur} decodeError={decodeError} close={() => {
+      {meta && metaToken && <MediaViewer meta={meta.text === undefined ? meta : { ...meta, text: formatText(meta.text) }} formatText={formatText} blur={blur} decodeError={decodeError} close={() => {
         playback.closeMetaViewer(metaToken);
         setMetaToken(undefined);
       }} />}

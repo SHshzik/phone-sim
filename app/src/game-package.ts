@@ -100,6 +100,8 @@ export type SocialRegistryV1 = Readonly<{
   posts: readonly SocialPostV1[];
 }>;
 
+export type ForwardedBlockV1 = Readonly<{ source?: string; messages: readonly Readonly<{ id: string; author: string; text: string }>[] }>;
+
 export type MessageCommandV1 = {
   id: string;
   type: "message";
@@ -109,7 +111,7 @@ export type MessageCommandV1 = {
   condition?: VariableConditionV1;
   delay_ms?: number;
   advance_minutes?: number;
-} & ({ text: string; media_id?: never } | { text?: string; media_id: string });
+} & ({ text: string; media_id?: never; forwarded?: ForwardedBlockV1 } | { text?: string; media_id: string; forwarded?: ForwardedBlockV1 } | { text?: string; media_id?: never; forwarded: ForwardedBlockV1 });
 
 export type VariableV1 = { id: string } & (
   | { type: "boolean"; initial_value: boolean }
@@ -126,6 +128,7 @@ export type ChoiceOptionV1 = {
   id: string;
   message_id: string;
   text: string;
+  forwarded?: ForwardedBlockV1;
   effects?: readonly Readonly<VariableEffectV1>[];
   consequence_hint?: string;
 };

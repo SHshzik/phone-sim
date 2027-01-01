@@ -283,7 +283,7 @@ export function createPhonePlayback(game: ValidatedGamePackageV1, options: Playb
       id: resource.id, kind: resource.kind, url: resource.url, mimeType: resource.mimeType,
       nsfw: resource.nsfw, blur: resource.nsfw && (options.readBlur?.() ?? true),
     });
-    return Object.freeze({ chatId, messageId, text: original.text, attachment });
+    return Object.freeze({ chatId, messageId, text: original.text, ...(original.forwarded === undefined ? {} : { forwarded: original.forwarded }), attachment });
   }
 
   function getGalleryResource(key: string): GameMediaResource | undefined {

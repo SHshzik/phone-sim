@@ -126,3 +126,15 @@ test("meta viewer labels player-only text and respects projected attachment blur
   assert.match(normal, /park.png.*На прогулке/);
   assert.doesNotMatch(normal, /Снять размытие|game-media-blurred|Только для игрока/);
 });
+
+test("authored forwarded messages display ordered text without exposing source data", async () => {
+  const { MessageBody } = await import(pathToFileURL(outDir + "/cards.mjs"));
+  const forwarded = { source: "Другой разговор", messages: [
+    { id: "a", author: "Мира", text: "Привет!" },
+    { id: "b", author: "Друг", text: "Спасибо!" },
+  ] };
+  const markup = render(MessageBody, { message: { forwarded } });
+  assert.match(markup, /Пересланные сообщения.*Другой разговор.*Мира.*Привет!.*Друг.*Спасибо!/);
+  assert.doesNotMatch(markup, /<button|<img/);
+  assert.doesNotMatch(render(MessageBody, { message: { forwarded, deleted: true } }), /Привет!/);
+});

@@ -8,7 +8,7 @@ import { createContactDraft, type StoryContactsV1 } from "./story-contacts.ts";
 import {
   isMessageEvent, isSocialCommand, isStoryTransfer,
   type AdvanceTimeCommandV1, type ChatV1, type ChoiceCommandV1, type ChoiceOptionV1,
-  type EpisodeV1, type LocalStoryConditionV1, type MessageCommandV1, type PollCommandV1, type StoryCommandV1, type StoryTransferCommandV1,
+  type EpisodeV1, type ForwardedBlockV1, type LocalStoryConditionV1, type MessageCommandV1, type PollCommandV1, type StoryCommandV1, type StoryTransferCommandV1,
   type VariableConditionV1, type VariableEffectV1, type VariableV1, type WaitForActionCommandV1,
 } from "./game-package.ts";
 import type { ValidatedGamePackageV1 } from "./game-package-validation.ts";
@@ -24,10 +24,24 @@ export type StoryCursorV1 = { readonly episodeId: string; readonly commandId: st
 
 type MessageContent = Pick<MessageCommandV1, "message_id" | "chat_id" | "sender_id"> &
   (
-    | { text: string; media_id?: never; pollOptionId?: never }
-    | { text?: string; media_id: string; pollOptionId?: never }
-    | { pollOptionId: string; text?: never; media_id?: never }
+    | { text: string; media_id?: never; pollOptionId?: never; forwarded?: ForwardedBlockV1 }
+    | { text?: string; media_id: string; pollOptionId?: never; forwarded?: ForwardedBlockV1 }
+    | { text?: string; media_id?: never; pollOptionId?: never; forwarded: ForwardedBlockV1 }
+    | { pollOptionId: string; text?: never; media_id?: never; forwarded?: never }
   );
+function matchesForwarded(expected: ForwardedBlockV1 | undefined, actual: unknown): boolean {
+  if (!expected) return actual === undefined;
+  if (!actual || typeof actual !== "object") return false;
+  const block = actual as ForwardedBlockV1;
+  return Object.keys(block).length === Object.keys(expected).length &&
+    block.source === expected.source && Array.isArray(block.messages) &&
+    block.messages.length === expected.messages.length &&
+    expected.messages.every((entry, i) => {
+      const row = block.messages[i];
+      return !!row && typeof row === "object" && Object.keys(row).length === 3 &&
+        row.id === entry.id && row.author === entry.author && row.text === entry.text;
+    });
+}
 export type StoryMessageV1 = Readonly<MessageContent & { sentAtMinutes: number }>;
 type AvailableChatV1 = Readonly<Omit<ChatV1, "member_ids"> & { member_ids: readonly string[] }>;
 
@@ -376,13 +390,13 @@ function locatePosition(
       if (message.media_id !== mediaId) return "INVALID_CURSOR";
       const source = command.type === "message" ? command
         : command.options.find(({ message_id }) => message_id === message.message_id);
-      if (!source || source.message_id !== message.message_id || source.text !== message.text) return "INVALID_CURSOR";
+      if (!source || source.message_id !== message.message_id || source.text !== message.text || !matchesForwarded(source.forwarded, message.forwarded)) return "INVALID_CURSOR";
       if ("effects" in source && source.effects !== undefined &&
           ((legacy && source.effects.length > 0) || applyEffects(variables, source.effects))) {
         return "INVALID_CURSOR";
       }
       // The four fixed fields are the message ID, chat, sender and timestamp.
-      const expectedFields = 4 + Number(message.text !== undefined) + Number(mediaId !== undefined);
+      const expectedFields = 4 + Number(message.text !== undefined) + Number(mediaId !== undefined) + Number(message.forwarded !== undefined);
       if (Object.keys(message).length !== expectedFields) return "INVALID_CURSOR";
       messageEvents.deliver(message);
     }
@@ -826,10 +840,11 @@ export function stepStory(
       if (matches === false) return applyCommand(state, position, 0);
       if (matches === undefined) return { status: "rejected", reason: "INVALID_VARIABLE_CONDITION", state };
       if (!state.availableChatIds.includes(command.chat_id)) return { status: "rejected", reason: "CHAT_LOCKED", state };
-      const { message_id, chat_id, sender_id, text, media_id } = command;
+      const { message_id, chat_id, sender_id, text, media_id, forwarded } = command;
       const origin = { message_id, chat_id, sender_id };
-      const content = media_id === undefined ? { ...origin, text } :
-        { ...origin, media_id, ...(text === undefined ? {} : { text }) };
+      const fields = { ...origin, ...(text === undefined ? {} : { text }), ...(forwarded === undefined ? {} : { forwarded }) };
+      const content = media_id !== undefined ? { ...fields, media_id } :
+        forwarded !== undefined ? { ...fields, forwarded } : { ...origin, text: text! };
       return applyCommand(state, position, getAdvanceMinutes(command), content);
     }
   }
@@ -873,6 +888,7 @@ export function selectChoice(
     chat_id: command.chat_id,
     sender_id: game.manifest.player_character_id,
     text: option.text,
+    ...(option.forwarded === undefined ? {} : { forwarded: option.forwarded }),
   }, option.effects);
 }
 
